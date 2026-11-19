@@ -5,6 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return [
     { url: siteConfig.url, lastModified: now, changeFrequency: "daily", priority: 1 },
+    { url: absoluteUrl("/privacy"), lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     ...Array.from({ length: 114 }, (_, i) => ({
       url: absoluteUrl(`/surah/${i + 1}`),
       lastModified: now,
