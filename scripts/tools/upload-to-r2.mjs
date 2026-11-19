@@ -10,6 +10,8 @@
  *   - public/audio/prelude/**  → audio/prelude/**
  *   - assets/audio/juz/**      → audio/juz/**   (Maher full-Juz MP3s, git-ignored)
  *   - assets/audio/meaning/**  → audio/meaning/** (meaning-audio clips, git-ignored)
+ *   - assets/audio/recitation/** → audio/recitation/** (the mobile app's per-ayah reciter MP3s,
+ *                                  e.g. alafasy/<global ayah>.mp3 — see the mobile repo's docs/R2_AUDIO.md)
  *
  * Safety Mandates:
  *   1. DRY-RUN BY DEFAULT: Runs in preview mode unless --execute is explicitly passed.
@@ -129,6 +131,12 @@ const MAPPINGS = [
     category: "audio-juz",
     localDir: mediaPath("assets/audio/juz"),
     remotePrefix: "audio/juz",
+  },
+  {
+    // The HuDa mobile app streams these instead of bundling them (mobile repo: docs/R2_AUDIO.md).
+    category: "audio-recitation",
+    localDir: mediaPath("assets/audio/recitation"),
+    remotePrefix: "audio/recitation",
   },
   {
     category: "audio-meaning",
