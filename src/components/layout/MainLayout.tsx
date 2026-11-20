@@ -103,6 +103,10 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // The website pages (/home, /features, /quran, /surah/<n>/read …) bring their
+  // own full-width layout (SiteShell): render them as they are.
+  if (isSitePage(pathname)) return <>{children}</>;
+
   if (isHome) {
     return (
       // 99% alpha, not opaque: iOS 26 Safari clips opaque fixed layers to the
@@ -116,11 +120,17 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Only the 404 / error pages render outside the immersive home.
+  // Outside the immersive home: the 404 / error pages (website design, full
+  // width) and the admin / loader tools (kept in their centred column).
+  const tool = /^\/(admin|loaders)(\/|$)/.test(pathname ?? "");
   return (
     <>
       <SkipLink href="#main">Skip to content</SkipLink>
-      <main id="main" tabIndex={-1} className="app-shell mx-auto min-h-screen max-w-6xl px-4 sm:px-6 outline-none">
+      <main
+        id="main"
+        tabIndex={-1}
+        className={tool ? "app-shell mx-auto min-h-screen max-w-6xl px-4 sm:px-6 outline-none" : "min-h-screen w-full outline-none"}
+      >
         {children}
       </main>
     </>
@@ -184,4 +194,13 @@ function iPhoneAppCorner(): number {
     "430x932": 55, // 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus
   };
   return radii[`${w}x${h}`] ?? 62; // 16 Pro and later, Air
+}
+
+/** Website routes: full-width info pages with their own nav and footer. */
+const SITE_ROOTS = ["home", "web", "app", "features", "quran", "reciters", "languages", "learn", "faq", "blog", "about", "contact", "support", "whats-new", "credits", "legal", "press", "ayah"];
+export function isSitePage(pathname: string | null): boolean {
+  if (!pathname) return false;
+  if (/^\/surah\/\d+\/read(\/[a-z]{2,3})?\/?$/.test(pathname)) return true;
+  const first = pathname.split("/")[1] ?? "";
+  return SITE_ROOTS.includes(first);
 }

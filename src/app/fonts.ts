@@ -257,6 +257,29 @@ export const notoSansEthiopic = localFont({
   ],
 });
 
+// Website (hudaguidance.com/home …): Tamil text, Tamil highlighted words, and
+// the italic accent words in English headlines. Variable fonts, one file each.
+export const notoSansTamil = localFont({
+  src: [{ path: "./fonts/noto-sans-tamil-var.woff2", weight: "100 900", style: "normal" }],
+  display: "swap",
+  variable: "--font-site-tamil",
+  declarations: [{ prop: "unicode-range", value: "U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC" }],
+});
+export const atmTamilAccent = localFont({
+  src: [{ path: "./fonts/atm032-bold-tamil.woff2", weight: "700", style: "normal" }],
+  display: "swap",
+  variable: "--font-site-tamil-accent",
+  declarations: [
+    { prop: "unicode-range", value: "U+0B80-0BFF, U+200C-200D, U+25CC" },
+    { prop: "size-adjust", value: "86%" },
+  ],
+});
+export const frauncesItalic = localFont({
+  src: [{ path: "./fonts/fraunces-italic-var.woff2", weight: "100 900", style: "italic" }],
+  display: "swap",
+  variable: "--font-site-accent",
+});
+
 export const fontVariables = [
   poppins,
   notoSerifTamil,
@@ -272,6 +295,9 @@ export const fontVariables = [
   notoSansSinhala,
   notoSansThaana,
   notoSansEthiopic,
+  notoSansTamil,
+  atmTamilAccent,
+  frauncesItalic,
 ]
   .map((f) => f.variable)
   .join(" ");

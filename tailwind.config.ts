@@ -75,6 +75,10 @@ const config: Config = {
         poppins: ["var(--font-poppins)", "Poppins", "sans-serif"],
         tamil: ["HuDa Tamil", "var(--font-tamil)", "Noto Serif Tamil", "serif"],
         arabic: ["var(--font-arabic)", "serif"],
+        // Website pages (/home …): Tamil text, highlighted Tamil words, English accent words.
+        "site-tamil": ["var(--font-site-tamil)", "Noto Sans Tamil", "var(--font-poppins)", "sans-serif"],
+        "site-tamil-accent": ["var(--font-site-tamil-accent)", "var(--font-site-tamil)", "sans-serif"],
+        "site-accent": ["var(--font-site-accent)", "Fraunces", "Georgia", "serif"],
       },
       borderRadius: {
         xl: "0.875rem",

@@ -2,11 +2,38 @@ import type { MetadataRoute } from "next";
 import { siteConfig, absoluteUrl } from "@/lib/site";
 import { FAMOUS_AYAT } from "@/lib/data/famousAyat";
 import { READ_LANGUAGES } from "@/lib/readLanguages";
+import { GUIDE_SLUGS } from "./(site)/learn/content";
+
+// The website pages (src/app/(site)): [path, priority, change frequency].
+// Blog posts are left out while they are drafts.
+const SITE_PAGES: [string, number, "weekly" | "monthly" | "yearly"][] = [
+  ["/home", 0.9, "weekly"],
+  ["/web", 0.8, "monthly"],
+  ["/app", 0.8, "monthly"],
+  ["/features", 0.8, "monthly"],
+  ["/features/word-by-word", 0.7, "monthly"],
+  ["/features/meaning-audio", 0.7, "monthly"],
+  ["/features/reading-mode", 0.7, "monthly"],
+  ["/quran", 0.9, "monthly"],
+  ["/reciters", 0.7, "monthly"],
+  ["/languages", 0.7, "monthly"],
+  ["/learn", 0.7, "monthly"],
+  ...GUIDE_SLUGS.map((slug) => [`/learn/${slug}`, 0.6, "monthly"] as [string, number, "monthly"]),
+  ["/faq", 0.6, "monthly"],
+  ["/about", 0.6, "monthly"],
+  ["/contact", 0.5, "yearly"],
+  ["/support", 0.5, "monthly"],
+  ["/whats-new", 0.6, "weekly"],
+  ["/credits", 0.4, "monthly"],
+  ["/legal", 0.3, "yearly"],
+  ["/press", 0.4, "yearly"],
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return [
     { url: siteConfig.url, lastModified: now, changeFrequency: "daily", priority: 1 },
+    ...SITE_PAGES.map(([path, priority, changeFrequency]) => ({ url: absoluteUrl(path), lastModified: now, changeFrequency, priority })),
     ...Array.from({ length: 114 }, (_, i) => ({
       url: absoluteUrl(`/surah/${i + 1}`),
       lastModified: now,

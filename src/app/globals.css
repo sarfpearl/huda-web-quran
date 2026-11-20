@@ -988,3 +988,17 @@ input[type="search"]::-webkit-search-results-decoration {
     display: none;
   }
 }
+
+/* Website pages (SiteShell): hide the app's splash; Tamil in Noto Sans Tamil. */
+html:has([data-site-page]) #huda-splash {
+  display: none !important;
+}
+@layer base {
+  /* In the base layer so Tailwind font utilities (font-arabic, font-site-accent …) still win. */
+  .site-root {
+    font-family: var(--font-poppins), "Poppins", var(--font-site-tamil), "Noto Sans Tamil", system-ui, sans-serif;
+  }
+  .site-root :where(h1, h2, h3, h4, p, span, a, div, li, button, label, input, textarea, select) {
+    font-family: inherit;
+  }
+}
