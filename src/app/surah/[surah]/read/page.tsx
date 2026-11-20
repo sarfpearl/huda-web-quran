@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { famousAyatStartingAt } from "@/lib/data/famousAyat";
 import { QURAN_SURAHS } from "@/lib/data/quran";
 import { SURAH_NAMES } from "@/lib/data/surahNames";
 import { parseSurahLink } from "@/lib/deepLink";
@@ -126,6 +127,15 @@ export default async function SurahReadPage({ params }: Props) {
                   Listen ▸
                 </Link>
               </div>
+              {famousAyatStartingAt(n, a.ayah).map((f) => (
+                <Link
+                  key={f.slug}
+                  href={`/ayah/${f.slug}`}
+                  className="mb-3 mr-2 inline-block rounded-full bg-gold-500/15 px-3 py-1 text-sm font-semibold text-gold-600 hover:underline dark:text-gold-300"
+                >
+                  {f.name} ›
+                </Link>
+              ))}
               <p dir="rtl" lang="ar" className="font-arabic text-right text-2xl leading-[2.2] sm:text-3xl">
                 {a.arabic}
               </p>
