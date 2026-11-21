@@ -198,6 +198,15 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       if (isUiLang(savedUi)) setLanguage(savedUi);
       // Reciter is NOT restored: every page load lands on Al-Fatihah with the
       // default reciter (Sheikh Mishari Al-afasi), Surah tab.
+      // …unless the link names one: /?reciter=<id> (the website's reciter cards).
+      const wanted = new URLSearchParams(window.location.search).get("reciter");
+      if (wanted) {
+        const r = getReciterById(wanted);
+        if (r.id === wanted || r.id !== getDefaultReciter().id) setSelectedReciter(r);
+        const url = new URL(window.location.href);
+        url.searchParams.delete("reciter");
+        window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      }
     } catch {
       /* ignore */
     }

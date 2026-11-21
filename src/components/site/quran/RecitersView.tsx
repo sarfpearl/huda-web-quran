@@ -166,7 +166,7 @@ export function RecitersView({ reciters }: { reciters: SiteReciter[] }) {
           {list.map((r, i) => (
             <Link
               key={r.id}
-              href="/"
+              href={`/?reciter=${encodeURIComponent(r.id)}`}
               className="flex flex-row items-center gap-3.5 rounded-[20px] border border-sand-200 bg-white p-3.5 text-left text-inherit no-underline transition hover:-translate-y-0.5 hover:border-[#aed7c1] hover:shadow-[0_12px_28px_rgba(15,46,37,.10)] active:scale-[.98] sm:flex-col sm:gap-3 sm:px-[18px] sm:py-[22px] sm:text-center"
             >
               <Avatar r={r} i={i} />

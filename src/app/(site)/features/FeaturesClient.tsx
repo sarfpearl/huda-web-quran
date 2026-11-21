@@ -85,9 +85,9 @@ export default function FeaturesClient() {
       { id: 'read', en: 'Read', ta: 'படியுங்கள்', dot: '#c69749', tint: '#e8d19a', icon: I.book,
         leadEn: 'The text itself, shown with care.', leadTa: 'குர்ஆன் உரை, கவனத்துடன் காட்டப்படுகிறது.',
         items: [
-          { href: '/features/reading-mode', icon: I.book, en: ['Reading mode', 'The whole Surah as a Mushaf-style page; the ayah being recited stays lit.'], ta: ['வாசிப்பு முறை', 'முழு சூராவும் முஸ்ஹஃப் போன்ற பக்கமாக; ஓதப்படும் ஆயத் ஒளிர்ந்தபடி இருக்கும்.'] },
-          { href: '/learn/tajweed-colours', icon: I.palette, en: ['Tajweed colours', 'Colour-coded recitation rules on the Arabic, on or off.'], ta: ['தஜ்வீத் நிறங்கள்', 'அரபியில் நிறக் குறியீட்டு ஓதல் விதிகள் — on அல்லது off.'] },
-          { href: '/learn/reading-mode', icon: I.type, en: ['Uthmani and IndoPak', 'Read in the script you grew up with, and set the text size you like.'], ta: ['உஸ்மானி, இந்தோபாக்', 'நீங்கள் பழகிய எழுத்துருவில் படியுங்கள்; விரும்பும் எழுத்து அளவை அமையுங்கள்.'] }
+          { href: '/features/reading-mode', icon: I.book, en: ['Reading mode', 'The Madinah Mushaf page by page — Surah banners, page numbers, and the recited ayah lit.'], ta: ['வாசிப்பு முறை', 'மதீனா முஸ்ஹஃப் பக்கம் பக்கமாக — சூரா பட்டைகள், பக்க எண்கள்; ஓதப்படும் ஆயத் ஒளிரும்.'] },
+          { href: '/learn/tajweed-colours', icon: I.palette, en: ['Tajweed colours', 'Colour-coded recitation rules on the Arabic, with a colour key — on or off.'], ta: ['தஜ்வீத் நிறங்கள்', 'அரபியில் நிறக் குறியீட்டு ஓதல் விதிகள், நிற விளக்கத்துடன் — on அல்லது off.'] },
+          { href: '/learn/reading-mode', icon: I.type, en: ['Uthmani and IndoPak', 'Read in the script you grew up with — waqf (stop) signs explained, and eight text sizes.'], ta: ['உஸ்மானி, இந்தோபாக்', 'நீங்கள் பழகிய எழுத்தில் படியுங்கள் — வக்ஃப் (நிறுத்தல்) குறிகளின் விளக்கமும், எட்டு எழுத்து அளவுகளும்.'] }
         ] },
       { id: 'understand', en: 'Understand', ta: 'புரிந்துகொள்ளுங்கள்', dot: '#1a5140', tint: '#aed7c1', icon: I.globe,
         leadEn: 'The meaning, beside the Arabic — and spoken aloud.', leadTa: 'அரபிக்கு அருகில் பொருள் — ஒலியாகவும்.',
