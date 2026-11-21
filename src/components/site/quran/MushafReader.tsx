@@ -228,7 +228,7 @@ function MushafPage({
                   className="mx-1.5 no-underline"
                   style={glyphs ? glyphStyle(p.end[1], true) : undefined}
                 >
-                  {glyphs ? p.end[0] : <span className="font-arabic align-middle text-[1.05em] text-gold-300">{`۝${arNum(p.ayah)}`}</span>}
+                  {glyphs ? p.end[0] : <span className="font-arabic ms-[0.35em] me-[0.2em] align-middle text-[1.1em] text-gold-300 [letter-spacing:0]">{arNum(p.ayah)}</span>}
                 </a>
               )}
             </span>{" "}
