@@ -7,6 +7,8 @@ import { SiteIcon } from "@/components/site/icons";
 import { Accent, Wrap } from "@/components/site/ui";
 import { useCopy, useSiteLang } from "@/lib/site/lang";
 import { ListenBand } from "./reading";
+import { surahMatches } from "@/lib/data/surahSearch";
+import { loadSearchIndex, parseVerseRef, searchVerses, type VerseHit } from "@/lib/data/verseSearch";
 
 /*
  * /quran (Quran.dc.html): search, Surahs / Juz / Famous ayat tabs, the
@@ -21,6 +23,8 @@ export interface LibSurah {
   tamil: string;
   verses: number;
   rev: "Meccan" | "Medinan";
+  theme: string;
+  thumb: string;
 }
 export interface LibJuz {
   n: number;
@@ -28,6 +32,7 @@ export interface LibJuz {
   title: string;
   surah: number;
   ayah: number;
+  thumb: string;
 }
 export interface LibFamous {
   slug: string;
@@ -37,6 +42,7 @@ export interface LibFamous {
   surah: number;
   from: number;
   to: number;
+  thumb: string;
   whole: boolean;
 }
 
@@ -49,7 +55,11 @@ const COPY = {
     h1Accent: "to read",
     lead: "114 Surahs and 30 Juz with the Arabic and its meaning. Read here — tap “Listen” on any ayah to hear it in HuDa.",
     searchLabel: "Search Surahs",
-    searchPh: "Search by name or number — Ya-Sin, Kahf, 36…",
+    searchPh: "Surah, ayah or a word — Kahf, 36, 2:255, mercy…",
+    goTo: "Go to ayah",
+    surahHits: "Surahs",
+    ayahHits: "Ayat with these words",
+    searching: "Searching the ayat…",
     browseBy: "Browse by",
     filterBy: "Filter by revelation",
     tabs: ["Surahs", "Juz", "Famous ayat"],
@@ -66,14 +76,18 @@ const COPY = {
     listenCta: "Open HuDa ▸",
     surah: "Surah ",
     place: (p: string): string => (p === "Meccan" ? "Meccan" : "Madinan"),
-    noMatch: (q: string) => `No Surah matches “${q}”. Try a number from 1 to 114, or a name like Kahf.`,
+    noMatch: (q: string) => `Nothing matches “${q}”. Try a Surah name or number (Kahf, 36), an ayah like 2:255, or a word from the meaning.`,
   },
   ta: {
     h1: "திருக்குர்ஆன்",
     h1Accent: "படிக்க",
     lead: "114 சூராக்களும் 30 ஜுஸ்உக்களும் — அரபியும் அதன் பொருளும். இங்கே படியுங்கள்; எந்த ஆயத்திலும் “கேளுங்கள்” என்பதைத் தொட்டால் HuDa-வில் கேட்கலாம்.",
     searchLabel: "சூராவைத் தேடுக",
-    searchPh: "பெயர் அல்லது எண்ணால் தேடுக — யாஸீன், கஹ்ஃப், 36…",
+    searchPh: "சூரா, ஆயத் அல்லது ஒரு வார்த்தை — கஹ்ஃப், 36, 2:255, கருணை…",
+    goTo: "இந்த ஆயத்துக்குச் செல்",
+    surahHits: "சூராக்கள்",
+    ayahHits: "இந்த வார்த்தைகள் உள்ள ஆயத்கள்",
+    searching: "ஆயத்களில் தேடுகிறது…",
     browseBy: "இதன்படி பார்க்க",
     filterBy: "அருளப்பட்ட இடத்தின்படி",
     tabs: ["சூராக்கள்", "ஜுஸ்உ", "பிரபல ஆயத்கள்"],
@@ -90,22 +104,27 @@ const COPY = {
     listenCta: "HuDa-வைத் திற ▸",
     surah: "சூரா ",
     place: (p: string): string => (p === "Meccan" ? "மக்கீ" : "மதனீ"),
-    noMatch: (q: string) => `“${q}” எந்த சூராவுடனும் பொருந்தவில்லை. 1 முதல் 114 வரையிலான எண் அல்லது கஹ்ஃப் போன்ற பெயரை முயற்சிக்கவும்.`,
+    noMatch: (q: string) => `“${q}” எதனுடனும் பொருந்தவில்லை. சூராவின் பெயர் அல்லது எண் (கஹ்ஃப், 36), 2:255 போன்ற ஆயத், அல்லது பொருளில் உள்ள ஒரு வார்த்தையை முயற்சிக்கவும்.`,
   },
 };
 
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /** One card — the same size and layout for Surahs, Juz and famous ayat. */
-function Card({ href, n, ar, name, sub, meta, tamilName }: { href: string; n: number; ar: string; name: string; sub: string; meta: string; tamilName: boolean }) {
+function Card({ href, n, ar, name, sub, meta, tamilName, thumb }: { href: string; n: number; ar: string; name: string; sub: string; meta: string; tamilName: boolean; thumb?: string }) {
   return (
     <Link
       href={href}
       className="flex flex-col gap-2 rounded-[18px] border border-sand-200 bg-white p-3 text-inherit no-underline transition hover:-translate-y-0.5 hover:border-[#aed7c1] hover:shadow-[0_12px_28px_rgba(15,46,37,.10)] active:scale-[.98] active:border-primary-600 sm:gap-2.5 sm:px-[18px] sm:py-4"
     >
       <span className="flex items-center justify-between gap-2.5">
-        <span className="grid h-[34px] w-[34px] flex-none place-items-center rounded-[10px] bg-[#eef6f1] text-xs font-semibold text-primary-700 sm:h-11 sm:w-11 sm:rounded-[13px] sm:text-sm">
-          {n}
+        {/* The number on the Surah's (or Juz') artwork, darkened like the app's scenes. */}
+        <span className="relative grid h-[34px] w-[34px] flex-none place-items-center overflow-hidden rounded-[10px] bg-primary-900 text-xs font-semibold text-white sm:h-11 sm:w-11 sm:rounded-[13px] sm:text-sm">
+          {thumb && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={thumb} alt="" aria-hidden="true" width={44} height={44} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          )}
+          <span aria-hidden="true" className="absolute inset-0 bg-black/[.22]" />
+          <span className="relative [text-shadow:0_1px_3px_rgba(0,0,0,.8)]">{n}</span>
         </span>
         <span lang="ar" dir="rtl" className="min-w-0 truncate text-right font-arabic text-[21px] leading-[1.4] text-gold-600 sm:text-[28px]">
           {ar}
@@ -134,27 +153,52 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
     if (p === "juz" || p === "famous") setTab(p);
   }, []);
 
-  const query = q.trim().toLowerCase();
+  const query = q.trim();
+  // The app's own search (src/lib/data/surahSearch.ts): Latin / Arabic / Tamil
+  // names, numbers, themes — spelling and diacritics don't matter.
+  const ref = useMemo(() => (query ? parseVerseRef(query) : null), [query]);
   const list = useMemo(() => {
-    const nq = norm(query);
-    return surahs.filter((s) => {
-      if (filter !== "all" && s.rev !== filter) return false;
-      if (!query) return true;
-      return (
-        String(s.n) === query ||
-        (nq && (norm(s.name).includes(nq) || norm(s.meaning).includes(nq))) ||
-        s.tamil.includes(query) ||
-        s.ar.includes(query)
-      );
-    });
-  }, [surahs, filter, query]);
+    const hits = surahs.filter(
+      (s) =>
+        (filter === "all" || s.rev === filter) &&
+        (!query || ref || surahMatches({ number: s.n, name: s.name, arabicName: s.ar, theme: s.theme }, query)),
+    );
+    if (ref) return hits.filter((s) => s.n === ref.surah);
+    if (/^\d+$/.test(query)) return [...hits.filter((s) => s.n === +query), ...hits.filter((s) => s.n !== +query)];
+    return hits;
+  }, [surahs, filter, query, ref]);
+
+  // Words inside the ayat (Arabic, English, and the site language's meaning):
+  // the app's offline verse index, fetched once on the first word typed.
+  const [verseHits, setVerseHits] = useState<VerseHit[]>([]);
+  const [searching, setSearching] = useState(false);
+  useEffect(() => {
+    const wordy = query.length >= 2 && !ref && !/^\d+$/.test(query);
+    if (!wordy) {
+      setVerseHits([]);
+      setSearching(false);
+      return;
+    }
+    let live = true;
+    setSearching(true);
+    const id = window.setTimeout(() => {
+      loadSearchIndex(lang)
+        .then((idx) => live && setVerseHits(searchVerses(idx, query, { limit: 40 })))
+        .catch(() => live && setVerseHits([]))
+        .finally(() => live && setSearching(false));
+    }, 250);
+    return () => {
+      live = false;
+      window.clearTimeout(id);
+    };
+  }, [query, ref, lang]);
 
   const tabBtn = (on: boolean) =>
     `min-h-11 flex-none cursor-pointer whitespace-nowrap rounded-full border-0 px-3 font-[inherit] text-[13px] sm:px-[18px] sm:text-sm ${ta ? "font-site-tamil" : ""} ${on ? "bg-primary-700 font-semibold text-white" : "bg-transparent font-medium text-primary-700 hover:bg-[#eef6f1]"}`;
   const filterBtn = (on: boolean) =>
     `min-h-11 cursor-pointer rounded-full px-4 font-[inherit] text-[13px] ${on ? "border border-primary-700 bg-[#eef6f1] font-semibold text-primary-900" : "border border-sand-300 bg-white font-medium text-[#2c322f]"}`;
 
-  const count = tab === "surah" ? (list.length === 114 ? t.all : list.length + t.of) : tab === "juz" ? t.juzCount : famous.length + t.famousCount;
+  const count = tab === "surah" ? (list.length === 114 ? t.all : query ? `${t.surahHits}: ${list.length}` : list.length + t.of) : tab === "juz" ? t.juzCount : famous.length + t.famousCount;
   const grid = "grid grid-cols-2 gap-2.5 sm:gap-3.5 min-[901px]:grid-cols-3 min-[1025px]:grid-cols-4";
   const surahName = (n: number) => (ta ? surahs[n - 1].tamil : surahs[n - 1].name);
 
@@ -226,6 +270,20 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
       <Wrap className="pt-3.5">
         {tab === "surah" && (
           <section aria-label="Surahs">
+            {ref && (
+              <Link
+                href={`/surah/${ref.surah}/read#ayah-${ref.ayah}`}
+                className="mb-3.5 flex min-h-[64px] items-center justify-between gap-3 rounded-[18px] border border-primary-700 bg-[#eef6f1] px-5 py-3 text-primary-900 no-underline hover:bg-[#e2f0e8]"
+              >
+                <span className={`flex flex-col ${ta ? "font-site-tamil" : ""}`}>
+                  <span className="text-[13px] text-primary-700">{t.goTo}</span>
+                  <span className="text-[17px] font-semibold">
+                    {surahName(ref.surah)} {ref.surah}:{ref.ayah}
+                  </span>
+                </span>
+                <SiteIcon name="arrowRight" size={22} />
+              </Link>
+            )}
             <div className={grid}>
               {list.map((s) => (
                 <Card
@@ -237,11 +295,38 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
                   sub={ta ? "" : s.meaning}
                   meta={`${s.verses} ${t.ayat} · ${t.place(s.rev)}`}
                   tamilName={ta}
+                  thumb={s.thumb}
                 />
               ))}
             </div>
-            {list.length === 0 && (
-              <div className="rounded-[18px] border border-dashed border-sand-300 bg-white px-4 py-10 text-center text-[15px] text-[#5a625e]">{t.noMatch(q)}</div>
+            {(searching || verseHits.length > 0) && (
+              <div className="mt-8">
+                <h2 className={`m-0 text-[17px] font-semibold text-primary-900 ${ta ? "font-site-tamil" : ""}`}>
+                  {t.ayahHits} {verseHits.length > 0 && <span className="font-normal text-[#5a625e]">· {verseHits.length}{verseHits.length === 40 ? "+" : ""}</span>}
+                </h2>
+                {searching && verseHits.length === 0 && <p className={`m-0 mt-3 text-[14px] text-[#5a625e] ${ta ? "font-site-tamil" : ""}`}>{t.searching}</p>}
+                <ul className="m-0 mt-3 grid list-none gap-2.5 p-0 min-[901px]:grid-cols-2">
+                  {verseHits.map((h) => (
+                    <li key={h.key}>
+                      <Link
+                        href={`/surah/${h.surah}/read#ayah-${h.ayah}`}
+                        className="flex h-full flex-col gap-2 rounded-[16px] border border-sand-200 bg-white px-4 py-3 text-inherit no-underline hover:border-[#aed7c1] hover:shadow-[0_10px_24px_rgba(15,46,37,.08)]"
+                      >
+                        <span className={`text-[13px] font-semibold text-gold-600 ${ta ? "font-site-tamil" : ""}`}>
+                          {surahName(h.surah)} · {h.key}
+                        </span>
+                        {/* Index text is Tanzil-encoded: Amiri draws its marks (the Hafs font shows dotted circles). */}
+                        <span lang="ar" dir="rtl" className="font-arabic quran-tanzil line-clamp-2 text-right text-[22px] leading-[1.9] text-primary-900">
+                          {h.arabic}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {list.length === 0 && !ref && !searching && verseHits.length === 0 && (
+              <div className={`rounded-[18px] border border-dashed border-sand-300 bg-white px-4 py-10 text-center text-[15px] text-[#5a625e] ${ta ? "font-site-tamil" : ""}`}>{t.noMatch(q)}</div>
             )}
           </section>
         )}
@@ -258,6 +343,7 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
                   sub={`${t.juz} ${j.n}`}
                   meta={`${t.starts} ${surahName(j.surah)} ${j.surah}:${j.ayah}`}
                   tamilName={false}
+                  thumb={j.thumb}
                 />
               ))}
             </div>
@@ -276,6 +362,7 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
                   sub=""
                   meta={f.whole ? `${t.surah}${f.surah}` : `${f.surah}:${f.from}${f.to !== f.from ? `–${f.to}` : ""}`}
                   tamilName={ta}
+                  thumb={f.thumb}
                 />
               ))}
             </div>

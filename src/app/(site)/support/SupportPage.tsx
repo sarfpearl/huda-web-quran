@@ -23,7 +23,7 @@ const COPY = {
     kofiTag: "Outside India · coming soon", kofiP: "A way to give by card from anywhere is on its way.", soon: "Coming soon", kofiGo: "Give on Ko-fi",
     noMoney: "No money needed", otherH: "Other ways to help",
     giftH: "How your gift is used",
-    giftP: "[OWNER TO WRITE — a short, honest note on where gifts go and how often you will report on it.]",
+    giftP: "Every gift goes to the costs above — hosting, media storage and new meaning audio — and nothing else. HuDa stays free and ad-free either way, and giving never unlocks anything.",
     copied: "Copied", copyUpi: "Copy UPI ID",
     why: [
       ["computer", "Hosting the site", "Keeping hudaguidance.com fast and online, day and night."],
@@ -49,7 +49,7 @@ const COPY = {
     kofiTag: "இந்தியாவுக்கு வெளியே · விரைவில்", kofiP: "எங்கிருந்தும் கார்டு மூலம் வழங்கும் வசதி விரைவில் வரும்.", soon: "விரைவில்", kofiGo: "Ko-fi-ல் வழங்குங்கள்",
     noMoney: "பணம் தேவையில்லை", otherH: "உதவ வேறு வழிகள்",
     giftH: "உங்கள் நன்கொடை எப்படிப் பயன்படுகிறது",
-    giftP: "[உரிமையாளர் எழுத வேண்டும் — நன்கொடைகள் எங்கே செல்கின்றன, எவ்வளவு அடிக்கடி தெரிவிப்பீர்கள் என்ற சிறு, நேர்மையான குறிப்பு.]",
+    giftP: "ஒவ்வொரு நன்கொடையும் மேலே உள்ள செலவுகளுக்கே — hosting, media சேமிப்பு, புதிய பொருள் ஒலி — வேறு எதற்கும் இல்லை. எப்படியிருந்தாலும் HuDa இலவசமாகவும் விளம்பரமின்றியும் இருக்கும்; நன்கொடை எதையும் கூடுதலாகத் திறக்காது.",
     copied: "நகலெடுக்கப்பட்டது", copyUpi: "UPI ID-ஐ நகலெடு",
     why: [
       ["computer", "தளத்தை இயக்குவது", "hudaguidance.com-ஐ இரவு பகலாக வேகமாகவும் தொடர்ந்தும் இயங்க வைப்பது."],

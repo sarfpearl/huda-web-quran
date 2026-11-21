@@ -78,37 +78,37 @@ export default function FeaturesClient() {
         leadEn: 'A recitation you can follow word by word, with a voice you choose.',
         leadTa: 'வார்த்தைக்கு வார்த்தை பின்தொடரக்கூடிய ஓதுதல், நீங்கள் தேர்ந்தெடுக்கும் குரலில்.',
         items: [
-          { href: 'Reciters.dc.html', icon: I.people, en: ['51 reciters', 'Mishary Alafasy, Abdur-Rahman As-Sudais and many more. Switch any time; your choice is remembered.'], ta: ['51 காரிகள்', 'மிஷாரி அல்-அஃபாஸி, அப்துர்-ரஹ்மான் அஸ்-ஸுதைஸ் மற்றும் பலர். எப்போதும் மாற்றலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.'] },
-          { href: 'Feature-Word-by-Word.dc.html', icon: I.word, en: ['Word-by-word highlight', 'Each word glows gold the moment it is recited, so your eyes never lose the place.'], ta: ['வார்த்தைக்கு வார்த்தை ஒளிர்வு', 'ஓதப்படும் கணத்தில் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்; இடம் தவறாது.'] },
-          { href: 'Learn-Guides.dc.html', icon: I.image, en: ['Calm scenes', 'Real nature footage or still artwork behind the text — switch between them in one tap.'], ta: ['அமைதியான காட்சிகள்', 'உரைக்குப் பின்னால் இயற்கைக் காட்சிகள் அல்லது ஓவியங்கள் — ஒரே தொடுதலில் மாற்றலாம்.'] }
+          { href: '/reciters', icon: I.people, en: ['51 reciters', 'Mishary Alafasy, Abdur-Rahman As-Sudais and many more. Switch any time; your choice is remembered.'], ta: ['51 காரிகள்', 'மிஷாரி அல்-அஃபாஸி, அப்துர்-ரஹ்மான் அஸ்-ஸுதைஸ் மற்றும் பலர். எப்போதும் மாற்றலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.'] },
+          { href: '/features/word-by-word', icon: I.word, en: ['Word-by-word highlight', 'Each word glows gold the moment it is recited, so your eyes never lose the place.'], ta: ['வார்த்தைக்கு வார்த்தை ஒளிர்வு', 'ஓதப்படும் கணத்தில் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்; இடம் தவறாது.'] },
+          { href: '/learn/getting-started', icon: I.image, en: ['Calm scenes', 'Real nature footage or still artwork behind the text — switch between them in one tap.'], ta: ['அமைதியான காட்சிகள்', 'உரைக்குப் பின்னால் இயற்கைக் காட்சிகள் அல்லது ஓவியங்கள் — ஒரே தொடுதலில் மாற்றலாம்.'] }
         ] },
       { id: 'read', en: 'Read', ta: 'படியுங்கள்', dot: '#c69749', tint: '#e8d19a', icon: I.book,
         leadEn: 'The text itself, shown with care.', leadTa: 'குர்ஆன் உரை, கவனத்துடன் காட்டப்படுகிறது.',
         items: [
-          { href: 'Feature-Reading-Mode.dc.html', icon: I.book, en: ['Reading mode', 'The whole Surah as a Mushaf-style page; the ayah being recited stays lit.'], ta: ['வாசிப்பு முறை', 'முழு சூராவும் முஸ்ஹஃப் போன்ற பக்கமாக; ஓதப்படும் ஆயத் ஒளிர்ந்தபடி இருக்கும்.'] },
-          { href: 'Learn-Guides.dc.html', icon: I.palette, en: ['Tajweed colours', 'Colour-coded recitation rules on the Arabic, on or off.'], ta: ['தஜ்வீத் நிறங்கள்', 'அரபியில் நிறக் குறியீட்டு ஓதல் விதிகள் — on அல்லது off.'] },
-          { href: 'Learn-Guides.dc.html', icon: I.type, en: ['Uthmani and IndoPak', 'Read in the script you grew up with, and set the text size you like.'], ta: ['உஸ்மானி, இந்தோபாக்', 'நீங்கள் பழகிய எழுத்துருவில் படியுங்கள்; விரும்பும் எழுத்து அளவை அமையுங்கள்.'] }
+          { href: '/features/reading-mode', icon: I.book, en: ['Reading mode', 'The whole Surah as a Mushaf-style page; the ayah being recited stays lit.'], ta: ['வாசிப்பு முறை', 'முழு சூராவும் முஸ்ஹஃப் போன்ற பக்கமாக; ஓதப்படும் ஆயத் ஒளிர்ந்தபடி இருக்கும்.'] },
+          { href: '/learn/tajweed-colours', icon: I.palette, en: ['Tajweed colours', 'Colour-coded recitation rules on the Arabic, on or off.'], ta: ['தஜ்வீத் நிறங்கள்', 'அரபியில் நிறக் குறியீட்டு ஓதல் விதிகள் — on அல்லது off.'] },
+          { href: '/learn/reading-mode', icon: I.type, en: ['Uthmani and IndoPak', 'Read in the script you grew up with, and set the text size you like.'], ta: ['உஸ்மானி, இந்தோபாக்', 'நீங்கள் பழகிய எழுத்துருவில் படியுங்கள்; விரும்பும் எழுத்து அளவை அமையுங்கள்.'] }
         ] },
       { id: 'understand', en: 'Understand', ta: 'புரிந்துகொள்ளுங்கள்', dot: '#1a5140', tint: '#aed7c1', icon: I.globe,
         leadEn: 'The meaning, beside the Arabic — and spoken aloud.', leadTa: 'அரபிக்கு அருகில் பொருள் — ஒலியாகவும்.',
         items: [
-          { href: 'Languages.dc.html', icon: I.globe, en: ['47 meaning languages', 'Tamil, English, Hindi, Urdu, Malayalam, Bengali, Indonesian, Chinese and many more.'], ta: ['47 பொருள் மொழிகள்', 'தமிழ், ஆங்கிலம், ஹிந்தி, உருது, மலையாளம், வங்காளம், இந்தோனேசியம், சீனம் மற்றும் பல.'] },
-          { href: 'Feature-Meaning-Audio.dc.html', icon: I.voice, en: ['Meaning read aloud', 'After each ayah, a voice reads its meaning — Tamil and English today, Hindi next.'], ta: ['பொருள் ஒலி', 'ஒவ்வொரு ஆயத்துக்குப் பிறகும் ஒரு குரல் அதன் பொருளை வாசிக்கும் — இப்போது தமிழ், ஆங்கிலம்; அடுத்து ஹிந்தி.'] },
-          { href: 'Feature-Meaning-Audio.dc.html', icon: I.swap, en: ['Ayah + meaning, or meaning only', 'Hear the recitation and then its meaning, or just the meanings one after another.'], ta: ['ஆயத் + பொருள், அல்லது பொருள் மட்டும்', 'ஓதுதலைக் கேட்டு பின் அதன் பொருள், அல்லது பொருள்களை மட்டும் ஒன்றன்பின் ஒன்றாக.'] }
+          { href: '/languages', icon: I.globe, en: ['47 meaning languages', 'Tamil, English, Hindi, Urdu, Malayalam, Bengali, Indonesian, Chinese and many more.'], ta: ['47 பொருள் மொழிகள்', 'தமிழ், ஆங்கிலம், ஹிந்தி, உருது, மலையாளம், வங்காளம், இந்தோனேசியம், சீனம் மற்றும் பல.'] },
+          { href: '/features/meaning-audio', icon: I.voice, en: ['Meaning read aloud', 'After each ayah, a voice reads its meaning — Tamil and English today, Hindi next.'], ta: ['பொருள் ஒலி', 'ஒவ்வொரு ஆயத்துக்குப் பிறகும் ஒரு குரல் அதன் பொருளை வாசிக்கும் — இப்போது தமிழ், ஆங்கிலம்; அடுத்து ஹிந்தி.'] },
+          { href: '/features/meaning-audio', icon: I.swap, en: ['Ayah + meaning, or meaning only', 'Hear the recitation and then its meaning, or just the meanings one after another.'], ta: ['ஆயத் + பொருள், அல்லது பொருள் மட்டும்', 'ஓதுதலைக் கேட்டு பின் அதன் பொருள், அல்லது பொருள்களை மட்டும் ஒன்றன்பின் ஒன்றாக.'] }
         ] },
       { id: 'habit', en: 'Daily habit', ta: 'தினசரி பழக்கம்', dot: '#7dbd9d', tint: '#eef6f1', icon: I.bell,
         leadEn: 'Small helps to come back every day.', leadTa: 'தினமும் திரும்பி வர சிறு உதவிகள்.',
         items: [
-          { href: 'Learn-Guides.dc.html', icon: I.bookmark, en: ['Bookmarks', 'Mark an ayah and pick up exactly where you stopped.'], ta: ['புத்தகக்குறிகள்', 'ஒரு ஆயத்தைக் குறித்து, நிறுத்திய இடத்திலிருந்தே தொடருங்கள்.'] },
-          { href: 'Learn-Guides.dc.html', icon: I.bell, en: ['Reminders', 'A gentle daily nudge to read or listen, at the time you choose.'], ta: ['நினைவூட்டல்கள்', 'நீங்கள் தேர்ந்தெடுக்கும் நேரத்தில், படிக்க அல்லது கேட்க ஒரு மென்மையான நினைவூட்டல்.'] },
-          { href: 'Learn-Guides.dc.html', icon: I.mosque, en: ['Prayer times', 'For your location, with the next prayer up front.'], ta: ['தொழுகை நேரங்கள்', 'உங்கள் இடத்துக்கு ஏற்ப, அடுத்த தொழுகை முதலில்.'] }
+          { href: '/learn/bookmarks', icon: I.bookmark, en: ['Bookmarks', 'Mark an ayah and pick up exactly where you stopped.'], ta: ['புத்தகக்குறிகள்', 'ஒரு ஆயத்தைக் குறித்து, நிறுத்திய இடத்திலிருந்தே தொடருங்கள்.'] },
+          { href: '/learn/getting-started', icon: I.bell, en: ['Reminders', 'A gentle daily nudge to read or listen, at the time you choose.'], ta: ['நினைவூட்டல்கள்', 'நீங்கள் தேர்ந்தெடுக்கும் நேரத்தில், படிக்க அல்லது கேட்க ஒரு மென்மையான நினைவூட்டல்.'] },
+          { href: '/learn/prayer-times', icon: I.mosque, en: ['Prayer times', 'For your location, with the next prayer up front.'], ta: ['தொழுகை நேரங்கள்', 'உங்கள் இடத்துக்கு ஏற்ப, அடுத்த தொழுகை முதலில்.'] }
         ] },
       { id: 'share', en: 'Share', ta: 'பகிருங்கள்', dot: '#a97c33', tint: '#f5f1e8', icon: I.share,
         leadEn: 'Pass a verse on to someone you love.', leadTa: 'நீங்கள் நேசிப்பவருக்கு ஒரு ஆயத்தைப் பகிருங்கள்.',
         items: [
-          { href: 'Learn-Guides.dc.html', icon: I.share, en: ['Link to any ayah', 'Send a link that opens right on that ayah, ready to play.'], ta: ['எந்த ஆயத்துக்கும் link', 'அந்த ஆயத்திலேயே திறந்து ஒலிக்கத் தயாராக இருக்கும் link-ஐ அனுப்புங்கள்.'] },
-          { href: 'Learn-Guides.dc.html', icon: I.video, en: ['Record a verse', 'Make a short video of an ayah with its scene and meaning, to share.'], ta: ['ஆயத்தைப் பதிவுசெய்', 'காட்சியும் பொருளும் கொண்ட ஒரு ஆயத்தின் சிறிய வீடியோவை உருவாக்கிப் பகிருங்கள்.'] },
-          { href: 'Learn-Guides.dc.html', icon: I.install, en: ['Add to home screen', 'Install HuDa from your browser — it opens like an app.'], ta: ['முகப்புத் திரையில் சேர்', 'browser-இலிருந்தே HuDa-வை நிறுவுங்கள் — ஆப் போலவே திறக்கும்.'] }
+          { href: '/learn/record-share', icon: I.share, en: ['Link to any ayah', 'Send a link that opens right on that ayah, ready to play.'], ta: ['எந்த ஆயத்துக்கும் link', 'அந்த ஆயத்திலேயே திறந்து ஒலிக்கத் தயாராக இருக்கும் link-ஐ அனுப்புங்கள்.'] },
+          { href: '/learn/record-share', icon: I.video, en: ['Record a verse', 'Make a short video of an ayah with its scene and meaning, to share.'], ta: ['ஆயத்தைப் பதிவுசெய்', 'காட்சியும் பொருளும் கொண்ட ஒரு ஆயத்தின் சிறிய வீடியோவை உருவாக்கிப் பகிருங்கள்.'] },
+          { href: '/web#install', icon: I.install, en: ['Add to home screen', 'Install HuDa from your browser — it opens like an app.'], ta: ['முகப்புத் திரையில் சேர்', 'browser-இலிருந்தே HuDa-வை நிறுவுங்கள் — ஆப் போலவே திறக்கும்.'] }
         ] }
     ];
     var groups = G.map(function (g) {

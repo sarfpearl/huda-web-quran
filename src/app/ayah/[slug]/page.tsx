@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { SiteShell } from "@/components/site/SiteShell";
 import { FamousAyahView } from "@/components/site/quran/FamousAyahView";
 import { FAMOUS_ARABIC } from "@/lib/site/quranIndex";
-import { BAND_RECITER_PHOTO, MEANING_LANGS, meaningMap, sceneOf, surahHead } from "@/lib/site/readerData";
+import { BAND_RECITER_PHOTO, MEANING_LANGS, qpcArabic, meaningMap, sceneOf, surahHead } from "@/lib/site/readerData";
 import { QURAN_SURAHS } from "@/lib/data/quran";
 import { SURAH_NAMES } from "@/lib/data/surahNames";
 import { FAMOUS_AYAT, famousAyahBySlug, famousAyahRef, type FamousAyah } from "@/lib/data/famousAyat";
@@ -60,6 +60,7 @@ export default async function FamousAyahPage({ params }: Props) {
   const { s, wholeSurah } = passageInfo(a);
   const head = surahHead(a.surah);
   const ayat = (await readSurahText(a.surah)).filter((x) => x.ayah >= a.from && x.ayah <= a.to);
+  const qpc = await qpcArabic(a.surah);
   const readUrl = `/surah/${a.surah}/read`;
   const i = FAMOUS_AYAT.findIndex((o) => o.slug === a.slug);
   const more = Array.from({ length: 6 }, (_, k) => FAMOUS_AYAT[(i + 1 + k) % FAMOUS_AYAT.length]).map((o) => {
@@ -90,7 +91,7 @@ export default async function FamousAyahPage({ params }: Props) {
         to={a.to}
         wholeSurah={wholeSurah}
         head={head}
-        ayat={ayat.map((x) => ({ ayah: x.ayah, arabic: x.arabic }))}
+        ayat={ayat.map((x) => ({ ayah: x.ayah, arabic: qpc[x.ayah] ?? x.arabic }))}
         langs={MEANING_LANGS}
         initial={await meaningMap(a.surah, ["en", "ta"], a.from, a.to)}
         scene={sceneOf(a.surah)}

@@ -30,11 +30,11 @@ export const FAQ = {
           },
           {
             "q": "Who makes HuDa?",
-            "a": "[OWNER TO ANSWER]"
+            "a": "HuDa is made by Sarf Pearl and Afreen — a small, independent team. See the About page for the story."
           },
           {
             "q": "Do I need an account?",
-            "a": "[OWNER TO ANSWER]"
+            "a": "No. You can read and listen without signing up. Your bookmarks and settings are kept in your own browser."
           }
         ]
       },
@@ -52,7 +52,7 @@ export const FAQ = {
           },
           {
             "q": "Can I listen without the internet?",
-            "a": "[OWNER TO ANSWER]"
+            "a": "Partly. Once you have opened HuDa, the pages, Quran text, translations and images you have seen are kept in your browser, so reading works offline. Recitation and meaning audio stream from the internet, so listening needs a connection."
           },
           {
             "q": "Can I continue where I stopped?",
@@ -102,7 +102,7 @@ export const FAQ = {
         "items": [
           {
             "q": "What data does HuDa keep about me?",
-            "a": "[OWNER TO ANSWER — see the Privacy page]"
+            "a": "Very little. Bookmarks, last-read place and settings stay in your browser. If you send feedback or turn on reminders, we keep what is needed for that. The Privacy page has the details."
           },
           {
             "q": "I found a mistake in a translation. What should I do?",
@@ -146,11 +146,11 @@ export const FAQ = {
           },
           {
             "q": "HuDa-வை உருவாக்குபவர் யார்?",
-            "a": "[உரிமையாளர் பதில் எழுத வேண்டும்]"
+            "a": "HuDa-வை சர்ஃப் பேர்லும் அஃப்ரீனும் உருவாக்குகிறார்கள் — ஒரு சிறிய, சுயாதீனக் குழு. முழு கதை “எங்களைப் பற்றி” பக்கத்தில்."
           },
           {
             "q": "கணக்கு தேவையா?",
-            "a": "[உரிமையாளர் பதில் எழுத வேண்டும்]"
+            "a": "தேவையில்லை. பதிவு செய்யாமலேயே படிக்கலாம், கேட்கலாம். உங்கள் புத்தகக்குறிகளும் அமைப்புகளும் உங்கள் browser-இலேயே சேமிக்கப்படும்."
           }
         ]
       },
@@ -168,7 +168,7 @@ export const FAQ = {
           },
           {
             "q": "இணையம் இல்லாமல் கேட்கலாமா?",
-            "a": "[உரிமையாளர் பதில் எழுத வேண்டும்]"
+            "a": "பகுதியாக. ஒருமுறை திறந்த பக்கங்கள், குர்ஆன் உரை, மொழிபெயர்ப்புகள், படங்கள் உங்கள் browser-இல் சேமிக்கப்படுவதால் இணையம் இல்லாமலும் படிக்கலாம். ஓதலும் பொருள் ஒலியும் இணையத்திலிருந்து வருவதால் கேட்க இணைப்பு தேவை."
           },
           {
             "q": "நிறுத்திய இடத்திலிருந்து தொடரலாமா?",
@@ -218,7 +218,7 @@ export const FAQ = {
         "items": [
           {
             "q": "என்னைப் பற்றி என்ன தரவு சேமிக்கப்படுகிறது?",
-            "a": "[உரிமையாளர் பதில் எழுத வேண்டும் — தனியுரிமைப் பக்கத்தைப் பாருங்கள்]"
+            "a": "மிகக் குறைவு. புத்தகக்குறிகள், கடைசியாகப் படித்த இடம், அமைப்புகள் உங்கள் browser-இலேயே இருக்கும். கருத்து அனுப்பினாலோ நினைவூட்டலை இயக்கினாலோ, அதற்குத் தேவையானதை மட்டும் வைத்திருப்போம். விவரம் தனியுரிமைப் பக்கத்தில்."
           },
           {
             "q": "மொழிபெயர்ப்பில் பிழை கண்டால் என்ன செய்வது?",

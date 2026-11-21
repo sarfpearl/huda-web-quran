@@ -86,7 +86,7 @@ const COPY = {
       const pos = [after, before].filter(Boolean).join(" and ");
       return `${what} of Surah ${p.head.name}, the ${ordinalEn(p.surah)} Surah. ${one ? "It comes" : "They come"} in Juz ${p.head.juz}${pos ? `, ${pos}` : ""}.`;
     },
-    ownerNote: "[Any further note on this ayah — owner to write & verify.]",
+    ownerNote: "",
     readAll: (p: P) => `Read all of ${p.head.name} →`,
     moreFamous: "More famous ayat",
     phoneTitle: "HuDa on your phone",
@@ -122,7 +122,7 @@ const COPY = {
       const pos = [after, before].filter(Boolean).join(" ");
       return `${what}, சூரா ${p.head.tamil} (${p.surah}-வது சூரா). ${one ? "இது" : "இவை"} ${p.head.juz}-வது ஜுஸ்உவில்${pos ? `, ${pos}` : ""} வருகி${one ? "றது" : "ன்றன"}.`;
     },
-    ownerNote: "[இந்த ஆயத் பற்றிய கூடுதல் குறிப்பு — உரிமையாளர் எழுதி உறுதிசெய்ய வேண்டும்.]",
+    ownerNote: "",
     readAll: (p: P) => `சூரா ${p.head.tamil} முழுவதையும் படியுங்கள் →`,
     moreFamous: "மேலும் பிரபல ஆயத்கள்",
     phoneTitle: "உங்கள் தொலைபேசியில் HuDa",
@@ -236,7 +236,7 @@ export function FamousAyahView(p: FamousAyahViewProps) {
             <section className="mt-[34px]">
               <h2 className="m-0 text-[clamp(19px,2vw,22px)] font-semibold text-primary-900">{t.whereTitle}</h2>
               <p className="m-0 mt-2.5 text-[15px] leading-[1.7] text-[#5a625e]">{t.whereBody(p)}</p>
-              <p className="m-0 mt-2.5 text-[13px] text-gold-600">{t.ownerNote}</p>
+              {t.ownerNote && <p className="m-0 mt-2.5 text-[13px] text-gold-600">{t.ownerNote}</p>}
               <div className="mt-4 flex flex-wrap gap-2.5">
                 {p.from > 1 && (
                   <Link href={`${readUrl}#ayah-${p.from - 1}`} className={pill}>

@@ -8,6 +8,7 @@ import { useCopy, useSiteLang } from "@/lib/site/lang";
 import { mediaUrl } from "@/lib/media";
 import { sendFeedback } from "@/lib/feedback";
 import { BLOG, CAT_IDS, FEATURED_IMG, FEATURED_SLUG } from "./content";
+import { POST_DATE_ISO } from "./[slug]/posts";
 
 const EMAIL = "huda.sarf@gmail.com";
 /** Not in the design: the notify form's result line. */
@@ -93,7 +94,7 @@ export default function BlogClient() {
             <span className="text-[12px] font-semibold uppercase tracking-[1.5px] text-gold-300">{t.featMeta}</span>
             <span className="text-[clamp(24px,3vw,34px)] font-semibold leading-[1.25] text-white">{t.featTitle}</span>
             <span className="text-[14px] leading-[1.7] text-sand-300">{t.featText}</span>
-            <span className="text-[12px] text-sand-300">{t.draft}</span>
+            <time dateTime={POST_DATE_ISO} className="text-[12px] text-sand-300">{t.date}</time>
             <span className="mt-2 box-border inline-flex min-h-11 items-center self-start rounded-full bg-gold-400 px-5 py-[11px] text-[14px] font-semibold text-primary-900">{t.readPost}</span>
           </span>
         </Link>
@@ -120,7 +121,7 @@ export default function BlogClient() {
                   <span className="text-[#5a625e]">{b.time}</span>
                 </span>
                 <span className="text-[18px] font-semibold leading-[1.4] text-primary-900">{b.title}</span>
-                <span className="mt-auto pt-1.5 text-[12px] text-[#5a625e]">{t.draft}</span>
+                <time dateTime={POST_DATE_ISO} className="mt-auto pt-1.5 text-[12px] text-[#5a625e]">{t.date}</time>
               </span>
             </Link>
           ))}

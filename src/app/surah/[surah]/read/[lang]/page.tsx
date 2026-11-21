@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { ReadLanguageNav } from "@/components/seo/ReadLanguageNav";
 import { SiteShell } from "@/components/site/SiteShell";
 import { SurahReader } from "@/components/site/quran/SurahReader";
-import { BAND_RECITER_PHOTO, MEANING_LANGS, famousBySurah, meaningMap, neighbour, sceneOf, surahHead } from "@/lib/site/readerData";
+import { BAND_RECITER_PHOTO, MEANING_LANGS, qpcArabic, famousBySurah, meaningMap, neighbour, sceneOf, surahHead } from "@/lib/site/readerData";
 import { QURAN_SURAHS } from "@/lib/data/quran";
 import { parseSurahLink } from "@/lib/deepLink";
 import {
@@ -84,6 +84,7 @@ export default async function SurahReadLanguagePage({ params }: Props) {
   if (!r) notFound();
   const { n, l, s, copy, surahPhrase } = r;
   const ayat = await readSurahInLanguage(n, l.id);
+  const qpc = await qpcArabic(n);
   const head = surahHead(n);
   const appUrl = `/surah/${n}`;
   const pageUrl = `/surah/${n}/read/${l.id}`;
@@ -106,7 +107,7 @@ export default async function SurahReadLanguagePage({ params }: Props) {
         surah={head}
         scene={sceneOf(n)}
         reciterPhoto={BAND_RECITER_PHOTO}
-        ayat={ayat.map((a) => ({ ayah: a.ayah, arabic: a.arabic }))}
+        ayat={ayat.map((a) => ({ ayah: a.ayah, arabic: qpc[a.ayah] ?? a.arabic }))}
         famous={famousBySurah(n, head.verses)}
         langs={MEANING_LANGS}
         initial={{ [l.id]: Object.fromEntries(ayat.map((a) => [a.ayah, a.meaning])) }}

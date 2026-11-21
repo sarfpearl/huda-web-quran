@@ -137,14 +137,14 @@ export default function AppClient() {
       prayers: prayers, tabs: tabs, built: built, planned: planned, cmp: cmp,
       qs: ta ? [
         { q: 'இது HuDa Web போலவேதானா?', a: 'HuDa Web-ல் உள்ள அனைத்தும் இதில் உண்டு, அதோடு பள்ளிவாசல் / உங்கள் தொழுகை நேரங்கள், கழா, பதிவுகள், தஸ்பீஹ், மனனம், நூரானி காயிதா பாடம்.' },
-        { q: 'App எப்போது வெளிவரும்?', a: '[உரிமையாளர் எழுத வேண்டும் — வெளியீட்டு நேரம்.] மேலே உங்கள் மின்னஞ்சலைக் கொடுத்தால், வெளியீட்டு நாளில் எழுதுவோம்.' },
+        { q: 'App எப்போது வெளிவரும்?', a: 'இப்போது உருவாக்கி வருகிறோம்; தேதி இன்னும் முடிவாகவில்லை. மேலே உங்கள் மின்னஞ்சலைக் கொடுத்தால், வெளியீட்டு நாளில் எழுதுவோம்.' },
         { q: 'கணக்கு தேவையா?', a: 'இல்லை. Guest-ஆகத் தொடங்கலாம்; சாதனங்களுக்கு இடையே பதிவை வைத்திருக்க email, Google அல்லது தொலைபேசி எண் மூலம் உள்நுழையலாம்.' },
-        { q: 'கட்டணம் உண்டா?', a: '[உரிமையாளர் உறுதிசெய்ய வேண்டும் — இலவசம் / விளம்பரமில்லை.]' }
+        { q: 'கட்டணம் உண்டா?', a: 'இல்லை. HuDa Web போலவே செயலியும் இலவசம், விளம்பரங்கள் இல்லை.' }
       ] : [
         { q: 'Is it the same as HuDa Web?', a: 'It has everything HuDa Web has, plus prayer times by your masjid or your own, Qada, tracking, Tasbih, memorisation and a Noorani Qaida course.' },
-        { q: 'When will the app be out?', a: '[OWNER TO WRITE — launch timing.] Leave your email above and we will write to you on launch day.' },
+        { q: 'When will the app be out?', a: 'We are building it now and there is no fixed date yet. Leave your email above and we will write to you on launch day.' },
         { q: 'Do I need an account?', a: 'No. You can start in guest mode, or sign in with email, Google or your phone number to keep your log across devices.' },
-        { q: 'Will it cost anything?', a: '[OWNER TO CONFIRM — free / ad-free.]' }
+        { q: 'Will it cost anything?', a: 'No. Like HuDa Web, the app is free and has no ads.' }
       ]
     };
   

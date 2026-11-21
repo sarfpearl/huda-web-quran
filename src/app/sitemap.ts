@@ -3,9 +3,9 @@ import { siteConfig, absoluteUrl } from "@/lib/site";
 import { FAMOUS_AYAT } from "@/lib/data/famousAyat";
 import { READ_LANGUAGES } from "@/lib/readLanguages";
 import { GUIDE_SLUGS } from "./(site)/learn/content";
+import { POST_SLUGS } from "./(site)/blog/content";
 
 // The website pages (src/app/(site)): [path, priority, change frequency].
-// Blog posts are left out while they are drafts.
 const SITE_PAGES: [string, number, "weekly" | "monthly" | "yearly"][] = [
   ["/home", 0.9, "weekly"],
   ["/web", 0.8, "monthly"],
@@ -19,6 +19,8 @@ const SITE_PAGES: [string, number, "weekly" | "monthly" | "yearly"][] = [
   ["/languages", 0.7, "monthly"],
   ["/learn", 0.7, "monthly"],
   ...GUIDE_SLUGS.map((slug) => [`/learn/${slug}`, 0.6, "monthly"] as [string, number, "monthly"]),
+  ["/blog", 0.7, "weekly"],
+  ...POST_SLUGS.map((slug) => [`/blog/${slug}`, 0.6, "monthly"] as [string, number, "monthly"]),
   ["/faq", 0.6, "monthly"],
   ["/about", 0.6, "monthly"],
   ["/contact", 0.5, "yearly"],

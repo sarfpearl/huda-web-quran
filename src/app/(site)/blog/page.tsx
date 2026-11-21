@@ -9,8 +9,6 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: "/blog" },
-  // Every post is still a draft — keep the blog out of search until the owner publishes.
-  robots: { index: false, follow: true },
   ...shareMetadata({ title, description, url: absoluteUrl("/blog") }),
 };
 

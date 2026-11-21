@@ -78,7 +78,7 @@ export default function HomeClient() {
         recEyebrow: 'Reciters', recH2: '51 voices to choose from',
         recLead: 'Mishary Alafasy, Abdur-Rahman As-Sudais, Saad Al-Ghamdi, Abdul Basit and more.', recLink: 'Meet the reciters →',
         learnEyebrow: 'Learn HuDa', learnH2: 'Up and listening in three steps', learnLink: 'Full guide with screenshots →',
-        blogEyebrow: 'Blog', blogH2: 'Notes and news', allPosts: 'All posts →', draft: '[DRAFT — owner to write & approve]',
+        blogEyebrow: 'Blog', blogH2: 'Notes and news', allPosts: 'All posts →', draft: '21 Nov 2026',
         faqEyebrow: 'FAQ', faqH2: 'Questions people ask', allQuestions: 'All questions →',
         aboutEyebrow: 'About HuDa',
         aboutBody: 'HuDa brings reading, listening and understanding the Quran together — recitation, word-by-word highlighting and the meaning in your language, one verse at a time. Made by Sarf Pearl & Afreen.',
@@ -112,7 +112,7 @@ export default function HomeClient() {
         recEyebrow: 'காரிகள்', recH2: 'தேர்ந்தெடுக்க 51 குரல்கள்',
         recLead: 'மிஷாரி அல்-அஃபாஸி, அப்துர்-ரஹ்மான் அஸ்-ஸுதைஸ், ஸஅத் அல்-ஃகாமிதி, அப்துல் பாஸித் மற்றும் பலர்.', recLink: 'காரிகளைப் பாருங்கள் →',
         learnEyebrow: 'HuDa கற்க', learnH2: 'மூன்று படிகளில் கேட்கத் தொடங்குங்கள்', learnLink: 'படங்களுடன் முழு வழிகாட்டி →',
-        blogEyebrow: 'வலைப்பதிவு', blogH2: 'குறிப்புகளும் செய்திகளும்', allPosts: 'அனைத்து பதிவுகளும் →', draft: '[வரைவு — உரிமையாளர் எழுதி ஒப்புதல் தர வேண்டும்]',
+        blogEyebrow: 'வலைப்பதிவு', blogH2: 'குறிப்புகளும் செய்திகளும்', allPosts: 'அனைத்து பதிவுகளும் →', draft: '21 நவம்பர் 2026',
         faqEyebrow: 'கேள்விகள்', faqH2: 'மக்கள் கேட்கும் கேள்விகள்', allQuestions: 'அனைத்து கேள்விகளும் →',
         aboutEyebrow: 'HuDa பற்றி',
         aboutBody: 'குர்ஆனைப் படிப்பது, கேட்பது, புரிந்துகொள்வது — மூன்றையும் HuDa ஒன்றாகக் கொண்டுவருகிறது: ஓதுதல், வார்த்தைக்கு வார்த்தை ஒளிர்வு, உங்கள் மொழியில் பொருள் — ஒவ்வொரு ஆயத்தாக. உருவாக்கியவர்கள்: Sarf Pearl & Afreen.',
@@ -123,30 +123,30 @@ export default function HomeClient() {
     }[lang];
     var base = 'width:210px;height:280px;border-radius:24px;padding:22px;box-sizing:border-box;display:flex;flex-direction:column;box-shadow:0 24px 50px rgba(15,46,37,.16);border:1px solid rgba(255,255,255,.7);';
     var fan = [
-      { href: 'Feature-Word-by-Word.dc.html', en: ['Word by word', 'Each word lights up gold as it is recited.'], ta: ['வார்த்தைக்கு வார்த்தை', 'ஓதப்படும் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்.'], icon: I.word, tint: '#d6ebe0', rot: -8, dy: 30 },
-      { href: 'Feature-Meaning-Audio.dc.html', en: ['Meaning, spoken', 'Hear the meaning after every ayah — Tamil and English today.'], ta: ['பொருள் ஒலி', 'ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருளைக் கேளுங்கள் — இப்போது தமிழ், ஆங்கிலம்.'], icon: I.voice, tint: '#e8d19a', rot: -4, dy: 10 },
-      { href: 'Reciters.dc.html', en: ['51 reciters', 'Switch voice any time; your choice is remembered.'], ta: ['51 காரிகள்', 'எப்போது வேண்டுமானாலும் குரலை மாற்றலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.'], icon: I.people, tint: '#f5f1e8', rot: 0, dy: 0 },
-      { href: 'Languages.dc.html', en: ['47 languages', 'Read the meaning beside the Arabic in your language.'], ta: ['47 மொழிகள்', 'அரபிக்கு அருகில் உங்கள் மொழியில் பொருளைப் படியுங்கள்.'], icon: I.globe, tint: '#aed7c1', rot: 4, dy: 10 },
-      { href: 'Feature-Reading-Mode.dc.html', en: ['Reading mode', 'The whole Surah as a Mushaf page, the recited ayah lit.'], ta: ['வாசிப்பு முறை', 'முழு சூராவும் முஸ்ஹஃப் பக்கமாக, ஓதப்படும் ஆயத் ஒளிரும்.'], icon: I.book, tint: '#e9e2d3', rot: 8, dy: 30 }
+      { href: '/features/word-by-word', en: ['Word by word', 'Each word lights up gold as it is recited.'], ta: ['வார்த்தைக்கு வார்த்தை', 'ஓதப்படும் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்.'], icon: I.word, tint: '#d6ebe0', rot: -8, dy: 30 },
+      { href: '/features/meaning-audio', en: ['Meaning, spoken', 'Hear the meaning after every ayah — Tamil and English today.'], ta: ['பொருள் ஒலி', 'ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருளைக் கேளுங்கள் — இப்போது தமிழ், ஆங்கிலம்.'], icon: I.voice, tint: '#e8d19a', rot: -4, dy: 10 },
+      { href: '/reciters', en: ['51 reciters', 'Switch voice any time; your choice is remembered.'], ta: ['51 காரிகள்', 'எப்போது வேண்டுமானாலும் குரலை மாற்றலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.'], icon: I.people, tint: '#f5f1e8', rot: 0, dy: 0 },
+      { href: '/languages', en: ['47 languages', 'Read the meaning beside the Arabic in your language.'], ta: ['47 மொழிகள்', 'அரபிக்கு அருகில் உங்கள் மொழியில் பொருளைப் படியுங்கள்.'], icon: I.globe, tint: '#aed7c1', rot: 4, dy: 10 },
+      { href: '/features/reading-mode', en: ['Reading mode', 'The whole Surah as a Mushaf page, the recited ayah lit.'], ta: ['வாசிப்பு முறை', 'முழு சூராவும் முஸ்ஹஃப் பக்கமாக, ஓதப்படும் ஆயத் ஒளிரும்.'], icon: I.book, tint: '#e9e2d3', rot: 8, dy: 30 }
     ].map(function (c) {
       var x = c[lang];
       return { href: c.href, title: x[0], body: x[1], icon: c.icon, style: base + 'text-decoration:none;background:' + c.tint + ';transform:rotate(' + c.rot + 'deg) translateY(' + c.dy + 'px);margin:0 -46px;' };
     });
     var more = [
-      { href: 'Features.dc.html#read', en: ['Tajweed colours', 'Colour-coded rules on the Arabic, on or off.'], ta: ['தஜ்வீத் நிறங்கள்', 'அரபியில் நிறக் குறியீட்டு விதிகள் — வேண்டுமானால் on / off.'], icon: I.palette },
-      { href: 'Features.dc.html#habit', en: ['Prayer times', 'For your location, with the next prayer up front.'], ta: ['தொழுகை நேரங்கள்', 'உங்கள் இடத்துக்கு ஏற்ப, அடுத்த தொழுகை முதலில்.'], icon: I.mosque },
-      { href: 'Features.dc.html#habit', en: ['Reminders', 'A gentle daily nudge to read or listen.'], ta: ['நினைவூட்டல்கள்', 'படிக்க அல்லது கேட்க தினமும் ஒரு மென்மையான நினைவூட்டல்.'], icon: I.bell },
-      { href: 'Features.dc.html#habit', en: ['Bookmarks', 'Pick up exactly where you stopped.'], ta: ['புத்தகக்குறிகள்', 'நிறுத்திய இடத்திலிருந்தே தொடருங்கள்.'], icon: I.bookmark },
-      { href: 'Features.dc.html#share', en: ['Record a verse', 'Make a short video of an ayah to share.'], ta: ['ஆயத்தைப் பதிவுசெய்', 'பகிர ஒரு ஆயத்தின் சிறிய வீடியோ உருவாக்குங்கள்.'], icon: I.video },
-      { href: 'Features.dc.html#share', en: ['Share any ayah', 'Send a link that opens right on that ayah.'], ta: ['எந்த ஆயத்தையும் பகிருங்கள்', 'அந்த ஆயத்திலேயே திறக்கும் link-ஐ அனுப்புங்கள்.'], icon: I.share }
+      { href: '/features#read', en: ['Tajweed colours', 'Colour-coded rules on the Arabic, on or off.'], ta: ['தஜ்வீத் நிறங்கள்', 'அரபியில் நிறக் குறியீட்டு விதிகள் — வேண்டுமானால் on / off.'], icon: I.palette },
+      { href: '/features#habit', en: ['Prayer times', 'For your location, with the next prayer up front.'], ta: ['தொழுகை நேரங்கள்', 'உங்கள் இடத்துக்கு ஏற்ப, அடுத்த தொழுகை முதலில்.'], icon: I.mosque },
+      { href: '/features#habit', en: ['Reminders', 'A gentle daily nudge to read or listen.'], ta: ['நினைவூட்டல்கள்', 'படிக்க அல்லது கேட்க தினமும் ஒரு மென்மையான நினைவூட்டல்.'], icon: I.bell },
+      { href: '/features#habit', en: ['Bookmarks', 'Pick up exactly where you stopped.'], ta: ['புத்தகக்குறிகள்', 'நிறுத்திய இடத்திலிருந்தே தொடருங்கள்.'], icon: I.bookmark },
+      { href: '/features#share', en: ['Record a verse', 'Make a short video of an ayah to share.'], ta: ['ஆயத்தைப் பதிவுசெய்', 'பகிர ஒரு ஆயத்தின் சிறிய வீடியோ உருவாக்குங்கள்.'], icon: I.video },
+      { href: '/features#share', en: ['Share any ayah', 'Send a link that opens right on that ayah.'], ta: ['எந்த ஆயத்தையும் பகிருங்கள்', 'அந்த ஆயத்திலேயே திறக்கும் link-ஐ அனுப்புங்கள்.'], icon: I.share }
     ].map(function (m) { return { href: m.href, title: m[lang][0], body: m[lang][1], icon: m.icon }; });
     var box = 'position:relative;flex:0 0 auto;width:min(280px,78vw);height:380px;border-radius:24px;overflow:hidden;display:flex;text-decoration:none;';
     var reads = [
-      { en: 'Ayat al-Kursi', ta: 'ஆயத்துல் குர்ஸி', ar: 'آيَةُ ٱلْكُرْسِيِّ', metaEn: 'Al-Baqarah 2:255', metaTa: 'அல்-பகரா 2:255', img: M("/assets/images/surah/002-al-baqarah.webp?v=1"), href: 'Read-Ayat-al-Kursi.dc.html' },
-      { en: 'Surah Al-Kahf', ta: 'சூரா அல்-கஹ்ஃப்', ar: 'ٱلْكَهْف', metaEn: 'Surah 18 · 110 ayat', metaTa: 'சூரா 18 · 110 ஆயத்துகள்', img: M("/assets/images/surah/018-al-kahf.webp?v=1"), href: 'Quran.dc.html' },
-      { en: 'Surah Al-Mulk', ta: 'சூரா அல்-முல்க்', ar: 'ٱلْمُلْك', metaEn: 'Surah 67 · 30 ayat', metaTa: 'சூரா 67 · 30 ஆயத்துகள்', img: M("/assets/images/surah/067-al-mulk.webp?v=1"), href: 'Quran.dc.html' },
-      { en: 'Surah Ar-Rahman', ta: 'சூரா அர்-ரஹ்மான்', ar: 'ٱلرَّحْمَٰن', metaEn: 'Surah 55 · 78 ayat', metaTa: 'சூரா 55 · 78 ஆயத்துகள்', img: M("/assets/images/surah/055-ar-rahman.webp?v=1"), href: 'Quran.dc.html' },
-      { en: 'Surah Al-Fatihah', ta: 'சூரா அல்-ஃபாத்திஹா', ar: 'ٱلْفَاتِحَة', metaEn: 'Surah 1 · 7 ayat', metaTa: 'சூரா 1 · 7 ஆயத்துகள்', img: M("/assets/images/surah/001-al-fatihah.webp?v=1"), href: 'Quran.dc.html' }
+      { en: 'Ayat al-Kursi', ta: 'ஆயத்துல் குர்ஸி', ar: 'آيَةُ ٱلْكُرْسِيِّ', metaEn: 'Al-Baqarah 2:255', metaTa: 'அல்-பகரா 2:255', img: M("/assets/images/surah/002-al-baqarah.webp?v=1"), href: '/ayah/ayat-al-kursi' },
+      { en: 'Surah Al-Kahf', ta: 'சூரா அல்-கஹ்ஃப்', ar: 'ٱلْكَهْف', metaEn: 'Surah 18 · 110 ayat', metaTa: 'சூரா 18 · 110 ஆயத்துகள்', img: M("/assets/images/surah/018-al-kahf.webp?v=1"), href: '/surah/18/read' },
+      { en: 'Surah Al-Mulk', ta: 'சூரா அல்-முல்க்', ar: 'ٱلْمُلْك', metaEn: 'Surah 67 · 30 ayat', metaTa: 'சூரா 67 · 30 ஆயத்துகள்', img: M("/assets/images/surah/067-al-mulk.webp?v=1"), href: '/surah/67/read' },
+      { en: 'Surah Ar-Rahman', ta: 'சூரா அர்-ரஹ்மான்', ar: 'ٱلرَّحْمَٰن', metaEn: 'Surah 55 · 78 ayat', metaTa: 'சூரா 55 · 78 ஆயத்துகள்', img: M("/assets/images/surah/055-ar-rahman.webp?v=1"), href: '/surah/55/read' },
+      { en: 'Surah Al-Fatihah', ta: 'சூரா அல்-ஃபாத்திஹா', ar: 'ٱلْفَاتِحَة', metaEn: 'Surah 1 · 7 ayat', metaTa: 'சூரா 1 · 7 ஆயத்துகள்', img: M("/assets/images/surah/001-al-fatihah.webp?v=1"), href: '/surah/1/read' }
     ].map(function (r) { return { title: ta ? r.ta : r.en, ar: r.ar, meta: ta ? r.metaTa : r.metaEn, img: r.img, href: r.href, box: box }; });
     var audio = [
       { en: 'Tamil', ta: 'தமிழ்', lang: 'ta', on: 'live' },
@@ -219,11 +219,11 @@ export default function HomeClient() {
       chipsLeft: chipsLeft, chipsRight: chipsRight,
       noop: function (e) { if (e && e.preventDefault) e.preventDefault(); },
       facts: [
-        { n: '114', label: ta ? 'சூராக்கள்' : 'Surahs', href: 'Quran.dc.html' },
-        { n: '30', label: ta ? 'ஜுஸ்உ' : 'Juz', href: 'Quran.dc.html' },
-        { n: '51', label: ta ? 'காரிகள்' : 'Reciters', href: 'Reciters.dc.html' },
-        { n: '47', label: ta ? 'பொருள் மொழிகள்' : 'Meaning languages', href: 'Languages.dc.html' },
-        { n: '2', label: ta ? 'பொருள் ஒலி மொழிகள், மேலும் வரும்' : 'Spoken meanings, more coming', href: 'Feature-Meaning-Audio.dc.html' }
+        { n: '114', label: ta ? 'சூராக்கள்' : 'Surahs', href: '/quran' },
+        { n: '30', label: ta ? 'ஜுஸ்உ' : 'Juz', href: '/quran?tab=juz' },
+        { n: '51', label: ta ? 'காரிகள்' : 'Reciters', href: '/reciters' },
+        { n: '47', label: ta ? 'பொருள் மொழிகள்' : 'Meaning languages', href: '/languages' },
+        { n: '2', label: ta ? 'பொருள் ஒலி மொழிகள், மேலும் வரும்' : 'Spoken meanings, more coming', href: '/features/meaning-audio' }
       ],
       webPoints: ta ? ['கைபேசி, டேப்லெட், கணினி — எல்லாவற்றிலும் வேலை செய்யும்', 'browser-இலிருந்தே ஆப்பாக நிறுவலாம்', 'புத்தகக்குறிகள், நினைவூட்டல்கள், தொழுகை நேரங்கள்'] : ['Works on phone, tablet and computer', 'Install as an app from the browser', 'Bookmarks, reminders and prayer times'],
       fan: fan, more: more, reads: reads, audio: audio,
@@ -244,13 +244,13 @@ export default function HomeClient() {
         { n: '3', title: 'Turn on meaning audio', body: 'In Translation, switch on “Read the meaning aloud” to hear the meaning after each ayah.' }
       ],
       posts: ta ? [
-        { tag: 'வழிகாட்டி', title: 'HuDa-வின் பொருள் ஒலி எப்படி வேலை செய்கிறது', img: M("/assets/images/surah/001-al-fatihah.webp?v=1") },
-        { tag: 'குர்ஆன்', title: 'ஆயத்துல் குர்ஸி — தமிழ், ஆங்கிலப் பொருளுடன்', img: M("/assets/images/surah/002-al-baqarah.webp?v=1") },
-        { tag: 'செய்தி', title: 'ஹிந்தி பொருள் ஒலி விரைவில்', img: M("/assets/images/surah/055-ar-rahman.webp?v=1") }
+        { tag: 'வழிகாட்டி', title: 'HuDa-வின் பொருள் ஒலி எப்படி வேலை செய்கிறது', img: M("/assets/images/surah/001-al-fatihah.webp?v=1"), slug: 'how-meaning-audio-works' },
+        { tag: 'குர்ஆன்', title: 'ஆயத்துல் குர்ஸி — தமிழ், ஆங்கிலப் பொருளுடன்', img: M("/assets/images/surah/002-al-baqarah.webp?v=1"), slug: 'ayat-al-kursi-meaning' },
+        { tag: 'செய்தி', title: 'ஹிந்தி பொருள் ஒலி விரைவில்', img: M("/assets/images/surah/055-ar-rahman.webp?v=1"), slug: 'hindi-meaning-audio' }
       ] : [
-        { tag: 'Guide', title: 'How HuDa’s meaning audio works', img: M("/assets/images/surah/001-al-fatihah.webp?v=1") },
-        { tag: 'Quran', title: 'Ayat al-Kursi with Tamil and English meaning', img: M("/assets/images/surah/002-al-baqarah.webp?v=1") },
-        { tag: 'News', title: 'Hindi meaning audio is on its way', img: M("/assets/images/surah/055-ar-rahman.webp?v=1") }
+        { tag: 'Guide', title: 'How HuDa’s meaning audio works', img: M("/assets/images/surah/001-al-fatihah.webp?v=1"), slug: 'how-meaning-audio-works' },
+        { tag: 'Quran', title: 'Ayat al-Kursi with Tamil and English meaning', img: M("/assets/images/surah/002-al-baqarah.webp?v=1"), slug: 'ayat-al-kursi-meaning' },
+        { tag: 'News', title: 'Hindi meaning audio is on its way', img: M("/assets/images/surah/055-ar-rahman.webp?v=1"), slug: 'hindi-meaning-audio' }
       ],
       faq: ta ? [
         { q: 'HuDa இலவசமா?', a: 'ஆம். பணம் செலுத்தாமலே படிக்கலாம், கேட்கலாம். உதவ விரும்பினால், HuDa-வை ஆதரிக்க ஒரு விருப்ப வழி உண்டு.' },
@@ -457,8 +457,8 @@ export default function HomeClient() {
       <p style={css("margin:14px 0 0;font-size:16px;line-height:1.7;color:#5a625e")}>{v.t.quranLead}</p>
     </div>
     <div style={css("display:flex;gap:10px")}>
-      <button type="button" aria-label={v.t.prev} style={css("width:46px;height:46px;border-radius:50%;border:1px solid #d8cdb8;background:#fff;cursor:pointer;display:grid;place-items:center;color:#0f2e25")}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6C15 6 9.00001 10.4189 9 12C8.99999 13.5812 15 18 15 18"></path></svg></button>
-      <button type="button" aria-label={v.t.next} style={css("width:46px;height:46px;border-radius:50%;border:0;background:#1a5140;cursor:pointer;display:grid;place-items:center;color:#fff")}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"></path></svg></button>
+      <button type="button" aria-label={v.t.prev} onClick={(e) => { const r = (e.currentTarget.closest("section") as HTMLElement | null)?.querySelector<HTMLElement>(".slider"); r?.scrollBy({ left: -(r.clientWidth * 0.8), behavior: "smooth" }); }} style={css("width:46px;height:46px;border-radius:50%;border:1px solid #d8cdb8;background:#fff;cursor:pointer;display:grid;place-items:center;color:#0f2e25")}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6C15 6 9.00001 10.4189 9 12C8.99999 13.5812 15 18 15 18"></path></svg></button>
+      <button type="button" aria-label={v.t.next} onClick={(e) => { const r = (e.currentTarget.closest("section") as HTMLElement | null)?.querySelector<HTMLElement>(".slider"); r?.scrollBy({ left: r.clientWidth * 0.8, behavior: "smooth" }); }} style={css("width:46px;height:46px;border-radius:50%;border:0;background:#1a5140;cursor:pointer;display:grid;place-items:center;color:#fff")}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"></path></svg></button>
     </div>
   </div>
   <div className="slider" style={css("margin-top:34px")}>
@@ -548,7 +548,7 @@ export default function HomeClient() {
   </div>
   <div className="g3" style={css("margin-top:30px")}>
     {(v.posts || []).map((b: any, $index: number) => (<Fragment key={$index}>
-      <a href="/blog/how-meaning-audio-works" style={css("text-decoration:none;color:inherit;background:#fff;border:1px solid #e9e2d3;border-radius:22px;overflow:hidden;display:flex;flex-direction:column")}>
+      <a href={`/blog/${b.slug}`} style={css("text-decoration:none;color:inherit;background:#fff;border:1px solid #e9e2d3;border-radius:22px;overflow:hidden;display:flex;flex-direction:column")}>
         <img src={b.img} alt="" style={css("width:100%;height:190px;object-fit:cover")} />
         <span style={css("padding:22px;display:flex;flex-direction:column;gap:8px")}>
           <span style={css("font-size:12px;color:#a97c33;font-weight:600;letter-spacing:1px;text-transform:uppercase")}>{b.tag}</span>

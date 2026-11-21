@@ -42,7 +42,7 @@ export default function WebClient() {
         tourEyebrow: 'A quick tour', tourTitle: 'Four screens you’ll use', tourAccent: 'every day',
         shotNote: '[Screenshot of this screen — to add]',
         installEyebrow: 'Install it like an app', installTitle: 'Put HuDa on your home screen', installBody: 'It opens full screen, with its own icon — no app store needed.',
-        worksEyebrow: 'Works in', worksTitle: 'Any modern browser', browserNote: '[OWNER TO CONFIRM the tested browser list]',
+        worksEyebrow: 'Works in', worksTitle: 'Any modern browser', browserNote: 'Tested on Chrome, Safari (Mac, iPhone and iPad), Edge and Firefox.',
         notesEyebrow: 'Good to know',
         ctaA: 'Start with', ctaB: ' — it takes a minute', ctaListen: 'Start listening', ctaHow: 'How to use it'
       },
@@ -54,7 +54,7 @@ export default function WebClient() {
         tourEyebrow: 'ஒரு சிறு அறிமுகம்', tourTitle: 'தினமும் பயன்படுத்தும்', tourAccent: 'நான்கு திரைகள்',
         shotNote: '[இந்தத் திரையின் screenshot — சேர்க்க வேண்டும்]',
         installEyebrow: 'App போல நிறுவலாம்', installTitle: 'முகப்புத் திரையில் HuDa-வைச் சேர்க்கவும்', installBody: 'தனி icon-உடன் முழுத் திரையில் திறக்கும் — app store தேவையில்லை.',
-        worksEyebrow: 'எங்கே இயங்கும்', worksTitle: 'எல்லா நவீன உலாவிகளிலும்', browserNote: '[சோதித்த உலாவிகளின் பட்டியலை உரிமையாளர் உறுதிசெய்ய வேண்டும்]',
+        worksEyebrow: 'எங்கே இயங்கும்', worksTitle: 'எல்லா நவீன உலாவிகளிலும்', browserNote: 'Chrome, Safari (Mac, iPhone, iPad), Edge, Firefox ஆகியவற்றில் சோதிக்கப்பட்டது.',
         notesEyebrow: 'தெரிந்துகொள்ள',
         ctaA: '', ctaB: ' — ஒரு நிமிடம் போதும், இதிலிருந்து தொடங்குங்கள்', ctaListen: 'கேட்கத் தொடங்குங்கள்', ctaHow: 'எப்படிப் பயன்படுத்துவது'
       }
@@ -110,7 +110,7 @@ export default function WebClient() {
         <h1 style={css("margin:18px 0 0;font-size:clamp(36px,5.6vw,60px);line-height:1.08;font-weight:600;letter-spacing:-1px")}>HuDa <span style={css("font-family:var(--font-site-accent),serif;font-style:italic;color:#e8d19a")}>Web Quran</span></h1>
         <p style={css("margin:18px 0 0;font-size:clamp(15px,1.6vw,18px);line-height:1.65;color:#e9e2d3;max-width:520px")}>{v.t.heroBody}</p>
         <div style={css("display:flex;gap:12px;flex-wrap:wrap;margin-top:28px")}>
-          <a href="#" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#d9b871;color:#0f2e25;text-decoration:none;font-weight:600;padding:15px 26px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>
+          <a href="/" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#d9b871;color:#0f2e25;text-decoration:none;font-weight:600;padding:15px 26px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z" /></svg>{v.t.ctaOpen}</a>
           <a href="#install" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#fbf9f4;text-decoration:none;font-weight:500;padding:15px 24px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>{v.t.ctaHome}</a>
         </div>
@@ -221,7 +221,7 @@ export default function WebClient() {
     <div style={css("position:relative")}>
       <h2 style={css("margin:0;font-size:clamp(26px,3.8vw,40px);font-weight:600;line-height:1.2")}>{v.t.ctaA} <span style={css("font-family:var(--font-site-accent),serif;font-style:italic;color:#e8d19a")}>Al-Fatihah</span>{v.t.ctaB}</h2>
       <div style={css("display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px")}>
-        <a href="#" style={css("display:inline-flex;align-items:center;gap:10px;background:#d9b871;color:#0f2e25;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:999px;min-height:50px;box-sizing:border-box")}>{v.t.ctaListen}</a>
+        <a href="/surah/1" style={css("display:inline-flex;align-items:center;gap:10px;background:#d9b871;color:#0f2e25;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:999px;min-height:50px;box-sizing:border-box")}>{v.t.ctaListen}</a>
         <a href="/learn" style={css("display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font-weight:500;padding:14px 22px;border-radius:999px;min-height:50px;box-sizing:border-box")}>{v.t.ctaHow}</a>
       </div>
     </div>

@@ -82,3 +82,19 @@ export function famousBySurah(n: number, verses: number) {
   }
   return out;
 }
+
+/**
+ * The ayat's KFGQPC-encoded text (text_qpc_hafs, in public/data/quran-glyphs),
+ * for the plain Uthmani fallback drawn in the Hafs font: the Tanzil text in
+ * quran-verses has U+06DF / U+06ED, which that font draws as dotted circles.
+ */
+export async function qpcArabic(surah: number): Promise<Record<number, string>> {
+  try {
+    const verses = JSON.parse(
+      await readFile(path.join(process.cwd(), "public", "data", "quran-glyphs", `${surah}.json`), "utf8"),
+    ) as { a: number; w: [string, number, string][] }[];
+    return Object.fromEntries(verses.map((v) => [v.a, v.w.map((w) => w[2]).join(" ")]));
+  } catch {
+    return {};
+  }
+}

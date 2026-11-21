@@ -14,7 +14,7 @@ export const BLOG = {
       "featMeta": "Guide · 4 min read",
       "featTitle": "How HuDa's meaning audio works",
       "featText": "Hear the meaning of each ayah right after it is recited — in Tamil or English — and how to set it up in a minute.",
-      "draft": "[DRAFT — owner to write & approve]",
+      "date": "21 Nov 2026",
       "readPost": "Read the post →",
       "latest": "Latest posts",
       "showing": "Showing:",
@@ -45,7 +45,7 @@ export const BLOG = {
         "slug": "ayat-al-kursi-meaning",
         "cat": "quran",
         "tag": "Quran",
-        "time": "5 min read",
+        "time": "3 min read",
         "title": "Ayat al-Kursi with Tamil and English meaning",
         "img": "/assets/images/surah/002-al-baqarah.webp?v=1"
       },
@@ -61,7 +61,7 @@ export const BLOG = {
         "slug": "reading-mode",
         "cat": "guide",
         "tag": "Guide",
-        "time": "3 min read",
+        "time": "2 min read",
         "title": "Reading mode: the whole Surah on one page",
         "img": "/assets/images/surah/067-al-mulk.webp?v=1"
       },
@@ -77,7 +77,7 @@ export const BLOG = {
         "slug": "surah-al-mulk-meaning",
         "cat": "quran",
         "tag": "Quran",
-        "time": "4 min read",
+        "time": "3 min read",
         "title": "Surah Al-Mulk with Tamil and English meaning",
         "img": "/assets/images/surah/067-al-mulk.webp?v=1"
       }
@@ -94,7 +94,7 @@ export const BLOG = {
       "featMeta": "வழிகாட்டி · 4 நிமிட வாசிப்பு",
       "featTitle": "HuDa-வின் பொருள் ஒலி எப்படி வேலை செய்கிறது",
       "featText": "ஒவ்வொரு ஆயத்தும் ஓதப்பட்டவுடன் அதன் பொருளைத் தமிழிலோ English-லோ கேளுங்கள் — ஒரு நிமிடத்தில் அமைப்பது எப்படி.",
-      "draft": "[வரைவு — உரிமையாளர் எழுதி ஒப்புதல் தர வேண்டும்]",
+      "date": "21 நவம்பர் 2026",
       "readPost": "கட்டுரையைப் படி →",
       "latest": "புதிய கட்டுரைகள்",
       "showing": "காட்டப்படுவது:",
@@ -125,7 +125,7 @@ export const BLOG = {
         "slug": "ayat-al-kursi-meaning",
         "cat": "quran",
         "tag": "குர்ஆன்",
-        "time": "5 நிமிட வாசிப்பு",
+        "time": "3 நிமிட வாசிப்பு",
         "title": "ஆயத்துல் குர்ஸி — தமிழ், ஆங்கிலப் பொருளுடன்",
         "img": "/assets/images/surah/002-al-baqarah.webp?v=1"
       },
@@ -141,7 +141,7 @@ export const BLOG = {
         "slug": "reading-mode",
         "cat": "guide",
         "tag": "வழிகாட்டி",
-        "time": "3 நிமிட வாசிப்பு",
+        "time": "2 நிமிட வாசிப்பு",
         "title": "வாசிப்பு முறை: முழு சூராவும் ஒரே பக்கத்தில்",
         "img": "/assets/images/surah/067-al-mulk.webp?v=1"
       },
@@ -157,7 +157,7 @@ export const BLOG = {
         "slug": "surah-al-mulk-meaning",
         "cat": "quran",
         "tag": "குர்ஆன்",
-        "time": "4 நிமிட வாசிப்பு",
+        "time": "3 நிமிட வாசிப்பு",
         "title": "சூரா அல்-முல்க் — தமிழ், ஆங்கிலப் பொருளுடன்",
         "img": "/assets/images/surah/067-al-mulk.webp?v=1"
       }

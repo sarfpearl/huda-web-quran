@@ -251,7 +251,7 @@ export function SiteNav({ active = "none", tone = "light" }: { active?: SiteNavK
               onClick={() => setLangOpen((o) => !o)}
               className="inline-flex min-h-9 items-center gap-1.5 px-1"
             >
-              <SiteIcon name="languageCircle" size={15} />
+              <SiteIcon name="translate" size={18} className={dark ? "text-gold-300" : "text-primary-700"} />
               <span className={`font-semibold ${lang === "ta" ? "font-site-tamil" : ""} ${dark ? "text-gold-300" : "text-primary-700"}`}>{curLang}</span>
               <SiteIcon name="chevronDown" size={13} />
             </button>

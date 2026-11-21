@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteIcon } from "@/components/site/icons";
 import { Wrap } from "@/components/site/ui";
@@ -59,6 +59,8 @@ export interface SurahReaderProps {
 
 const BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
 
+const READ_MODE_KEY = "huda-site-read-mode";
+
 const COPY = {
   en: {
     crumbQuran: "Quran",
@@ -70,6 +72,9 @@ const COPY = {
     meaningLang: "Meaning language",
     more: "More languages",
     goTo: "Go to ayah",
+    modeLabel: "How to read",
+    modes: ["Ayah mode", "Reading mode"],
+    modeHint: ["Arabic with its meaning", "Only the Arabic, like a Mushaf"],
     otherSurahs: "Other Surahs",
     prev: "Previous",
     next: "Next",
@@ -93,6 +98,9 @@ const COPY = {
     meaningLang: "பொருள் மொழி",
     more: "மேலும் மொழிகள்",
     goTo: "ஆயத்துக்குச் செல்",
+    modeLabel: "படிக்கும் முறை",
+    modes: ["ஆயத் முறை", "வாசிப்பு முறை"],
+    modeHint: ["அரபியும் அதன் பொருளும்", "அரபி மட்டும், முஸ்ஹஃப் போல"],
     otherSurahs: "மற்ற சூராக்கள்",
     prev: "முந்தையது",
     next: "அடுத்தது",
@@ -128,6 +136,21 @@ export function SurahReader(p: SurahReaderProps) {
   const nat = p.native;
   const h1 = nat ? nat.h1 : site === "ta" ? COPY.ta.h1(nameP) : COPY.en.h1(nameP);
   const sub = nat ? nat.sub : t.sub;
+
+  // Ayah mode (Arabic + meaning, the default and what search engines read) or
+  // Reading mode (only the Arabic, flowing like a Mushaf). Remembered per viewer.
+  const [mode, setMode] = useState<"ayah" | "read">("ayah");
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(READ_MODE_KEY) === "read") setMode("read");
+    } catch {}
+  }, []);
+  const pickMode = (m: "ayah" | "read") => {
+    setMode(m);
+    try {
+      localStorage.setItem(READ_MODE_KEY, m);
+    } catch {}
+  };
 
   const goTo = (a: string) => {
     const el = document.getElementById(`ayah-${a}`);
@@ -193,8 +216,24 @@ export function SurahReader(p: SurahReaderProps) {
 
       {/* ── Toolbar ── */}
       <div className="border-b border-sand-200 bg-white">
-        <Wrap className="flex flex-col items-stretch gap-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <MeaningChips langs={p.langs} value={current} onPick={pick} label={t.meaningLang} moreLabel={t.more} />
+        <Wrap className="flex flex-col items-stretch gap-3.5 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div role="radiogroup" aria-label={t.modeLabel} className="flex flex-none gap-1 self-start rounded-full border border-sand-200 bg-sand-50 p-1">
+            {(["ayah", "read"] as const).map((m, i) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={mode === m}
+                title={t.modeHint[i]}
+                onClick={() => pickMode(m)}
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 px-4 font-[inherit] text-[14px] ${site === "ta" ? "font-site-tamil" : ""} ${mode === m ? "bg-primary-700 font-semibold text-white" : "bg-transparent font-medium text-primary-700 hover:bg-[#eef6f1]"}`}
+              >
+                <SiteIcon name={m === "ayah" ? "list" : "book"} size={17} />
+                {t.modes[i]}
+              </button>
+            ))}
+          </div>
+          {mode === "ayah" && <MeaningChips langs={p.langs} value={current} onPick={pick} label={t.meaningLang} moreLabel={t.more} />}
           <label className="flex flex-none items-center gap-2.5 text-sm leading-none text-[#5a625e]">
             {t.goTo}
             <span className="relative inline-flex items-center">
@@ -231,7 +270,7 @@ export function SurahReader(p: SurahReaderProps) {
                     {BISMILLAH}
                   </p>
                 </ScenePanel>
-                {bism.meanings[current]?.[1] && (
+                {mode === "ayah" && bism.meanings[current]?.[1] && (
                   <p
                     lang={lang.id}
                     dir={lang.dir}
@@ -244,6 +283,22 @@ export function SurahReader(p: SurahReaderProps) {
               </div>
             )}
 
+            {mode === "read" ? (
+              <div lang="ar" dir="rtl" className="rounded-[22px] border border-sand-200 bg-white px-[clamp(18px,4vw,48px)] py-[clamp(22px,4vw,44px)] text-justify font-arabic text-[clamp(26px,3.6vw,38px)] leading-[2.15] text-primary-900 [text-align-last:center]">
+                {p.ayat.map((a) => (
+                  <span key={a.ayah} id={`ayah-${a.ayah}`} className="scroll-mt-24">
+                    {a.arabic}{" "}
+                    <a
+                      href={a.ayah > 1 ? `/surah/${n}/${a.ayah}` : appUrl}
+                      aria-label={t.listenAyah(`${n}:${a.ayah}`)}
+                      className="mx-1 inline-grid h-[1.25em] min-w-[1.25em] place-items-center rounded-full border border-gold-400 px-[.2em] align-middle font-[inherit] text-[.5em] leading-none text-gold-600 no-underline hover:bg-gold-400/15"
+                    >
+                      {a.ayah.toLocaleString("ar-EG")}
+                    </a>{" "}
+                  </span>
+                ))}
+              </div>
+            ) : (
             <ol className="m-0 list-none p-0">
               {p.ayat.map((a) => {
                 const ref = `${n}:${a.ayah}`;
@@ -284,6 +339,7 @@ export function SurahReader(p: SurahReaderProps) {
                 );
               })}
             </ol>
+            )}
 
             {/* Prev / next */}
             <nav aria-label={t.otherSurahs} className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">

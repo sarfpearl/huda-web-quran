@@ -9,7 +9,7 @@ import { SURAH_NAMES } from "@/lib/data/surahNames";
 import { parseSurahLink } from "@/lib/deepLink";
 import { readAlternateLanguages } from "@/lib/readLanguages";
 import { readSurahText } from "@/lib/surahText";
-import { BAND_RECITER_PHOTO, MEANING_LANGS, famousBySurah, meaningMap, neighbour, sceneOf, surahHead } from "@/lib/site/readerData";
+import { BAND_RECITER_PHOTO, MEANING_LANGS, qpcArabic, famousBySurah, meaningMap, neighbour, sceneOf, surahHead } from "@/lib/site/readerData";
 import { absoluteUrl, notFoundMetadata, shareMetadata, siteConfig } from "@/lib/site";
 
 /*
@@ -57,6 +57,7 @@ export default async function SurahReadPage({ params }: Props) {
   const { s } = surahInfo(n);
   const head = surahHead(n);
   const ayat = await readSurahText(n);
+  const qpc = await qpcArabic(n);
   const appUrl = `/surah/${n}`;
 
   const jsonLd = {
@@ -77,7 +78,7 @@ export default async function SurahReadPage({ params }: Props) {
         surah={head}
         scene={sceneOf(n)}
         reciterPhoto={BAND_RECITER_PHOTO}
-        ayat={ayat.map((a) => ({ ayah: a.ayah, arabic: a.arabic }))}
+        ayat={ayat.map((a) => ({ ayah: a.ayah, arabic: qpc[a.ayah] ?? a.arabic }))}
         famous={famousBySurah(n, head.verses)}
         langs={MEANING_LANGS}
         initial={{
