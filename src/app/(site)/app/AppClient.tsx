@@ -2,6 +2,7 @@
 /* eslint-disable */
 "use client";
 
+import { submitLaunchNotify } from "@/lib/site/notify";
 import { Fragment, useMemo, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { useSiteLang } from "@/lib/site/lang";
@@ -198,7 +199,7 @@ export default function AppClient() {
             <span style={css("font-size:12px;line-height:1.3;color:#d8cdb8")}>App Store<br /><b style={css("font-size:15px;font-weight:600;color:#fff")}>{v.t.soon}</b></span>
           </span>
         </div>
-        <form onSubmit={v.noop} style={css("margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;max-width:540px")}>
+        <form onSubmit={submitLaunchNotify} style={css("margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;max-width:540px")}>
           <label htmlFor="app-email" style={css("position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)")}>{v.t.emailLabel}</label>
           <input id="app-email" type="email" placeholder="you@example.com" style={css("flex:1 1 220px;min-width:0;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:13px 20px;font:inherit;font-size:15px;min-height:52px;box-sizing:border-box;background:rgba(255,255,255,.08);color:#fff")} />
           <button type="submit" style={css("flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:#d9b871;color:#0f2e25;font:inherit;font-weight:600;font-size:15px;padding:13px 24px;border-radius:999px;min-height:52px;cursor:pointer")}>
