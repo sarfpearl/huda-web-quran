@@ -104,6 +104,26 @@ export function SiteNav({ active = "none", tone = "light" }: { active?: SiteNavK
   const [locating, setLocating] = useState<"idle" | "busy" | "denied">("idle");
   const langRef = useRef<HTMLDivElement>(null);
   const waqtRef = useRef<HTMLDivElement>(null);
+  // The header (logo, links, menu) sticks to the top once the page scrolls
+  // past it: fixed, on a solid blurred bar; a spacer keeps the page from jumping.
+  const barRef = useRef<HTMLDivElement>(null);
+  const spacerRef = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  const [barH, setBarH] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const sp = spacerRef.current;
+      if (!sp) return;
+      const top = sp.getBoundingClientRect().top;
+      setStuck(top < 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => {
+    if (!stuck && barRef.current) setBarH(barRef.current.offsetHeight);
+  }, [stuck, menu, lang]);
   useOutside(langRef, langOpen, () => setLangOpen(false));
   useOutside(waqtRef, waqtOpen, () => setWaqtOpen(false));
 
@@ -287,8 +307,17 @@ export function SiteNav({ active = "none", tone = "light" }: { active?: SiteNavK
         </div>
       </div>
 
-      {/* Main nav */}
-      <header className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+      {/* Main nav (sticks to the top on scroll) */}
+      <div ref={spacerRef} style={{ height: stuck ? barH : undefined }}>
+      <div
+        ref={barRef}
+        className={
+          stuck
+            ? `fixed inset-x-0 top-0 z-50 max-h-screen overflow-y-auto backdrop-blur-md ${dark ? "bg-[rgba(8,27,22,.92)]" : "bg-sand-50/95 shadow-[0_6px_24px_rgba(15,46,37,.10)]"}`
+            : ""
+        }
+      >
+      <header className={`mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 ${stuck ? "py-2.5" : "py-4"}`}>
         <Link href="/home" className={`flex min-h-11 items-center gap-2.5 no-underline ${strong}`}>
           <Image src="/brand-logo-96.png" alt="" width={38} height={38} priority />
           <span className="text-[19px] font-semibold tracking-[.2px]">HuDa</span>
@@ -344,6 +373,8 @@ export function SiteNav({ active = "none", tone = "light" }: { active?: SiteNavK
           </nav>
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 }

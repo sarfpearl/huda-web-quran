@@ -1,40 +1,53 @@
 import { sendFeedback } from "@/lib/feedback";
 
+/** A short toast at the bottom of the screen (one at a time). */
+export function siteToast(text: string, ok = true) {
+  document.getElementById("site-toast")?.remove();
+  const el = document.createElement("div");
+  el.id = "site-toast";
+  el.setAttribute("role", "status");
+  el.style.cssText =
+    "position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);z-index:1000;max-width:calc(100vw - 32px);" +
+    "padding:13px 20px;border-radius:999px;font:600 14px/1.4 var(--font-poppins),var(--font-site-tamil),sans-serif;" +
+    `color:#fff;background:${ok ? "#1a5140" : "#7a2e2e"};box-shadow:0 14px 34px rgba(8,27,22,.3);opacity:0;transition:opacity .2s,transform .2s;text-align:center`;
+  el.textContent = text;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => {
+    el.style.opacity = "1";
+    el.style.transform = "translate(-50%,0)";
+  });
+  window.setTimeout(() => {
+    el.style.opacity = "0";
+    window.setTimeout(() => el.remove(), 250);
+  }, 3600);
+}
+
 /**
  * The "tell me when the app is out" email forms (/home, /app). The address is
  * saved with the feedback messages (Supabase submit_feedback, kind "other"),
- * prefixed "App launch notify:" so the owner can find them; the form is then
- * replaced by a thank-you line.
+ * prefixed "App launch notify:" so the owner can find them. A toast says how
+ * it went; on success the field is cleared.
  */
 export async function submitLaunchNotify(e: React.FormEvent<HTMLFormElement>) {
   e.preventDefault();
   const form = e.currentTarget;
   const input = form.querySelector<HTMLInputElement>('input[type="email"]');
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (button?.disabled) return;
   const email = input?.value.trim() ?? "";
   const ta = document.documentElement.lang === "ta";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     input?.focus();
-    input?.setCustomValidity(ta ? "சரியான மின்னஞ்சலைத் தாருங்கள்" : "Please enter a valid email");
-    input?.reportValidity();
-    input?.addEventListener("input", () => input.setCustomValidity(""), { once: true });
+    siteToast(ta ? "சரியான மின்னஞ்சலைத் தாருங்கள்" : "Please enter a valid email", false);
     return;
   }
-  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
   if (button) button.disabled = true;
   const res = await sendFeedback({ kind: "other", message: `App launch notify: ${email}`, screenshot: null, uiLang: ta ? "ta" : "en" });
-  const p = document.createElement("p");
-  p.setAttribute("role", "status");
-  p.style.cssText = "margin:0;font-size:15px;font-weight:600;color:#1a5140";
-  p.textContent = res.ok
-    ? ta
-      ? "நன்றி! செயலி வெளிவந்ததும் உங்களுக்கு எழுதுவோம், இன்ஷா அல்லாஹ்."
-      : "Thank you! We will write to you when the app is out, in shā’ Allāh."
-    : ta
-      ? "இப்போது சேமிக்க முடியவில்லை. huda.sarf@gmail.com-க்கு எழுதுங்கள்."
-      : "Could not save that just now. Please write to huda.sarf@gmail.com.";
-  if (res.ok) form.replaceChildren(p);
-  else {
-    form.appendChild(p);
-    if (button) button.disabled = false;
+  if (button) button.disabled = false;
+  if (res.ok) {
+    if (input) input.value = "";
+    siteToast(ta ? "நன்றி! செயலி வெளிவந்ததும் உங்களுக்கு எழுதுவோம்." : "Thank you! We’ll email you when the app is out.");
+  } else {
+    siteToast(ta ? "இப்போது சேமிக்க முடியவில்லை — சிறிது நேரம் கழித்து முயலுங்கள்." : "Couldn’t save that just now — please try again later.", false);
   }
 }

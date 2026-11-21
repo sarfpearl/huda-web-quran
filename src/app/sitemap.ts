@@ -15,6 +15,7 @@ const SITE_PAGES: [string, number, "weekly" | "monthly" | "yearly"][] = [
   ["/features/meaning-audio", 0.7, "monthly"],
   ["/features/reading-mode", 0.7, "monthly"],
   ["/quran", 0.9, "monthly"],
+  ...Array.from({ length: 30 }, (_, i) => [`/juz/${i + 1}/read`, 0.7, "monthly"] as [string, number, "monthly"]),
   ["/reciters", 0.7, "monthly"],
   ["/languages", 0.7, "monthly"],
   ["/learn", 0.7, "monthly"],

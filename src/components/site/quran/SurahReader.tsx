@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
+import { MushafReader, SurahHead } from "./MushafReader";
+import { SURAH_NAMES } from "@/lib/data/surahNames";
 import { SiteIcon } from "@/components/site/icons";
 import { Wrap } from "@/components/site/ui";
 import { useCopy } from "@/lib/site/lang";
@@ -216,7 +218,8 @@ export function SurahReader(p: SurahReaderProps) {
 
       {/* ── Toolbar ── */}
       <div className="border-b border-sand-200 bg-white">
-        <Wrap className="flex flex-col items-stretch gap-3.5 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <Wrap className="flex flex-col gap-3 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
           <div role="radiogroup" aria-label={t.modeLabel} className="flex flex-none gap-1 self-start rounded-full border border-sand-200 bg-sand-50 p-1">
             {(["ayah", "read"] as const).map((m, i) => (
               <button
@@ -226,14 +229,13 @@ export function SurahReader(p: SurahReaderProps) {
                 aria-checked={mode === m}
                 title={t.modeHint[i]}
                 onClick={() => pickMode(m)}
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 px-4 font-[inherit] text-[14px] ${site === "ta" ? "font-site-tamil" : ""} ${mode === m ? "bg-primary-700 font-semibold text-white" : "bg-transparent font-medium text-primary-700 hover:bg-[#eef6f1]"}`}
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 px-3 font-[inherit] text-[13px] sm:px-4 sm:text-[14px] ${site === "ta" ? "font-site-tamil" : ""} ${mode === m ? "bg-primary-700 font-semibold text-white" : "bg-transparent font-medium text-primary-700 hover:bg-[#eef6f1]"}`}
               >
                 <SiteIcon name={m === "ayah" ? "list" : "book"} size={17} />
                 {t.modes[i]}
               </button>
             ))}
           </div>
-          {mode === "ayah" && <MeaningChips langs={p.langs} value={current} onPick={pick} label={t.meaningLang} moreLabel={t.more} />}
           <label className="flex flex-none items-center gap-2.5 text-sm leading-none text-[#5a625e]">
             {t.goTo}
             <span className="relative inline-flex items-center">
@@ -256,14 +258,17 @@ export function SurahReader(p: SurahReaderProps) {
               </span>
             </span>
           </label>
+          </div>
+          {mode === "ayah" && <MeaningChips langs={p.langs} value={current} onPick={pick} label={t.meaningLang} moreLabel={t.more} />}
         </Wrap>
       </div>
 
       {/* ── Reader ── */}
       <main className="select-text">
         <Wrap className="pt-[clamp(28px,4vw,44px)]">
-          <div className="mx-auto max-w-[860px]">
-            {showBismillah && (
+          <div className={`mx-auto ${mode === "ayah" ? "max-w-[1160px]" : "max-w-[1000px]"}`}>
+            {mode === "ayah" && <SurahHead surah={n} scene={p.scene} name={site === "ta" ? surah.tamil : surah.name} meaning={SURAH_NAMES[n - 1]?.[1] ?? ""} />}
+            {mode === "ayah" && showBismillah && (
               <div className="border-b border-sand-200 pb-[22px] text-center">
                 <ScenePanel scene={p.scene} video={sceneVideo(n, 1)}>
                   <p lang="ar" dir="rtl" className="m-0 text-center font-arabic text-[clamp(28px,4vw,40px)] leading-[1.9] text-white [text-shadow:0_1px_3px_rgba(0,0,0,.9),0_0_6px_rgba(0,0,0,.55)]">
@@ -284,20 +289,12 @@ export function SurahReader(p: SurahReaderProps) {
             )}
 
             {mode === "read" ? (
-              <div lang="ar" dir="rtl" className="rounded-[22px] border border-sand-200 bg-white px-[clamp(18px,4vw,48px)] py-[clamp(22px,4vw,44px)] text-justify font-arabic text-[clamp(26px,3.6vw,38px)] leading-[2.15] text-primary-900 [text-align-last:center]">
-                {p.ayat.map((a) => (
-                  <span key={a.ayah} id={`ayah-${a.ayah}`} className="scroll-mt-24">
-                    {a.arabic}{" "}
-                    <a
-                      href={a.ayah > 1 ? `/surah/${n}/${a.ayah}` : appUrl}
-                      aria-label={t.listenAyah(`${n}:${a.ayah}`)}
-                      className="mx-1 inline-grid h-[1.25em] min-w-[1.25em] place-items-center rounded-full border border-gold-400 px-[.2em] align-middle font-[inherit] text-[.5em] leading-none text-gold-600 no-underline hover:bg-gold-400/15"
-                    >
-                      {a.ayah.toLocaleString("ar-EG")}
-                    </a>{" "}
-                  </span>
-                ))}
-              </div>
+              <MushafReader
+                ranges={[{ surah: n, from: 1, to: surah.verses }]}
+                scene={p.scene}
+                idOf={(_s, a) => `ayah-${a}`}
+                names={{ [n]: { name: site === "ta" ? surah.tamil : surah.name, meaning: SURAH_NAMES[n - 1]?.[1] ?? "" } }}
+              />
             ) : (
             <ol className="m-0 list-none p-0">
               {p.ayat.map((a) => {
@@ -330,10 +327,15 @@ export function SurahReader(p: SurahReaderProps) {
                           {site === "ta" ? f.tamil : f.name} ›
                         </Link>
                       ))}
-                      <ScenePanel scene={p.scene} video={sceneVideo(n, a.ayah)}>
-                        <LazyGlyphAyah surah={n} ayah={a.ayah} text={a.arabic} className="m-0 text-right text-[clamp(30px,4.4vw,46px)] leading-[2]" />
-                      </ScenePanel>
-                      <MeaningText l={lang} text={meanings[current]?.[a.ayah]} className="m-0 mt-[26px]" />
+                      {/* Phones / portrait: Arabic, then the meaning below. From 1024px: side by side — the Arabic on the right, its meaning on the left. */}
+                      <div className="flex flex-col gap-[22px] min-[1024px]:flex-row-reverse min-[1024px]:items-center min-[1024px]:gap-8">
+                        <div className="min-w-0 min-[1024px]:flex-[1.35]">
+                          <ScenePanel scene={p.scene} video={sceneVideo(n, a.ayah)}>
+                            <LazyGlyphAyah surah={n} ayah={a.ayah} text={a.arabic} className="m-0 text-right text-[clamp(28px,3.4vw,44px)] leading-[2]" />
+                          </ScenePanel>
+                        </div>
+                        <MeaningText l={lang} text={meanings[current]?.[a.ayah]} className="m-0 min-w-0 min-[1024px]:flex-1" />
+                      </div>
                     </div>
                   </li>
                 );

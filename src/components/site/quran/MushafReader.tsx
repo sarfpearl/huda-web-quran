@@ -1,0 +1,293 @@
+"use client";
+
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import SurahBanner from "@/components/home/SurahBanner";
+import { fetchSurahWords, glyphStyle, isWebKit, loadPageFont, pageFontReady, unloadPageFont, type GlyphVerse, type QuranScript } from "@/lib/data/quranGlyphs";
+import { useSiteLang } from "@/lib/site/lang";
+
+/*
+ * Reading mode of the website (/surah/<n>/read, /juz/<n>/read), drawn as the
+ * app's reading view: the scene behind a dark overlay, the Arabic flowing page
+ * by page in the King Fahd QPC v4 Tajweed page fonts (Uthmani) or the IndoPak
+ * text, Surah banners where a Surah starts and the Mushaf page number at the
+ * foot of each page. Page fonts load as their page comes near (and are let go
+ * again on iPhone/iPad Safari, whose GPU memory holds only a few).
+ */
+
+export interface MushafRange {
+  surah: number;
+  from: number;
+  to: number;
+}
+
+type Part = { surah: number; ayah: number; words: GlyphVerse["w"]; end: GlyphVerse["e"] | null; first: boolean };
+type Item = { kind: "head"; surah: number } | { kind: "part"; part: Part };
+
+const SCRIPT_KEY = "huda-site-script";
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const arNum = (n: number) => String(n).replace(/\d/g, (d) => AR_DIGITS[+d]);
+const hasBismillah = (s: number) => s !== 1 && s !== 9;
+
+const COPY = {
+  en: { script: "Script", uthmani: "Uthmani", indopak: "IndoPak", page: "Page", listen: (r: string) => `Listen to ${r} in HuDa`, loading: "Loading the Mushaf…" },
+  ta: { script: "எழுத்து", uthmani: "உஸ்மானி", indopak: "இந்தோபாக்", page: "பக்கம்", listen: (r: string) => `${r} — HuDa-வில் கேளுங்கள்`, loading: "முஸ்ஹஃப் ஏற்றப்படுகிறது…" },
+};
+
+export function MushafReader({
+  ranges,
+  scene,
+  idOf,
+  names,
+}: {
+  ranges: MushafRange[];
+  scene: string;
+  /** Element id of an ayah (for "Go to ayah" and #links). */
+  idOf: (surah: number, ayah: number) => string;
+  /** Surah names under each banner: [latin, meaning] by Surah number. */
+  names: Record<number, { name: string; meaning: string }>;
+}) {
+  const { lang } = useSiteLang();
+  const t = COPY[lang === "ta" ? "ta" : "en"];
+  const [script, setScript] = useState<QuranScript>("uthmani");
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(SCRIPT_KEY) === "indopak") setScript("indopak");
+    } catch {}
+  }, []);
+  const pick = (s: QuranScript) => {
+    setScript(s);
+    try {
+      localStorage.setItem(SCRIPT_KEY, s);
+    } catch {}
+  };
+
+  const key = ranges.map((r) => `${r.surah}:${r.from}-${r.to}`).join(",");
+  const [data, setData] = useState<{ key: string; bism: GlyphVerse | null; verses: Map<number, GlyphVerse[]> } | null>(null);
+  useEffect(() => {
+    let live = true;
+    const surahs = [...new Set([1, ...ranges.map((r) => r.surah)])];
+    Promise.all(surahs.map((s) => fetchSurahWords(s, script).then((v) => [s, v ?? []] as const))).then((all) => {
+      if (!live) return;
+      const verses = new Map(all);
+      setData({ key: `${script}|${key}`, bism: verses.get(1)?.find((v) => v.a === 1) ?? null, verses });
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, script]);
+
+  // Mushaf pages: Surah heads and ayah parts (an ayah crossing a page is split).
+  const pages = useMemo(() => {
+    if (!data) return null;
+    const out: { page: number; items: Item[] }[] = [];
+    const at = (page: number) => {
+      let last = out[out.length - 1];
+      if (!last || last.page !== page) {
+        last = { page, items: [] };
+        out.push(last);
+      }
+      return last.items;
+    };
+    for (const r of ranges) {
+      for (const v of data.verses.get(r.surah) ?? []) {
+        if (v.a < r.from || v.a > r.to || !v.w.length) continue;
+        if (v.a === 1) at(v.w[0][1]).push({ kind: "head", surah: r.surah });
+        let start = 0;
+        for (let i = 1; i <= v.w.length; i++) {
+          if (i === v.w.length || v.w[i][1] !== v.w[start][1]) {
+            const end = i === v.w.length;
+            at(v.w[start][1]).push({ kind: "part", part: { surah: r.surah, ayah: v.a, words: v.w.slice(start, i), end: end ? (v.e ?? null) : null, first: start === 0 } });
+            start = i;
+          }
+        }
+      }
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+  const indoPak = script === "indopak";
+  const toggle = (on: boolean) =>
+    `min-h-10 cursor-pointer rounded-full border-0 px-4 font-[inherit] text-[13px] ${on ? "bg-gold-400 font-semibold text-primary-900" : "bg-transparent font-medium text-sand-100 hover:bg-white/10"}`;
+
+  return (
+    <div className="relative overflow-clip rounded-[22px] bg-[#0b1512] text-white">
+      {/* The scene, held behind the text while it scrolls (the app's flat black overlay). */}
+      <div aria-hidden="true" className="pointer-events-none sticky top-0 -mb-[100vh] h-[100vh] w-full">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={scene} alt="" width={1280} height={720} className="h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-black/[.64]" />
+      </div>
+
+      <div className="relative px-[clamp(14px,4vw,48px)] pb-10 pt-6">
+        <div role="radiogroup" aria-label={t.script} className="mx-auto flex w-max gap-1 rounded-full border border-white/20 bg-black/35 p-1 backdrop-blur-sm">
+          {(["uthmani", "indopak"] as const).map((s) => (
+            <button key={s} type="button" role="radio" aria-checked={script === s} onClick={() => pick(s)} className={toggle(script === s)}>
+              {t[s]}
+            </button>
+          ))}
+        </div>
+
+        {!pages ? (
+          <p className="py-20 text-center text-sm text-sand-200/80" aria-busy="true">
+            {t.loading}
+          </p>
+        ) : (
+          pages.map((pg) => (
+            <MushafPage key={`${script}-${pg.page}`} page={pg.page} items={pg.items} indoPak={indoPak} bism={data!.bism} idOf={idOf} names={names} pageLabel={t.page} listen={t.listen} />
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MushafPage({
+  page,
+  items,
+  indoPak,
+  bism,
+  idOf,
+  names,
+  pageLabel,
+  listen,
+}: {
+  page: number;
+  items: Item[];
+  indoPak: boolean;
+  bism: GlyphVerse | null;
+  idOf: (s: number, a: number) => string;
+  names: Record<number, { name: string; meaning: string }>;
+  pageLabel: string;
+  listen: (r: string) => string;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const [ready, setReady] = useState(false);
+  const pagesHere = useMemo(() => {
+    const s = new Set<number>([page]);
+    for (const it of items) if (it.kind === "part" && it.part.end) s.add(it.part.end[1]);
+    return [...s];
+  }, [page, items]);
+
+  // Load this page's font(s) as the page comes near; on WebKit let them go again when far.
+  useEffect(() => {
+    if (indoPak) return;
+    const el = ref.current;
+    if (!el) return;
+    const webkit = isWebKit();
+    let live = true;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          Promise.all(pagesHere.map((p) => loadPageFont(p, webkit))).then((ok) => live && setReady(ok.every(Boolean)));
+        } else if (webkit) {
+          setReady(false);
+          pagesHere.forEach((p) => unloadPageFont(p));
+        }
+      },
+      { rootMargin: "900px 0px" },
+    );
+    io.observe(el);
+    return () => {
+      live = false;
+      io.disconnect();
+    };
+  }, [indoPak, pagesHere]);
+
+  const glyphs = ready && !indoPak && pagesHere.every((p) => pageFontReady(p));
+  const text = `font-arabic ${indoPak ? "quran-indopak" : ""} text-center text-[clamp(24px,3.3vw,36px)] leading-[2.35] text-white [text-shadow:0_1px_3px_rgba(0,0,0,.9),0_0_6px_rgba(0,0,0,.55)]`;
+
+  const out: React.ReactNode[] = [];
+  let run: Part[] = [];
+  const flush = () => {
+    if (!run.length) return;
+    const parts = run;
+    run = [];
+    out.push(
+      <p key={`t${out.length}`} lang="ar" dir="rtl" className={`m-0 ${text}`}>
+        {parts.map((p, i) => (
+          <Fragment key={`${p.surah}:${p.ayah}:${i}`}>
+            <span id={p.first ? idOf(p.surah, p.ayah) : undefined} className="scroll-mt-28">
+              {p.words.map(([code, pg, txt], j) => (
+                <Fragment key={j}>
+                  {j > 0 && " "}
+                  {glyphs ? (
+                    <span className="inline-block" style={glyphStyle(pg, true)}>
+                      {code}
+                    </span>
+                  ) : (
+                    <span>{txt}</span>
+                  )}
+                </Fragment>
+              ))}
+              {p.end && (
+                <a
+                  href={p.ayah > 1 ? `/surah/${p.surah}/${p.ayah}` : `/surah/${p.surah}`}
+                  aria-label={listen(`${p.surah}:${p.ayah}`)}
+                  className="mx-1.5 no-underline"
+                  style={glyphs ? glyphStyle(p.end[1], true) : undefined}
+                >
+                  {glyphs ? p.end[0] : <span className="font-arabic align-middle text-[1.05em] text-gold-300">{`۝${arNum(p.ayah)}`}</span>}
+                </a>
+              )}
+            </span>{" "}
+          </Fragment>
+        ))}
+      </p>,
+    );
+  };
+  for (const it of items) {
+    if (it.kind === "part") run.push(it.part);
+    else {
+      flush();
+      const n = names[it.surah];
+      out.push(
+        <div key={`h${it.surah}`} className="px-2 pb-4 pt-8 text-center">
+          <SurahBanner surah={it.surah} />
+          {n && (
+            <p className="m-0 mt-2 text-[14px] text-sand-200">
+              <span className="font-semibold text-sand-50">{n.name}</span> · {n.meaning}
+            </p>
+          )}
+          {hasBismillah(it.surah) && (
+            <p lang="ar" dir="rtl" className={`m-0 mt-4 ${text} text-[clamp(22px,2.8vw,30px)]`}>
+              {bism ? bism.w.map(([, , txt]) => txt).join(" ") : "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ"}
+            </p>
+          )}
+        </div>,
+      );
+    }
+  }
+  flush();
+
+  return (
+    <section ref={ref} data-page={page} aria-label={`${pageLabel} ${page}`} className="mx-auto max-w-[900px]">
+      {out}
+      <div className="my-5 flex select-none items-center gap-3" aria-hidden="true">
+        <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/45" />
+        <span className="rounded-full border border-white/25 bg-black/35 px-3 py-0.5 text-[12px] font-semibold tabular-nums text-sand-100 backdrop-blur-sm">
+          {pageLabel} {page}
+        </span>
+        <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/45" />
+      </div>
+    </section>
+  );
+}
+
+/** Where a Surah starts (ayah mode): its banner, name and meaning on a dark card. */
+export function SurahHead({ surah, scene, name, meaning }: { surah: number; scene: string; name: string; meaning: string }) {
+  return (
+    <div className="relative mb-6 overflow-hidden rounded-[22px] bg-[#0b1512] px-4 py-6 text-center text-white">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={scene} alt="" aria-hidden="true" width={1280} height={720} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 bg-black/[.64]" />
+      <div className="relative">
+        <SurahBanner surah={surah} />
+        <p className="m-0 mt-2 text-[15px] text-sand-200">
+          <span className="font-semibold text-sand-50">{name}</span> · {meaning}
+        </p>
+      </div>
+    </div>
+  );
+}

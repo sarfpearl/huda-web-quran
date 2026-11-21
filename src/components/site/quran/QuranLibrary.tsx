@@ -336,7 +336,7 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
               {juz.map((j) => (
                 <Card
                   key={j.n}
-                  href={`/surah/${j.surah}/read#ayah-${j.ayah}`}
+                  href={`/juz/${j.n}/read`}
                   n={j.n}
                   ar={j.ar}
                   name={j.title}

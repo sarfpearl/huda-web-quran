@@ -70,3 +70,18 @@ export function juzSpan(surah: number, from: number, to: number): string {
   const b = juzOf(surah, to);
   return a === b ? String(a) : `${a}–${b}`;
 }
+
+/** The Surah ranges a Juz (1–30) covers, in order. `verses(n)` = ayat in Surah n. */
+export function juzRanges(juz: number, verses: (surah: number) => number): { surah: number; from: number; to: number }[] {
+  const [s0, a0] = JUZ_START[juz - 1];
+  const next = JUZ_START[juz]; // undefined for Juz 30
+  const out: { surah: number; from: number; to: number }[] = [];
+  for (let s = s0; s <= 114; s++) {
+    const from = s === s0 ? a0 : 1;
+    if (next && (s > next[0] || (s === next[0] && next[1] === 1))) break;
+    const to = next && s === next[0] ? next[1] - 1 : verses(s);
+    out.push({ surah: s, from, to });
+    if (next && s === next[0]) break;
+  }
+  return out;
+}

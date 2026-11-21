@@ -201,6 +201,7 @@ const SITE_ROOTS = ["home", "web", "app", "features", "quran", "reciters", "lang
 export function isSitePage(pathname: string | null): boolean {
   if (!pathname) return false;
   if (/^\/surah\/\d+\/read(\/[a-z]{2,3})?\/?$/.test(pathname)) return true;
+  if (/^\/juz\/\d+\/read\/?$/.test(pathname)) return true;
   const first = pathname.split("/")[1] ?? "";
   return SITE_ROOTS.includes(first);
 }

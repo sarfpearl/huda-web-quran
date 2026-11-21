@@ -2,6 +2,7 @@
 /* eslint-disable */
 "use client";
 
+import { SiteIcon } from "@/components/site/icons";
 import { submitLaunchNotify } from "@/lib/site/notify";
 import { Fragment, useMemo, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
@@ -392,7 +393,7 @@ export default function HomeClient() {
       <a href="/web" style={css("display:inline-flex;margin-top:28px;background:#d9b871;color:#0f2e25;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:999px;min-height:46px;box-sizing:border-box;align-items:center")}>{v.t.webLink}</a>
     </article>
     <article className="card-pad" style={css("flex:1 1 0;min-width:0;background:#ffffff;border:1px solid #e9e2d3;border-radius:26px;padding:36px;display:flex;flex-direction:column")}>
-      <span style={css("align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:#f5f1e8;color:#a97c33;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px")}>◷ {v.t.comingSoon}</span>
+      <span style={css("align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:#f5f1e8;color:#a97c33;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px")}><SiteIcon name="clock" size={17} />{v.t.comingSoon}</span>
       <h3 style={css("margin:18px 0 8px;font-size:28px;font-weight:600;color:#0f2e25")}>{v.t.appTitle}</h3>
       <p style={css("margin:0;font-size:15px;line-height:1.7;color:#5a625e;max-width:440px")}>{v.t.appBody}</p>
       <div style={css("display:flex;gap:12px;flex-wrap:wrap;margin-top:22px")}>
