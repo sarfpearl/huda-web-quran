@@ -77,7 +77,7 @@ export const LEARN = {
         "title": "Getting started",
         "body": "Open hudaguidance.com and add it to your home screen.",
         "time": "1 min",
-        "tag": "Screenshots coming",
+        "tag": "Read the guide →",
         "icon": "play"
       },
       {
@@ -86,7 +86,7 @@ export const LEARN = {
         "title": "Find a Surah or Juz",
         "body": "Search by name or number, or browse the 30 Juz.",
         "time": "1 min",
-        "tag": "Screenshots coming",
+        "tag": "Read the guide →",
         "icon": "list"
       },
       {
@@ -95,7 +95,7 @@ export const LEARN = {
         "title": "Change the reciter",
         "body": "Pick one of 51 reciters; HuDa remembers your choice.",
         "time": "1 min",
-        "tag": "Screenshots coming",
+        "tag": "Read the guide →",
         "icon": "people"
       },
       {
@@ -104,7 +104,7 @@ export const LEARN = {
         "title": "Change the meaning language",
         "body": "Read the meaning beside the Arabic in any of 47 languages.",
         "time": "1 min",
-        "tag": "Screenshots coming",
+        "tag": "Read the guide →",
         "icon": "globe"
       },
       {
@@ -122,7 +122,7 @@ export const LEARN = {
         "title": "Reading mode",
         "body": "The whole Surah as a Mushaf page, the recited ayah lit.",
         "time": "1 min",
-        "tag": "Screenshots coming",
+        "tag": "Read the guide →",
         "icon": "book"
       },
       {
@@ -131,16 +131,16 @@ export const LEARN = {
         "title": "Tajweed colours",
         "body": "Show colour-coded Tajweed rules on the Arabic.",
         "time": "1 min",
-        "tag": "Screenshots coming",
+        "tag": "Read the guide →",
         "icon": "palette"
       },
       {
         "slug": "bookmarks",
         "n": "Guide 8",
         "title": "Bookmarks",
-        "body": "Use \"Add bookmark\" and pick up with \"Continue reading\".",
+        "body": "Mark an ayah with \"Add bookmark\" and come back to it later.",
         "time": "1 min",
-        "tag": "Screenshots coming",
+        "tag": "Read the guide →",
         "icon": "bookmark"
       },
       {
@@ -149,7 +149,7 @@ export const LEARN = {
         "title": "Prayer times & reminders",
         "body": "See today’s prayer times and set a gentle daily reminder.",
         "time": "2 min",
-        "tag": "Screenshots coming",
+        "tag": "Read the guide →",
         "icon": "bell"
       },
       {
@@ -158,7 +158,7 @@ export const LEARN = {
         "title": "Record & share a verse",
         "body": "Make a short video of an ayah, or share a link to it.",
         "time": "2 min",
-        "tag": "Screenshots coming",
+        "tag": "Read the guide →",
         "icon": "video"
       }
     ]
@@ -227,7 +227,7 @@ export const LEARN = {
         "title": "தொடங்குவது எப்படி",
         "body": "hudaguidance.com-ஐத் திறந்து, முகப்புத் திரையில் சேர்த்துக்கொள்ளுங்கள்.",
         "time": "1 நிமிடம்",
-        "tag": "திரைக்காட்சிகள் விரைவில்",
+        "tag": "வழிகாட்டியைப் படியுங்கள் →",
         "icon": "play"
       },
       {
@@ -236,7 +236,7 @@ export const LEARN = {
         "title": "சூரா அல்லது ஜுஸ்உவைக் கண்டறிய",
         "body": "பெயர் அல்லது எண்ணால் தேடுங்கள், அல்லது 30 ஜுஸ்உக்களைப் பாருங்கள்.",
         "time": "1 நிமிடம்",
-        "tag": "திரைக்காட்சிகள் விரைவில்",
+        "tag": "வழிகாட்டியைப் படியுங்கள் →",
         "icon": "list"
       },
       {
@@ -245,7 +245,7 @@ export const LEARN = {
         "title": "காரியை மாற்ற",
         "body": "51 காரிகளில் ஒருவரைத் தேர்ந்தெடுங்கள்; உங்கள் தேர்வை HuDa நினைவில் வைக்கும்.",
         "time": "1 நிமிடம்",
-        "tag": "திரைக்காட்சிகள் விரைவில்",
+        "tag": "வழிகாட்டியைப் படியுங்கள் →",
         "icon": "people"
       },
       {
@@ -254,7 +254,7 @@ export const LEARN = {
         "title": "பொருள் மொழியை மாற்ற",
         "body": "அரபிக்கு அருகில் 47 மொழிகளில் எதிலும் பொருளைப் படியுங்கள்.",
         "time": "1 நிமிடம்",
-        "tag": "திரைக்காட்சிகள் விரைவில்",
+        "tag": "வழிகாட்டியைப் படியுங்கள் →",
         "icon": "globe"
       },
       {
@@ -272,7 +272,7 @@ export const LEARN = {
         "title": "வாசிப்பு முறை",
         "body": "முழு சூராவும் முஸ்ஹஃப் பக்கமாக, ஓதப்படும் ஆயத் ஒளிர்ந்தபடி.",
         "time": "1 நிமிடம்",
-        "tag": "திரைக்காட்சிகள் விரைவில்",
+        "tag": "வழிகாட்டியைப் படியுங்கள் →",
         "icon": "book"
       },
       {
@@ -281,16 +281,16 @@ export const LEARN = {
         "title": "தஜ்வீத் வண்ணங்கள்",
         "body": "அரபியில் தஜ்வீத் விதிகளை வண்ணங்களாகக் காட்டுங்கள்.",
         "time": "1 நிமிடம்",
-        "tag": "திரைக்காட்சிகள் விரைவில்",
+        "tag": "வழிகாட்டியைப் படியுங்கள் →",
         "icon": "palette"
       },
       {
         "slug": "bookmarks",
         "n": "வழிகாட்டி 8",
         "title": "புக்மார்க்குகள்",
-        "body": "\"புக்மார்க் சேர்\" மூலம் குறித்து, \"தொடர்ந்து ஓதுக\" மூலம் தொடருங்கள்.",
+        "body": "\"புக்மார்க் சேர்\" மூலம் ஒரு ஆயத்தைக் குறித்து, பிறகு அங்கேயே திரும்புங்கள்.",
         "time": "1 நிமிடம்",
-        "tag": "திரைக்காட்சிகள் விரைவில்",
+        "tag": "வழிகாட்டியைப் படியுங்கள் →",
         "icon": "bookmark"
       },
       {
@@ -299,7 +299,7 @@ export const LEARN = {
         "title": "தொழுகை நேரங்கள் & நினைவூட்டல்கள்",
         "body": "இன்றைய தொழுகை நேரங்களைப் பார்த்து, தினசரி நினைவூட்டலை அமையுங்கள்.",
         "time": "2 நிமிடம்",
-        "tag": "திரைக்காட்சிகள் விரைவில்",
+        "tag": "வழிகாட்டியைப் படியுங்கள் →",
         "icon": "bell"
       },
       {
@@ -308,7 +308,7 @@ export const LEARN = {
         "title": "வசனத்தைப் பதிவுசெய்து பகிர",
         "body": "ஒரு ஆயத்தின் சிறு வீடியோவை உருவாக்குங்கள், அல்லது அதன் இணைப்பைப் பகிருங்கள்.",
         "time": "2 நிமிடம்",
-        "tag": "திரைக்காட்சிகள் விரைவில்",
+        "tag": "வழிகாட்டியைப் படியுங்கள் →",
         "icon": "video"
       }
     ]

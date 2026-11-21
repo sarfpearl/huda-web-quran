@@ -14,15 +14,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const g = LEARN.en.guides.find((x) => x.slug === slug);
   if (!g) return {};
-  const ready = slug === "meaning-audio";
   const title = `${g.title} — Learn HuDa`;
-  const description = ready ? `${g.n} of 10: ${g.body}` : `${g.n} of 10: ${g.body} Full guide with screenshots coming soon.`;
+  const description = `${g.n} of 10: ${g.body}`;
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: `/learn/${slug}` },
-    // Guides without content yet stay out of search until they are written.
-    ...(ready ? {} : { robots: { index: false, follow: true } }),
     ...shareMetadata({ title, description, url: absoluteUrl(`/learn/${slug}`) }),
   };
 }
