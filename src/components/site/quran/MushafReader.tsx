@@ -25,13 +25,71 @@ type Item = { kind: "head"; surah: number } | { kind: "part"; part: Part };
 
 const SCRIPT_KEY = "huda-site-script";
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
-const arNum = (n: number) => String(n).replace(/\d/g, (d) => AR_DIGITS[+d]);
+export const arNum = (n: number) => String(n).replace(/\d/g, (d) => AR_DIGITS[+d]);
 const hasBismillah = (s: number) => s !== 1 && s !== 9;
 
 const COPY = {
   en: { script: "Script", uthmani: "Uthmani", indopak: "IndoPak", page: "Page", listen: (r: string) => `Listen to ${r} in HuDa`, loading: "Loading the Mushaf…" },
   ta: { script: "எழுத்து", uthmani: "உஸ்மானி", indopak: "இந்தோபாக்", page: "பக்கம்", listen: (r: string) => `${r} — HuDa-வில் கேளுங்கள்`, loading: "முஸ்ஹஃப் ஏற்றப்படுகிறது…" },
 };
+
+/** Uthmani or IndoPak — one choice for the Ayah and Reading modes, saved, kept in step across the page. */
+const SCRIPT_EVENT = "huda-site-script";
+export function useQuranScript(): [QuranScript, (s: QuranScript) => void] {
+  const [script, setScript] = useState<QuranScript>("uthmani");
+  useEffect(() => {
+    const read = () => {
+      try {
+        setScript(localStorage.getItem(SCRIPT_KEY) === "indopak" ? "indopak" : "uthmani");
+      } catch {}
+    };
+    read();
+    window.addEventListener(SCRIPT_EVENT, read);
+    return () => window.removeEventListener(SCRIPT_EVENT, read);
+  }, []);
+  const pick = (s: QuranScript) => {
+    setScript(s);
+    try {
+      localStorage.setItem(SCRIPT_KEY, s);
+    } catch {}
+    window.dispatchEvent(new Event(SCRIPT_EVENT));
+  };
+  return [script, pick];
+}
+
+/** "Script" switch labels for the toolbars. */
+export const SCRIPT_COPY = { en: { label: "Script", uthmani: "Uthmani", indopak: "IndoPak" }, ta: { label: "எழுத்து", uthmani: "உஸ்மானி", indopak: "இந்தோபாக்" } };
+
+/** IndoPak text of each ayah ("surah:ayah" → text) for the Ayah mode, loaded only while IndoPak is on. */
+export function useIndoPakAyat(surahs: number[], on: boolean): Map<string, string> | null {
+  const key = surahs.join(",");
+  const [map, setMap] = useState<{ key: string; m: Map<string, string> } | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    let live = true;
+    Promise.all(surahs.map((s) => fetchSurahWords(s, "indopak").then((v) => [s, v ?? []] as const))).then((all) => {
+      if (!live) return;
+      const m = new Map<string, string>();
+      for (const [s, vs] of all) for (const v of vs) m.set(`${s}:${v.a}`, v.w.map((w) => w[2]).join(" "));
+      setMap({ key, m });
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, on]);
+  return on && map?.key === key ? map.m : null;
+}
+
+/** One ayah in IndoPak on a scene panel, with its number. */
+export function IndoPakAyah({ text, ayah, className = "" }: { text: string; ayah: number; className?: string }) {
+  return (
+    <p lang="ar" dir="rtl" className={`font-arabic quran-indopak text-white [text-shadow:0_1px_3px_rgba(0,0,0,.9),0_0_6px_rgba(0,0,0,.55)] ${className}`}>
+      {text}
+      <span className="ms-[0.35em] align-middle text-[0.8em] text-gold-300 [letter-spacing:0]">{arNum(ayah)}</span>
+    </p>
+  );
+}
 
 export function MushafReader({
   ranges,
@@ -48,18 +106,7 @@ export function MushafReader({
 }) {
   const { lang } = useSiteLang();
   const t = COPY[lang === "ta" ? "ta" : "en"];
-  const [script, setScript] = useState<QuranScript>("uthmani");
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(SCRIPT_KEY) === "indopak") setScript("indopak");
-    } catch {}
-  }, []);
-  const pick = (s: QuranScript) => {
-    setScript(s);
-    try {
-      localStorage.setItem(SCRIPT_KEY, s);
-    } catch {}
-  };
+  const [script] = useQuranScript();
 
   const key = ranges.map((r) => `${r.surah}:${r.from}-${r.to}`).join(",");
   const [data, setData] = useState<{ key: string; bism: GlyphVerse | null; verses: Map<number, GlyphVerse[]> } | null>(null);
@@ -108,8 +155,6 @@ export function MushafReader({
   }, [data]);
 
   const indoPak = script === "indopak";
-  const toggle = (on: boolean) =>
-    `min-h-10 cursor-pointer rounded-full border-0 px-4 font-[inherit] text-[13px] ${on ? "bg-gold-400 font-semibold text-primary-900" : "bg-transparent font-medium text-sand-100 hover:bg-white/10"}`;
 
   return (
     <div className="relative overflow-clip rounded-[22px] bg-[#0b1512] text-white">
@@ -121,14 +166,6 @@ export function MushafReader({
       </div>
 
       <div className="relative px-[clamp(14px,4vw,48px)] pb-10 pt-6">
-        <div role="radiogroup" aria-label={t.script} className="mx-auto flex w-max gap-1 rounded-full border border-white/20 bg-black/35 p-1 backdrop-blur-sm">
-          {(["uthmani", "indopak"] as const).map((s) => (
-            <button key={s} type="button" role="radio" aria-checked={script === s} onClick={() => pick(s)} className={toggle(script === s)}>
-              {t[s]}
-            </button>
-          ))}
-        </div>
-
         {!pages ? (
           <p className="py-20 text-center text-sm text-sand-200/80" aria-busy="true">
             {t.loading}

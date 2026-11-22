@@ -4,7 +4,8 @@ import Link from "next/link";
 import { quranImageUrl } from "@/lib/data/quran";
 import { useEffect, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
-import { MushafReader, SurahHead } from "./MushafReader";
+import { IndoPakAyah, MushafReader, SCRIPT_COPY, SurahHead, useIndoPakAyat, useQuranScript } from "./MushafReader";
+import { surahMeaning } from "@/lib/data/surahMeaningsTa";
 import { SURAH_NAMES } from "@/lib/data/surahNames";
 import { SiteIcon } from "@/components/site/icons";
 import { Wrap } from "@/components/site/ui";
@@ -15,6 +16,8 @@ import {
   MeaningChips,
   MeaningText,
   ScenePanel,
+  Segmented,
+  useVisualMode,
   sceneVideo,
   ShareButton,
   creditLine,
@@ -75,6 +78,9 @@ const COPY = {
     meaningLang: "Meaning language",
     more: "More languages",
     goTo: "Go to ayah",
+    goToHint: (k: number) => `1–${k}`,
+    visualLabel: "Scene behind the Arabic",
+    visuals: ["Video", "Image"],
     modeLabel: "How to read",
     modes: ["Ayah mode", "Reading mode"],
     modeHint: ["Arabic with its meaning", "Only the Arabic, like a Mushaf"],
@@ -101,6 +107,9 @@ const COPY = {
     meaningLang: "பொருள் மொழி",
     more: "மேலும் மொழிகள்",
     goTo: "ஆயத்துக்குச் செல்",
+    goToHint: (k: number) => `1–${k}`,
+    visualLabel: "அரபிக்குப் பின்னால் காட்சி",
+    visuals: ["வீடியோ", "படம்"],
     modeLabel: "படிக்கும் முறை",
     modes: ["ஆயத் முறை", "வாசிப்பு முறை"],
     modeHint: ["அரபியும் அதன் பொருளும்", "அரபி மட்டும், முஸ்ஹஃப் போல"],
@@ -133,6 +142,10 @@ export function SurahReader(p: SurahReaderProps) {
     if (showBismillah) loadBism(current);
   }, [current, load, loadBism, showBismillah]);
 
+  const [script, pickScript] = useQuranScript();
+  const [visual, pickVisual] = useVisualMode();
+  const sc = SCRIPT_COPY[site === "ta" ? "ta" : "en"];
+  const indo = useIndoPakAyat([n], script === "indopak");
   const nameP = { name: surah.name, tamil: surah.tamil };
   const appUrl = `/surah/${n}`;
   const readHref = (k: number) => (p.fixedLang ? `/surah/${k}/read/${p.fixedLang}` : `/surah/${k}/read`);
@@ -225,21 +238,10 @@ export function SurahReader(p: SurahReaderProps) {
       <div className="border-b border-sand-200 bg-white">
         <Wrap className="flex flex-col gap-3 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-          <div role="radiogroup" aria-label={t.modeLabel} className="flex flex-none gap-1 self-start rounded-full border border-sand-200 bg-sand-50 p-1">
-            {(["ayah", "read"] as const).map((m, i) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={mode === m}
-                title={t.modeHint[i]}
-                onClick={() => pickMode(m)}
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 px-3 font-[inherit] text-[13px] sm:px-4 sm:text-[14px] ${site === "ta" ? "font-site-tamil" : ""} ${mode === m ? "bg-primary-700 font-semibold text-white" : "bg-transparent font-medium text-primary-700 hover:bg-[#eef6f1]"}`}
-              >
-                <SiteIcon name={m === "ayah" ? "list" : "book"} size={17} />
-                {t.modes[i]}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <Segmented label={t.modeLabel} value={mode} onPick={pickMode} options={[{ id: "ayah", text: t.modes[0], icon: "list" }, { id: "read", text: t.modes[1], icon: "book" }]} />
+            <Segmented label={sc.label} value={script} onPick={pickScript} options={[{ id: "uthmani", text: sc.uthmani }, { id: "indopak", text: sc.indopak }]} />
+            {mode === "ayah" && <Segmented label={t.visualLabel} value={visual} onPick={pickVisual} options={[{ id: "video", text: t.visuals[0], icon: "video" }, { id: "image", text: t.visuals[1], icon: "image" }]} />}
           </div>
           <label className="flex flex-none items-center gap-2.5 text-sm leading-none text-[#5a625e]">
             {t.goTo}
@@ -247,10 +249,10 @@ export function SurahReader(p: SurahReaderProps) {
               <select
                 defaultValue=""
                 onChange={(e) => goTo(e.target.value)}
-                className="h-11 min-w-[88px] cursor-pointer appearance-none rounded-xl border border-sand-300 bg-sand-50 pl-3.5 pr-9 font-[inherit] text-sm font-medium text-primary-900"
+                className="h-11 min-w-[104px] cursor-pointer appearance-none rounded-xl border border-sand-300 bg-sand-50 pl-3.5 pr-9 font-[inherit] text-sm font-medium text-primary-900"
               >
                 <option value="" disabled>
-                  —
+                  {t.goToHint(p.ayat.length)}
                 </option>
                 {p.ayat.map((a) => (
                   <option key={a.ayah} value={a.ayah}>
@@ -272,7 +274,7 @@ export function SurahReader(p: SurahReaderProps) {
       <main className="select-text">
         <Wrap className="pt-[clamp(28px,4vw,44px)]">
           <div className={`mx-auto ${mode === "ayah" ? "max-w-[1160px]" : "max-w-[1000px]"}`}>
-            {mode === "ayah" && <SurahHead surah={n} scene={p.scene} name={site === "ta" ? surah.tamil : surah.name} meaning={SURAH_NAMES[n - 1]?.[1] ?? ""} />}
+            {mode === "ayah" && <SurahHead surah={n} scene={p.scene} name={site === "ta" ? surah.tamil : surah.name} meaning={surahMeaning(n, site === "ta" ? "ta" : "en", SURAH_NAMES[n - 1]?.[1] ?? "")} />}
             {mode === "ayah" && showBismillah && (
               <div className="border-b border-sand-200 pb-[22px] text-center">
                 <ScenePanel scene={p.scene} video={sceneVideo(n, 1)}>
@@ -298,7 +300,7 @@ export function SurahReader(p: SurahReaderProps) {
                 ranges={[{ surah: n, from: 1, to: surah.verses }]}
                 scene={p.scene}
                 idOf={(_s, a) => `ayah-${a}`}
-                names={{ [n]: { name: site === "ta" ? surah.tamil : surah.name, meaning: SURAH_NAMES[n - 1]?.[1] ?? "" } }}
+                names={{ [n]: { name: site === "ta" ? surah.tamil : surah.name, meaning: surahMeaning(n, site === "ta" ? "ta" : "en", SURAH_NAMES[n - 1]?.[1] ?? "") } }}
               />
             ) : (
             <ol className="m-0 list-none p-0">
@@ -336,7 +338,11 @@ export function SurahReader(p: SurahReaderProps) {
                       <div className="flex flex-col gap-[22px] min-[1024px]:flex-row-reverse min-[1024px]:items-center min-[1024px]:gap-8">
                         <div className="min-w-0 min-[1024px]:flex-[1.35]">
                           <ScenePanel scene={p.scene} video={sceneVideo(n, a.ayah)}>
-                            <LazyGlyphAyah surah={n} ayah={a.ayah} text={a.arabic} className="m-0 text-right text-[clamp(28px,3.4vw,44px)] leading-[2]" />
+                            {indo ? (
+                              <IndoPakAyah text={indo.get(`${n}:${a.ayah}`) ?? a.arabic} ayah={a.ayah} className="m-0 text-right text-[clamp(26px,3.2vw,40px)] leading-[2.1]" />
+                            ) : (
+                              <LazyGlyphAyah surah={n} ayah={a.ayah} text={a.arabic} className="m-0 text-right text-[clamp(28px,3.4vw,44px)] leading-[2]" />
+                            )}
                           </ScenePanel>
                         </div>
                         <MeaningText l={lang} text={meanings[current]?.[a.ayah]} className="m-0 min-w-0 min-[1024px]:flex-1" />

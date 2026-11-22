@@ -1,10 +1,9 @@
 "use client";
 
-import { getSetVideo } from "@/lib/data/surahSetVideos";
-import { clipUrl } from "@/lib/data/videoVersions";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { resolveSurahClip } from "@/components/home/SurahCinematicBackground";
 import { GlyphAyah } from "@/components/site/GlyphAyah";
-import { SiteIcon } from "@/components/site/icons";
+import { SiteIcon, type SiteIconName } from "@/components/site/icons";
 import { useSiteLang } from "@/lib/site/lang";
 
 /*
@@ -47,7 +46,9 @@ export function creditLine(l: MeaningLang, site: "en" | "ta"): string {
 
 /** The meaning-language chips: the main languages, then a "+N" picker for the rest. */
 const PRIMARY = ["ta", "en", "ml", "hi", "ur", "bn", "id"];
-const CHIP = "inline-flex min-h-11 flex-none cursor-pointer items-center whitespace-nowrap rounded-full px-4 text-[13px]";
+const GAP = 8;
+// The focus ring sits inside the chip (an outside ring was clipped by the row).
+const CHIP = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-400 inline-flex min-h-11 flex-none cursor-pointer items-center whitespace-nowrap rounded-full px-4 text-[13px]";
 const CHIP_ON = "border-0 bg-primary-700 font-semibold text-white";
 const CHIP_OFF = "border border-[#d8cdb8] bg-white font-medium text-primary-900 hover:border-primary-700";
 
@@ -57,32 +58,77 @@ export function MeaningChips({
   onPick,
   label,
   moreLabel,
-  wrap = false,
 }: {
   langs: MeaningLang[];
   value: string;
   onPick: (id: string) => void;
   label: string;
   moreLabel: string;
-  /** Wrap on wide screens (famous-ayah page); always scroll on phones. */
+  /** Kept for callers; every row now fits its width the same way. */
   wrap?: boolean;
 }) {
-  const primary = PRIMARY.map((id) => langs.find((l) => l.id === id)).filter((l): l is MeaningLang => !!l);
-  const rest = langs.filter((l) => !PRIMARY.includes(l.id));
+  // Main languages first, then the rest; as many chips as the row's width
+  // holds, and the others in the "+N" picker (owner, 2026-11-22).
+  const ordered = useMemo(
+    () => [
+      ...PRIMARY.map((id) => langs.find((l) => l.id === id)).filter((l): l is MeaningLang => !!l),
+      ...langs.filter((l) => !PRIMARY.includes(l.id)),
+    ],
+    [langs],
+  );
+  const box = useRef<HTMLDivElement>(null);
+  const ruler = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(Math.min(PRIMARY.length, ordered.length));
+  useEffect(() => {
+    const el = box.current;
+    const m = ruler.current;
+    if (!el || !m) return;
+    const calc = () => {
+      const kids = Array.from(m.children) as HTMLElement[];
+      const more = kids[kids.length - 1]?.offsetWidth ?? 0;
+      const room = el.clientWidth;
+      let used = 0;
+      let k = 0;
+      for (let i = 0; i < ordered.length; i++) {
+        const w = (kids[i]?.offsetWidth ?? 0) + (i ? GAP : 0);
+        const tail = i === ordered.length - 1 ? 0 : GAP + more;
+        if (used + w + tail > room) break;
+        used += w;
+        k++;
+      }
+      setFit(Math.max(1, k));
+    };
+    calc();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(calc) : null;
+    ro?.observe(el);
+    document.fonts?.ready.then(calc).catch(() => {});
+    return () => ro?.disconnect();
+  }, [ordered]);
+
+  const shown = ordered.slice(0, fit);
+  const rest = ordered.slice(fit);
   const restOn = rest.some((l) => l.id === value);
+  const chipText = (l: MeaningLang) => (
+    <span lang={l.id} style={l.font ? { fontFamily: l.font } : undefined}>
+      {l.id === "id" ? "Indonesia" : l.label}
+    </span>
+  );
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className={`flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${wrap ? "sm:flex-wrap sm:overflow-visible" : ""}`}
-    >
-      {primary.map((l) => {
+    <div ref={box} role="group" aria-label={label} className="relative flex min-w-0 max-w-full gap-2">
+      {/* Off-screen ruler: each chip's natural width, then the "+N" picker's. */}
+      <div ref={ruler} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex w-max gap-2">
+        {ordered.map((l) => (
+          <span key={l.id} className={`${CHIP} ${CHIP_OFF}`}>
+            {chipText(l)}
+          </span>
+        ))}
+        <span className={`${CHIP} ${CHIP_OFF} pr-9`}>+{ordered.length}</span>
+      </div>
+      {shown.map((l) => {
         const on = l.id === value;
         return (
           <button key={l.id} type="button" aria-pressed={on} onClick={() => onPick(l.id)} className={`${CHIP} ${on ? CHIP_ON : CHIP_OFF}`}>
-            <span lang={l.id} style={l.font ? { fontFamily: l.font } : undefined}>
-              {l.id === "id" ? "Indonesia" : l.label}
-            </span>
+            {chipText(l)}
           </button>
         );
       })}
@@ -92,7 +138,6 @@ export function MeaningChips({
             aria-label={moreLabel}
             value={restOn ? value : ""}
             onChange={(e) => e.target.value && onPick(e.target.value)}
-            style={restOn ? undefined : { width: "5.25rem" }}
             className={`${CHIP} ${restOn ? CHIP_ON : CHIP_OFF} appearance-none pr-9 font-[inherit]`}
           >
             <option value="" disabled>
@@ -187,11 +232,13 @@ export function ScenePanel({
   className?: string;
   dim?: number;
 }) {
+  const [visual] = useVisualMode();
+  const clip = visual === "image" ? null : video;
   const ref = useRef<HTMLDivElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
-    if (!video) return;
+    if (!clip) return;
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
@@ -208,30 +255,28 @@ export function ScenePanel({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [video]);
-  const overlay = dim ?? (video ? 0.64 : 0.54);
+  }, [clip]);
+  const overlay = dim ?? (clip ? 0.64 : 0.54);
   return (
     <div
       ref={ref}
       className={`relative overflow-hidden rounded-[20px] bg-primary-900 px-[clamp(16px,3vw,32px)] py-[clamp(18px,3vw,30px)] shadow-[inset_0_0_0_1px_rgba(255,255,255,.06)] ${className}`}
     >
-      {video ? (
-        near && (
-          <video
-            ref={vid}
-            src={video}
-            muted
-            loop
-            playsInline
-            autoPlay
-            preload="metadata"
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        )
-      ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={scene} alt="" aria-hidden="true" loading="lazy" decoding="async" width={1280} height={720} className="absolute inset-0 h-full w-full object-cover" />
+      {/* The image first, so the panel is never black while its clip loads. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={scene} alt="" aria-hidden="true" loading="lazy" decoding="async" width={1280} height={720} className="absolute inset-0 h-full w-full object-cover" />
+      {clip && near && (
+        <video
+          ref={vid}
+          src={clip}
+          muted
+          loop
+          playsInline
+          autoPlay
+          preload="metadata"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
       )}
       <span aria-hidden="true" className="absolute inset-0 bg-black" style={{ opacity: overlay }} />
       <div className="relative">{children}</div>
@@ -239,10 +284,69 @@ export function ScenePanel({
   );
 }
 
-/** The app's background clip for this ayah (its set clip), or null. */
+/** The app's background clip for this ayah — the same choice as the app's
+ *  video mode (the ayah's own clip, its thematic set, its chapter, or the
+ *  Surah's clip) — or null when it has none. */
 export function sceneVideo(surah: number, ayah: number): string | null {
-  const p = getSetVideo(surah, ayah);
-  return p ? clipUrl(p) : null;
+  return resolveSurahClip(surah, ayah);
+}
+
+/** Video or image scenes behind the Arabic, like the app's Settings › Visuals; one choice for every panel. */
+export type VisualMode = "video" | "image";
+const VISUAL_KEY = "huda-site-visual";
+const VISUAL_EVENT = "huda-site-visual";
+export function useVisualMode(): [VisualMode, (m: VisualMode) => void] {
+  const [mode, setMode] = useState<VisualMode>("video");
+  useEffect(() => {
+    const read = () => {
+      try {
+        setMode(localStorage.getItem(VISUAL_KEY) === "image" ? "image" : "video");
+      } catch {}
+    };
+    read();
+    window.addEventListener(VISUAL_EVENT, read);
+    return () => window.removeEventListener(VISUAL_EVENT, read);
+  }, []);
+  const pick = useCallback((m: VisualMode) => {
+    setMode(m);
+    try {
+      localStorage.setItem(VISUAL_KEY, m);
+    } catch {}
+    window.dispatchEvent(new Event(VISUAL_EVENT));
+  }, []);
+  return [mode, pick];
+}
+
+/** A two-or-more way pill switch for the reader toolbars. */
+export function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onPick,
+}: {
+  label: string;
+  value: T;
+  options: { id: T; text: string; icon?: SiteIconName }[];
+  onPick: (v: T) => void;
+}) {
+  const { lang } = useSiteLang();
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-none gap-1 self-start rounded-full border border-sand-200 bg-sand-50 p-1">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="radio"
+          aria-checked={value === o.id}
+          onClick={() => onPick(o.id)}
+          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 px-3 font-[inherit] text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-400 sm:px-4 sm:text-[14px] ${lang === "ta" ? "font-site-tamil" : ""} ${value === o.id ? "bg-primary-700 font-semibold text-white" : "bg-transparent font-medium text-primary-700 hover:bg-[#eef6f1]"}`}
+        >
+          {o.icon && <SiteIcon name={o.icon} size={17} />}
+          {o.text}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /** GlyphAyah, mounted only when it scrolls near the viewport (page fonts are heavy). */

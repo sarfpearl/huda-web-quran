@@ -6,8 +6,9 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteIcon } from "@/components/site/icons";
 import { Wrap } from "@/components/site/ui";
 import { useCopy, useSiteLang } from "@/lib/site/lang";
-import { LazyGlyphAyah, ScenePanel, sceneVideo } from "./reading";
-import { MushafReader, SurahHead } from "./MushafReader";
+import { LazyGlyphAyah, ScenePanel, Segmented, sceneVideo, useVisualMode } from "./reading";
+import { surahMeaning } from "@/lib/data/surahMeaningsTa";
+import { IndoPakAyah, MushafReader, SCRIPT_COPY, SurahHead, useIndoPakAyat, useQuranScript } from "./MushafReader";
 
 /* /juz/<n>/read — every ayah of one Juz, Surah by Surah (ayah or reading mode). */
 
@@ -35,6 +36,9 @@ const COPY = {
     modeLabel: "How to read",
     modes: ["Ayah mode", "Reading mode"],
     goTo: "Go to Surah",
+    goToHint: "Choose",
+    visualLabel: "Scene behind the Arabic",
+    visuals: ["Video", "Image"],
     listenAyah: (r: string) => `Listen to ${r} in HuDa`,
     prev: "Previous Juz",
     next: "Next Juz",
@@ -50,6 +54,9 @@ const COPY = {
     modeLabel: "படிக்கும் முறை",
     modes: ["ஆயத் முறை", "வாசிப்பு முறை"],
     goTo: "சூராவுக்குச் செல்",
+    goToHint: "தேர்வு செய்க",
+    visualLabel: "அரபிக்குப் பின்னால் காட்சி",
+    visuals: ["வீடியோ", "படம்"],
     listenAyah: (r: string) => `${r} — HuDa-வில் கேளுங்கள்`,
     prev: "முந்தைய ஜுஸ்உ",
     next: "அடுத்த ஜுஸ்உ",
@@ -85,7 +92,11 @@ export function JuzReader({ n, title, arabic, hero, segments }: { n: number; tit
     const el = seg && document.getElementById(idOf(seg.surah, seg.from));
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  const names = Object.fromEntries(segments.map((s) => [s.surah, { name: ta ? s.tamil : s.name, meaning: s.meaning }]));
+  const names = Object.fromEntries(segments.map((s) => [s.surah, { name: ta ? s.tamil : s.name, meaning: surahMeaning(s.surah, ta ? "ta" : "en", s.meaning) }]));
+  const [script, pickScript] = useQuranScript();
+  const [visual, pickVisual] = useVisualMode();
+  const sc = SCRIPT_COPY[ta ? "ta" : "en"];
+  const indo = useIndoPakAyat(segments.map((s) => s.surah), script === "indopak");
 
   return (
     <>
@@ -125,20 +136,10 @@ export function JuzReader({ n, title, arabic, hero, segments }: { n: number; tit
 
       <div className="border-b border-sand-200 bg-white">
         <Wrap className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div role="radiogroup" aria-label={t.modeLabel} className="flex flex-none gap-1 rounded-full border border-sand-200 bg-sand-50 p-1">
-            {(["ayah", "read"] as const).map((m, i) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={mode === m}
-                onClick={() => pickMode(m)}
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 px-3 font-[inherit] text-[13px] sm:px-4 sm:text-[14px] ${ta ? "font-site-tamil" : ""} ${mode === m ? "bg-primary-700 font-semibold text-white" : "bg-transparent font-medium text-primary-700 hover:bg-[#eef6f1]"}`}
-              >
-                <SiteIcon name={m === "ayah" ? "list" : "book"} size={17} />
-                {t.modes[i]}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <Segmented label={t.modeLabel} value={mode} onPick={pickMode} options={[{ id: "ayah", text: t.modes[0], icon: "list" }, { id: "read", text: t.modes[1], icon: "book" }]} />
+            <Segmented label={sc.label} value={script} onPick={pickScript} options={[{ id: "uthmani", text: sc.uthmani }, { id: "indopak", text: sc.indopak }]} />
+            {mode === "ayah" && <Segmented label={t.visualLabel} value={visual} onPick={pickVisual} options={[{ id: "video", text: t.visuals[0], icon: "video" }, { id: "image", text: t.visuals[1], icon: "image" }]} />}
           </div>
           {segments.length > 1 && (
             <label className={`flex flex-none items-center gap-2.5 text-sm leading-none text-[#5a625e] ${ta ? "font-site-tamil" : ""}`}>
@@ -146,7 +147,7 @@ export function JuzReader({ n, title, arabic, hero, segments }: { n: number; tit
               <span className="relative inline-flex items-center">
                 <select defaultValue="" onChange={(e) => goTo(e.target.value)} className="h-11 max-w-[180px] cursor-pointer appearance-none rounded-xl border border-sand-300 bg-sand-50 pl-3.5 pr-9 font-[inherit] text-sm font-medium text-primary-900">
                   <option value="" disabled>
-                    —
+                    {t.goToHint}
                   </option>
                   {segments.map((s) => (
                     <option key={s.surah} value={s.surah}>
@@ -173,7 +174,7 @@ export function JuzReader({ n, title, arabic, hero, segments }: { n: number; tit
                 <Fragment key={s.surah}>
                   {s.from === 1 && (
                     <div className="pt-6">
-                      <SurahHead surah={s.surah} scene={s.scene} name={ta ? s.tamil : s.name} meaning={s.meaning} />
+                      <SurahHead surah={s.surah} scene={s.scene} name={ta ? s.tamil : s.name} meaning={surahMeaning(s.surah, ta ? "ta" : "en", s.meaning)} />
                       {s.surah !== 1 && s.surah !== 9 && (
                         <ScenePanel scene={s.scene} video={sceneVideo(s.surah, 1)}>
                           <p lang="ar" dir="rtl" className="m-0 text-center font-arabic text-[clamp(26px,3.6vw,38px)] leading-[1.9] text-white [text-shadow:0_1px_3px_rgba(0,0,0,.9)]">
@@ -205,7 +206,11 @@ export function JuzReader({ n, title, arabic, hero, segments }: { n: number; tit
                           <div className="flex min-w-0 flex-col gap-[22px] min-[1024px]:flex-row-reverse min-[1024px]:items-center min-[1024px]:gap-8">
                             <div className="min-w-0 min-[1024px]:flex-[1.35]">
                               <ScenePanel scene={s.scene} video={sceneVideo(s.surah, a.ayah)}>
-                                <LazyGlyphAyah surah={s.surah} ayah={a.ayah} text={a.arabic} className="m-0 text-right text-[clamp(28px,3.4vw,44px)] leading-[2]" />
+                                {indo ? (
+                                  <IndoPakAyah text={indo.get(`${s.surah}:${a.ayah}`) ?? a.arabic} ayah={a.ayah} className="m-0 text-right text-[clamp(26px,3.2vw,40px)] leading-[2.1]" />
+                                ) : (
+                                  <LazyGlyphAyah surah={s.surah} ayah={a.ayah} text={a.arabic} className="m-0 text-right text-[clamp(28px,3.4vw,44px)] leading-[2]" />
+                                )}
                               </ScenePanel>
                             </div>
                             <p
