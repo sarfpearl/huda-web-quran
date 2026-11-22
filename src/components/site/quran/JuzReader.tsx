@@ -93,7 +93,7 @@ export function JuzReader({ n, title, arabic, hero, segments }: { n: number; tit
 
       <section className="relative overflow-hidden bg-primary-900 text-sand-50">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={hero} alt="" aria-hidden="true" width={1280} height={720} className="absolute inset-0 h-full w-full object-cover opacity-[.38]" />
+        <img src={hero} alt="" aria-hidden="true" width={1280} height={720} className="absolute inset-0 h-full w-full object-cover opacity-[.5]" />
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,46,37,.35),rgba(15,46,37,.95))]" />
         <Wrap className="relative pb-[clamp(40px,6vw,58px)] pt-6 text-center">
           <nav aria-label="Breadcrumb" className="flex flex-wrap justify-center gap-1.5 text-[13px] text-sand-300">

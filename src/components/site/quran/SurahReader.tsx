@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { quranImageUrl } from "@/lib/data/quran";
 import { useEffect, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { MushafReader, SurahHead } from "./MushafReader";
@@ -166,7 +167,11 @@ export function SurahReader(p: SurahReaderProps) {
       <SiteNav active="quran" tone="light" />
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#1f664c_0%,#0f2e25_55%,#081b16_100%)] text-sand-50">
+      <section className="relative overflow-hidden bg-primary-900 text-sand-50">
+        {/* The same artwork as this Surah's card in the library, carried into the banner. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={quranImageUrl("surah", n)} alt="" aria-hidden="true" width={1280} height={720} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-[.5]" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,27,22,.45)_0%,rgba(15,46,37,.7)_55%,rgba(8,27,22,.96)_100%)]" />
         <Wrap className="relative pb-[clamp(40px,6vw,58px)] pt-6">
           <nav aria-label="Breadcrumb" className="flex flex-wrap gap-1.5 text-[13px] text-sand-300">
             <Link href="/quran" className="inline-flex min-h-6 items-center text-sand-300">
