@@ -105,16 +105,17 @@ export function MeaningChips({
     return () => ro?.disconnect();
   }, [ordered]);
 
-  const shown = ordered.slice(0, fit);
-  const rest = ordered.slice(fit);
-  const restOn = rest.some((l) => l.id === value);
+  // A language picked from "+N" takes the last chip's place, so it stays in sight.
+  const picked = ordered.findIndex((l) => l.id === value);
+  const shown = picked >= fit && fit > 0 ? [...ordered.slice(0, fit - 1), ordered[picked]] : ordered.slice(0, fit);
+  const rest = ordered.filter((l) => !shown.includes(l));
   const chipText = (l: MeaningLang) => (
     <span lang={l.id} style={l.font ? { fontFamily: l.font } : undefined}>
       {l.id === "id" ? "Indonesia" : l.label}
     </span>
   );
   return (
-    <div ref={box} role="group" aria-label={label} className="relative flex min-w-0 max-w-full gap-2">
+    <div ref={box} role="group" aria-label={label} className="relative flex min-w-0 max-w-full gap-2 overflow-hidden">
       {/* Off-screen ruler: each chip's natural width, then the "+N" picker's. */}
       <div ref={ruler} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex w-max gap-2">
         {ordered.map((l) => (
@@ -133,12 +134,17 @@ export function MeaningChips({
         );
       })}
       {rest.length > 0 && (
-        <span className="relative inline-flex flex-none items-center">
+        // The chip shows "+N" at its own width; the real <select> lies over it, invisible.
+        <span className={`${CHIP} ${CHIP_OFF} relative pr-9 focus-within:ring-2 focus-within:ring-inset focus-within:ring-gold-400`}>
+          +{rest.length}
+          <span className="pointer-events-none absolute right-3 inline-flex text-primary-700">
+            <SiteIcon name="chevronDown" size={16} />
+          </span>
           <select
             aria-label={moreLabel}
-            value={restOn ? value : ""}
+            value=""
             onChange={(e) => e.target.value && onPick(e.target.value)}
-            className={`${CHIP} ${restOn ? CHIP_ON : CHIP_OFF} appearance-none pr-9 font-[inherit]`}
+            className="absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full border-0 bg-transparent font-[inherit] opacity-0"
           >
             <option value="" disabled>
               +{rest.length}
@@ -149,9 +155,6 @@ export function MeaningChips({
               </option>
             ))}
           </select>
-          <span className={`pointer-events-none absolute right-3 ${restOn ? "text-white" : "text-primary-700"}`}>
-            <SiteIcon name="chevronDown" size={16} />
-          </span>
         </span>
       )}
     </div>
@@ -323,15 +326,22 @@ export function Segmented<T extends string>({
   value,
   options,
   onPick,
+  textFrom = "always",
+  className = "",
 }: {
   label: string;
   value: T;
   options: { id: T; text: string; icon?: SiteIconName }[];
   onPick: (v: T) => void;
+  /** "never": icons only (the words stay for screen readers and as a tooltip); "lg": words from 1024px. */
+  textFrom?: "always" | "lg" | "never";
+  className?: string;
 }) {
+  const iconOnly = textFrom === "never" ? "w-10 justify-center px-0" : textFrom === "lg" ? "w-10 justify-center px-0 lg:w-auto lg:px-4" : "px-3 sm:px-4";
+  const words = textFrom === "never" ? "sr-only" : textFrom === "lg" ? "sr-only lg:not-sr-only" : "";
   const { lang } = useSiteLang();
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-none gap-1 self-start rounded-full border border-sand-200 bg-sand-50 p-1">
+    <div role="radiogroup" aria-label={label} className={`flex flex-none gap-1 rounded-full border border-sand-200 bg-sand-50 p-1 ${className}`}>
       {options.map((o) => (
         <button
           key={o.id}
@@ -339,10 +349,11 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o.id}
           onClick={() => onPick(o.id)}
-          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 px-3 font-[inherit] text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-400 sm:px-4 sm:text-[14px] ${lang === "ta" ? "font-site-tamil" : ""} ${value === o.id ? "bg-primary-700 font-semibold text-white" : "bg-transparent font-medium text-primary-700 hover:bg-[#eef6f1]"}`}
+          title={o.text}
+          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 font-[inherit] text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-400 sm:text-[14px] ${iconOnly} ${lang === "ta" ? "font-site-tamil" : ""} ${value === o.id ? "bg-primary-700 font-semibold text-white" : "bg-transparent font-medium text-primary-700 hover:bg-[#eef6f1]"}`}
         >
           {o.icon && <SiteIcon name={o.icon} size={17} />}
-          {o.text}
+          <span className={words}>{o.text}</span>
         </button>
       ))}
     </div>

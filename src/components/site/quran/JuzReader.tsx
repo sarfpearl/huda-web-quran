@@ -36,7 +36,7 @@ const COPY = {
     modeLabel: "How to read",
     modes: ["Ayah mode", "Reading mode"],
     goTo: "Go to Surah",
-    goToHint: "Choose",
+    goToHint: "Surah",
     visualLabel: "Scene behind the Arabic",
     visuals: ["Video", "Image"],
     listenAyah: (r: string) => `Listen to ${r} in HuDa`,
@@ -54,7 +54,7 @@ const COPY = {
     modeLabel: "படிக்கும் முறை",
     modes: ["ஆயத் முறை", "வாசிப்பு முறை"],
     goTo: "சூராவுக்குச் செல்",
-    goToHint: "தேர்வு செய்க",
+    goToHint: "சூரா",
     visualLabel: "அரபிக்குப் பின்னால் காட்சி",
     visuals: ["வீடியோ", "படம்"],
     listenAyah: (r: string) => `${r} — HuDa-வில் கேளுங்கள்`,
@@ -135,17 +135,15 @@ export function JuzReader({ n, title, arabic, hero, segments }: { n: number; tit
       </section>
 
       <div className="border-b border-sand-200 bg-white">
-        <Wrap className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Segmented label={t.modeLabel} value={mode} onPick={pickMode} options={[{ id: "ayah", text: t.modes[0], icon: "list" }, { id: "read", text: t.modes[1], icon: "book" }]} />
-            <Segmented label={sc.label} value={script} onPick={pickScript} options={[{ id: "uthmani", text: sc.uthmani }, { id: "indopak", text: sc.indopak }]} />
-            {mode === "ayah" && <Segmented label={t.visualLabel} value={visual} onPick={pickVisual} options={[{ id: "video", text: t.visuals[0], icon: "video" }, { id: "image", text: t.visuals[1], icon: "image" }]} />}
-          </div>
+        <Wrap className="flex flex-wrap items-center gap-x-2 gap-y-3 py-3">
+          <Segmented className="order-1" textFrom="lg" label={t.modeLabel} value={mode} onPick={pickMode} options={[{ id: "ayah", text: t.modes[0], icon: "list" }, { id: "read", text: t.modes[1], icon: "book" }]} />
+          <Segmented className="order-4 sm:order-2" label={sc.label} value={script} onPick={pickScript} options={[{ id: "uthmani", text: sc.uthmani }, { id: "indopak", text: sc.indopak }]} />
+          {mode === "ayah" && <Segmented className="order-2 sm:order-3" textFrom="never" label={t.visualLabel} value={visual} onPick={pickVisual} options={[{ id: "video", text: t.visuals[0], icon: "video" }, { id: "image", text: t.visuals[1], icon: "image" }]} />}
           {segments.length > 1 && (
-            <label className={`flex flex-none items-center gap-2.5 text-sm leading-none text-[#5a625e] ${ta ? "font-site-tamil" : ""}`}>
-              {t.goTo}
+            <label className={`order-3 ml-auto flex flex-none items-center gap-2.5 text-sm leading-none text-[#5a625e] sm:order-4 ${ta ? "font-site-tamil" : ""}`}>
+              <span className="max-sm:sr-only">{t.goTo}</span>
               <span className="relative inline-flex items-center">
-                <select defaultValue="" onChange={(e) => goTo(e.target.value)} className="h-11 max-w-[180px] cursor-pointer appearance-none rounded-xl border border-sand-300 bg-sand-50 pl-3.5 pr-9 font-[inherit] text-sm font-medium text-primary-900">
+                <select defaultValue="" title={t.goTo} onChange={(e) => goTo(e.target.value)} className="h-11 max-w-[160px] cursor-pointer appearance-none rounded-xl border border-sand-300 bg-sand-50 pl-3.5 pr-9 font-[inherit] text-sm font-medium text-primary-900">
                   <option value="" disabled>
                     {t.goToHint}
                   </option>
