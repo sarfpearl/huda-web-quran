@@ -236,10 +236,10 @@ export function SurahReader(p: SurahReaderProps) {
 
       {/* ── Toolbar ── */}
       <div className="border-b border-sand-200 bg-white">
-        {/* Phones: [mode][video|image] … [go to] / [script][languages]. Wider: [mode][script][video|image] … [go to] / [languages]. */}
+        {/* Phones: [mode][video|image] … [go to] / [script][languages]. Wider: [script][mode][video|image] … [go to] / [languages] (owner, 2026-11-22). */}
         <Wrap className="flex flex-wrap items-center gap-x-2 gap-y-3 py-3">
-          <Segmented className="order-1" textFrom="lg" label={t.modeLabel} value={mode} onPick={pickMode} options={[{ id: "ayah", text: t.modes[0], icon: "list" }, { id: "read", text: t.modes[1], icon: "book" }]} />
-          <Segmented className="order-4 sm:order-2" label={sc.label} value={script} onPick={pickScript} options={[{ id: "uthmani", text: sc.uthmani }, { id: "indopak", text: sc.indopak }]} />
+          <Segmented className="order-1 sm:order-2" textFrom="lg" label={t.modeLabel} value={mode} onPick={pickMode} options={[{ id: "ayah", text: t.modes[0], icon: "list" }, { id: "read", text: t.modes[1], icon: "book" }]} />
+          <Segmented className="order-4 sm:order-1" label={sc.label} value={script} onPick={pickScript} options={[{ id: "uthmani", text: sc.uthmani }, { id: "indopak", text: sc.indopak }]} />
           {mode === "ayah" && <Segmented className="order-2 sm:order-3" textFrom="never" label={t.visualLabel} value={visual} onPick={pickVisual} options={[{ id: "video", text: t.visuals[0], icon: "video" }, { id: "image", text: t.visuals[1], icon: "image" }]} />}
           <label className="order-3 ml-auto flex flex-none items-center gap-2.5 text-sm leading-none text-[#5a625e] sm:order-4">
             <span className="max-sm:sr-only">{t.goTo}</span>
