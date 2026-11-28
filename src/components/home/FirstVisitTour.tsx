@@ -273,12 +273,11 @@ export function FirstVisitTour() {
     return () => window.removeEventListener(TOUR_TIP_EVENT, onTip);
   }, []);
 
-  // Between Begin and the last card, the big player folds to its pill on
-  // tablet / desktop so the lantern's cards have room; the opening and
-  // closing cards keep it open, so they still hang under the greeting where
-  // they fit (folding it moves the greeting down). Once it has folded or
-  // opened, the order is worked out again (the lantern stays put).
-  const folded = open && index > 0 && steps !== null && index < steps.length - 1;
+  // The whole tour, on tablet / desktop: the big player folds to its pill
+  // (the greeting holds its place — CenterVerseDisplay — so the first and
+  // last cards still hang under it) and opens again 2s after the tour. Once
+  // folded, the order is worked out again (the lantern stays put).
+  const folded = open;
   useEffect(() => {
     if (!folded || tipRef.current) return;
     const reorder = () => {

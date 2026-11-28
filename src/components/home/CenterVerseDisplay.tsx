@@ -30,6 +30,7 @@ import {
 import { translationInfo, useExtraMeaning, type MeaningTarget, type TranslationLang } from "@/lib/data/translations";
 import { isMeaningLang, type MeaningVoice } from "@/lib/data/meaningAudio";
 import { getActiveMeaningWordIndex, useMeaningTimings } from "@/lib/data/meaningTimings";
+import { TOUR_STATE_EVENT } from "@/lib/tour/steps";
 
 interface CenterVerseDisplayProps {
   currentVerse: AyahVerse | null;
@@ -301,6 +302,8 @@ const qpcCache = new Map<string, GlyphVerse>();
 
 /** Fired on window when the visible area (and so the player dock) moves. */
 export const VISIBLE_AREA_EVENT = "huda:visible-area";
+/** After the tour: when the greeting may move again (the player opens at 2s). */
+const TOUR_RELEASE_MS = 2900;
 
 export function CenterVerseDisplay({
   currentVerse,
@@ -349,6 +352,13 @@ export function CenterVerseDisplay({
     // The Continue / Bookmark pills below the header (0 tall when none show).
     const pills = document.querySelector<HTMLElement>("[data-home-pills]");
     if (!dock && !header) return;
+    // The app tour folds the big player to its pill: the greeting stays where
+    // it was (the tour's first and last cards hang under it), so the stage
+    // doesn't shrink its bottom room until the player has opened again
+    // (owner, 2026-11-28). Growing is always taken.
+    let hold = false;
+    let held = 0;
+    let release = 0;
     const measure = () => {
       // Measured against the full-screen scene (it can run under Safari's bars).
       if (dock) {
@@ -362,7 +372,9 @@ export function CenterVerseDisplay({
           const railHidden = getComputedStyle(dock).visibility === "hidden";
           setSideInset(railHidden ? 16 : Math.max(0, rect.right - (scene?.left ?? 0)) + 8);
         } else {
-          setBottomInset(Math.max(0, (scene?.bottom ?? window.innerHeight) - rect.top) + 4);
+          const inset = Math.max(0, (scene?.bottom ?? window.innerHeight) - rect.top) + 4;
+          held = hold ? Math.max(held, inset) : inset;
+          setBottomInset(held);
           setSideInset(null);
         }
         setDockAway(getComputedStyle(dock).visibility === "hidden");
@@ -390,7 +402,23 @@ export function CenterVerseDisplay({
     // coming back from another app) without resizing: measure it then too —
     // a stale inset left no room and hid the ayah until the player resized.
     window.addEventListener(VISIBLE_AREA_EVENT, measure);
+    const onTour = (e: Event) => {
+      window.clearTimeout(release);
+      if ((e as CustomEvent<boolean>).detail) {
+        hold = true;
+        return;
+      }
+      // The player opens again 2s after the tour (CompactBayanPlayer); let go
+      // just after that.
+      release = window.setTimeout(() => {
+        hold = false;
+        measure();
+      }, TOUR_RELEASE_MS);
+    };
+    window.addEventListener(TOUR_STATE_EVENT, onTour);
     return () => {
+      window.clearTimeout(release);
+      window.removeEventListener(TOUR_STATE_EVENT, onTour);
       ro.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener(VISIBLE_AREA_EVENT, measure);

@@ -300,19 +300,27 @@ export function CompactBayanPlayer({
   // the tour was what folded it (owner, 2026-11-28).
   const tourCollapsedRef = useRef(false);
   useEffect(() => {
+    let reopen = 0;
     const onTour = (e: Event) => {
       const on = (e as CustomEvent<boolean>).detail;
+      window.clearTimeout(reopen);
       if (on) {
         if (collapsedRef.current || window.matchMedia(SMALL_SCREEN).matches) return;
         toggleRef.current(true, false);
         tourCollapsedRef.current = true;
       } else if (tourCollapsedRef.current) {
-        tourCollapsedRef.current = false;
-        if (collapsedRef.current) toggleRef.current(false, false);
+        // 2s after the tour has gone, the big player comes back.
+        reopen = window.setTimeout(() => {
+          tourCollapsedRef.current = false;
+          if (collapsedRef.current) toggleRef.current(false, false);
+        }, 2000);
       }
     };
     window.addEventListener(TOUR_STATE_EVENT, onTour);
-    return () => window.removeEventListener(TOUR_STATE_EVENT, onTour);
+    return () => {
+      window.clearTimeout(reopen);
+      window.removeEventListener(TOUR_STATE_EVENT, onTour);
+    };
   }, []);
 
   // Phone in landscape: the full player would fill the short screen, so it
