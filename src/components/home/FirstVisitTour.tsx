@@ -273,25 +273,30 @@ export function FirstVisitTour() {
     return () => window.removeEventListener(TOUR_TIP_EVENT, onTip);
   }, []);
 
-  // The tour (not a one-off tip) is open: the big player folds to its pill
-  // on tablet / desktop meanwhile. Once it has folded, the order is worked
-  // out again from where the controls are now (the lantern stays put).
+  // Between Begin and the last card, the big player folds to its pill on
+  // tablet / desktop so the lantern's cards have room; the opening and
+  // closing cards keep it open, so they still hang under the greeting where
+  // they fit (folding it moves the greeting down). Once it has folded or
+  // opened, the order is worked out again (the lantern stays put).
+  const folded = open && index > 0 && steps !== null && index < steps.length - 1;
   useEffect(() => {
-    if (!open || tipRef.current) return;
-    window.dispatchEvent(new CustomEvent(TOUR_STATE_EVENT, { detail: true }));
-    const timer = window.setTimeout(() => {
+    if (!folded || tipRef.current) return;
+    const reorder = () => {
       if (tipRef.current) return;
       const here = stepRef.current;
       const list = inScreenOrder(TOUR_STEPS.filter(present), isRtl(langRef.current));
-      setSteps(list);
       const at = here ? list.indexOf(here) : -1;
-      if (at >= 0) setIndex(at);
-    }, 900);
+      if (at < 0) return;
+      setSteps(list);
+      setIndex(at);
+    };
+    window.dispatchEvent(new CustomEvent(TOUR_STATE_EVENT, { detail: true }));
+    const timer = window.setTimeout(reorder, 900);
     return () => {
       window.clearTimeout(timer);
       window.dispatchEvent(new CustomEvent(TOUR_STATE_EVENT, { detail: false }));
     };
-  }, [open]);
+  }, [folded]);
 
   // Settings › App tour.
   useEffect(() => {
