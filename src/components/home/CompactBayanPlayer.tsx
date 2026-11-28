@@ -37,6 +37,7 @@ import { surahNameIn, t, useUiLang, word, type UiLang } from "@/lib/uiLang";
 import { HoverTooltips } from "@/components/player/HoverTooltips";
 import { VoiceBars } from "@/components/player/VoiceBars";
 import { useOnline } from "@/lib/useOnline";
+import { TOUR_STATE_EVENT } from "@/lib/tour/steps";
 
 interface CompactBayanPlayerProps {
   bayan: BayanWithRelations;
@@ -293,6 +294,26 @@ export function CompactBayanPlayer({
     if (forceCompact && !collapsed) toggleCollapsed(true, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [forceCompact]);
+
+  // The app tour, on tablet / desktop: the big player folds to its pill so the
+  // lantern's cards have room, and opens again when the tour ends — only if
+  // the tour was what folded it (owner, 2026-11-28).
+  const tourCollapsedRef = useRef(false);
+  useEffect(() => {
+    const onTour = (e: Event) => {
+      const on = (e as CustomEvent<boolean>).detail;
+      if (on) {
+        if (collapsedRef.current || window.matchMedia(SMALL_SCREEN).matches) return;
+        toggleRef.current(true, false);
+        tourCollapsedRef.current = true;
+      } else if (tourCollapsedRef.current) {
+        tourCollapsedRef.current = false;
+        if (collapsedRef.current) toggleRef.current(false, false);
+      }
+    };
+    window.addEventListener(TOUR_STATE_EVENT, onTour);
+    return () => window.removeEventListener(TOUR_STATE_EVENT, onTour);
+  }, []);
 
   // Phone in landscape: the full player would fill the short screen, so it
   // opens (and turns into) the compact view, drawn as a rail on the left. Turning
@@ -702,6 +723,7 @@ export function CompactBayanPlayer({
         {/* Cover = play button, ringed by the seek bar — tap to play / pause, drag the ring to seek */}
         <div
           ref={ringRef}
+          data-tour="play"
           role="slider"
           tabIndex={0}
           // Space / Enter play or pause (onRingKeyDown); the cover button inside

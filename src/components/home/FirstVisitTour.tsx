@@ -7,7 +7,7 @@ import { useUiLang, isRtl } from "@/lib/uiLang";
 import { tourT } from "@/lib/i18n/tour";
 import { afterSplash, afterStage, finishStage } from "@/lib/onboarding";
 import { useDialogFocus } from "@/lib/useDialogFocus";
-import { OPEN_TOUR_EVENT, TIP_STEPS, TOUR_DONE_KEY, TOUR_STEPS, TOUR_TIP_EVENT, type TourStep } from "@/lib/tour/steps";
+import { OPEN_TOUR_EVENT, TIP_STEPS, TOUR_STATE_EVENT, TOUR_DONE_KEY, TOUR_STEPS, TOUR_TIP_EVENT, type TourStep } from "@/lib/tour/steps";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
 import { useOnlyOneSheet } from "@/lib/useOnlyOneSheet";
 
@@ -154,6 +154,11 @@ function inScreenOrder(list: TourStep[], rtl: boolean): TourStep[] {
   const middle = placed
     .filter((p) => p.has)
     .sort((a, b) => Math.round(a.y / ROW) - Math.round(b.y / ROW) || (rtl ? b.x - a.x : a.x - b.x) || a.i - b.i);
+  // Download (Add to Home Screen) leads the row under the greeting (owner's
+  // order); with the player folded to its pill it sits lower, so keep it first.
+  const inst = middle.findIndex((p) => p.step.target === "install");
+  const fav = middle.findIndex((p) => p.step.target === "favourites");
+  if (inst > fav && fav >= 0) middle.splice(fav, 0, ...middle.splice(inst, 1));
   return [...head, ...middle, ...tail].map((p) => p.step);
 }
 
@@ -267,6 +272,26 @@ export function FirstVisitTour() {
     window.addEventListener(TOUR_TIP_EVENT, onTip);
     return () => window.removeEventListener(TOUR_TIP_EVENT, onTip);
   }, []);
+
+  // The tour (not a one-off tip) is open: the big player folds to its pill
+  // on tablet / desktop meanwhile. Once it has folded, the order is worked
+  // out again from where the controls are now (the lantern stays put).
+  useEffect(() => {
+    if (!open || tipRef.current) return;
+    window.dispatchEvent(new CustomEvent(TOUR_STATE_EVENT, { detail: true }));
+    const timer = window.setTimeout(() => {
+      if (tipRef.current) return;
+      const here = stepRef.current;
+      const list = inScreenOrder(TOUR_STEPS.filter(present), isRtl(langRef.current));
+      setSteps(list);
+      const at = here ? list.indexOf(here) : -1;
+      if (at >= 0) setIndex(at);
+    }, 900);
+    return () => {
+      window.clearTimeout(timer);
+      window.dispatchEvent(new CustomEvent(TOUR_STATE_EVENT, { detail: false }));
+    };
+  }, [open]);
 
   // Settings › App tour.
   useEffect(() => {

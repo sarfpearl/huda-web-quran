@@ -38,6 +38,9 @@ export const TOUR_STEPS: TourStep[] = [
 export const TOUR_DONE_KEY = "huda-tour-done";
 /** Settings › App tour: shows it again. */
 export const OPEN_TOUR_EVENT = "huda:open-tour";
+/** The tour opened (detail true) or closed (false) — the full player folds
+ *  to its pill meanwhile on tablet / desktop (owner, 2026-11-28). */
+export const TOUR_STATE_EVENT = "huda:tour-state";
 
 /**
  * One-off tips: a single lantern card for a control that only appears after
