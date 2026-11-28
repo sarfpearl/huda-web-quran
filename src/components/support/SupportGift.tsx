@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { isRtl, t, useUiLang } from "@/lib/uiLang";
-import { afterSplash, afterStage } from "@/lib/onboarding";
+import { afterSplash, afterStage, afterTourInvite } from "@/lib/onboarding";
 import { haptic } from "@/lib/haptics";
 import { swingAngle, threadPath } from "@/lib/feedbackSwing";
 import { OPEN_SUPPORT_EVENT, SUPPORT_PEEKED_KEY, supportEnabled } from "@/lib/support";
@@ -256,9 +256,19 @@ export function SupportGift({ playing, suppressed, hidden = false }: { playing: 
     }
   }, [playing, suppressed]);
 
+  // Not while the deep-link tour invite is up (owner, 2026-11-28).
+  const [inviteOver, setInviteOver] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void afterTourInvite().then(() => alive && setInviteOver(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   // The very first visit: one swing out by itself, never again.
   useEffect(() => {
-    if (!ready || !enabled || !geo || playing || suppressed) return;
+    if (!ready || !enabled || !geo || playing || suppressed || !inviteOver) return;
     try {
       if (localStorage.getItem(SUPPORT_PEEKED_KEY)) return;
     } catch {
@@ -272,7 +282,7 @@ export function SupportGift({ playing, suppressed, hidden = false }: { playing: 
       comeOut(PEEK_MS);
     }, PEEK_AFTER_MS);
     return () => clearTimeout(id);
-  }, [ready, enabled, geo, playing, suppressed, comeOut]);
+  }, [ready, enabled, geo, playing, suppressed, inviteOver, comeOut]);
 
   // The swing, drawn straight to the DOM each frame — the lantern's maths,
   // mirrored: tucked, its hook sits half past the left edge.

@@ -169,15 +169,11 @@ export function FirstVisitTour({
   arrivedByLink = false,
   offerChip = false,
   chipHidden = false,
-  onInviteHold,
 }: {
   arrivedByLink?: boolean;
   offerChip?: boolean;
   /** ⤢ text only: everything but the ayah is hidden — the invite too. */
   chipHidden?: boolean;
-  /** True from arrival while an invite may still come or is up: the edge
-   *  lanterns (feedback, support) stay out of sight until it's gone. */
-  onInviteHold?: (hold: boolean) => void;
 } = {}) {
   const lang = useUiLang();
   const reduce = useReducedMotion();
@@ -248,24 +244,17 @@ export function FirstVisitTour({
   }, [arrivedByLink, offerChip, chipHidden]);
   // The feedback lantern's peek waits for the invite (lib/onboarding): none
   // this visit → at once; else once it's gone and any tour it opened is over.
-  // The edge lanterns are hidden from arrival until it's gone (owner,
-  // 2026-11-28) — back for the tour it opens, which shows them.
+  // The edge lanterns (feedback, support) stay in place but don't swing out
+  // by themselves until it's gone (owner, 2026-11-28).
   const chipArmedRef = useRef(false);
   const tourFromChipRef = useRef(false);
-  const holdRef = useRef(onInviteHold);
-  holdRef.current = onInviteHold;
   useEffect(() => {
     const none = !arrivedByLink || (!chipForced() && (isDone() || chipOffers() >= CHIP_MAX_VISITS));
-    if (chipArmedRef.current) return;
-    holdRef.current?.(!none);
-    if (none) endTourInvite();
+    if (none && !chipArmedRef.current) endTourInvite();
   }, [arrivedByLink]);
   useEffect(() => {
     if (chip) chipArmedRef.current = true;
-    else if (chipArmedRef.current) {
-      holdRef.current?.(false);
-      if (!steps && !tourFromChipRef.current) endTourInvite();
-    }
+    else if (chipArmedRef.current && !steps && !tourFromChipRef.current) endTourInvite();
   }, [chip, steps]);
   // Where the invite goes: never over the ayah, the player, the navigation
   // or the edge lantern (owner, 2026-11-28). The crescent belongs in the sky,
@@ -686,8 +675,7 @@ export function FirstVisitTour({
               onClick={() => {
                 tourFromChipRef.current = true;
                 setChip(false);
-                // Once the edge lanterns are back, so the tour finds them.
-                requestAnimationFrame(() => requestAnimationFrame(start));
+                start();
               }}
               className="huda-invite-go relative inline-flex items-center gap-1.5 rounded-full font-semibold text-[#2a1a05] cursor-pointer"
             >

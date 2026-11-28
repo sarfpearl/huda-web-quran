@@ -10,6 +10,7 @@ import { haptic } from "@/lib/haptics";
 import { swingAngle, threadPath } from "@/lib/feedbackSwing";
 import { CheckIcon, MessageIcon } from "@/components/ui/Icon";
 import { EDGE_OUT_EVENT, OPEN_FEEDBACK_EVENT } from "@/lib/settingsEvents";
+import { SUPPORT_PEEKED_KEY, supportEnabled } from "@/lib/support";
 
 const FeedbackSheet = dynamic(() => import("./FeedbackSheet"), { ssr: false });
 
@@ -217,9 +218,29 @@ export function FeedbackLantern({ playing, hidden = false }: { playing: boolean;
     };
   }, []);
 
+  // The gift's own first swing comes first (owner, 2026-11-28): this one
+  // waits until it has been out and gone back.
+  const [giftDone, setGiftDone] = useState(false);
+  useEffect(() => {
+    try {
+      if (!supportEnabled() || localStorage.getItem(SUPPORT_PEEKED_KEY)) return setGiftDone(true);
+    } catch {
+      return setGiftDone(true);
+    }
+    let wasOut = false;
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ who: string; out: boolean }>).detail;
+      if (d?.who !== "gift") return;
+      if (d.out) wasOut = true;
+      else if (wasOut) setGiftDone(true);
+    };
+    window.addEventListener(EDGE_OUT_EVENT, on);
+    return () => window.removeEventListener(EDGE_OUT_EVENT, on);
+  }, []);
+
   // The one peek on the first visit: some way into a recitation.
   useEffect(() => {
-    if (!ready || !playing || !inviteOver) return;
+    if (!ready || !playing || !inviteOver || !giftDone) return;
     try {
       if (localStorage.getItem(FEEDBACK_PEEKED_KEY)) return;
     } catch {
@@ -233,7 +254,7 @@ export function FeedbackLantern({ playing, hidden = false }: { playing: boolean;
       comeOut();
     }, PEEK_AFTER_PLAY_MS);
     return () => clearTimeout(timer);
-  }, [ready, playing, inviteOver, comeOut]);
+  }, [ready, playing, inviteOver, giftDone, comeOut]);
 
   const openForm = () => {
     clearTimeout(outTimer.current);
