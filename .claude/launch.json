@@ -37,6 +37,20 @@
       "env": {
         "NEXT_DIST_DIR": ".next-dev-alt"
       }
+    },
+    {
+      "name": "site-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "dev",
+        "-p",
+        "3091"
+      ],
+      "port": 3091,
+      "env": {
+        "NEXT_DIST_DIR": ".next-site"
+      }
     }
   ]
 }

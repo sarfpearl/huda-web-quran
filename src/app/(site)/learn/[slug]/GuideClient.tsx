@@ -10,9 +10,20 @@ import { DeviceTabs, useDevice } from "../DeviceTabs";
 import { LEARN, type GuideSlug } from "../content";
 import { ARTICLE } from "./content";
 
-// Guides whose steps show a short looping clip (a finger taps the control)
-// instead of a still screenshot: public/learn/clips/{en,ta}/<slug>-<n>.mp4 + .webp poster.
-const CLIPS: Partial<Record<string, true>> = { bookmarks: true };
+// Steps that show a short looping clip (a finger taps the control, a lens zooms
+// in) instead of a still screenshot: public/learn/clips/{en,ta}/<slug>-<n>.mp4 +
+// .webp poster. Every other step keeps its screenshot in public/learn/shots.
+// Both are made by scripts/learn-media (re-run them after the app changes).
+const CLIPS: Partial<Record<string, number[]>> = {
+  "getting-started": [2, 3],
+  "find-a-surah": [3],
+  "change-reciter": [3],
+  "meaning-language": [3],
+  "meaning-audio": [2],
+  "reading-mode": [1, 3],
+  "tajweed-colours": [2],
+  bookmarks: [1, 2, 3, 4],
+};
 
 /** A muted, looping step clip that plays only while on screen (and not with reduced motion). */
 function StepClip({ src, label }: { src: string; label: string }) {
@@ -39,7 +50,7 @@ function StepClip({ src, label }: { src: string; label: string }) {
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="none"
       aria-label={label}
       className="block h-auto w-full rounded-[22px]"
     />
@@ -161,7 +172,7 @@ export default function GuideClient({ slug }: { slug: string }) {
                   ) : (
                     // A real HuDa Web screenshot (phone size); the control to tap has a gold ring.
                     <div className="box-border w-[min(100%,250px)] flex-none self-center overflow-hidden rounded-[28px] border-[6px] border-[#141716] bg-[#141716] sm:w-[220px]">
-                      {CLIPS[guide.slug] ? (
+                      {CLIPS[guide.slug]?.includes(i + 1) ? (
                         <StepClip
                           src={`/learn/clips/${lang}/${guide.slug}-${i + 1}`}
                           label={`${t.shot}: ${s.shot}`}

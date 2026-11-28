@@ -37,7 +37,24 @@ import {
 } from "@/lib/data/meaningAudio";
 import { getNextMeaningBoundary, useMeaningTimings } from "@/lib/data/meaningTimings";
 import { ShareMenu } from "@/components/record/ShareMenu";
-import { BookOpenIcon, BookmarkIcon, BookmarkAddIcon, PlayIcon, RotateLeftIcon } from "@/components/ui/Icon";
+import {
+  AlertIcon,
+  ArrowLeftDoubleIcon,
+  ArrowRightDoubleIcon,
+  BookOpenIcon,
+  BookmarkIcon,
+  BookmarkAddIcon,
+  CopyIcon,
+  ImamQuranIcon,
+  MuteIcon,
+  PlayIcon,
+  QuranIcon,
+  RotateLeftIcon,
+  ShareIcon,
+  TranslateIcon,
+  VolumeIcon,
+  WifiIcon,
+} from "@/components/ui/Icon";
 import { haptic } from "@/lib/haptics";
 import {
   browserTranslationLang,
@@ -105,6 +122,9 @@ import { isWebKit } from "@/lib/data/quranGlyphs";
 import { SyncQADebugHUD } from "./SyncQADebugHUD";
 import { PHONE_LANDSCAPE, useIsMobile } from "@/components/ui/ActionSheet";
 import { useOnline } from "@/lib/useOnline";
+
+/** A notice pill's icon: small, gold. */
+const NI = "h-4 w-4 shrink-0 text-amber-300";
 import {
   useQuranEngagement,
   quranContentOf,
@@ -259,8 +279,9 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   // Current ayah's text + translation while a Juz plays per-ayah (word-sync reciter).
   const [juzAyahVerse, setJuzAyahVerse] = useState<AyahVerse | null>(null);
   // Short-lived info notice (e.g. Audio Only reciter → plays from Ayah 1).
-  const [notice, setNotice] = useState<{ id: number; text: string } | null>(null);
-  const showNotice = (text: string) => setNotice({ id: Date.now(), text });
+  // Each notice carries the icon that fits its message (NI sizes it).
+  const [notice, setNotice] = useState<{ id: number; text: string; icon?: React.ReactNode } | null>(null);
+  const showNotice = (text: string, icon?: React.ReactNode) => setNotice({ id: Date.now(), text, icon });
   useEffect(() => {
     if (!notice) return;
     const t = setTimeout(() => setNotice(null), 4500);
@@ -276,10 +297,10 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   useEffect(() => {
     if (waitingOffline) {
       waitedOfflineRef.current = true;
-      showNotice(t(language, "No internet connection. The recitation continues once you're back online."));
+      showNotice(t(language, "No internet connection. The recitation continues once you're back online."), <WifiIcon slashed className={NI} />);
     } else if (online && waitedOfflineRef.current) {
       waitedOfflineRef.current = false;
-      showNotice(t(language, "Back online"));
+      showNotice(t(language, "Back online"), <WifiIcon className={NI} />);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [waitingOffline, online]);
@@ -287,7 +308,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   // reload): the reason belongs in front of the listener — the error line
   // alone sits in the expanded player.
   useEffect(() => {
-    if (player.error && player.error === t(language, STANDALONE_SILENT)) showNotice(player.error);
+    if (player.error && player.error === t(language, STANDALONE_SILENT)) showNotice(player.error, <MuteIcon className={NI} />);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [player.error]);
 
@@ -412,7 +433,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       t(language, "Juz {juz} isn't available in {reciter}'s voice. Choose another reciter for Juz (e.g. Maher Al-Muaiqly).", {
         juz: juz.id,
         reciter: selectedReciter.displayName,
-      })
+      }),
+      <ImamQuranIcon className={NI} />
     );
   };
 
@@ -457,7 +479,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
           ? language === "en" ? activeSurah.name : surahNameIn(activeSurah.number, language)
           : t(language, "The Surah");
       showNotice(
-        t(language, "{reciter} is Audio Only — {what} will play again from the beginning.", { reciter: reciter.displayName, what })
+        t(language, "{reciter} is Audio Only — {what} will play again from the beginning.", { reciter: reciter.displayName, what }),
+        <RotateLeftIcon className={NI} />
       );
     }
 
@@ -516,7 +539,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       }
       // Reciter has no per-ayah audio → fall through to whole-surah playback
       // (in the NEW reciter's own voice) at the Surah the Juz was on — said so.
-      showNotice(t(language, "{reciter} has no Juz recording — playing the Surah instead.", { reciter: reciter.displayName }));
+      showNotice(t(language, "{reciter} has no Juz recording — playing the Surah instead.", { reciter: reciter.displayName }), <QuranIcon className={NI} />);
     }
 
     // Which Surah to (re)start from in the new reciter's voice:
@@ -890,7 +913,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     if (!syncGapKey || !player.isPlaying || lastSyncGapRef.current === syncGapKey) return;
     lastSyncGapRef.current = syncGapKey;
     showNotice(
-      t(language, "Word Sync isn't available for this Surah in {reciter}'s recording — audio only.", { reciter: selectedReciter.displayName })
+      t(language, "Word Sync isn't available for this Surah in {reciter}'s recording — audio only.", { reciter: selectedReciter.displayName }),
+      <VolumeIcon className={NI} />
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [syncGapKey, player.isPlaying]);
@@ -1132,7 +1156,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   useEffect(() => {
     if (!meaningOnlyGapKey || !player.isPlaying || lastMeaningOnlyGapRef.current === meaningOnlyGapKey) return;
     lastMeaningOnlyGapRef.current = meaningOnlyGapKey;
-    showNotice(t(language, "Meaning only isn't ready for this Surah yet — reciting."));
+    showNotice(t(language, "Meaning only isn't ready for this Surah yet — reciting."), <TranslateIcon className={NI} />);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meaningOnlyGapKey, player.isPlaying]);
 
@@ -1145,7 +1169,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   useEffect(() => {
     if (!meaningGapKey || !player.isPlaying || lastMeaningGapRef.current === meaningGapKey) return;
     lastMeaningGapRef.current = meaningGapKey;
-    showNotice(t(language, "The meaning is read aloud with Word Sync reciters. Choose one to hear it."));
+    showNotice(t(language, "The meaning is read aloud with Word Sync reciters. Choose one to hear it."), <ImamQuranIcon className={NI} />);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meaningGapKey, player.isPlaying]);
 
@@ -1460,7 +1484,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
           language,
           ctx === "prev" ? "This is Juz {other}. Juz {juz} starts mid-page, at {at}." : "This is Juz {other}. Juz {juz} ends mid-page, at {at}.",
           { other, juz: readingJuz.id, at }
-        )
+        ),
+        ctx === "prev" ? <ArrowLeftDoubleIcon className={NI} /> : <ArrowRightDoubleIcon className={NI} />
       );
       return;
     }
@@ -1469,7 +1494,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       t(language, ctx === "prev" ? "This is {other}. {surah} starts mid-page." : "This is {other}. {surah} ends mid-page.", {
         other: name(ref.surah),
         surah: name(readingSurah),
-      })
+      }),
+      ctx === "prev" ? <ArrowLeftDoubleIcon className={NI} /> : <ArrowRightDoubleIcon className={NI} />
     );
   };
 
@@ -1609,13 +1635,16 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       updateBookmarks(
         onAirBookmarked ? bookmarks.filter((b) => bookmarkId(b) !== id) : [bookmarkFor(onAirAyah)]
       );
-      showNotice(t(language, onAirBookmarked ? "Bookmark removed" : "Bookmark added"));
+      showNotice(
+        t(language, onAirBookmarked ? "Bookmark removed" : "Bookmark added"),
+        onAirBookmarked ? <BookmarkIcon className={NI} /> : <BookmarkIcon filled className={NI} />
+      );
       return;
     }
     if (pageBookmarks.length) {
       const drop = new Set(pageBookmarks.map(bookmarkId));
       updateBookmarks(bookmarks.filter((b) => !drop.has(bookmarkId(b))));
-      showNotice(t(language, "Bookmark removed"));
+      showNotice(t(language, "Bookmark removed"), <BookmarkIcon className={NI} />);
       return;
     }
     const at = player.isPlaying && readingAyah ? readingAyah : visibleAyah ?? readingAyah;
@@ -1624,7 +1653,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       ? { kind: "juz", juz: readingJuz.id, ...at, at: Date.now() }
       : { kind: "surah", ...at, at: Date.now() };
     updateBookmarks([b]);
-    showNotice(t(language, "Bookmark added"));
+    showNotice(t(language, "Bookmark added"), <BookmarkIcon filled className={NI} />);
   };
   const bookmarkOn = readingActive ? pageBookmarks.length > 0 : onAirBookmarked;
   const mainBookmark = bookmarks[0] ?? null;
@@ -1870,9 +1899,9 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     }
     try {
       await navigator.clipboard.writeText(url);
-      showNotice(t(language, "Link copied · {title}", { title: shownTitle }));
+      showNotice(t(language, "Link copied · {title}", { title: shownTitle }), <CopyIcon className={NI} />);
     } catch {
-      showNotice(url);
+      showNotice(url, <ShareIcon className={NI} />);
     }
   };
 
@@ -2021,7 +2050,10 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
             onClick={() => {
               const on = !readingMode;
               setReadingMode(on);
-              showNotice(t(language, on ? "Reading mode on" : "Ayah mode on"));
+              showNotice(
+                t(language, on ? "Reading mode on" : "Ayah mode on"),
+                on ? <BookOpenIcon className={NI} /> : <QuranIcon className={NI} />
+              );
             }}
             aria-pressed={readingMode}
             data-tour="reading"
@@ -2215,7 +2247,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
             aria-live="polite"
             className="flex max-w-[680px] items-center gap-2.5 whitespace-nowrap rounded-2xl bg-black/[0.08] backdrop-blur-[14px] border border-amber-300/30 px-4 py-2.5 text-xs sm:text-sm text-sand-100 shadow-[0_12px_30px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-bottom-2 duration-300"
           >
-            <RotateLeftIcon className="h-4 w-4 shrink-0 text-amber-300" />
+            {notice.icon ?? <AlertIcon className={NI} />}
             <span>{notice.text}</span>
           </div>
         </div>
@@ -2241,7 +2273,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
             aria-live="polite"
             className="mb-3 phoneland:hidden max-w-[680px] w-auto flex items-center gap-2.5 rounded-2xl bg-black/[0.08] backdrop-blur-[14px] border border-amber-300/30 px-4 py-2.5 text-xs sm:text-sm text-sand-100 shadow-[0_12px_30px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-bottom-2 duration-300"
           >
-            <RotateLeftIcon className="h-4 w-4 shrink-0 text-amber-300" />
+            {notice.icon ?? <AlertIcon className={NI} />}
             <span>{notice.text}</span>
           </div>
         )}

@@ -241,7 +241,7 @@ export function SurahReader(p: SurahReaderProps) {
             <p
               lang="ar"
               dir="rtl"
-              className="m-0 font-arabic text-[clamp(38px,5.6vw,56px)] leading-[1.5] text-[#fcd34d] [text-shadow:0_0_18px_rgba(251,191,36,.6),0_1px_3px_rgba(0,0,0,.9)]"
+              className={`m-0 font-arabic ${script === "indopak" ? "quran-indopak" : ""} text-[clamp(38px,5.6vw,56px)] leading-[1.5] text-[#fcd34d] [text-shadow:0_0_18px_rgba(251,191,36,.6),0_1px_3px_rgba(0,0,0,.9)]`}
             >
               {surah.arabicTitle}
             </p>

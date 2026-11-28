@@ -7,6 +7,8 @@ import { resolveSurahClip } from "@/components/home/SurahCinematicBackground";
 import { GlyphAyah } from "@/components/site/GlyphAyah";
 import { SiteIcon, type SiteIconName } from "@/components/site/icons";
 import { useSiteLang } from "@/lib/site/lang";
+import { useMeaningLang as useSharedMeaningLang } from "@/lib/site/meaningLang";
+import { isTranslationLang } from "@/lib/data/translations";
 
 /*
  * Shared pieces of the website's reading pages (/surah/<n>/read[/<lang>],
@@ -206,15 +208,27 @@ export function useMeanings(surah: number, initial: MeaningMap) {
 }
 
 /**
- * The meaning language shown: the visitor's pick, else `fixed` (a language
- * page), else the site language. Loads it when missing.
+ * The meaning language shown — the one setting shared with the header's
+ * "Arabic translation" and the app (`huda-translation-lang`; owner
+ * 2026-11-28: picked anywhere, shown everywhere). A language page (`fixed`)
+ * makes its language that setting when it opens, so the header agrees.
  */
 export function useMeaningLang(langs: MeaningLang[], fixed?: string) {
   const { lang: site } = useSiteLang();
-  const [picked, setPicked] = useState<string | null>(null);
-  const current = picked ?? fixed ?? site;
+  const [shared, setShared] = useSharedMeaningLang();
+  // Until the page has claimed its language, show it (also the server render).
+  const [claimed, setClaimed] = useState(!fixed);
+  useEffect(() => {
+    if (fixed && isTranslationLang(fixed)) setShared(fixed);
+    setClaimed(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fixed]);
+  const current = claimed ? shared : fixed ?? shared;
   const l = langs.find((x) => x.id === current) ?? langs[0];
-  return { site, current: l.id, lang: l, pick: setPicked };
+  const pick = useCallback((id: string) => {
+    if (isTranslationLang(id)) setShared(id);
+  }, [setShared]);
+  return { site, current: l.id, lang: l, pick };
 }
 
 /**

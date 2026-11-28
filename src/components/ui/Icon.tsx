@@ -739,6 +739,16 @@ export const ActivityIcon = (p: IconProps) => (
     <path d="M7 14L9 12C9.40894 11.5911 9.61341 11.3866 9.83398 11.2773C10.2536 11.0693 10.7464 11.0693 11.166 11.2773C11.3866 11.3866 11.5911 11.5911 12 12L12 12C12.4089 12.4089 12.6134 12.6134 12.834 12.7227C13.2536 12.9307 13.7464 12.9307 14.166 12.7227C14.3866 12.6134 14.5911 12.4089 15 12L17 10" />
   </Base>
 );
+/** Wi-Fi (Hugeicons wifi-01) — back online; `slashed` when offline. */
+export const WifiIcon = ({ slashed, ...p }: IconProps & { slashed?: boolean }) => (
+  <Base {...p}>
+    <path d="M12 18.5H12.0118" strokeWidth={2} />
+    <path d="M8.25 15.0179C10.3995 13.0478 13.5937 13.0247 15.75 15.0179" />
+    <path d="M5.5 12.0249C9.17998 8.57466 14.82 8.57466 18.5 12.0249" />
+    <path d="M2.5 9.05128C7.86001 4.31624 16.14 4.31624 21.5 9.05128" />
+    {slashed && <path d="M3 3l18 18" />}
+  </Base>
+);
 /** Warning. */
 export const AlertIcon = (p: IconProps) => (
   <Base {...p}>

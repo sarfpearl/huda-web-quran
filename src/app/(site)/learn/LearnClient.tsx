@@ -11,7 +11,6 @@ import { useCopy } from "@/lib/site/lang";
 import { DeviceTabs, useDevice } from "./DeviceTabs";
 import { LEARN } from "./content";
 
-const FEATURED = "meaning-audio";
 /** Not in the design: shown when the guide search matches nothing. */
 /** Words people search with that a guide's own text may not use (Tamil too). */
 const SEARCH_ALSO: Record<string, string> = {
@@ -322,15 +321,15 @@ export default function LearnClient() {
         {list.length === 0 && <p className="m-0 mt-7 text-[15px] text-[#5a625e]">{none}</p>}
         <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((g) => {
-            const feat = g.slug === FEATURED;
+            // No card is picked out by default; the gold shows only while one is pressed.
             return (
               <Link
                 key={g.slug}
                 href={`/learn/${g.slug}`}
-                className={`box-border flex min-h-[210px] flex-col gap-1.5 rounded-[22px] bg-white p-[22px] text-inherit no-underline transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(15,46,37,.12)] active:scale-[.98] ${feat ? "border-2 border-gold-400" : "border border-sand-200"}`}
+                className={`box-border flex min-h-[210px] flex-col gap-1.5 rounded-[22px] bg-white p-[22px] text-inherit no-underline transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(15,46,37,.12)] active:scale-[.98] border border-sand-200 active:border-gold-400 active:shadow-[0_0_0_1px_#d9b871] group`}
               >
                 <span className="flex items-start justify-between gap-3">
-                  <span className={`grid h-12 w-12 flex-none place-items-center rounded-[14px] ${feat ? "bg-gold-400 text-primary-900" : "bg-[#eef6f1] text-primary-700"}`}>
+                  <span className={`grid h-12 w-12 flex-none place-items-center rounded-[14px] bg-[#eef6f1] text-primary-700 group-active:bg-gold-400 group-active:text-primary-900`}>
                     <SiteIcon name={g.icon as SiteIconName} size={24} />
                   </span>
                   <span className="whitespace-nowrap text-[12px] text-[#5a625e]">
@@ -339,7 +338,7 @@ export default function LearnClient() {
                 </span>
                 <span className="mt-[18px] text-[17px] font-semibold leading-[1.35] text-primary-900">{g.title}</span>
                 <span className="text-[13px] leading-[1.55] text-[#5a625e]">{g.body}</span>
-                <span className={`mt-auto pt-2.5 text-[13px] font-semibold ${feat ? "text-primary-700" : "text-gold-600"}`}>{g.tag}</span>
+                <span className={`mt-auto pt-2.5 text-[13px] font-semibold text-gold-600`}>{g.tag}</span>
               </Link>
             );
           })}

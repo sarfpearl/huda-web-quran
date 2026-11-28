@@ -56,3 +56,4 @@ __pycache__/
 *.pyc
 /.next-qa
 /.next-qa-prod
+.learn-media/
