@@ -1,13 +1,16 @@
-const { chromium } = require('playwright-core');const fs=require('fs');const {execFileSync}=require('child_process');
+const { chromium } = (()=>{try{return require('playwright-core')}catch{return require('playwright')}})();const fs=require('fs');const {execFileSync}=require('child_process');
 const lang=process.argv[2]||'en', only=process.argv[3];
 const BASE='http://localhost:3091';const OUT=process.cwd()+'/.learn-media/clips/'+lang;fs.mkdirSync(OUT,{recursive:true});
 const DST=process.env.DST;
 let p,frames,fdir,fi,LP=null;const setLp=async v=>{LP=v;await p.evaluate(on=>{const f=document.getElementById('__f');if(f)f.style.opacity=on?'0':'1';},!!v);};const posters=[];
-async function ctx(state,url,ua,mobile,noGeo){const br=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--autoplay-policy=no-user-gesture-required']});
+async function ctx(state,url,ua,mobile,noGeo){const br=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--autoplay-policy=no-user-gesture-required']});
  const c=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,geolocation:{latitude:21.4225,longitude:39.8262},permissions:['geolocation'],timezoneId:'Asia/Riyadh',...(ua?{userAgent:ua}:{}),...(mobile?{isMobile:true,hasTouch:true}:{})});if(noGeo)await c.clearPermissions();
  await c.addInitScript(([l,s])=>{try{if(!sessionStorage.getItem('__i')){sessionStorage.setItem('__i','1');localStorage.setItem('huda-ui-lang',l);for(const k in s)localStorage.setItem(k,s[k]);}}catch{}},[lang,state]);
  await c.addInitScript(()=>{const add=()=>{const st=document.createElement('style');st.textContent='nextjs-portal{display:none!important}';document.documentElement.append(st);};if(document.documentElement)add();else document.addEventListener('DOMContentLoaded',add);});
  p=await c.newPage();if(url){await p.goto(BASE+url,{waitUntil:'load',timeout:120000});await p.waitForTimeout(7000);}return br;}
+// The app's Reading mode button moved from the header into the player row (2026-11): found by data-tour, not a fixed spot.
+const TOP={time:[40,36],tr:[175,40],tj:[223,40],rc:[271,40],rm:[317,40],cb:[316,40]};
+async function syncRm(){const b=await p.evaluate(()=>{for(const e of document.querySelectorAll('[data-tour=reading]')){const r=e.getBoundingClientRect();if(r.width&&r.height&&r.y>0)return [r.x+r.width/2,r.y+r.height/2];}return null;});if(b)TOP.rm=b;}
 const base={'huda-tour-done':'1','huda-install-dismissed':String(Date.now()),'huda-feedback-peeked':'1','huda-support-peeked':'1'};
 function start(name){LP=null;fdir=`${OUT}/${name}`;fs.rmSync(fdir,{recursive:true,force:true});fs.mkdirSync(fdir,{recursive:true});frames=[];fi=0;}
 async function snap(dur){const f=`${fdir}/${String(fi++).padStart(4,'0')}.png`;await p.screenshot({path:f});frames.push([f,dur,LP]);}
@@ -25,7 +28,8 @@ async function tapQuiet(x,y){await p.evaluate(()=>document.getElementById('__f')
  await p.evaluate(()=>document.querySelectorAll('.__rip').forEach(e=>e.remove()));await p.mouse.down();await p.mouse.up();}
 async function ring(sel,on,rad='14px'){await p.evaluate(([sel,on,rad])=>{const el=typeof sel==='string'?document.querySelector(sel):null;document.getElementById('__ring')?.remove();if(!on||!el)return;const r=el.getBoundingClientRect();const d=document.createElement('div');d.id='__ring';Object.assign(d.style,{position:'fixed',zIndex:2147483646,left:(r.left-8)+'px',top:(r.top-8)+'px',width:(r.width+16)+'px',height:(r.height+16)+'px',border:'3px solid #E9C46A',borderRadius:rad,boxShadow:'0 0 0 8px rgba(233,196,106,.3)',pointerEvents:'none'});document.body.append(d);},[sel,on,rad]);}
 const vis=async(sel)=>{const h=p.locator(sel);for(let i=0;i<await h.count();i++){const b=await h.nth(i).boundingBox();if(b&&b.y>0&&b.y<844&&b.x>0&&b.x<390)return {x:b.x+b.width/2,y:b.y+b.height/2,b};}throw new Error('not visible '+sel);};
-const playBtn=async()=>{const b=await vis('button[aria-label="Play"],button[aria-label="இயக்கு"]');await p.mouse.click(b.x,b.y);};
+// A deep link now starts the recitation by itself (app 2026-11): only press Play when it is not already playing.
+const playBtn=async()=>{const b=await vis('button[aria-label="Play"],button[aria-label="இயக்கு"]').catch(()=>null);if(b)await p.mouse.click(b.x,b.y);};
 async function loupe(){const sharp=require(process.env.SHARP);
  for(const fr of frames){const L=fr[2];if(!L)continue;
   const meta=await sharp(fr[0]).metadata();const W=meta.width,H=meta.height;
@@ -62,7 +66,7 @@ if(want('bookmarks-1')){const br=await ctx(base,'/surah/2/255');await playBtn();
  start('bookmarks-1');await finger();await hold(0.5);const b=await vis('[data-tour=bookmark]');await moveTo(b.x,b.y+4,8);await hold(0.25);await lpAbove(b);await hold(2);await encode('bookmarks-1');await br.close();}
 // 2: reading mode, tap -> "Bookmark added" + the mark on the page, zoomed
 if(want('bookmarks-2')){const br=await ctx(base,'/surah/2/255');
- await p.mouse.click(317,40);await p.waitForTimeout(3500);start('bookmarks-2');await finger();await hold(0.4);const b=await vis('[data-tour=bookmark]');await moveTo(b.x,b.y+4,7);await lpAbove(b);await hold(0.3);await tap(b.x,b.y);await lpAbove(b,await waitBox(/(Bookmark added|புக்மார்க் சேர்க்கப்பட்டது)$/));await hold(0.9);
+ await syncRm();await p.mouse.click(...TOP.rm);await p.waitForTimeout(3500);start('bookmarks-2');await finger();await hold(0.4);const b=await vis('[data-tour=bookmark]');await moveTo(b.x,b.y+4,7);await lpAbove(b);await hold(0.3);await tap(b.x,b.y);await lpAbove(b,await waitBox(/(Bookmark added|புக்மார்க் சேர்க்கப்பட்டது)$/));await hold(0.9);
  await moveTo(b.x+70,b.y+80,5);const m=await rect('[data-bookmark]');
  if(m){await setLp({box:box(m.x-70,m.y-26,m.x+70,m.y+26),z:2.2,cx:195,cy:Math.min(560,m.y+110)});await ring('[data-bookmark]',true);}await hold(2);await encode('bookmarks-2');await br.close();}
 // 3: open the app: only the Bookmark pill, zoomed
@@ -84,7 +88,7 @@ if(want('bookmarks-4')){const br=await ctx({...base,'huda:bookmarks':JSON.string
  for(let i=0;i<4;i++){await p.waitForTimeout(250);await snap(0.25);}
  b=await vis('[data-tour=bookmark]');await moveTo(b.x,b.y+4,6);await lpAbove(b);await hold(0.3);await tap(b.x,b.y);await lpAbove(b,await waitBox(/(Bookmark removed|புக்மார்க் நீக்கப்பட்டது)$/));await hold(1.2);await encode('bookmarks-4');await br.close();}
 
-const TOP={time:[40,36],tr:[175,40],tj:[223,40],rc:[271,40],rm:[317,40],cb:[363,40]};
+
 const IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const topBox=k=>box(TOP[k][0]-26,TOP[k][1]-26,TOP[k][0]+26,TOP[k][1]+26);
 const lpBelow=(bx,z)=>setLp({box:bx,z:z||Math.min(2,330/(bx.x2-bx.x1)),cx:195,cy:bx.y2+((bx.y2-bx.y1)*(z||Math.min(2,330/(bx.x2-bx.x1))))/2+30});
@@ -128,10 +132,10 @@ if(want('meaning-audio-2')){const br=await ctx(base,'/surah/2/255');
  await moveTo(sb.x+sb.width/2,sb.y+sb.height/2+4,7);await setLp({box:row,z:Math.min(1.6,330/(row.x2-row.x1)),cx:195,cy:row.y1-70});await hold(0.3);await tap(sb.x+sb.width/2,sb.y+sb.height/2);await hold(1.6);await encode('meaning-audio-2');await br.close();}
 // reading-mode-1: tap the book button -> the Mushaf page
 if(want('reading-mode-1')){const br=await ctx(base,'/surah/2/255');await playBtn();await p.waitForTimeout(3000);
- start('reading-mode-1');await finger();await hold(0.3);await moveTo(TOP.rm[0],TOP.rm[1]+4,7);await lpBelow(topBox('rm'),2);await hold(0.4);await setLp(null);await tap(TOP.rm[0],TOP.rm[1]);await fingerOff();
+ await syncRm();start('reading-mode-1');await finger();await hold(0.3);await moveTo(TOP.rm[0],TOP.rm[1]+4,7);await lpAbove({x:TOP.rm[0],y:TOP.rm[1]});await hold(0.4);await setLp(null);await tap(TOP.rm[0],TOP.rm[1]);await fingerOff();
  for(let k=0;k<6;k++){await p.waitForTimeout(250);await snap(0.25);}await hold(1);await encode('reading-mode-1');await br.close();}
 // reading-mode-3: tap an ayah on the page -> it lights and plays from there
-if(want('reading-mode-3')){const br=await ctx(base,'/surah/2/255');await p.mouse.click(...TOP.rm);await p.waitForTimeout(3500);
+if(want('reading-mode-3')){const br=await ctx(base,'/surah/2/255');await syncRm();await p.mouse.click(...TOP.rm);await p.waitForTimeout(3500);
  const a=await p.evaluate(()=>{for(const e of document.querySelectorAll('[data-key]')){if(e.dataset.key==='2:255')continue;const rs=[...e.getClientRects()].filter(r=>r.top>130&&r.bottom<620&&r.width>60);if(rs.length){const r=rs[rs.length-1];return {x:r.left+r.width/2,y:r.top+r.height/2,k:e.dataset.key};}}return null;});console.log('ayah',a&&a.k);
  start('reading-mode-3');await finger();await hold(0.3);if(a){await moveTo(a.x,a.y+4,7);await tap(a.x,a.y);await fingerOff();for(let k=0;k<10;k++){await p.waitForTimeout(250);await snap(0.25);}}await encode('reading-mode-3');await br.close();}
 // tajweed-colours-2: switch the colours off and on again

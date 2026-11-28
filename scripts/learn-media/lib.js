@@ -1,5 +1,5 @@
-const { chromium } = require('playwright-core');
-exports.open=async(lang='en',state={},ua)=>{const br=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--autoplay-policy=no-user-gesture-required']});
+const { chromium } = (()=>{try{return require('playwright-core')}catch{return require('playwright')}})();
+exports.open=async(lang='en',state={},ua)=>{const br=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--autoplay-policy=no-user-gesture-required']});
 const c=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,geolocation:{latitude:21.4225,longitude:39.8262},permissions:['geolocation'],locale:lang==='ta'?'ta-IN':'en-US',timezoneId:'Asia/Riyadh',userAgent:ua||'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'});
 await c.addInitScript(([l,s])=>{try{if(!sessionStorage.getItem('__init')){sessionStorage.setItem('__init','1');localStorage.setItem('huda-ui-lang',l);for(const k in s)localStorage.setItem(k,s[k]);}}catch{}},[lang,state]);
 const p=await c.newPage();return {br,c,p};};

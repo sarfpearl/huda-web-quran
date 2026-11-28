@@ -2,6 +2,7 @@
 
 import { ListenLink } from "./ListenLink";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { GlyphAyah } from "@/components/site/GlyphAyah";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteIcon } from "@/components/site/icons";
 import { Accent, Wrap } from "@/components/site/ui";
@@ -306,9 +307,9 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
         <img src={heroImage} alt="" aria-hidden="true" width={1280} height={720} className="absolute inset-0 h-full w-full object-cover opacity-[.38]" />
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,46,37,.35),rgba(15,46,37,.95))]" />
         <Wrap className="relative pb-[clamp(40px,6vw,60px)] pt-[clamp(40px,6vw,64px)] text-center">
-          <p lang="ar" dir="rtl" className="m-0 font-arabic text-[clamp(34px,5vw,48px)] leading-[1.5] text-[#fcd34d] [text-shadow:0_0_18px_rgba(251,191,36,.6),0_1px_3px_rgba(0,0,0,.9)]">
-            ٱلْقُرْءَان
-          </p>
+          {/* "ٱلْقُرْءَانُ" as the Mushaf draws it (2:185, word 6): Tajweed colours in
+              Uthmani, the IndoPak font when IndoPak is chosen — not a plain gold line (owner 2026-11-28). */}
+          <GlyphAyah surah={2} ayah={185} from={5} to={6} text="ٱلْقُرْءَانُ" className="m-0 text-center text-[clamp(34px,5vw,48px)] leading-[1.5]" />
           <h1 className={`m-0 mt-1.5 text-[clamp(32px,5.4vw,56px)] font-semibold leading-[1.1] tracking-[-.5px] ${ta ? "font-site-tamil" : ""}`}>
             {t.h1} <Accent className="font-medium text-gold-300">{t.h1Accent}</Accent>
           </h1>

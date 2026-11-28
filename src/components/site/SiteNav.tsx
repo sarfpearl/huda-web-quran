@@ -324,7 +324,7 @@ export function SiteNav({ active = "none", tone = "light", tool }: { active?: Si
                         type="button"
                         aria-pressed={asr === m}
                         onClick={() => setPref({ asr: m })}
-                        className={`min-h-9 flex-1 rounded-lg px-2 text-[12px] font-semibold ${asr === m ? "bg-white text-primary-700 shadow-sm" : "text-[#5a625e]"}`}
+                        className={`min-h-9 flex-1 rounded-lg px-2 py-2 text-[12px] font-semibold leading-[1.35] ${asr === m ? "bg-white text-primary-700 shadow-sm" : "text-[#5a625e]"}`}
                       >
                         {m === "shafi" ? t.shafi : t.hanafi}
                       </button>

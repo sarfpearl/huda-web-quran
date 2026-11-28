@@ -13,7 +13,10 @@ async function hl(target){const h=target.evaluate?target:await target.elementHan
 async function unhl(){await p.evaluate(()=>document.querySelectorAll('[data-hl]').forEach(el=>{el.style.outline='';el.style.outlineOffset='';el.style.boxShadow='';delete el.dataset.hl;}));}
 async function shot(id){if(only&&!id.startsWith(only)){await unhl();return;}await W(900);await p.screenshot({path:`${OUT}/${id}.png`});console.log('ok',id);await unhl();}
 async function step(id,f){try{await f();}catch(e){console.log('FAIL',id,e.message.split('\n')[0]);}}
-const TOP={time:[40,36],tr:[175,40],tj:[223,40],rc:[271,40],rm:[317,40],cb:[363,40]};
+// The app's Reading mode button moved from the header into the player row (2026-11): found by data-tour, not a fixed spot.
+const TOP={time:[40,36],tr:[175,40],tj:[223,40],rc:[271,40],rm:[317,40],cb:[316,40],acc:[362,40]}; // Settings now sits in the Profile sheet (acc)
+async function syncRm(){const b=await p.evaluate(()=>{for(const e of document.querySelectorAll('[data-tour=reading]')){const r=e.getBoundingClientRect();if(r.width&&r.height&&r.y>0)return [r.x+r.width/2,r.y+r.height/2];}return null;});if(b)TOP.rm=b;}
+
 async function session(state,perm,url,f,ua){if(only){const src=f.toString();const ids=[...src.matchAll(/shot\('([^']+)'\)|\['([a-z-]+-\d)'/g)].map(m=>m[1]||m[2]);if(!ids.some(i=>i.startsWith(only)))return;}const o=await L.open(lang,state,ua);p=o.p;if(!perm)await o.c.clearPermissions();await p.goto(BASE+url,{waitUntil:'load',timeout:120000});await W(7000);try{await f();}finally{await o.br.close();}}
 const play=async()=>{const b=p.locator('button[aria-label="Play"],button[aria-label="இயக்கு"]');const n=await b.count();for(let i=0;i<n;i++){const bb=await b.nth(i).boundingBox();if(bb&&bb.x>0&&bb.x<390&&bb.y<844){await p.mouse.click(bb.x+bb.width/2,bb.y+bb.height/2);break;}}await W(5000);};
 const tap=async l=>{const b=await l.boundingBox();await p.mouse.click(b.x+b.width/2,b.y+b.height/2);};
@@ -36,7 +39,7 @@ await session(done,false,'/',async()=>{
 await session(done,true,'/surah/2/255',async()=>{
  await play();
  for(const [id,k] of [['find-a-surah-1','cb'],['change-reciter-1','rc'],['meaning-language-1','tr'],['meaning-audio-1','tr'],['tajweed-colours-1','tj'],['reading-mode-1','rm']])
-  await step(id,async()=>{await hl(await at(...TOP[k]));await shot(id);});
+  await step(id,async()=>{if(k==='rm')await syncRm();await hl(await at(...TOP[k]));await shot(id);});
  await step('fs-4',async()=>{await shot('find-a-surah-4');});
  await step('bm-1',async()=>{await hl(btn('Add bookmark'));await shot('bookmarks-1');});
  await step('rs-1',async()=>{await hl(btn('Share',true));await shot('record-share-1');});
@@ -60,7 +63,7 @@ await session(done,true,'/surah/2/255',async()=>{
  await step('pt-2',async()=>{await (await at(...TOP.time)).click();await W(1800);await hl(btn('Update location'));await shot('prayer-times-2');});
  await step('pt-3',async()=>{const t=p.getByText(R('Calculation method')).first();await t.scrollIntoViewIfNeeded();await W(600);await hl(await t.evaluateHandle(el=>el.closest('section,div')));await shot('prayer-times-3');});
  await close();
- await step('rm-4',async()=>{await (await at(...TOP.cb)).click();await W(1200);await btn('Settings',true).click();await W(1200);await btn('Text size').click();await W(1500);await shot('reading-mode-4');});
+ await step('rm-4',async()=>{await (await at(...TOP.acc)).click();await W(1200);await btn('Settings',true).click();await W(1200);await btn('Text size').click();await W(1500);await shot('reading-mode-4');});
  await p.keyboard.press('Escape');await W(600);
  await close();await close();
  await step('rs-2',async()=>{await btn('Share',true).click();await W(1500);await hl(await btn('Share link').evaluateHandle(el=>el.parentElement));await shot('record-share-2');});
@@ -70,12 +73,12 @@ await session(done,true,'/surah/2/255',async()=>{
 });
 // E: reminders (Android, so notifications are allowed)
 await session(done,true,'/surah/2/255',async()=>{
- await step('pt-4',async()=>{   const s=btn('Settings',true);if(await s.isVisible().catch(()=>false)){await s.click();await W(1000);} else {await (await at(...TOP.cb)).click();await W(1200);await btn('Settings',true).click();await W(1000);}
+ await step('pt-4',async()=>{   const s=btn('Settings',true);if(await s.isVisible().catch(()=>false)){await s.click();await W(1000);} else {await (await at(...TOP.acc)).click();await W(1200);await btn('Settings',true).click();await W(1000);}
    await btn('Reminders').click();await W(1500);await hl(btn('Add a reminder'));await shot('prayer-times-4');});
 },'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36');
 // F: continue reading (no bookmark, last read 2:255, open Ya-Sin)
 await session({...done,'huda:last-read':JSON.stringify({surah:2,ayah:255,at:Date.now()})},true,'/surah/36/1',async()=>{
- await (await at(...TOP.rm)).click();await W(3500);
+ await syncRm();await (await at(...TOP.rm)).click();await W(3500);
  await step('rm-5',async()=>{await hl(await p.getByText(R('Continue reading')).first().evaluateHandle(el=>el.closest('button,[role=button]')||el.parentElement));await shot('reading-mode-5');});
 });
 // D: home with bookmark (pill) + reading mode
@@ -84,7 +87,7 @@ await session(done,true,'/surah/2/255',async()=>{
  await p.goto(BASE+'/',{waitUntil:'load'});await W(7000);
  await step('bm-3',async()=>{await hl(p.getByRole('button',{name:R('Bookmark')}).first());await shot('bookmarks-3');});
  await p.goto(BASE+'/surah/2/255',{waitUntil:'load'});await W(7000);
- await (await at(...TOP.rm)).click();await W(3000);
+ await syncRm();await (await at(...TOP.rm)).click();await W(3000);
  await step('rm-2',async()=>{await hl(p.getByRole('button',{name:/^(Page|பக்கம்) \d+/}).last());await shot('reading-mode-2');});
  await step('bm-2',async()=>{await hl(btn('Remove bookmark'));await shot('bookmarks-2');});
  await step('rm-3',async()=>{await play();await W(3000);await shot('reading-mode-3');});

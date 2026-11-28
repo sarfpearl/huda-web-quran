@@ -3,6 +3,7 @@
 import { ListenLink } from "./ListenLink";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { GlyphAyah } from "@/components/site/GlyphAyah";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteIcon } from "@/components/site/icons";
 import { Wrap } from "@/components/site/ui";
@@ -183,9 +184,9 @@ export function JuzReader({ n, title, arabic, hero, segments, langs = FALLBACK_L
               {t.crumbJuz}
             </Link>
           </nav>
-          <p lang="ar" dir="rtl" className="m-0 mt-5 font-arabic text-[clamp(32px,5vw,46px)] leading-[1.6] text-[#fcd34d] [text-shadow:0_0_18px_rgba(251,191,36,.6),0_1px_3px_rgba(0,0,0,.9)]">
-            {arabic}
-          </p>
+          {/* The Juz's opening words as the Mushaf draws them: Tajweed colours in Uthmani,
+              the IndoPak font when IndoPak is chosen (owner 2026-11-28, was plain gold). */}
+          <GlyphAyah surah={first.surah} ayah={first.ayat[0].ayah} from={0} to={arabic.split(" ").length} text={arabic} className="m-0 mt-5 text-center text-[clamp(32px,5vw,46px)] leading-[1.6]" />
           <h1 className={`m-0 mt-1 text-[clamp(32px,5.4vw,52px)] font-semibold leading-[1.1] ${ta ? "font-site-tamil" : ""}`}>
             {t.h1(n)} <span className={`font-medium text-gold-300 ${ta ? "font-site-tamil" : "font-site-accent italic"}`}>({juzTitle(n, title, ta)})</span>
           </h1>

@@ -182,6 +182,29 @@ function FaqAyah({ t, lang }: { t: { meaning: string; ref: string; open: string;
 
 /** The ayah's moving scene on a Surah card while it recites: silent, looping,
  *  faded in once it can play (Safari needs the muted attribute before play). */
+/** The home questions, one open at a time (owner 2026-11-28): opening one closes the other. */
+function FaqOneOpen({ items }: { items: { q: string; a: string }[] }) {
+  const [open, setOpen] = useState(-1);
+  return (
+    <>
+      {items.map((q, n) => (
+        <details key={n} open={open === n} style={css("background:#fff;border:1px solid #e9e2d3;border-radius:18px;padding:16px 20px")}>
+          <summary
+            onClick={(e) => {
+              e.preventDefault();
+              setOpen((o) => (o === n ? -1 : n));
+            }}
+            style={css("cursor:pointer;font-weight:600;font-size:16px;color:#0f2e25;min-height:28px")}
+          >
+            {q.q}
+          </summary>
+          <p style={css("margin:10px 0 0;font-size:14px;line-height:1.65;color:#5a625e")}>{q.a}</p>
+        </details>
+      ))}
+    </>
+  );
+}
+
 function CardClip({ src }: { src: string }) {
   const [ready, setReady] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
@@ -371,7 +394,17 @@ function SurahSlider({ reads, t, lang }: { reads: any[]; t: { soundOn: string; s
     setPh("ayah");
     if (fine.current && hovered.current === i) {
       loopTimer.current = window.setTimeout(() => { if (curRef.current === i && hovered.current === i) start(i); }, 1400);
-    } else stop();
+    } else {
+      stop();
+      // Touch: on to the next card in view that has not played yet (tablets show several).
+      if (!fine.current) loopTimer.current = window.setTimeout(() => { const n = nextInView(); if (n >= 0 && curRef.current < 0) start(n); }, 700);
+    }
+  };
+  // Touch: the cards fully in view, left to right; the first one that has not played yet.
+  const inView = useRef(new Set<number>());
+  const nextInView = () => {
+    const vis = Array.from(inView.current).sort((a, b) => a - b);
+    return vis.find((i) => !played.current.has(i)) ?? -1;
   };
   const ayahEnded = () => {
     const i = curRef.current;
@@ -423,13 +456,28 @@ function SurahSlider({ reads, t, lang }: { reads: any[]; t: { soundOn: string; s
     fine.current = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const root = list.current;
     if (fine.current || !root || typeof IntersectionObserver === "undefined") return () => stop();
-    const seen = new Map<number, number>();
+    // Owner 2026-11-28: on an iPad several cards are in view and only the last one
+    // played. Now every card in view plays in turn, left to right, once each; a card
+    // scrolled into view joins the queue, and leaving the section starts afresh.
+    const shown = new Set<number>(); // any part on screen
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => seen.set(Number((e.target as HTMLElement).dataset.i), e.isIntersecting ? e.intersectionRatio : 0));
-      let best = -1, ratio = 0.85;
-      seen.forEach((r, i) => { if (r >= ratio) { ratio = r; best = i; } });
-      if (best < 0) { if (curRef.current >= 0) stop(); }
-      else if (best !== curRef.current && !played.current.has(best)) start(best);
+      entries.forEach((e) => {
+        const i = Number((e.target as HTMLElement).dataset.i);
+        if (e.isIntersecting && e.intersectionRatio >= 0.85) inView.current.add(i);
+        else inView.current.delete(i);
+        if (e.isIntersecting) shown.add(i);
+        else shown.delete(i);
+      });
+      const c = curRef.current;
+      if (shown.size === 0) played.current.clear(); // the section left the screen
+      if (inView.current.size === 0) {
+        if (c >= 0) stop();
+        return;
+      }
+      if (c >= 0 && inView.current.has(c)) return; // let the playing card finish
+      if (c >= 0) stop();
+      const n = nextInView();
+      if (n >= 0) start(n);
     }, { threshold: [0, 0.85, 1] });
     root.querySelectorAll<HTMLElement>("[data-i]").forEach((el) => io.observe(el));
     return () => { io.disconnect(); stop(); };
@@ -629,13 +677,14 @@ export default function HomeClient() {
       var x = c[lang];
       return { href: c.href, title: x[0], body: x[1], icon: c.icon, style: base + 'text-decoration:none;background:' + c.tint + ';transform:rotate(' + c.rot + 'deg) translateY(' + c.dy + 'px);margin:0 -6px;' };
     });
+    // Each opens its own page (owner 2026-11-28), not the Features overview.
     var more = [
-      { href: '/features#read', en: ['Tajweed colours', 'Colour-coded rules on the Arabic, on or off.'], ta: ['தஜ்வீத் நிறங்கள்', 'அரபியில் நிறக் குறியீட்டு விதிகள் — வேண்டுமானால் on / off.'], icon: I.palette },
-      { href: '/features#habit', en: ['Prayer times', 'For your location, with the next prayer up front.'], ta: ['தொழுகை நேரங்கள்', 'உங்கள் இடத்துக்கு ஏற்ப, அடுத்த தொழுகை முதலில்.'], icon: I.mosque },
-      { href: '/features#habit', en: ['Reminders', 'A gentle daily nudge to read or listen.'], ta: ['நினைவூட்டல்கள்', 'படிக்க அல்லது கேட்க தினமும் ஒரு மென்மையான நினைவூட்டல்.'], icon: I.bell },
-      { href: '/features#habit', en: ['Bookmarks', 'Pick up exactly where you stopped.'], ta: ['புத்தகக்குறிகள்', 'நிறுத்திய இடத்திலிருந்தே தொடருங்கள்.'], icon: I.bookmark },
-      { href: '/features#share', en: ['Record a verse', 'Make a short video of an ayah to share.'], ta: ['ஆயத்தைப் பதிவுசெய்', 'பகிர ஒரு ஆயத்தின் சிறிய வீடியோ உருவாக்குங்கள்.'], icon: I.video },
-      { href: '/features#share', en: ['Share any ayah', 'Send a link that opens right on that ayah.'], ta: ['எந்த ஆயத்தையும் பகிருங்கள்', 'அந்த ஆயத்திலேயே திறக்கும் link-ஐ அனுப்புங்கள்.'], icon: I.share }
+      { href: '/learn/tajweed-colours', en: ['Tajweed colours', 'Colour-coded rules on the Arabic, on or off.'], ta: ['தஜ்வீத் நிறங்கள்', 'அரபியில் நிறக் குறியீட்டு விதிகள் — வேண்டுமானால் on / off.'], icon: I.palette },
+      { href: '/learn/prayer-times', en: ['Prayer times', 'For your location, with the next prayer up front.'], ta: ['தொழுகை நேரங்கள்', 'உங்கள் இடத்துக்கு ஏற்ப, அடுத்த தொழுகை முதலில்.'], icon: I.mosque },
+      { href: '/learn/prayer-times', en: ['Reminders', 'A gentle daily nudge to read or listen.'], ta: ['நினைவூட்டல்கள்', 'படிக்க அல்லது கேட்க தினமும் ஒரு மென்மையான நினைவூட்டல்.'], icon: I.bell },
+      { href: '/learn/bookmarks', en: ['Bookmarks', 'Pick up exactly where you stopped.'], ta: ['புத்தகக்குறிகள்', 'நிறுத்திய இடத்திலிருந்தே தொடருங்கள்.'], icon: I.bookmark },
+      { href: '/learn/record-share', en: ['Record a verse', 'Make a short video of an ayah to share.'], ta: ['ஆயத்தைப் பதிவுசெய்', 'பகிர ஒரு ஆயத்தின் சிறிய வீடியோ உருவாக்குங்கள்.'], icon: I.video },
+      { href: '/learn/record-share', en: ['Share any ayah', 'Send a link that opens right on that ayah.'], ta: ['எந்த ஆயத்தையும் பகிருங்கள்', 'அந்த ஆயத்திலேயே திறக்கும் link-ஐ அனுப்புங்கள்.'], icon: I.share }
     ].map(function (m) { return { href: m.href, title: m[lang][0], body: m[lang][1], icon: m.icon }; });
     var box = 'position:relative;flex:0 0 auto;width:min(280px,78vw);height:460px;border-radius:24px;overflow:hidden;display:flex;text-decoration:none;';
     var reads = [
@@ -730,7 +779,16 @@ export default function HomeClient() {
       appPoints: ta ? ['தொழுகை நேரங்கள், அதான் நினைவூட்டல்', 'கிப்லா திசை, தொழுகைப் பதிவு', 'அதே குர்ஆன் — ஓதுதல், பொருள், காட்சிகள்', 'விடுபட்ட தொழுகைகளுக்கு களா கணக்கு', 'தஸ்பீஹ் எண்ணி', 'குர்ஆன் மனனப் பயிற்சி (ஹிஃப்ழ்)', 'நூரானி காயிதா பாடநெறி', 'இகாமத் நினைவூட்டல், தொழுகை நாட்காட்டி', 'அடுத்த தொழுகைக்கு நேரடி countdown (தஹஜ்ஜுத் உட்பட)', 'ஹிஜ்ரி தேதி, நோன்பு நாட்கள், ஸஹர் countdown', 'ஹஜ், உம்ரா பதிவு', 'இணையம் இல்லாமலும் வேலை செய்யும்'] : ['Prayer times with Adhan reminders', 'Qibla direction and a prayer tracker', 'The same Quran — recitation, meaning, scenes', 'Qada count for missed prayers', 'Tasbih counter', 'Quran memorisation (Hifz) practice', 'Noorani Qaida course', 'Iqamah reminders and a prayer calendar', 'Live countdown to the next prayer, Tahajjud too', 'Hijri date, fasting days and a Sahar countdown', 'Hajj and Umrah tracking', 'Works offline too'],
       webPoints: ta ? ['கைபேசி, டேப்லெட், கணினி — எல்லாவற்றிலும் வேலை செய்யும்', 'browser-இலிருந்தே ஆப்பாக நிறுவலாம்', 'புத்தகக்குறிகள், நினைவூட்டல்கள், தொழுகை நேரங்கள்'] : ['Works on phone, tablet and computer', 'Install as an app from the browser', 'Bookmarks, reminders and prayer times'],
       fan: fan, more: more, reads: reads, audio: audio,
-      chips: ta ? ['அல்-வாகிஆ', 'அல்-இக்லாஸ்', 'அல்-ஃபலக்', 'அந்-நாஸ்', 'அல்-பகராவின் கடைசி 2 ஆயத்துகள்', 'யூனுஸ் நபியின் துஆ', 'ஜுஸ்உ அம்ம'] : ['Al-Waqi’ah', 'Al-Ikhlas', 'Al-Falaq', 'An-Nas', 'Last 2 ayat of Al-Baqarah', 'Dua of Yunus', 'Juz ‘Amma'],
+      // Each chip opens its own reading page (owner 2026-11-28), like the cards above.
+      chips: [
+        { label: ta ? 'அல்-வாகிஆ' : 'Al-Waqi’ah', href: '/surah/56/read' },
+        { label: ta ? 'அல்-இக்லாஸ்' : 'Al-Ikhlas', href: '/surah/112/read' },
+        { label: ta ? 'அல்-ஃபலக்' : 'Al-Falaq', href: '/surah/113/read' },
+        { label: ta ? 'அந்-நாஸ்' : 'An-Nas', href: '/surah/114/read' },
+        { label: ta ? 'அல்-பகராவின் கடைசி 2 ஆயத்துகள்' : 'Last 2 ayat of Al-Baqarah', href: '/ayah/last-two-ayat-of-al-baqarah' },
+        { label: ta ? 'யூனுஸ் நபியின் துஆ' : 'Dua of Yunus', href: '/ayah/dua-of-yunus' },
+        { label: ta ? 'ஜுஸ்உ அம்ம' : 'Juz ‘Amma', href: '/juz/30/read' }
+      ],
       reciters: [
         { name: 'Mishary Alafasy', img: M("/assets/images/reciters/alafasy.jpg") },
         { name: 'Abdur-Rahman As-Sudais', img: M("/assets/images/reciters/sudais.jpg") },
@@ -842,13 +900,21 @@ export default function HomeClient() {
         <li style={css(c.box)}>
           <span className="deck-back" aria-hidden="true" style={css(c.back2)}>{c.peek2}</span>
           <span className="deck-back" aria-hidden="true" style={css(c.back1)}>{c.peek1}</span>
-          <span style={css(c.face)}>
-            <span style={css("display:flex;align-items:center;justify-content:space-between;gap:8px")}>
+          {/* "+42 more" opens the full language list (owner 2026-11-28). */}
+          {c.kind === 'more' ? (
+            <a href="/languages" aria-label={c.native + ' ' + c.en} style={css(c.face + "text-decoration:none;cursor:pointer")}>
               <span lang={c.lang} style={css(c.nativeStyle)}>{c.native}</span>
-              <span style={css(c.badgeStyle)}>{c.badge}</span>
+              <span style={css(c.enStyle)}>{c.en}</span>
+            </a>
+          ) : (
+            <span style={css(c.face)}>
+              <span style={css("display:flex;align-items:center;justify-content:space-between;gap:8px")}>
+                <span lang={c.lang} style={css(c.nativeStyle)}>{c.native}</span>
+                <span style={css(c.badgeStyle)}>{c.badge}</span>
+              </span>
+              <span style={css(c.enStyle)}>{c.en}</span>
             </span>
-            <span style={css(c.enStyle)}>{c.en}</span>
-          </span>
+          )}
         </li>
       </Fragment>))}
     </ul>
@@ -968,7 +1034,7 @@ export default function HomeClient() {
   <SurahSlider lang={v.lang === "ta" ? "ta" : "en"} reads={v.reads || []} t={{ soundOn: v.t.prevSoundOn, soundOff: v.t.prevSoundOff }} />
   <div style={css("display:flex;gap:10px;flex-wrap:wrap;margin-top:20px")}>
     {(v.chips || []).map((c: any, $index: number) => (<Fragment key={$index}>
-      <a href="/quran" style={css("text-decoration:none;border:1px solid #d8cdb8;background:#fff;color:#0f2e25;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center")}>{c}</a>
+      <a href={c.href} style={css("text-decoration:none;border:1px solid #d8cdb8;background:#fff;color:#0f2e25;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center")}>{c.label}</a>
     </Fragment>))}
     <a href="/quran" style={css("text-decoration:none;background:#0f2e25;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center")}>{v.t.allSurahs}</a>
   </div>
@@ -1063,12 +1129,7 @@ export default function HomeClient() {
       <FaqAyah lang={v.lang === "ta" ? "ta" : "en"} t={{ meaning: v.t.faqAyah, ref: v.t.faqAyahRef, open: v.t.faqAyahOpen, soundOn: v.t.prevSoundOn, soundOff: v.t.prevSoundOff }} />
     </div>
     <div style={css("flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px")}>
-      {(v.faq || []).map((q: any, $index: number) => (<Fragment key={$index}>
-        <details style={css("background:#fff;border:1px solid #e9e2d3;border-radius:18px;padding:16px 20px")}>
-          <summary style={css("cursor:pointer;font-weight:600;font-size:16px;color:#0f2e25;min-height:28px")}>{q.q}</summary>
-          <p style={css("margin:10px 0 0;font-size:14px;line-height:1.65;color:#5a625e")}>{q.a}</p>
-        </details>
-      </Fragment>))}
+      <FaqOneOpen items={v.faq || []} />
     </div>
   </div>
 </section>
