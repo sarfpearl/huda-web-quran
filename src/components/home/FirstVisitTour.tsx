@@ -169,11 +169,15 @@ export function FirstVisitTour({
   arrivedByLink = false,
   offerChip = false,
   chipHidden = false,
+  onInviteHold,
 }: {
   arrivedByLink?: boolean;
   offerChip?: boolean;
   /** ⤢ text only: everything but the ayah is hidden — the invite too. */
   chipHidden?: boolean;
+  /** True from arrival while an invite may still come or is up: the edge
+   *  lanterns (feedback, support) stay out of sight until it's gone. */
+  onInviteHold?: (hold: boolean) => void;
 } = {}) {
   const lang = useUiLang();
   const reduce = useReducedMotion();
@@ -244,14 +248,24 @@ export function FirstVisitTour({
   }, [arrivedByLink, offerChip, chipHidden]);
   // The feedback lantern's peek waits for the invite (lib/onboarding): none
   // this visit → at once; else once it's gone and any tour it opened is over.
+  // The edge lanterns are hidden from arrival until it's gone (owner,
+  // 2026-11-28) — back for the tour it opens, which shows them.
   const chipArmedRef = useRef(false);
+  const tourFromChipRef = useRef(false);
+  const holdRef = useRef(onInviteHold);
+  holdRef.current = onInviteHold;
   useEffect(() => {
     const none = !arrivedByLink || (!chipForced() && (isDone() || chipOffers() >= CHIP_MAX_VISITS));
-    if (none && !chipArmedRef.current) endTourInvite();
+    if (chipArmedRef.current) return;
+    holdRef.current?.(!none);
+    if (none) endTourInvite();
   }, [arrivedByLink]);
   useEffect(() => {
     if (chip) chipArmedRef.current = true;
-    else if (chipArmedRef.current && !steps) endTourInvite();
+    else if (chipArmedRef.current) {
+      holdRef.current?.(false);
+      if (!steps && !tourFromChipRef.current) endTourInvite();
+    }
   }, [chip, steps]);
   // Where the invite goes: never over the ayah, the player, the navigation
   // or the edge lantern (owner, 2026-11-28). The crescent belongs in the sky,
@@ -471,6 +485,10 @@ export function FirstVisitTour({
     goal.current = null;
     motion.current = null;
     if (!wasTip) finishStage("tour");
+    if (tourFromChipRef.current) {
+      tourFromChipRef.current = false;
+      endTourInvite();
+    }
   }, []);
 
   const step = steps?.[index];
@@ -631,7 +649,7 @@ export function FirstVisitTour({
           >
             <span className="huda-invite-moon block">{moonArt}</span>
             <span className="huda-invite-mini-label">
-              {tourT(lang, "Take a tour")}
+              {tourT(lang, "App tour")}
               <span aria-hidden="true" className="rtl:-scale-x-100">›</span>
             </span>
           </button>
@@ -666,8 +684,10 @@ export function FirstVisitTour({
             <button
               type="button"
               onClick={() => {
+                tourFromChipRef.current = true;
                 setChip(false);
-                start();
+                // Once the edge lanterns are back, so the tour finds them.
+                requestAnimationFrame(() => requestAnimationFrame(start));
               }}
               className="huda-invite-go relative inline-flex items-center gap-1.5 rounded-full font-semibold text-[#2a1a05] cursor-pointer"
             >

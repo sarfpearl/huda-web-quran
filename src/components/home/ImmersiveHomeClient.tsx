@@ -1870,6 +1870,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   // By a link, the tour is only offered (FirstVisitTour's chip) once the
   // recitation has been heard: its first ayah has ended, or 15 s of playing.
   const [tourChipDue, setTourChipDue] = useState(false);
+  // Deep-link tour invite pending or up: the edge lanterns wait (FirstVisitTour).
+  const [inviteHold, setInviteHold] = useState(false);
   const liveAyah = isJuz ? juzAyahVerse?.ayahNumber : currentVerse?.ayahNumber;
   const firstHeardAyahRef = useRef<number | null>(null);
   useEffect(() => {
@@ -2532,11 +2534,11 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       {/* ⤢ text only: the edge lantern and gift tab go too (kept mounted, and
           kept direct children of the scene — they measure it as their parent). */}
       {/* Feedback: a faint lantern at the screen edge (components/feedback) */}
-      <FeedbackLantern playing={player.isPlaying} hidden={focusOn} />
+      <FeedbackLantern playing={player.isPlaying} hidden={focusOn || inviteHold} />
       {/* Help keep HuDa free: the gift tab at the left edge (components/support) */}
-      <SupportGift playing={player.isPlaying} suppressed={readingActive} hidden={focusOn} />
+      <SupportGift playing={player.isPlaying} suppressed={readingActive || inviteHold} hidden={focusOn || inviteHold} />
       {/* First visit: a lantern shows what each control does */}
-      <FirstVisitTour arrivedByLink={cameByLink} offerChip={tourChipDue} chipHidden={focusOn} />
+      <FirstVisitTour arrivedByLink={cameByLink} offerChip={tourChipDue} chipHidden={focusOn} onInviteHold={setInviteHold} />
       <SupportSheet />
     </div>
     </SetUiLangContext.Provider>
