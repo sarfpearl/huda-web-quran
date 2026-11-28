@@ -179,6 +179,14 @@ export function FirstVisitTour() {
   /** The line the opening / closing card hangs from (its y), for the thread. */
   const railY = useRef<number | null>(null);
   const pendulumRef = useRef<HTMLDivElement>(null);
+  /** The hanging lamp (inside the pendulum). */
+  const hangLampRef = useRef<HTMLDivElement>(null);
+  /** This card hangs from the line ({quiet}: the closing card, reached from
+   *  a step — the line and thread are just there and the gliding lantern
+   *  docks on the thread, no opening again; owner, 2026-11-28). */
+  const hangMode = useRef<{ hung: boolean; quiet: boolean }>({ hung: false, quiet: false });
+  /** The gliding lantern's tilt now (rad), which the quiet hanging lamp follows. */
+  const tiltNow = useRef(0);
   /** The hanging lantern's angle now (rad), handed to the glide on Begin. */
   const hangAngle = useRef(0);
   /** Where the line and thread were, kept a moment after Begin so they
@@ -375,14 +383,23 @@ export function FirstVisitTour() {
     let frame = 0;
     let last = performance.now();
     const t0 = last;
-    const draw = (tilt: number) => {
-      if (lanternRef.current) lanternRef.current.style.transform = `translate(${cur.x - LANTERN_W / 2}px, ${cur.y}px) rotate(${tilt}rad)`;
+    const draw = (tilt: number, arrived = true) => {
+      const el = lanternRef.current;
+      if (!el) return;
+      el.style.transform = `translate(${cur.x - LANTERN_W / 2}px, ${cur.y}px) rotate(${tilt}rad)`;
+      // On the hanging card the hanging lamp stands in for it — on the quiet
+      // (closing) one only once it has glided onto the thread.
+      const { hung, quiet } = hangMode.current;
+      const docked = hung && (!quiet || arrived);
+      el.style.opacity = docked ? "0" : "1";
+      if (quiet && hangLampRef.current) hangLampRef.current.style.opacity = docked ? "1" : "0";
     };
     const tick = (now: number) => {
       const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
       last = now;
       const g = goal.current;
       let ax = 0;
+      let arrived = true;
       if (g) {
         if (g.x !== move.tx || g.y !== move.ty) {
           // A new move, from wherever the lantern is now.
@@ -398,6 +415,7 @@ export function FirstVisitTour() {
           });
         }
         const u = reduce ? 1 : Math.min(1, (now - move.t0) / 1000 / move.dur);
+        arrived = u >= 1;
         const e = u * u * u * (u * (6 * u - 15) + 10);
         cur.x = move.fx + (move.tx - move.fx) * e;
         cur.y = move.fy + (move.ty - move.fy) * e;
@@ -414,7 +432,8 @@ export function FirstVisitTour() {
       // Straight from the swing — a soft cap (tanh) flattened each turn, so it
       // seemed to wait at either side (owner, 2026-11-28).
       const tilt = reduce ? 0 : Math.max(-TILT_MAX, Math.min(TILT_MAX, swing.a + rest));
-      draw(tilt);
+      tiltNow.current = tilt;
+      draw(tilt, arrived);
       frame = requestAnimationFrame(tick);
     };
     // Drawn once now too: frames don't run in a background tab.
@@ -448,11 +467,13 @@ export function FirstVisitTour() {
     const el = pendulumRef.current;
     if (hangKey < 0 || !el || reduce) return;
     const t0 = performance.now() + SWING_DELAY_MS;
+    const quiet = hangKey > 0;
     let frame = 0;
     const tick = (now: number) => {
       const t = Math.max(0, (now - t0) / 1000);
       const amp = SWING_REST_DEG + (SWING_START_DEG - SWING_REST_DEG) * Math.exp(-t / 1.6);
-      const deg = amp * Math.sin((2 * Math.PI * t) / SWING_PERIOD_S);
+      // The closing card's lamp swings on with the glide it came in on.
+      const deg = quiet ? (tiltNow.current * 180) / Math.PI : amp * Math.sin((2 * Math.PI * t) / SWING_PERIOD_S);
       el.style.transform = `rotate(${deg}deg)`;
       hangAngle.current = (deg * Math.PI) / 180;
       frame = requestAnimationFrame(tick);
@@ -487,8 +508,11 @@ export function FirstVisitTour() {
   let hook: Point;
   if (rect) {
     const cx = rect.x + rect.w / 2;
-    const below = rect.y + rect.h / 2 < vh / 2;
-    const hx = Math.max(EDGE + LANTERN_W / 2, Math.min(vw - EDGE - LANTERN_W / 2, cx));
+    // A control at a side edge (the feedback lantern): hung from its ring
+    // too, even if half the lantern is off screen (owner, 2026-11-28).
+    const atSide = cx < EDGE + LANTERN_W || cx > vw - EDGE - LANTERN_W;
+    const below = atSide || rect.y + rect.h / 2 < vh / 2;
+    const hx = atSide ? cx : Math.max(EDGE + LANTERN_W / 2, Math.min(vw - EDGE - LANTERN_W / 2, cx));
     const hy = below ? rect.y + rect.h + HALO_PAD - HOOK_ON_RING : rect.y - NEAR - LANTERN_H;
     hook = { x: hx, y: hy };
     cardY = below ? hy + LANTERN_H + CARD_GAP : hy - CARD_GAP - cardH;
@@ -509,6 +533,8 @@ export function FirstVisitTour() {
   }
   const hung = !rect && greet !== null && hook.y === greet.bottom + RAIL_GAP + THREAD;
   railY.current = hung ? greet!.bottom + RAIL_GAP : null;
+  const quiet = hung && index > 0;
+  hangMode.current = { hung, quiet };
   if (hung) hangAt.current = { left: vw / 2, top: greet!.bottom + RAIL_GAP, w: Math.min(cardW * 0.75, 260) };
   goal.current = hook;
   // The pool of light: on the control, else round the lantern and its card.
@@ -535,7 +561,7 @@ export function FirstVisitTour() {
       aria-describedby={textId}
       dir={isRtl(lang) ? "rtl" : "ltr"}
       onKeyDown={onKeyDown}
-      className={`huda-tour${closing ? " huda-tour-closing" : ""} fixed inset-0 z-[300] select-none outline-none`}
+      className={`huda-tour${quiet ? " huda-tour-quiet" : ""}${closing ? " huda-tour-closing" : ""} fixed inset-0 z-[300] select-none outline-none`}
       style={
         {
           "--tx": `${tx}px`,
@@ -569,7 +595,7 @@ export function FirstVisitTour() {
           <div className="huda-tour-rail absolute top-0 h-px" style={{ width: railW, left: -railW / 2 }} />
           <div ref={pendulumRef} className="huda-tour-pendulum absolute top-0" style={{ left: -LANTERN_W / 2, width: LANTERN_W }}>
             <div className="huda-tour-thread mx-auto w-px" style={{ height: THREAD }} />
-            <div className="huda-tour-grow">
+            <div ref={hangLampRef} className="huda-tour-grow" style={quiet ? { opacity: 0 } : undefined}>
               <LanternArt glow />
             </div>
           </div>
@@ -595,7 +621,7 @@ export function FirstVisitTour() {
       <div
         ref={lanternRef}
         className="pointer-events-none absolute left-0 top-0"
-        style={{ width: LANTERN_W, transformOrigin: `${LANTERN_W / 2}px 0`, opacity: hung ? 0 : 1 }}
+        style={{ width: LANTERN_W, transformOrigin: `${LANTERN_W / 2}px 0` }}
         aria-hidden="true"
       >
         <LanternArt glow />
@@ -606,7 +632,7 @@ export function FirstVisitTour() {
         className="huda-tour-card absolute"
         style={{ width: cardW, transform: `translate3d(${cardX}px, ${cardY}px, 0)`, pointerEvents: closing ? "none" : undefined }}
       >
-        <div className={`${hung ? (closing ? "huda-tour-card-out " : "huda-tour-card-in ") : ""}relative overflow-hidden rounded-[22px] border border-amber-200/25 bg-[#0d0b08]/[0.92] px-5 pb-4 pt-4 text-sand-50 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,236,190,0.08)] backdrop-blur-xl`}>
+        <div className={`${hung ? (closing ? "huda-tour-card-out " : quiet ? "" : "huda-tour-card-in ") : ""}relative overflow-hidden rounded-[22px] border border-amber-200/25 bg-[#0d0b08]/[0.92] px-5 pb-4 pt-4 text-sand-50 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,236,190,0.08)] backdrop-blur-xl`}>
           {/* A soft flower (rounded petals) peeking in from the top-right
               corner; it stays in the corner, clear of the title and text. */}
           <svg
@@ -717,6 +743,12 @@ const TOUR_CSS = `
 .huda-tour-rail-out { animation: huda-rail-out 0.5s cubic-bezier(0.5, 0, 0.75, 0) 0.12s both; }
 .huda-tour-thread-out { animation: huda-thread-out 0.22s ease-in both; }
 .huda-tour-knot-out { animation: huda-knot-out 0.3s ease-in 0.5s both; }
+/* The closing card, reached from a step: the line and thread are just
+   there, the drop already rests where the card is — no opening again. */
+.huda-tour-quiet .huda-tour-rail, .huda-tour-quiet .huda-tour-knot, .huda-tour-quiet .huda-tour-thread,
+.huda-tour-quiet .huda-tour-grow { animation: none; }
+.huda-tour-quiet .huda-tour-fall { animation: none; transform: translateY(var(--fall, 16px)); }
+.huda-tour-quiet .huda-tour-splash { animation: none; opacity: 0; }
 /* OK on the closing card — the opening backwards: the card closes into a
    drop (0–0.6s), the drop rises into the lantern (0.6–1.15s), the lantern
    shrinks into the thread's end (1.2–1.9s), the thread draws up (1.9–2.3s),
