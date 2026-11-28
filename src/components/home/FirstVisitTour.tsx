@@ -58,6 +58,11 @@ const SWING_W2 = (2 * Math.PI / 1.8) ** 2;
 const SWING_REST = (5 * Math.PI) / 180;
 const SWING_DAMP = 2 * Math.log(1 / 0.98);
 const SWING_PULL = 0.0007;
+/** Above this swing (rad, ≈13°) extra damping grows with the square of the excess. */
+const SWING_SOFT = 0.22;
+const SWING_OVER_DAMP = 600;
+/** The furthest it swings (rad, ≈23°): it turns back there, never rests on it. */
+const SWING_LIMIT = 0.4;
 const SWING_REF_PX = 300;
 // The most it leans either way (rad).
 const TILT_MAX = 0.5;
@@ -211,7 +216,7 @@ export function FirstVisitTour() {
   /** The lantern's hook now, and its speed (px/s). */
   const motion = useRef<{
     cur: Point;
-    move: { fx: number; fy: number; tx: number; ty: number; t0: number; dur: number; gain: number };
+    move: { fx: number; fy: number; tx: number; ty: number; vx: number; vy: number; t0: number; dur: number; gain: number };
     swing: { a: number; w: number };
   } | null>(null);
   const open = steps !== null;
@@ -405,7 +410,7 @@ export function FirstVisitTour() {
     if (!open || !g0) return;
     motion.current ??= {
       cur: { x: g0.x, y: g0.y - DROP_IN_PX },
-      move: { fx: g0.x, fy: g0.y - DROP_IN_PX, tx: g0.x, ty: g0.y, t0: performance.now(), dur: GLIDE_MIN_S, gain: 1 },
+      move: { fx: g0.x, fy: g0.y - DROP_IN_PX, tx: g0.x, ty: g0.y, vx: 0, vy: 0, t0: performance.now(), dur: GLIDE_MIN_S, gain: 1 },
       swing: { a: 0, w: 0 },
     };
     const { cur, move, swing } = motion.current;
@@ -430,32 +435,66 @@ export function FirstVisitTour() {
       let ax = 0;
       let arrived = true;
       if (g) {
+        // Where the glide is at time `at`: a quintic from rest-or-moving to a
+        // gentle stop (ease-in-out; with no start speed it is smootherstep).
+        // A new move starts with the speed the lantern has, so tapping Next
+        // fast never stops it dead and starts it again (owner, 2026-11-28).
+        const at = (when: number) => {
+          const u = reduce ? 1 : Math.min(1, Math.max(0, (when - move.t0) / 1000 / move.dur));
+          const T = move.dur;
+          const h5 = u * u * u * (10 - 15 * u + 6 * u * u);
+          const h5d = 30 * u * u * (1 - u) * (1 - u);
+          const h5dd = 60 * u * (1 - u) * (1 - 2 * u);
+          const h1 = u - 6 * u ** 3 + 8 * u ** 4 - 3 * u ** 5;
+          const h1d = 1 - 18 * u * u + 32 * u ** 3 - 15 * u ** 4;
+          const h1dd = -36 * u + 96 * u * u - 60 * u ** 3;
+          const dx = move.tx - move.fx;
+          const dy = move.ty - move.fy;
+          return {
+            u,
+            x: move.fx + dx * h5 + T * move.vx * h1,
+            y: move.fy + dy * h5 + T * move.vy * h1,
+            vx: u >= 1 ? 0 : (dx * h5d + T * move.vx * h1d) / T,
+            vy: u >= 1 ? 0 : (dy * h5d + T * move.vy * h1d) / T,
+            ax: u >= 1 ? 0 : (dx * h5dd + T * move.vx * h1dd) / (T * T),
+          };
+        };
         if (g.x !== move.tx || g.y !== move.ty) {
-          // A new move, from wherever the lantern is now.
+          // A new move, from wherever the lantern is now, at the speed it has.
+          const nowAt = at(now);
           const dist = Math.hypot(g.x - cur.x, g.y - cur.y);
           Object.assign(move, {
             fx: cur.x,
             fy: cur.y,
             tx: g.x,
             ty: g.y,
+            vx: reduce ? 0 : nowAt.vx,
+            vy: reduce ? 0 : nowAt.vy,
             t0: now,
             dur: Math.min(GLIDE_MAX_S, Math.max(GLIDE_MIN_S, 0.45 + dist * GLIDE_S_PER_PX)),
             gain: Math.min(2.8, Math.pow(Math.max(1, SWING_REF_PX / Math.max(60, Math.abs(g.x - cur.x))), 0.75)),
           });
         }
-        const u = reduce ? 1 : Math.min(1, (now - move.t0) / 1000 / move.dur);
-        arrived = u >= 1;
-        const e = u * u * u * (u * (6 * u - 15) + 10);
-        cur.x = move.fx + (move.tx - move.fx) * e;
-        cur.y = move.fy + (move.ty - move.fy) * e;
+        const p = at(now);
+        arrived = p.u >= 1;
+        cur.x = p.x;
+        cur.y = p.y;
         // Its sideways speeding up / slowing down (px/s²).
-        if (u < 1) ax = ((move.tx - move.fx) * (60 * u * (2 * u * u - 3 * u + 1))) / (move.dur * move.dur);
+        ax = p.ax;
       }
       if (!reduce) {
         // The hook pulling right swings the lantern's foot left (CSS rotate:
         // positive = foot to the left), and back when it slows down.
-        swing.w += (-SWING_W2 * swing.a - SWING_DAMP * swing.w + SWING_PULL * move.gain * ax) * dt;
+        // Past ~13° the air holds it back harder, so quick taps never pile
+        // the swing up to the stop (which held it at one side for a moment).
+        const over = Math.max(0, Math.abs(swing.a) - SWING_SOFT);
+        const damp = SWING_DAMP + SWING_OVER_DAMP * over * over;
+        swing.w += (-SWING_W2 * swing.a - damp * swing.w + SWING_PULL * move.gain * ax) * dt;
         swing.a += swing.w * dt;
+        if (Math.abs(swing.a) > SWING_LIMIT) {
+          swing.a = Math.sign(swing.a) * SWING_LIMIT;
+          if (swing.w * swing.a > 0) swing.w = 0;
+        }
       }
       const rest = SWING_REST * Math.sin((2 * Math.PI * (now - t0)) / 1000 / SWING_PERIOD_S);
       // Straight from the swing — a soft cap (tanh) flattened each turn, so it
