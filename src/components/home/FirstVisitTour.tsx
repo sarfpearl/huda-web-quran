@@ -254,7 +254,7 @@ export function FirstVisitTour({
   }, [arrivedByLink]);
   useEffect(() => {
     if (chip) chipArmedRef.current = true;
-    else if (chipArmedRef.current && !steps && !tourFromChipRef.current) endTourInvite();
+    else if (chipArmedRef.current && !steps && !tourFromChipRef.current) endTourInvite(true);
   }, [chip, steps]);
   // Where the invite goes: never over the ayah, the player, the navigation
   // or the edge lantern (owner, 2026-11-28). The crescent belongs in the sky,

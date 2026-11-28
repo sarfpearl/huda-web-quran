@@ -87,11 +87,12 @@ export function arrivedByDeepLink(): boolean {
  * until the invite is over — dismissed, timed out, or the tour it opened
  * has ended — or won't be offered this visit at all.
  */
-let inviteOver: (() => void) | null = null;
-const invitePromise: Promise<void> = new Promise((resolve) => {
+let inviteOver: ((shown: boolean) => void) | null = null;
+const invitePromise: Promise<boolean> = new Promise((resolve) => {
   inviteOver = resolve;
 });
-export function endTourInvite() {
-  inviteOver?.();
+/** `shown`: it was on screen (then the gift swings out right after it). */
+export function endTourInvite(shown = false) {
+  inviteOver?.(shown);
 }
 export const afterTourInvite = () => invitePromise;
