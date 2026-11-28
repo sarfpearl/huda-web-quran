@@ -107,7 +107,8 @@ export function WebPreview({ t, lang = "en", className = "" }: { t: WebPreviewCo
       )}
       {/* The app's own dim over its cinematic clips: an even 64% black (owner 2026-11-23). */}
       <span aria-hidden="true" className="absolute inset-0 bg-black opacity-[.64]" />
-      {/* The whole picture opens HuDa Web; the buttons sit above this link. */}
+      {/* The whole picture opens HuDa Web; the buttons sit above this link. A full page load into the app, on purpose. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/" aria-label={t.open} className="absolute inset-0 z-[1]" />
 
       {/* "Now reciting" only while the ayah or its meaning is actually playing. */}
