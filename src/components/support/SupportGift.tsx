@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { isRtl, t, useUiLang } from "@/lib/uiLang";
-import { afterSplash, afterStage } from "@/lib/onboarding";
+import { afterSplash, afterStage, afterTourInvite } from "@/lib/onboarding";
 import { haptic } from "@/lib/haptics";
 import { swingAngle, threadPath } from "@/lib/feedbackSwing";
 import { OPEN_SUPPORT_EVENT, SUPPORT_PEEKED_KEY, supportEnabled } from "@/lib/support";
@@ -256,9 +256,26 @@ export function SupportGift({ playing, suppressed, hidden = false }: { playing: 
     }
   }, [playing, suppressed]);
 
+  // Not while the deep-link tour invite is up (owner, 2026-11-28).
+  const [inviteOver, setInviteOver] = useState(false);
+  const [afterInvite, setAfterInvite] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void afterTourInvite().then((shown) => {
+      if (!alive) return;
+      setInviteOver(true);
+      setAfterInvite(shown);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   // The very first visit: one swing out by itself, never again.
   useEffect(() => {
-    if (!ready || !enabled || !geo || playing || suppressed) return;
+    // Right after a tour invite that went untaken (timed out, or ×), it comes
+    // out at once, recitation or not (owner, 2026-11-28); else not while one plays.
+    if (!ready || !enabled || !geo || suppressed || !inviteOver || (playing && !afterInvite)) return;
     try {
       if (localStorage.getItem(SUPPORT_PEEKED_KEY)) return;
     } catch {
@@ -270,9 +287,9 @@ export function SupportGift({ playing, suppressed, hidden = false }: { playing: 
         localStorage.setItem(SUPPORT_PEEKED_KEY, "1");
       } catch {}
       comeOut(PEEK_MS);
-    }, PEEK_AFTER_MS);
+    }, afterInvite ? 1200 : PEEK_AFTER_MS);
     return () => clearTimeout(id);
-  }, [ready, enabled, geo, playing, suppressed, comeOut]);
+  }, [ready, enabled, geo, playing, suppressed, inviteOver, afterInvite, comeOut]);
 
   // The swing, drawn straight to the DOM each frame — the lantern's maths,
   // mirrored: tucked, its hook sits half past the left edge.
