@@ -71,6 +71,8 @@ const SWING_START_DEG = 14;
 const SWING_REST_DEG = 5;
 const SWING_PERIOD_S = 1.8;
 const SWING_DELAY_MS = 1300;
+/** OK on the closing card: how long the backwards opening takes before the tour closes. */
+const CLOSE_MS = 3500;
 // On the first card it floats down into place from this far above.
 const DROP_IN_PX = 28;
 
@@ -183,6 +185,10 @@ export function FirstVisitTour() {
    *  draw back into the knot instead of vanishing. */
   const hangAt = useRef<{ left: number; top: number; w: number } | null>(null);
   const [leaving, setLeaving] = useState<{ left: number; top: number; w: number; n: number } | null>(null);
+  /** OK on the closing card: the opening plays backwards (card → drop →
+   *  lantern → thread → line → knot), then the tour closes (owner, 2026-11-28). */
+  const [closing, setClosing] = useState(false);
+  const closingTimer = useRef(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const primaryRef = useRef<HTMLButtonElement>(null);
@@ -263,6 +269,8 @@ export function FirstVisitTour() {
   const close = useCallback(() => {
     const wasTip = tipRef.current;
     tipRef.current = false;
+    window.clearTimeout(closingTimer.current);
+    setClosing(false);
     if (!wasTip) markDone();
     setSteps(null);
     setRect(null);
@@ -273,6 +281,14 @@ export function FirstVisitTour() {
 
   const step = steps?.[index];
   const last = steps ? index === steps.length - 1 : false;
+  useEffect(() => () => window.clearTimeout(closingTimer.current), []);
+  /** OK on the last card: on the hanging card, everything draws back first. */
+  const finish = (hungNow: boolean) => {
+    if (!hungNow || reduce) return close();
+    if (closing) return;
+    setClosing(true);
+    closingTimer.current = window.setTimeout(close, CLOSE_MS);
+  };
 
   // The window resized (phone ↔ desktop layout): the controls moved, so the
   // order is worked out again; the lantern stays on the control it is on.
@@ -519,7 +535,7 @@ export function FirstVisitTour() {
       aria-describedby={textId}
       dir={isRtl(lang) ? "rtl" : "ltr"}
       onKeyDown={onKeyDown}
-      className="huda-tour fixed inset-0 z-[300] select-none outline-none"
+      className={`huda-tour${closing ? " huda-tour-closing" : ""} fixed inset-0 z-[300] select-none outline-none`}
       style={
         {
           "--tx": `${tx}px`,
@@ -588,9 +604,9 @@ export function FirstVisitTour() {
       <div
         ref={cardRef}
         className="huda-tour-card absolute"
-        style={{ width: cardW, transform: `translate3d(${cardX}px, ${cardY}px, 0)` }}
+        style={{ width: cardW, transform: `translate3d(${cardX}px, ${cardY}px, 0)`, pointerEvents: closing ? "none" : undefined }}
       >
-        <div className={`${hung ? "huda-tour-card-in " : ""}relative overflow-hidden rounded-[22px] border border-amber-200/25 bg-[#0d0b08]/[0.92] px-5 pb-4 pt-4 text-sand-50 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,236,190,0.08)] backdrop-blur-xl`}>
+        <div className={`${hung ? (closing ? "huda-tour-card-out " : "huda-tour-card-in ") : ""}relative overflow-hidden rounded-[22px] border border-amber-200/25 bg-[#0d0b08]/[0.92] px-5 pb-4 pt-4 text-sand-50 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,236,190,0.08)] backdrop-blur-xl`}>
           {/* A soft flower (rounded petals) peeking in from the top-right
               corner; it stays in the corner, clear of the title and text. */}
           <svg
@@ -672,7 +688,7 @@ export function FirstVisitTour() {
             <button
               ref={primaryRef}
               type="button"
-              onClick={() => (last ? close() : go(1))}
+              onClick={() => (last ? finish(hung) : go(1))}
               className="rounded-full bg-amber-300 px-5 py-2 text-[13px] font-semibold text-[#1a1206] shadow-[0_4px_18px_rgba(252,211,77,0.35)] transition-transform hover:bg-amber-200 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 cursor-pointer"
             >
               {tourT(lang, last ? "OK" : index === 0 ? "Begin" : "Next")}
@@ -701,6 +717,26 @@ const TOUR_CSS = `
 .huda-tour-rail-out { animation: huda-rail-out 0.5s cubic-bezier(0.5, 0, 0.75, 0) 0.12s both; }
 .huda-tour-thread-out { animation: huda-thread-out 0.22s ease-in both; }
 .huda-tour-knot-out { animation: huda-knot-out 0.3s ease-in 0.5s both; }
+/* OK on the closing card — the opening backwards: the card closes into a
+   drop (0–0.6s), the drop rises into the lantern (0.6–1.15s), the lantern
+   shrinks into the thread's end (1.2–1.9s), the thread draws up (1.9–2.3s),
+   the line draws into the knot (2.3–2.8s), the knot goes (2.8–3.1s), then
+   the night lifts. */
+.huda-tour-card-out { animation: huda-card-out 0.6s cubic-bezier(0.7, 0, 0.84, 0) both; }
+.huda-tour-closing .huda-tour-splash { animation: huda-splash-out 0.6s cubic-bezier(0.7, 0, 0.84, 0) both; }
+.huda-tour-closing .huda-tour-fall { animation: huda-rise 0.55s cubic-bezier(0.45, 0, 0.55, 1) 0.6s both; }
+.huda-tour-closing .huda-tour-grow { animation: huda-grow-out 0.7s cubic-bezier(0.64, 0, 0.78, 0) 1.2s both; }
+.huda-tour-closing .huda-tour-thread { animation: huda-thread-out 0.4s ease-in-out 1.9s both; }
+.huda-tour-closing .huda-tour-rail { animation: huda-rail-out 0.5s cubic-bezier(0.5, 0, 0.75, 0) 2.3s both; }
+.huda-tour-closing .huda-tour-knot { animation: huda-knot-out 0.3s ease-in 2.8s both; }
+.huda-tour.huda-tour-closing { animation: huda-tour-out 0.45s ease-in 3.05s both; }
+@keyframes huda-card-out { 0% { clip-path: circle(75% at 50% 50%); opacity: 1; } 96% { opacity: 1; }
+  100% { clip-path: circle(0px at 50% 50%); opacity: 0; } }
+@keyframes huda-splash-out { 0% { transform: scale(9); opacity: 0; } 85% { opacity: 1; } 100% { transform: scale(0.3); opacity: 0; } }
+@keyframes huda-rise { 0% { transform: translateY(var(--fall, 16px)); opacity: 1; } 88% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { transform: translateY(0) scale(0.6); opacity: 0; } }
+@keyframes huda-grow-out { from { transform: none; opacity: 1; } 40% { opacity: 1; } to { transform: scale(0); opacity: 0; } }
+@keyframes huda-tour-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes huda-rail-out { from { transform: scaleX(1); opacity: 1; } to { transform: scaleX(0); opacity: 0.4; } }
 @keyframes huda-thread-out { from { transform: scaleY(1); } to { transform: scaleY(0); } }
 @keyframes huda-knot-out { from { transform: scale(1); opacity: 1; } to { transform: scale(0); opacity: 0; } }
