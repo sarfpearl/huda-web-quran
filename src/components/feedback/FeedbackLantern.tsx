@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { t, isRtl, useUiLang } from "@/lib/uiLang";
-import { afterSplash, afterStage } from "@/lib/onboarding";
+import { afterSplash, afterStage, afterTourInvite } from "@/lib/onboarding";
 import { FEEDBACK_PEEKED_KEY, FEEDBACK_UI_ATTR } from "@/lib/feedback";
 import { haptic } from "@/lib/haptics";
 import { swingAngle, threadPath } from "@/lib/feedbackSwing";
@@ -207,9 +207,19 @@ export function FeedbackLantern({ playing, hidden = false }: { playing: boolean;
     return () => cancelAnimationFrame(frame);
   }, [geo, out, reduce]);
 
+  // Not while the deep-link tour invite is up (owner, 2026-11-28).
+  const [inviteOver, setInviteOver] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void afterTourInvite().then(() => live && setInviteOver(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+
   // The one peek on the first visit: some way into a recitation.
   useEffect(() => {
-    if (!ready || !playing) return;
+    if (!ready || !playing || !inviteOver) return;
     try {
       if (localStorage.getItem(FEEDBACK_PEEKED_KEY)) return;
     } catch {
@@ -223,7 +233,7 @@ export function FeedbackLantern({ playing, hidden = false }: { playing: boolean;
       comeOut();
     }, PEEK_AFTER_PLAY_MS);
     return () => clearTimeout(timer);
-  }, [ready, playing, comeOut]);
+  }, [ready, playing, inviteOver, comeOut]);
 
   const openForm = () => {
     clearTimeout(outTimer.current);

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
 import { useUiLang, isRtl } from "@/lib/uiLang";
 import { tourT } from "@/lib/i18n/tour";
-import { afterSplash, afterStage, finishStage } from "@/lib/onboarding";
+import { afterSplash, afterStage, endTourInvite, finishStage } from "@/lib/onboarding";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { OPEN_TOUR_EVENT, TIP_STEPS, TOUR_DONE_KEY, TOUR_STEPS, TOUR_TIP_EVENT, type TourStep } from "@/lib/tour/steps";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
@@ -242,6 +242,17 @@ export function FirstVisitTour({
     // Armed: shown (and counted) once there's a free spot for it, below.
     setChip(true);
   }, [arrivedByLink, offerChip, chipHidden]);
+  // The feedback lantern's peek waits for the invite (lib/onboarding): none
+  // this visit → at once; else once it's gone and any tour it opened is over.
+  const chipArmedRef = useRef(false);
+  useEffect(() => {
+    const none = !arrivedByLink || (!chipForced() && (isDone() || chipOffers() >= CHIP_MAX_VISITS));
+    if (none && !chipArmedRef.current) endTourInvite();
+  }, [arrivedByLink]);
+  useEffect(() => {
+    if (chip) chipArmedRef.current = true;
+    else if (chipArmedRef.current && !steps) endTourInvite();
+  }, [chip, steps]);
   // Where the invite goes: never over the ayah, the player, the navigation
   // or the edge lantern (owner, 2026-11-28). The crescent belongs in the sky,
   // so up under the navigation first — the right, then by the time — else
@@ -620,7 +631,7 @@ export function FirstVisitTour({
           >
             <span className="huda-invite-moon block">{moonArt}</span>
             <span className="huda-invite-mini-label">
-              {tourT(lang, "App tour")}
+              {tourT(lang, "Take a tour")}
               <span aria-hidden="true" className="rtl:-scale-x-100">›</span>
             </span>
           </button>

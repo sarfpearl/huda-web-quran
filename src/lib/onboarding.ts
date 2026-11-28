@@ -80,3 +80,18 @@ export function arrivedByDeepLink(): boolean {
   }
   return openedByLink;
 }
+
+/**
+ * The deep-link tour invite (FirstVisitTour) and the feedback lantern's
+ * first-visit peek came out together (owner, 2026-11-28): the peek waits
+ * until the invite is over — dismissed, timed out, or the tour it opened
+ * has ended — or won't be offered this visit at all.
+ */
+let inviteOver: (() => void) | null = null;
+const invitePromise: Promise<void> = new Promise((resolve) => {
+  inviteOver = resolve;
+});
+export function endTourInvite() {
+  inviteOver?.();
+}
+export const afterTourInvite = () => invitePromise;
