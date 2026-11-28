@@ -5,15 +5,31 @@ import { useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { Accent, Eyebrow, Wrap } from "@/components/site/ui";
 import { useSiteLang } from "@/lib/site/lang";
+import { mediaUrl } from "@/lib/media";
 
 type Tag = "New" | "Improved" | "Fixed";
 type Item = [Tag, string, string, string, string]; // tag, en title, en body, ta title, ta body
 
 /** Built from the real merged pull requests (sarfpearl/huda-web-quran), newest first. */
 const DAYS: { date: string; items: Item[] }[] = [
+  { date: "25 Nov", items: [
+    ["Improved", "The language being read is the larger one", "While the meaning is spoken, its text grows and the Arabic steps back; when the recitation resumes, both return to normal.", "ஓதப்படும் மொழி பெரிதாக", "பொருள் ஒலிக்கும்போது அதன் உரை பெரிதாகி அரபி சிறிதாகும்; ஓதல் தொடர்ந்ததும் இரண்டும் வழக்கமான அளவுக்குத் திரும்பும்."],
+  ] },
+  { date: "23–24 Nov", items: [
+    ["Fixed", "Search keeps up with your typing", "The search box no longer loses focus after the first letter.", "தட்டச்சுக்கு ஏற்ப தேடல்", "முதல் எழுத்துக்குப் பிறகு தேடல் பெட்டி இனி கவனத்தை இழக்காது."],
+    ["Fixed", "A clean start to each recitation", "The Isti'adhah shows in the Mushaf script from its first moment, and Safari no longer puts a play button over the scene.", "ஓதலின் தெளிவான தொடக்கம்", "இஸ்திஆதா முதல் கணத்திலேயே முஸ்ஹஃப் எழுத்தில் தெரியும்; Safari இனி காட்சியின் மேல் play பொத்தானைக் காட்டாது."],
+    ["Improved", "Show only the text, on phones too", "The ⤢ button now hides the controls on a phone held upright as well.", "போனிலும் உரை மட்டும்", "போனை நேராகப் பிடித்திருக்கும்போதும் ⤢ பொத்தான் இப்போது கட்டுப்பாடுகளை மறைக்கும்."],
+  ] },
+  { date: "21–22 Nov", items: [
+    ["Improved", "iPad and tablets", "Landscape on an iPad uses the side-rail player, a long ayah fits the screen, and tablets get previous and next ayah buttons.", "iPad, டேப்லெட்", "iPad-ஐ கிடைமட்டமாக வைத்தால் பக்கவாட்டு player; நீண்ட ஆயத் திரையில் அடங்கும்; டேப்லெட்டில் முந்தைய, அடுத்த ஆயத் பொத்தான்கள்."],
+    ["Improved", "Ayah links play by themselves", "Open a link to an ayah and its recitation starts right away.", "ஆயத் இணைப்புகள் தானே ஒலிக்கும்", "ஒரு ஆயத்தின் இணைப்பைத் திறந்தால் அதன் ஓதல் உடனே தொடங்கும்."],
+    ["Improved", "Isti'adhah meaning, word by word", "Its meaning words now light up one by one as they are read.", "இஸ்திஆதா பொருள், வார்த்தை வார்த்தையாக", "அதன் பொருள் வார்த்தைகள் வாசிக்கப்படும்போது ஒவ்வொன்றாக ஒளிரும்."],
+    ["Fixed", "Word timing for 14 Surahs", "Highlighting and meaning pauses now follow the voice in 14 Surahs where they drifted.", "14 சூராக்களில் வார்த்தை நேரம்", "நேரம் விலகியிருந்த 14 சூராக்களில் ஒளிர்வும் பொருள் இடைநிறுத்தங்களும் இப்போது குரலைப் பின்தொடரும்."],
+    ["Improved", "A golden play button", "One clean gold play button with a progress ring.", "தங்க நிற play பொத்தான்", "முன்னேற்ற வளையத்துடன் ஒரு தெளிவான தங்க நிற play பொத்தான்."],
+  ] },
   { date: "20 Nov", items: [
     ["New", "Meaning in 37 more languages", "Kannada, Telugu, Spanish, Chinese, Persian and more — 47 meaning languages in all.", "மேலும் 37 மொழிகளில் பொருள்", "கன்னடம், தெலுங்கு, ஸ்பானிஷ், சீனம், பாரசீகம் மற்றும் பல — மொத்தம் 47 பொருள் மொழிகள்."],
-    ["New", "Support HuDa", "A quiet way to help keep HuDa free, with UPI.", "HuDa-வுக்கு ஆதரவு", "HuDa-வை இலவசமாக வைத்திருக்க UPI மூலம் உதவும் ஒரு அமைதியான வழி."],
+    ["New", "Support HuDa", "A quiet way to help keep HuDa free, with UPI or Ko-fi.", "HuDa-வுக்கு ஆதரவு", "HuDa-வை இலவசமாக வைத்திருக்க UPI அல்லது Ko-fi மூலம் உதவும் ஒரு அமைதியான வழி."],
     ["Improved", "Cleaner icons everywhere", "One consistent icon set across the app.", "எங்கும் தெளிவான icons", "ஆப் முழுவதும் ஒரே சீரான icon தொகுப்பு."],
     ["Improved", "Landscape reading", "The meaning text now stays at one steady size in landscape.", "கிடைமட்ட வாசிப்பு", "கிடைமட்டத்தில் பொருள் உரை இப்போது ஒரே நிலையான அளவில் இருக்கும்."],
   ] },
@@ -23,7 +39,6 @@ const DAYS: { date: string; items: Item[] }[] = [
   ] },
   { date: "18 Nov", items: [
     ["New", "Reading pages for every Surah", "Read any Surah with its Arabic, Tamil and English text — and find it on Google.", "ஒவ்வொரு சூராவுக்கும் வாசிப்புப் பக்கங்கள்", "எந்த சூராவையும் அரபி, தமிழ், ஆங்கில உரையுடன் படியுங்கள் — Google-லும் கண்டுபிடிக்கலாம்."],
-    ["New", "Quran-reading reminders", "Pick a time in Settings › Reminders and HuDa will nudge you.", "குர்ஆன் ஓத நினைவூட்டல்கள்", "Settings › Reminders-ல் நேரத்தைத் தேர்ந்தெடுங்கள்; HuDa நினைவூட்டும்."],
     ["Improved", "Reminders that show up", "12-hour time, and the notification now appears on screen.", "தெரியும் நினைவூட்டல்கள்", "12 மணி நேர வடிவம்; அறிவிப்பு இப்போது திரையில் தோன்றும்."],
     ["Improved", "A new greeting", "The home screen greets you in Arabic, in the Mushaf script.", "புதிய வாழ்த்து", "முகப்புத் திரை உங்களை முஸ்ஹஃப் எழுத்தில் அரபியில் வாழ்த்தும்."],
     ["Fixed", "Audio stops when you close the app", "And a lock-screen pause is no longer mistaken for a phone call.", "ஆப்பை மூடினால் ஒலி நிற்கும்", "lock-screen pause-ஐ இனி phone call என்று தவறாக எடுக்காது."],
@@ -36,21 +51,22 @@ const DAYS: { date: string; items: Item[] }[] = [
     ["Improved", "Player buttons", "Filled play and pause icons that are easier to see.", "Player பொத்தான்கள்", "எளிதாகத் தெரியும் நிரப்பப்பட்ட play, pause icons."],
   ] },
   { date: "15–16 Nov", items: [
+    ["New", "Quran-reading reminders", "Pick a time in Settings › Reminders and HuDa will nudge you.", "குர்ஆன் ஓத நினைவூட்டல்கள்", "Settings › Reminders-ல் நேரத்தைத் தேர்ந்தெடுங்கள்; HuDa நினைவூட்டும்."],
     ["New", "Record a Surah as a video", "Preview, trim and share a recitation as a video.", "சூராவை வீடியோவாகப் பதிவுசெய்", "ஒரு ஓதலை வீடியோவாக முன்னோட்டமிட்டு, வெட்டி, பகிருங்கள்."],
     ["Fixed", "Word highlighting", "Words now light up for 266 ayat that were missing it.", "வார்த்தை ஒளிர்வு", "விடுபட்டிருந்த 266 ஆயத்களில் இப்போது வார்த்தைகள் ஒளிரும்."],
     ["Improved", "Faster media", "Recitations and scenes now load from HuDa’s own media address.", "வேகமான மீடியா", "ஓதல்களும் காட்சிகளும் இப்போது HuDa-வின் சொந்த மீடியா முகவரியிலிருந்து ஏறும்."],
   ] },
   { date: "13–14 Nov", items: [
-    ["New", "Meaning audio for the whole Quran", "The spoken meaning now covers every Surah.", "முழு குர்ஆனுக்கும் பொருள் ஒலி", "பொருள் ஒலி இப்போது ஒவ்வொரு சூராவையும் உள்ளடக்கும்."],
     ["Improved", "Finding verses", "A topic chip in the search box, and verses listed in Mushaf order.", "வசனங்களைக் கண்டறிதல்", "தேடல் பெட்டியில் தலைப்பு chip; வசனங்கள் முஸ்ஹஃப் வரிசையில்."],
     ["Improved", "Scene brightness", "Dim the background image or video in Settings.", "காட்சி ஒளி", "Settings-ல் பின்னணிப் படம் அல்லது வீடியோவை மங்கச் செய்யுங்கள்."],
   ] },
   { date: "10–12 Nov", items: [
+    ["New", "Meaning audio for the whole Quran", "The spoken meaning now covers every Surah.", "முழு குர்ஆனுக்கும் பொருள் ஒலி", "பொருள் ஒலி இப்போது ஒவ்வொரு சூராவையும் உள்ளடக்கும்."],
     ["New", "Surah names explained", "Each Surah is announced with what its name means, in your language.", "சூரா பெயர்களின் விளக்கம்", "ஒவ்வொரு சூராவும் அதன் பெயரின் பொருளுடன் உங்கள் மொழியில் அறிவிக்கப்படும்."],
     ["Improved", "Bismillah meaning", "Its meaning words highlight as they are read.", "பிஸ்மில்லாஹ் பொருள்", "அதன் பொருள் வார்த்தைகள் வாசிக்கப்படும்போது ஒளிரும்."],
     ["Fixed", "Meaning audio timing", "No more skipped, early or mid-ayah meanings.", "பொருள் ஒலி நேரம்", "இனி தவறிய, முன்கூட்டிய அல்லது ஆயத்தின் நடுவில் வரும் பொருள்கள் இல்லை."],
   ] },
-  { date: "6 Nov", items: [
+  { date: "7 Nov", items: [
     ["Fixed", "Audio-only reciters", "The verse text now shows for every reciter.", "ஒலி மட்டும் உள்ள காரிகள்", "ஒவ்வொரு காரிக்கும் இப்போது வசன உரை தெரியும்."],
     ["Improved", "Accessibility", "Clearer labels on the playback-speed button.", "அணுகல்தன்மை", "playback-speed பொத்தானில் தெளிவான labels."],
   ] },
@@ -74,7 +90,7 @@ const COPY = {
     older: "பழைய மாற்றங்கள் திட்ட வரலாற்றில் உள்ளன. ஏதாவது யோசனை உள்ளதா? ", tell: "சொல்லுங்கள் →",
     filters: { all: "அனைத்தும்", New: "புதியவை", Improved: "மேம்பாடுகள்", Fixed: "சரிசெய்தவை" },
     tags: { New: "புதியது", Improved: "மேம்பாடு", Fixed: "சரிசெய்தது" },
-    count: (n: number) => `${n} மாற்றங்கள்`,
+    count: (n: number) => `${n} ${n === 1 ? "மாற்றம்" : "மாற்றங்கள்"}`,
     date: (d: string) => d.replace("Nov", "நவ."),
   },
 };
@@ -95,16 +111,20 @@ export function WhatsNewPage() {
 
   return (
     <>
-      <SiteNav active="none" tone="light" />
+      <div className="border-b border-sand-200 bg-white">
+        <SiteNav active="none" tone="light" />
+      </div>
 
-      <section className="border-b border-primary-100 bg-primary-50">
-        <Wrap className="pb-[clamp(36px,5vw,52px)] pt-[clamp(40px,6vw,64px)]">
-          <Eyebrow tone="green">{t.eyebrow}</Eyebrow>
-          <h1 className="mt-2.5 max-w-[780px] text-[clamp(34px,5vw,52px)] font-semibold leading-[1.12] text-primary-900">
+      <section className="relative overflow-hidden bg-primary-900 text-sand-100">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={mediaUrl("/assets/images/surah/103-al-asr.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        <Wrap className="relative pb-[clamp(36px,5vw,52px)] pt-[clamp(40px,6vw,64px)]">
+          <Eyebrow tone="light">{t.eyebrow}</Eyebrow>
+          <h1 className="mt-2.5 max-w-[780px] text-[clamp(34px,5vw,52px)] font-semibold leading-[1.12]">
             {t.h1a}
-            <Accent className="text-primary-600">{t.h1b}</Accent>
+            <Accent className="text-gold-300">{t.h1b}</Accent>
           </h1>
-          <p className="mt-3.5 max-w-[620px] text-base leading-[1.7] text-[#5a625e]">{t.lead}</p>
+          <p className="mt-3.5 max-w-[620px] text-base leading-[1.7] text-sand-300">{t.lead}</p>
           <div role="tablist" aria-label={t.filterLbl} className="mt-6 flex flex-wrap gap-2">
             {(["all", "New", "Improved", "Fixed"] as const).map((f) => {
               const sel = filter === f;
@@ -115,7 +135,7 @@ export function WhatsNewPage() {
                   role="tab"
                   aria-selected={sel}
                   onClick={() => setFilter(f)}
-                  className={`min-h-11 rounded-full px-[18px] text-sm ${sel ? "bg-primary-700 font-semibold text-white" : "border border-primary-100 bg-white font-medium text-primary-700"}`}
+                  className={`min-h-11 rounded-full px-[18px] text-sm ${sel ? "bg-gold-300 font-semibold text-primary-900" : "border border-white/25 bg-white/10 font-medium text-sand-100 backdrop-blur-sm"}`}
                 >
                   {t.filters[f]}
                 </button>
@@ -130,11 +150,12 @@ export function WhatsNewPage() {
         <div className="flex flex-col gap-7">
           {days.map((d) => (
             <div key={d.date} className="grid grid-cols-1 gap-2.5 min-[641px]:grid-cols-[150px_minmax(0,1fr)] min-[641px]:gap-7">
-              <div className="self-start min-[641px]:sticky min-[641px]:top-5">
+              <div className="self-start min-[641px]:sticky min-[641px]:top-[calc(var(--site-nav-h,105px)+20px)]">
                 <div className="text-[15px] font-semibold text-primary-900">{t.date(d.date)}</div>
                 <div className="text-[12px] text-[#5a625e]">{t.count(d.items.length)}</div>
               </div>
-              <ul className="m-0 flex list-none flex-col gap-2.5 border-l-2 border-primary-100 p-0 pl-5">
+              <ul className="relative m-0 flex list-none flex-col gap-2.5 border-l-2 border-primary-100 p-0 pl-5">
+                <li aria-hidden="true" className="absolute -left-[8px] -top-[6px] h-3.5 w-3.5 rounded-full border-[3px] border-sand-50 bg-primary-600 shadow-[0_0_0_1px_theme(colors.primary.100)]" />
                 {d.items.map((x) => (
                   <li key={x[1]} className="flex flex-wrap items-start gap-3.5 rounded-2xl border border-sand-200 bg-white px-[18px] py-4">
                     <span className={`flex-none rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[.4px] ${TAG_CLS[x[0]]}`}>{t.tags[x[0]]}</span>

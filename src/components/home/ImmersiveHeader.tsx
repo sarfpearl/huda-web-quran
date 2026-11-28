@@ -157,13 +157,15 @@ export function ImmersiveHeader({
     (isQuranActive || (bayan ? isSurahTrackId(bayan.id) : false)) && player.isPlaying;
 
   // Translation language toggle is meaningful for Word Sync reciters whenever
-  // verse text is on screen — that's every Surah, and now also a Juz played
-  // per-ayah in a Word Sync reciter's voice (player.ayahSequence is set then).
+  // verse text is (or, once Play is pressed, will be) on screen — every Surah,
+  // and a Juz in a Word Sync reciter's voice, which always plays per ayah. Shown
+  // from the moment the Juz is cued, like a Surah (owner, 2026-11-25), not only
+  // after Play sets player.ayahSequence.
   // A Surah whose streamed recording doesn't match the reciter's timings plays
   // audio-only (no verse text), so no toggle there either.
   const surahOnAir = bayan && isSurahTrackId(bayan.id) ? Number(bayan.id.replace(/\D+/g, "")) : null;
   const showLanguageToggle = isJuz
-    ? reciterHasWordTiming(selectedReciter) && Boolean(player.ayahSequence)
+    ? reciterHasWordTiming(selectedReciter)
     : reciterHasWordTimingFor(selectedReciter, surahOnAir);
 
   const handleToggleReciterSelector = (e: React.MouseEvent) => {

@@ -2,38 +2,101 @@
 
 import Link from "next/link";
 import { SiteNav } from "@/components/site/SiteNav";
-import { GlyphAyah } from "@/components/site/GlyphAyah";
+import { AyahDemo, SOUND_COPY } from "@/components/site/AyahDemo";
+import { MuteIcon, VolumeIcon } from "@/components/ui/Icon";
 import { SiteIcon, type SiteIconName } from "@/components/site/icons";
 import { Accent, ButtonLink, Eyebrow, H2, Wrap, useTamilClass } from "@/components/site/ui";
-import { useCopy } from "@/lib/site/lang";
+import { useCopy, useSiteLang } from "@/lib/site/lang";
 import { mediaUrl } from "@/lib/media";
 import { ABOUT } from "./content";
 
 const SECTION_GAP = "pt-[clamp(56px,8vw,100px)]";
 
-export default function AboutClient({ ayahText }: { ayahText: string }) {
+export default function AboutClient({ ayahTexts }: { ayahTexts: string[] }) {
   const { t, values, nots } = useCopy(ABOUT);
   const ta = useTamilClass();
+  const { lang } = useSiteLang();
 
   return (
     <div className={ta}>
-      {/* Hero */}
+      {/* Hero (owner 2026-11-24: no boxed player). The ayah is part of the scene:
+          Luqman's own moving picture fills the whole hero, and 31:3–5 are
+          recited by Mishary Al-Afasy right on it, each followed by its meaning —
+          « هُدًى », guidance, in 31:3 and 31:5, as in « Guidance for every
+          moment ». A slim pill under them carries who is reciting and the two buttons. */}
       <section className="relative overflow-hidden bg-[#081b16] text-sand-50">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={mediaUrl("/assets/images/surah/001-al-fatihah.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-50" />
-        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,27,22,.5),rgba(8,27,22,.92))]" />
-        <div className="relative">
-          <SiteNav active="about" tone="dark" />
-        </div>
-        <Wrap className="relative pb-[clamp(64px,9vw,110px)] pt-[clamp(40px,7vw,80px)] text-center">
-          <Eyebrow tone="light">{t.eyebrow}</Eyebrow>
-          <h1 className="mx-auto mt-4 max-w-[860px] text-[clamp(34px,6vw,64px)] font-semibold leading-[1.12] tracking-[-1px]">
-            {t.heroA}
-            <Accent className="text-gold-300">{t.heroB}</Accent>
-          </h1>
-          <GlyphAyah surah={2} ayah={2} text={ayahText} active={5} className="mt-[26px] text-[clamp(26px,3.6vw,38px)] leading-[1.9]" />
-          <p className="mx-auto mt-1.5 max-w-[620px] text-[13px] leading-[1.6] text-sand-300">{t.ayahMeaning}</p>
-        </Wrap>
+        <img src="/about/hero-31.webp?v=2" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 bg-black/[.64]" />
+        <AyahDemo
+          surah={31}
+          ayah={3}
+          text={ayahTexts[0]}
+          src="/home/audio/about-31-3.mp3"
+          starts={[[0.02, 0], [1.22, 1], [2.34, 2]]}
+          more={[
+            { ayah: 4, text: ayahTexts[1], src: "/home/audio/about-31-4.mp3", starts: [[0.1, 0], [1.06, 1], [2.18, 2], [3.14, 3], [4.26, 4], [5.2, 5], [6.54, 6], [7.86, 7], [8.2, 8]] },
+            { ayah: 5, text: ayahTexts[2], src: "/home/audio/about-31-5.mp3", starts: [[0.06, 0], [2.6, 1], [3.12, 2], [4.4, 3], [4.74, 4], [6.08, 5], [8.7, 6], [9.14, 7]] },
+          ]}
+          lang={lang === "ta" ? "ta" : "en"}
+          voice="lora"
+          meaning=""
+          controls="none"
+          head={
+            <div className="pb-[clamp(20px,3vw,32px)]">
+              <div className="relative z-[2]">
+                <SiteNav active="about" tone="dark" />
+              </div>
+              <Wrap className="pt-[clamp(36px,6vw,72px)] text-center">
+                <Eyebrow tone="light">{t.eyebrow}</Eyebrow>
+                {/* Tamil drawn at the English height (owner 2026-11-24): its letters stand taller. */}
+                <h1 className={`mx-auto mt-4 max-w-[900px] font-semibold tracking-[-1px] ${lang === "ta" ? "text-[clamp(26px,4.2vw,46px)] leading-[1.3]" : "text-[clamp(34px,6vw,64px)] leading-[1.12]"}`}>
+                  {t.heroA}
+                  <Accent className="text-gold-300">{t.heroB}</Accent>
+                </h1>
+              </Wrap>
+            </div>
+          }
+          className="flex flex-col pb-[clamp(8px,2vw,24px)] text-center"
+          glyphClassName="m-0 px-5 text-center text-[clamp(28px,4.4vw,50px)] leading-[1.9] [text-shadow:0_2px_14px_rgba(0,0,0,.55)]"
+          meaningClassName="mx-auto mt-1 max-w-[680px] px-5 text-center text-[clamp(14px,1.5vw,17px)] leading-[1.7] text-sand-100 [text-shadow:0_1px_3px_rgba(0,0,0,.8)]"
+          style={{ alignItems: "stretch" }}
+        >
+          {(now) => (
+            <div className="mt-6 flex justify-center px-4">
+              <div className="flex max-w-full items-center gap-2.5 rounded-full border border-white/15 bg-[rgba(8,27,22,.72)] py-[7px] pl-[7px] pr-2 text-[13px] text-sand-100 backdrop-blur-md">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={mediaUrl("/assets/images/reciters/alafasy.jpg")} alt="" className="h-[30px] w-[30px] flex-none rounded-full object-cover" />
+                <span className="min-w-0 truncate">
+                  {lang === "ta" ? `லுக்மான் 31:${now.ayah}` : `Luqman 31:${now.ayah}`}
+                  {/* The reciter's name where there is room; on a phone his photo says it. */}
+                  <span className="hidden min-[440px]:inline">{lang === "ta" ? " · மிஷாரி அல்-அஃபாஸி" : " · Mishary Al-Afasy"}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={now.togglePlay}
+                  aria-label={now.playing ? SOUND_COPY[lang === "ta" ? "ta" : "en"].pause : SOUND_COPY[lang === "ta" ? "ta" : "en"].play}
+                  data-tip={now.playing ? SOUND_COPY[lang === "ta" ? "ta" : "en"].pause : SOUND_COPY[lang === "ta" ? "ta" : "en"].play}
+                  data-tip-pos="above"
+                  className="inline-grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-full border-0 bg-gold-400 p-0 text-primary-900"
+                >
+                  <SiteIcon name={now.playing ? "pause" : "play"} size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={now.toggleSound}
+                  aria-pressed={now.sound}
+                  aria-label={now.sound ? SOUND_COPY[lang === "ta" ? "ta" : "en"].off : SOUND_COPY[lang === "ta" ? "ta" : "en"].on}
+                  data-tip={now.sound ? SOUND_COPY[lang === "ta" ? "ta" : "en"].off : SOUND_COPY[lang === "ta" ? "ta" : "en"].on}
+                  data-tip-pos="above"
+                  className="inline-grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-full border-0 bg-white/[.12] p-0 text-white"
+                >
+                  {now.sound ? <VolumeIcon width={16} height={16} /> : <MuteIcon width={16} height={16} />}
+                </button>
+              </div>
+            </div>
+          )}
+        </AyahDemo>
       </section>
 
       {/* Story */}

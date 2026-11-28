@@ -1,12 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { ListenLink } from "./ListenLink";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteIcon } from "@/components/site/icons";
 import { Accent, Wrap } from "@/components/site/ui";
 import { useCopy, useSiteLang } from "@/lib/site/lang";
 import { ListenBand } from "./reading";
+import { useStuckNavHeight } from "./stickyTop";
+import { juzTitle } from "@/lib/site/juzNamesTa";
 import { surahMatches } from "@/lib/data/surahSearch";
 import { loadSearchIndex, parseVerseRef, searchVerses, type VerseHit } from "@/lib/data/verseSearch";
 
@@ -47,14 +49,27 @@ export interface LibFamous {
 }
 
 type Tab = "surah" | "juz" | "famous";
+
+/*
+ * Back from a reading page lands on the same tab at the same card: the tab
+ * lives in the URL (?tab=juz|famous) and the scroll position is kept for the
+ * tab when a card is opened, then restored on the browser's Back.
+ */
+const POS_KEY = "huda-quran-pos";
+let lastPop = 0;
+if (typeof window !== "undefined") window.addEventListener("popstate", () => (lastPop = Date.now()));
 type Filter = "all" | "Meccan" | "Medinan";
 
 const COPY = {
   en: {
     h1: "The Holy Quran",
     h1Accent: "to read",
-    lead: "114 Surahs and 30 Juz with the Arabic and its meaning. Read here — tap “Listen” on any ayah to hear it in HuDa.",
+    lead: "114 Surahs, 30 Juz and the best-known ayat. Tap one to open it in HuDa — the recitation with its meaning, word by word.",
     searchLabel: "Search Surahs",
+    read: "Read",
+    listen: "Listen",
+    openSearch: "Search",
+    closeSearch: "Close search",
     searchPh: "Surah, ayah or a word — Kahf, 36, 2:255, mercy…",
     goTo: "Go to ayah",
     surahHits: "Surahs",
@@ -81,8 +96,12 @@ const COPY = {
   ta: {
     h1: "திருக்குர்ஆன்",
     h1Accent: "படிக்க",
-    lead: "114 சூராக்களும் 30 ஜுஸ்உக்களும் — அரபியும் அதன் பொருளும். இங்கே படியுங்கள்; எந்த ஆயத்திலும் “கேளுங்கள்” என்பதைத் தொட்டால் HuDa-வில் கேட்கலாம்.",
+    lead: "114 சூராக்கள், 30 ஜுஸ்உக்கள், பிரபல ஆயத்கள். ஒன்றைத் தொட்டால் HuDa-வில் திறக்கும் — ஓதுதலும் அதன் பொருளும், வார்த்தைக்கு வார்த்தை.",
     searchLabel: "சூராவைத் தேடுக",
+    read: "படிக்க",
+    listen: "கேள்",
+    openSearch: "தேடுக",
+    closeSearch: "தேடலை மூடு",
     searchPh: "சூரா, ஆயத் அல்லது ஒரு வார்த்தை — கஹ்ஃப், 36, 2:255, கருணை…",
     goTo: "இந்த ஆயத்துக்குச் செல்",
     surahHits: "சூராக்கள்",
@@ -109,14 +128,15 @@ const COPY = {
 };
 
 
-/** One card — the same size and layout for Surahs, Juz and famous ayat. */
-function Card({ href, n, ar, name, sub, meta, tamilName, thumb }: { href: string; n: number; ar: string; name: string; sub: string; meta: string; tamilName: boolean; thumb?: string }) {
+/** One card — the same size and layout for Surahs, Juz and famous ayat. The
+ *  card opens the HuDa app there (owner, 2026-11-25: the site doesn't repeat
+ *  the app); a quiet "Read" link in its footer opens the reading page. */
+function Card({ href, readHref, readLabel, listenLabel, n, ar, name, sub, meta, tamilName, thumb }: { href: string; readHref: string; readLabel: string; listenLabel: string; n: number; ar: string; name: string; sub: string; meta: string; tamilName: boolean; thumb?: string }) {
   return (
-    <Link
-      href={href}
-      className="flex flex-col gap-2 rounded-[18px] border border-sand-200 bg-white p-3 text-inherit no-underline transition hover:-translate-y-0.5 hover:border-[#aed7c1] hover:shadow-[0_12px_28px_rgba(15,46,37,.10)] active:scale-[.98] active:border-primary-600 sm:gap-2.5 sm:px-[18px] sm:py-4"
-    >
-      <span className="flex items-center justify-between gap-2.5">
+    <div className="relative flex flex-col gap-2 rounded-[18px] border border-sand-200 bg-white p-3 transition focus-within:z-20 hover:z-20 hover:-translate-y-0.5 hover:border-[#aed7c1] hover:shadow-[0_12px_28px_rgba(15,46,37,.10)] has-[>a:active]:scale-[.98] has-[>a:active]:border-primary-600 sm:gap-2.5 sm:px-[18px] sm:py-4">
+      {/* The whole card is the app link; the Read link sits above it. */}
+      <a href={href} aria-label={name} className="absolute inset-0 z-0 rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400" />
+      <span className="pointer-events-none flex items-center justify-between gap-2.5">
         {/* The number on the Surah's (or Juz') artwork, darkened like the app's scenes. */}
         <span className="relative grid h-[34px] w-[34px] flex-none place-items-center overflow-hidden rounded-[10px] bg-primary-900 text-xs font-semibold text-white sm:h-11 sm:w-11 sm:rounded-[13px] sm:text-sm">
           {thumb && (
@@ -130,12 +150,26 @@ function Card({ href, n, ar, name, sub, meta, tamilName, thumb }: { href: string
           {ar}
         </span>
       </span>
-      <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="pointer-events-none flex min-w-0 flex-col gap-0.5">
         <span className={`font-semibold text-primary-900 ${tamilName ? "font-site-tamil text-[15px]" : "text-base"}`}>{name}</span>
         {sub && <span className="text-[13px] text-[#5a625e]">{sub}</span>}
+        {/* Ayat · Meccan / Madinan, the Juz' start, the famous ayah's place: above the line (owner, 2026-11-26). */}
+        <span className={`mt-1 text-xs leading-snug text-gold-600 ${tamilName ? "font-site-tamil" : ""}`}>{meta}</span>
       </span>
-      <span className={`mt-auto border-t border-sand-100 pt-2 text-xs text-gold-600 ${tamilName ? "font-site-tamil" : ""}`}>{meta}</span>
-    </Link>
+      <span className={`mt-auto -mb-1.5 flex items-center justify-end gap-1.5 border-t border-sand-100 pt-1.5 text-xs leading-snug sm:-mb-2.5 sm:pt-1.5 ${tamilName ? "font-site-tamil" : ""}`}>
+        {/* Listen (the card's own app link, made visible) and Read. Listen is a soft pill so it reads as a button at the left end, under the ayat count; Read on the right, the book icon alone on phones (owner, 2026-11-27). */}
+        <span className="relative z-10 -mr-1.5 flex flex-1 items-center">
+        <ListenLink href={`${href}?play=1`} aria-label={`${listenLabel} · ${name}`} data-tip={listenLabel} data-tip-pos="above" className="inline-flex min-h-8 min-w-8 items-center justify-center gap-1.5 rounded-full bg-[#eef6f1] px-3 text-[13px] font-semibold mr-auto leading-none text-primary-700 no-underline hover:underline">
+          <SiteIcon name="play" size={14} />
+          <span>{listenLabel}</span>
+        </ListenLink>
+        <a href={readHref} aria-label={`${readLabel} · ${name}`} data-tip={readLabel} data-tip-pos="above" className="inline-flex min-h-8 min-w-8 items-center justify-center gap-1 rounded-full px-1.5 text-[12px] font-medium leading-none text-primary-700 no-underline hover:underline">
+          <SiteIcon name="book" size={14} />
+          <span className="max-sm:sr-only">{readLabel}</span>
+        </a>
+        </span>
+      </span>
+    </div>
   );
 }
 
@@ -143,14 +177,74 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
   const t = useCopy(COPY);
   const { lang } = useSiteLang();
   const ta = lang === "ta";
-  const [tab, setTab] = useState<Tab>("surah");
+  const [tab, setTabState] = useState<Tab>("surah");
+  const setTab = (k: Tab) => {
+    setTabState(k);
+    try {
+      const url = k === "surah" ? window.location.pathname : `${window.location.pathname}?tab=${k}`;
+      window.history.replaceState(window.history.state, "", url);
+    } catch {}
+  };
+  const navH = useStuckNavHeight();
+  const heroSearch = useRef<HTMLDivElement>(null);
+  const lists = useRef<HTMLDivElement>(null);
+  /** The hero's search is off screen: the sticky bar shows its own. */
+  const [barSearch, setBarSearch] = useState(false);
+  /** Phones: the bar's search open in place of the tabs. */
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    const el = heroSearch.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((es) => setBarSearch(!es[0].isIntersecting), { rootMargin: "-120px 0px 0px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!barSearch) setSearchOpen(false);
+  }, [barSearch]);
+  const barInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (searchOpen) barInput.current?.focus();
+  }, [searchOpen]);
+  const remember = () => {
+    try {
+      sessionStorage.setItem(POS_KEY, JSON.stringify({ tab, y: window.scrollY }));
+    } catch {}
+  };
+  const typed = (v: string) => {
+    setQ(v);
+    setTabState("surah");
+    try {
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+    } catch {}
+    // Typed in the sticky bar while far down: bring the results up under it.
+    const top = lists.current ? lists.current.getBoundingClientRect().top + window.scrollY - navH - 80 : 0;
+    if (lists.current && window.scrollY > top) window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
+  };
   const [filter, setFilter] = useState<Filter>("all");
   const [q, setQ] = useState("");
 
   // /quran?tab=juz|famous (links from the reading pages' breadcrumbs).
   useEffect(() => {
     const p = new URLSearchParams(window.location.search).get("tab");
-    if (p === "juz" || p === "famous") setTab(p);
+    const k: Tab = p === "juz" || p === "famous" ? p : "surah";
+    setTabState(k);
+    let saved: { tab?: string; y?: number } | null = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(POS_KEY) || "null");
+      sessionStorage.removeItem(POS_KEY);
+    } catch {}
+    let back = Date.now() - lastPop < 4000;
+    try {
+      back ||= (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "back_forward";
+    } catch {}
+    if (!saved || saved.tab !== k || typeof saved.y !== "number" || !back) return;
+    const y = saved.y;
+    // After the tab's cards render (and once more, past any router scroll).
+    const go = () => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+    requestAnimationFrame(() => requestAnimationFrame(go));
+    const id = window.setTimeout(go, 250);
+    return () => window.clearTimeout(id);
   }, []);
 
   const query = q.trim();
@@ -219,7 +313,7 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
             {t.h1} <Accent className="font-medium text-gold-300">{t.h1Accent}</Accent>
           </h1>
           <p className={`mx-auto mt-3 max-w-[620px] text-[clamp(14px,1.5vw,16px)] leading-[1.7] text-sand-300 ${ta ? "font-site-tamil" : ""}`}>{t.lead}</p>
-          <div className="relative mx-auto mt-[26px] max-w-[620px]">
+          <div ref={heroSearch} className="relative mx-auto mt-[26px] max-w-[620px]">
             <label htmlFor="quran-search" className="sr-only">
               {t.searchLabel}
             </label>
@@ -230,10 +324,7 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
               id="quran-search"
               type="search"
               value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                setTab("surah");
-              }}
+              onChange={(e) => typed(e.target.value)}
               placeholder={t.searchPh}
               className="min-h-[54px] w-full rounded-full border-0 bg-sand-50 py-4 pl-[50px] pr-5 font-[inherit] text-[15px] text-[#141716] shadow-[0_14px_34px_rgba(0,0,0,.3)] outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
             />
@@ -241,16 +332,55 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
         </Wrap>
       </section>
 
-      {/* ── Tools ── */}
-      <Wrap className="pt-7">
-        <div className="flex flex-col items-stretch gap-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <div role="tablist" aria-label={t.browseBy} className="flex max-w-full gap-1 self-start overflow-x-auto rounded-full border border-sand-200 bg-white p-1 [scrollbar-width:none] sm:gap-1.5 [&::-webkit-scrollbar]:hidden">
-            {(["surah", "juz", "famous"] as Tab[]).map((k, i) => (
-              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={tabBtn(tab === k)}>
-                {t.tabs[i]}
-              </button>
-            ))}
-          </div>
+      {/* ── Tools: the tabs stick under the nav; past the hero, the search joins them on the right ── */}
+      <div style={{ top: navH }} className="sticky z-30 mt-5 border-b border-sand-200/70 bg-sand-50">
+        <Wrap className="flex min-h-[64px] items-center gap-3 py-2.5">
+          {!(searchOpen && barSearch) && (
+            <div role="tablist" aria-label={t.browseBy} className="flex min-w-0 max-w-full gap-1 overflow-x-auto rounded-full border border-sand-200 bg-white p-1 [scrollbar-width:none] sm:gap-1.5 [&::-webkit-scrollbar]:hidden">
+              {(["surah", "juz", "famous"] as Tab[]).map((k, i) => (
+                <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={tabBtn(tab === k)}>
+                  {t.tabs[i]}
+                </button>
+              ))}
+            </div>
+          )}
+          {barSearch && (
+            <div className={`ml-auto flex items-center gap-2 ${searchOpen ? "min-w-0 flex-1" : ""} sm:w-[min(340px,40vw)] sm:flex-none`}>
+              <div className={`relative min-w-0 flex-1 ${searchOpen ? "" : "max-sm:hidden"}`}>
+                <label htmlFor="quran-search-bar" className="sr-only">
+                  {t.searchLabel}
+                </label>
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5a625e]">
+                  <SiteIcon name="search" size={18} />
+                </span>
+                <input
+                  id="quran-search-bar"
+                  type="search"
+                  value={q}
+                  ref={barInput}
+                  onChange={(e) => typed(e.target.value)}
+                  placeholder={t.searchPh}
+                  className="min-h-11 w-full rounded-full border border-sand-300 bg-white py-2 pl-10 pr-4 font-[inherit] text-[14px] text-[#141716] outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+                />
+              </div>
+              {searchOpen ? (
+                <button type="button" onClick={() => setSearchOpen(false)} aria-label={t.closeSearch} data-tip={t.closeSearch} className="grid h-11 w-11 flex-none cursor-pointer place-items-center rounded-full border border-sand-300 bg-white text-primary-700 sm:hidden">
+                  <SiteIcon name="close" size={18} />
+                </button>
+              ) : (
+                <button type="button" onClick={() => setSearchOpen(true)} aria-label={t.openSearch} data-tip={t.openSearch} className="grid h-11 w-11 flex-none cursor-pointer place-items-center rounded-full border border-sand-300 bg-white text-primary-700 sm:hidden">
+                  <SiteIcon name="search" size={18} />
+                </button>
+              )}
+            </div>
+          )}
+        </Wrap>
+      </div>
+      <Wrap className="pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="m-0 text-[13px] text-[#5a625e]" aria-live="polite">
+            {count}
+          </p>
           {tab === "surah" && (
             <div role="group" aria-label={t.filterBy} className="flex flex-wrap gap-2">
               {(["all", "Meccan", "Medinan"] as Filter[]).map((k, i) => (
@@ -261,34 +391,42 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
             </div>
           )}
         </div>
-        <p className="m-0 mt-4 text-[13px] text-[#5a625e]" aria-live="polite">
-          {count}
-        </p>
       </Wrap>
 
       {/* ── Lists ── */}
+      <div ref={lists} onClickCapture={(e) => (e.target as HTMLElement).closest("a") && remember()}>
       <Wrap className="pt-3.5">
         {tab === "surah" && (
           <section aria-label="Surahs">
             {ref && (
-              <Link
-                href={`/surah/${ref.surah}/read#ayah-${ref.ayah}`}
-                className="mb-3.5 flex min-h-[64px] items-center justify-between gap-3 rounded-[18px] border border-primary-700 bg-[#eef6f1] px-5 py-3 text-primary-900 no-underline hover:bg-[#e2f0e8]"
-              >
+              /* An ayah typed as 9:92: Listen plays it in the app, Read opens the reading page right at it (owner, 2026-11-26). */
+              <div className="mb-3.5 flex min-h-[64px] flex-wrap items-center justify-between gap-3 rounded-[18px] border border-primary-700 bg-[#eef6f1] px-5 py-3 text-primary-900">
                 <span className={`flex flex-col ${ta ? "font-site-tamil" : ""}`}>
                   <span className="text-[13px] text-primary-700">{t.goTo}</span>
                   <span className="text-[17px] font-semibold">
                     {surahName(ref.surah)} {ref.surah}:{ref.ayah}
                   </span>
                 </span>
-                <SiteIcon name="arrowRight" size={22} />
-              </Link>
+                <span className={`flex items-center gap-2 ${ta ? "font-site-tamil" : ""}`}>
+                  <ListenLink href={`${ref.ayah > 1 ? `/surah/${ref.surah}/${ref.ayah}` : `/surah/${ref.surah}`}?play=1`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-700 px-4 text-sm font-semibold text-white no-underline hover:bg-primary-800">
+                    <SiteIcon name="play" size={16} />
+                    {t.listen}
+                  </ListenLink>
+                  <a href={`/surah/${ref.surah}/read#ayah-${ref.ayah}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary-700 bg-white px-4 text-sm font-semibold text-primary-700 no-underline hover:bg-[#f6fbf8]">
+                    <SiteIcon name="book" size={16} />
+                    {t.read}
+                  </a>
+                </span>
+              </div>
             )}
             <div className={grid}>
               {list.map((s) => (
                 <Card
                   key={s.n}
-                  href={`/surah/${s.n}/read`}
+                  href={`/surah/${s.n}`}
+                  readHref={`/surah/${s.n}/read`}
+                  readLabel={t.read}
+                  listenLabel={t.listen}
                   n={s.n}
                   ar={s.ar}
                   name={ta ? s.tamil : s.name}
@@ -308,10 +446,8 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
                 <ul className="m-0 mt-3 grid list-none gap-2.5 p-0 min-[901px]:grid-cols-2">
                   {verseHits.map((h) => (
                     <li key={h.key}>
-                      <Link
-                        href={`/surah/${h.surah}/read#ayah-${h.ayah}`}
-                        className="flex h-full flex-col gap-2 rounded-[16px] border border-sand-200 bg-white px-4 py-3 text-inherit no-underline hover:border-[#aed7c1] hover:shadow-[0_10px_24px_rgba(15,46,37,.08)]"
-                      >
+                      <div className="relative flex h-full flex-col gap-2 rounded-[16px] border border-sand-200 bg-white px-4 py-3 hover:border-[#aed7c1] hover:shadow-[0_10px_24px_rgba(15,46,37,.08)]">
+                        <a href={h.ayah > 1 ? `/surah/${h.surah}/${h.ayah}` : `/surah/${h.surah}`} aria-label={`${surahName(h.surah)} ${h.key}`} className="absolute inset-0 rounded-[16px]" />
                         <span className={`text-[13px] font-semibold text-gold-600 ${ta ? "font-site-tamil" : ""}`}>
                           {surahName(h.surah)} · {h.key}
                         </span>
@@ -319,7 +455,17 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
                         <span lang="ar" dir="rtl" className="font-arabic quran-tanzil line-clamp-2 text-right text-[22px] leading-[1.9] text-primary-900">
                           {h.arabic}
                         </span>
-                      </Link>
+                      <span className={`relative z-10 -mb-1 flex items-center justify-end gap-1.5 border-t border-sand-100 pt-1.5 ${ta ? "font-site-tamil" : ""}`}>
+                          <ListenLink href={`${h.ayah > 1 ? `/surah/${h.surah}/${h.ayah}` : `/surah/${h.surah}`}?play=1`} aria-label={`${t.listen} · ${h.key}`} data-tip={t.listen} data-tip-pos="above" className="inline-flex min-h-8 min-w-8 items-center justify-center gap-1.5 rounded-full bg-[#eef6f1] px-3 text-[13px] font-semibold mr-auto text-primary-700 no-underline hover:underline">
+                            <SiteIcon name="play" size={14} />
+                            <span>{t.listen}</span>
+                          </ListenLink>
+                          <a href={`/surah/${h.surah}/read#ayah-${h.ayah}`} aria-label={`${t.read} · ${h.key}`} data-tip={t.read} data-tip-pos="above" className="inline-flex min-h-8 min-w-8 items-center justify-center gap-1 rounded-full px-1.5 text-[12px] font-medium text-primary-700 no-underline hover:underline">
+                            <SiteIcon name="book" size={14} />
+                            <span className="max-sm:sr-only">{t.read}</span>
+                          </a>
+                        </span>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -336,13 +482,16 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
               {juz.map((j) => (
                 <Card
                   key={j.n}
-                  href={`/juz/${j.n}/read`}
+                  href={`/juz/${j.n}`}
+                  readHref={`/juz/${j.n}/read`}
+                  readLabel={t.read}
+                  listenLabel={t.listen}
                   n={j.n}
                   ar={j.ar}
-                  name={j.title}
+                  name={juzTitle(j.n, j.title, ta)}
                   sub={`${t.juz} ${j.n}`}
                   meta={`${t.starts} ${surahName(j.surah)} ${j.surah}:${j.ayah}`}
-                  tamilName={false}
+                  tamilName={ta}
                   thumb={j.thumb}
                 />
               ))}
@@ -355,7 +504,10 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
               {famous.map((f, i) => (
                 <Card
                   key={f.slug}
-                  href={`/ayah/${f.slug}`}
+                  href={f.whole || f.from === 1 ? `/surah/${f.surah}` : `/surah/${f.surah}/${f.from}`}
+                  readHref={`/ayah/${f.slug}`}
+                  readLabel={t.read}
+                  listenLabel={t.listen}
                   n={i + 1}
                   ar={f.ar}
                   name={ta ? f.tamil : f.name}
@@ -369,6 +521,7 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
           </section>
         )}
       </Wrap>
+      </div>
 
       {/* ── Listen band ── */}
       <Wrap className="pb-[clamp(56px,7vw,90px)] pt-[clamp(48px,6vw,72px)]">

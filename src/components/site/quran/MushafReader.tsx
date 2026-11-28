@@ -20,7 +20,9 @@ export interface MushafRange {
   to: number;
 }
 
-type Part = { surah: number; ayah: number; words: GlyphVerse["w"]; end: GlyphVerse["e"] | null; first: boolean };
+type Part = { surah: number; ayah: number; words: GlyphVerse["w"]; end: GlyphVerse["e"] | null; first: boolean; from: number };
+/** The word being recited: its Surah, ayah and word index (0-based) in the ayah. */
+export type MushafActive = { surah: number; ayah: number; word: number } | null;
 type Item = { kind: "head"; surah: number } | { kind: "part"; part: Part };
 
 const SCRIPT_KEY = "huda-site-script";
@@ -58,7 +60,7 @@ export function useQuranScript(): [QuranScript, (s: QuranScript) => void] {
 }
 
 /** "Script" switch labels for the toolbars. */
-export const SCRIPT_COPY = { en: { label: "Script", uthmani: "Uthmani", indopak: "IndoPak" }, ta: { label: "எழுத்து", uthmani: "உஸ்மானி", indopak: "இந்தோபாக்" } };
+export const SCRIPT_COPY = { en: { label: "Font style", uthmani: "Uthmani", indopak: "IndoPak" }, ta: { label: "எழுத்து வடிவம்", uthmani: "உஸ்மானி", indopak: "இந்தோபாக்" } };
 
 /** IndoPak text of each ayah ("surah:ayah" → text) for the Ayah mode, loaded only while IndoPak is on. */
 export function useIndoPakAyat(surahs: number[], on: boolean): Map<string, string> | null {
@@ -96,7 +98,13 @@ export function MushafReader({
   scene,
   idOf,
   names,
+  bare = false,
+  active = null,
 }: {
+  /** Following a recitation: the word being recited turns gold, as in the app. */
+  active?: MushafActive;
+  /** Inside a card that draws its own scene (the reading-mode demo): no scene, no frame. */
+  bare?: boolean;
   ranges: MushafRange[];
   scene: string;
   /** Element id of an ayah (for "Go to ayah" and #links). */
@@ -144,7 +152,7 @@ export function MushafReader({
         for (let i = 1; i <= v.w.length; i++) {
           if (i === v.w.length || v.w[i][1] !== v.w[start][1]) {
             const end = i === v.w.length;
-            at(v.w[start][1]).push({ kind: "part", part: { surah: r.surah, ayah: v.a, words: v.w.slice(start, i), end: end ? (v.e ?? null) : null, first: start === 0 } });
+            at(v.w[start][1]).push({ kind: "part", part: { surah: r.surah, ayah: v.a, words: v.w.slice(start, i), end: end ? (v.e ?? null) : null, first: start === 0, from: start } });
             start = i;
           }
         }
@@ -157,22 +165,22 @@ export function MushafReader({
   const indoPak = script === "indopak";
 
   return (
-    <div className="relative overflow-clip rounded-[22px] bg-[#0b1512] text-white">
+    <div className={bare ? "relative text-white" : "relative overflow-clip rounded-[22px] bg-[#0b1512] text-white"}>
       {/* The scene, held behind the text while it scrolls (the app's flat black overlay). */}
-      <div aria-hidden="true" className="pointer-events-none sticky top-0 -mb-[100vh] h-[100vh] w-full">
+      {!bare && <div aria-hidden="true" className="pointer-events-none sticky top-0 -mb-[100vh] h-[100vh] w-full">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={scene} alt="" width={1280} height={720} className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-black/[.64]" />
-      </div>
+      </div>}
 
-      <div className="relative px-[clamp(14px,4vw,48px)] pb-10 pt-6">
+      <div className={bare ? "relative px-[clamp(12px,3vw,32px)] pb-4 pt-0" : "relative px-[clamp(14px,4vw,48px)] pb-10 pt-6"}>
         {!pages ? (
           <p className="py-20 text-center text-sm text-sand-200/80" aria-busy="true">
             {t.loading}
           </p>
         ) : (
           pages.map((pg) => (
-            <MushafPage key={`${script}-${pg.page}`} page={pg.page} items={pg.items} indoPak={indoPak} bism={data!.bism} idOf={idOf} names={names} pageLabel={t.page} listen={t.listen} />
+            <MushafPage key={`${script}-${pg.page}`} page={pg.page} items={pg.items} indoPak={indoPak} bism={data!.bism} idOf={idOf} names={names} pageLabel={t.page} listen={t.listen} active={active} />
           ))
         )}
       </div>
@@ -189,7 +197,9 @@ function MushafPage({
   names,
   pageLabel,
   listen,
+  active = null,
 }: {
+  active?: MushafActive;
   page: number;
   items: Item[];
   indoPak: boolean;
@@ -233,7 +243,7 @@ function MushafPage({
   }, [indoPak, pagesHere]);
 
   const glyphs = ready && !indoPak && pagesHere.every((p) => pageFontReady(p));
-  const text = `font-arabic ${indoPak ? "quran-indopak" : ""} text-center text-[clamp(24px,3.3vw,36px)] leading-[2.35] text-white [text-shadow:0_1px_3px_rgba(0,0,0,.9),0_0_6px_rgba(0,0,0,.55)]`;
+  const text = `font-arabic ${indoPak ? "quran-indopak" : ""} text-center text-[length:calc(clamp(24px,3.3vw,36px)*var(--rs,1))] leading-[2.35] text-white [text-shadow:0_1px_3px_rgba(0,0,0,.9),0_0_6px_rgba(0,0,0,.55)]`;
 
   const out: React.ReactNode[] = [];
   let run: Part[] = [];
@@ -245,19 +255,23 @@ function MushafPage({
       <p key={`t${out.length}`} lang="ar" dir="rtl" className={`m-0 ${text}`}>
         {parts.map((p, i) => (
           <Fragment key={`${p.surah}:${p.ayah}:${i}`}>
-            <span id={p.first ? idOf(p.surah, p.ayah) : undefined} className="scroll-mt-28">
-              {p.words.map(([code, pg, txt], j) => (
-                <Fragment key={j}>
-                  {j > 0 && " "}
-                  {glyphs ? (
-                    <span className="inline-block" style={glyphStyle(pg, true)}>
-                      {code}
-                    </span>
-                  ) : (
-                    <span>{txt}</span>
-                  )}
-                </Fragment>
-              ))}
+            <span id={p.first ? idOf(p.surah, p.ayah) : undefined} className="scroll-mt-[124px]">
+              {p.words.map(([code, pg, txt], j) => {
+                const on = !!active && active.surah === p.surah && active.ayah === p.ayah && active.word === p.from + j;
+                const glow = on ? { textShadow: "0 0 18px rgba(251,191,36,.6), 0 1px 3px rgba(0,0,0,.9)" } : undefined;
+                return (
+                  <Fragment key={j}>
+                    {j > 0 && " "}
+                    {glyphs ? (
+                      <span data-on={on ? "1" : undefined} className="inline-block" style={{ ...glyphStyle(pg, true, on), ...glow }}>
+                        {code}
+                      </span>
+                    ) : (
+                      <span data-on={on ? "1" : undefined} style={on ? { color: "#fcd34d", ...glow } : undefined}>{txt}</span>
+                    )}
+                  </Fragment>
+                );
+              })}
               {p.end && (
                 <a
                   href={p.ayah > 1 ? `/surah/${p.surah}/${p.ayah}` : `/surah/${p.surah}`}
@@ -288,7 +302,7 @@ function MushafPage({
             </p>
           )}
           {hasBismillah(it.surah) && (
-            <p lang="ar" dir="rtl" className={`m-0 mt-4 ${text} text-[clamp(22px,2.8vw,30px)]`}>
+            <p lang="ar" dir="rtl" className={`m-0 mt-4 ${text} text-[length:calc(clamp(22px,2.8vw,30px)*var(--rs,1))]`}>
               {bism ? bism.w.map(([, , txt]) => txt).join(" ") : "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ"}
             </p>
           )}

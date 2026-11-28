@@ -5,7 +5,7 @@ import { JuzReader, type JuzSegment } from "@/components/site/quran/JuzReader";
 import { QURAN_JUZ, QURAN_SURAHS, quranImageUrl } from "@/lib/data/quran";
 import { SURAH_NAMES } from "@/lib/data/surahNames";
 import { readSurahText } from "@/lib/surahText";
-import { qpcArabic, sceneOf } from "@/lib/site/readerData";
+import { MEANING_LANGS, qpcArabic, sceneOf } from "@/lib/site/readerData";
 import { JUZ_ARABIC, juzRanges } from "@/lib/site/quranIndex";
 import { absoluteUrl, notFoundMetadata, shareMetadata } from "@/lib/site";
 
@@ -63,7 +63,7 @@ export default async function Page({ params }: Props) {
   }
   return (
     <SiteShell>
-      <JuzReader n={n} title={QURAN_JUZ[n - 1].title} arabic={JUZ_ARABIC[n - 1]} hero={quranImageUrl("juz", n)} segments={segments} />
+      <JuzReader n={n} title={QURAN_JUZ[n - 1].title} arabic={JUZ_ARABIC[n - 1]} hero={quranImageUrl("juz", n)} segments={segments} langs={MEANING_LANGS} />
     </SiteShell>
   );
 }

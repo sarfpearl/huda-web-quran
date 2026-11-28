@@ -4,6 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SiteIcon } from "./icons";
+import { TranslateIcon } from "@/components/ui/Icon";
+import { SCRIPT_COPY, useQuranScript } from "./quran/MushafReader";
+import type { QuranScript } from "@/lib/data/quranGlyphs";
+import { MEANING_LANG_OPTIONS, isSpokenMeaning, useMeaningLang } from "@/lib/site/meaningLang";
 import { SITE_LANG_OPTIONS, isSiteReady, useSiteLang, type SiteLang } from "@/lib/site/lang";
 import { METHODS, currentWaqt, dayTimes, regionDefaults, type AsrMadhab, type MethodId } from "@/lib/prayerTimes";
 
@@ -20,20 +24,25 @@ const COPY = {
   en: {
     quran: "Quran", features: "Features", app: "Mobile app", learn: "Learn", blog: "Blog", about: "About", contact: "Contact",
     cta: "Start listening", open: "Open menu", close: "Close menu", lang: "Language", soon: "soon",
+    appLang: "App language", meaning: "Arabic translation", spoken: "read aloud", script: "Font style",
     today: "Today's prayer times", useLocation: "Use my location", locating: "Finding you…", denied: "Location is off for this site. Turn it on in your browser to see prayer times.",
     asr: "Asr", shafi: "Shafi'i · Maliki · Hanbali", hanafi: "Hanafi", method: "Method", followsRegion: "Method and Asr follow your region; change them here.",
-    prayerTimes: "Prayer times",
+    prayerTimes: "Prayer times", hijri: "Hijri date",
     names: { fajr: "Fajr", sunrise: "Sunrise", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha" } as Record<string, string>,
   },
   ta: {
     quran: "குர்ஆன்", features: "வசதிகள்", app: "மொபைல் ஆப்", learn: "கற்க", blog: "வலைப்பதிவு", about: "எங்களைப் பற்றி", contact: "தொடர்பு",
     cta: "கேட்கத் தொடங்குங்கள்", open: "மெனுவைத் திற", close: "மெனுவை மூடு", lang: "மொழி", soon: "விரைவில்",
+    appLang: "ஆப் மொழி", meaning: "அரபிக் மொழிபெயர்ப்பு", spoken: "குரலில்", script: "எழுத்து வடிவம்",
     today: "இன்றைய தொழுகை நேரங்கள்", useLocation: "என் இருப்பிடத்தைப் பயன்படுத்து", locating: "இருப்பிடம் தேடப்படுகிறது…", denied: "இந்தத் தளத்துக்கு இருப்பிடம் அணைக்கப்பட்டுள்ளது. தொழுகை நேரங்களைப் பார்க்க browser-ல் அதை இயக்குங்கள்.",
     asr: "அஸர்", shafi: "ஷாஃபிஈ · மாலிகீ · ஹன்பலீ", hanafi: "ஹனஃபீ", method: "கணக்கு முறை", followsRegion: "முறையும் அஸரும் உங்கள் பகுதியைப் பின்பற்றும்; இங்கே மாற்றலாம்.",
-    prayerTimes: "தொழுகை நேரங்கள்",
+    prayerTimes: "தொழுகை நேரங்கள்", hijri: "ஹிஜ்ரி தேதி",
     names: { fajr: "ஃபஜ்ர்", sunrise: "சூரிய உதயம்", dhuhr: "லுஹர்", asr: "அஸர்", maghrib: "மஃரிப்", isha: "இஷா" } as Record<string, string>,
   },
 };
+
+/** Sample word for the script menu: kitab, whose kaf and ta shapes differ clearly between Uthmani and IndoPak. */
+const SCRIPT_SAMPLE = "كِتَٰب";
 
 const LINKS: [Exclude<SiteNavKey, "home" | "none">, string][] = [
   ["quran", "/quran"],
@@ -80,6 +89,10 @@ function useOutside(ref: React.RefObject<HTMLElement | null>, open: boolean, clo
       if (ref.current && !ref.current.contains(e.target as Node)) close();
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    // Scrolling the page closes it (owner 2026-11-23); scrolling inside the list does not.
+    const y0 = window.scrollY;
+    const onScroll = () => Math.abs(window.scrollY - y0) > 8 && close();
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("mousedown", onDown);
     document.addEventListener("touchstart", onDown);
     document.addEventListener("keydown", onKey);
@@ -87,16 +100,27 @@ function useOutside(ref: React.RefObject<HTMLElement | null>, open: boolean, clo
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("touchstart", onDown);
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll);
     };
   }, [open, close, ref]);
 }
 
-export function SiteNav({ active = "none", tone = "light" }: { active?: SiteNavKey; tone?: "dark" | "light" }) {
+/** `tool`: a page's own button, left of the menu button (the reading pages' phone settings). */
+export function SiteNav({ active = "none", tone = "light", tool }: { active?: SiteNavKey; tone?: "dark" | "light"; tool?: React.ReactNode }) {
   const { lang, setLang } = useSiteLang();
+  // The visitor's Uthmani / IndoPak choice styles every Arabic label on the site (`.ar`).
+  const [script, setScript] = useQuranScript();
+  const [mlang, setMlang] = useMeaningLang();
+  useEffect(() => {
+    document.documentElement.dataset.script = script;
+  }, [script]);
   const t = COPY[lang];
   const dark = tone === "dark";
   const [menu, setMenu] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [langView, setLangView] = useState<"home" | "app" | "meaning">("home");
+  const [scriptOpen, setScriptOpen] = useState(false);
+  const scriptRef = useRef<HTMLDivElement>(null);
   const [waqtOpen, setWaqtOpen] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const [place, setPlace] = useState<Place | null>(null);
@@ -124,8 +148,44 @@ export function SiteNav({ active = "none", tone = "light" }: { active?: SiteNavK
   useEffect(() => {
     if (!stuck && barRef.current) setBarH(barRef.current.offsetHeight);
   }, [stuck, menu, lang]);
+  // The fixed header's height for the rest of the page (owner 2026-11-26: things hid under it):
+  // --site-nav-h for sticky side panels, and scroll-padding so a #link lands below the header.
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const read = () => {
+      const h = el.offsetHeight;
+      if (!h || h > 200) return; // the open phone menu makes the bar full height
+      root.style.setProperty("--site-nav-h", `${h}px`);
+      root.style.scrollPaddingTop = `${h + 12}px`;
+    };
+    read();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(read) : null;
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.style.removeProperty("--site-nav-h");
+      root.style.scrollPaddingTop = "";
+    };
+  }, []);
   useOutside(langRef, langOpen, () => setLangOpen(false));
+  useOutside(scriptRef, scriptOpen, () => setScriptOpen(false));
   useOutside(waqtRef, waqtOpen, () => setWaqtOpen(false));
+  // The phone menu: scrolling the page closes it (owner 2026-11-26) — open, it sat under
+  // the page's own sticky bars and lifted cards. Scrolling inside the open menu does not.
+  useEffect(() => {
+    if (!menu) return;
+    const y0 = window.scrollY;
+    const onScroll = () => Math.abs(window.scrollY - y0) > 8 && setMenu(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
 
   useEffect(() => {
     setNow(new Date());
@@ -181,27 +241,55 @@ export function SiteNav({ active = "none", tone = "light" }: { active?: SiteNavK
   const strong = dark ? "text-white" : "text-primary-900";
   const pill = dark ? "bg-white/10 border border-white/25 text-white" : "bg-white border border-sand-200 text-primary-900";
   const curLang = SITE_LANG_OPTIONS.find((l) => l.id === lang)?.label ?? "English";
+  const curMeaningInfo = MEANING_LANG_OPTIONS.find((l) => l.id === mlang);
+  const curMeaning = curMeaningInfo?.label ?? "English";
+  const curMeaningFont = curMeaningInfo?.font;
+  const sc = SCRIPT_COPY[lang];
+  const accent = dark ? "text-gold-300" : "text-primary-700";
 
   return (
-    <div className="relative z-20 w-full font-sans">
+    <div className="relative z-[60] w-full font-sans">
+      {/* The whole header — the date / prayer times / font style / language bar and the main nav —
+          sticks to the top on scroll (owner 2026-11-23: "keep that title there"). A spacer keeps the
+          page from jumping; the bar scrolls inside itself only while the phone menu is open. */}
+      <div ref={spacerRef} style={{ height: stuck ? barH : undefined }}>
+      <div
+        ref={barRef}
+        data-site-bar
+        className={
+          stuck
+            ? `fixed inset-x-0 top-0 z-50 backdrop-blur-md ${menu ? "max-h-screen overflow-y-auto overscroll-contain" : ""} ${dark ? "bg-[rgba(8,27,22,.92)]" : "bg-sand-50 shadow-[0_6px_24px_rgba(15,46,37,.10)]"}`
+            : ""
+        }
+      >
       {/* Top bar: Hijri date + prayer window · language */}
       <div className={`relative z-30 text-[12px] ${dark ? "bg-black/25 border-b border-white/10 text-sand-100" : "bg-sand-100 border-b border-sand-200 text-[#5a625e]"}`}>
-        <div className="mx-auto flex min-h-10 max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-          <div ref={waqtRef} className="relative min-w-0 flex-1">
+        <div className="mx-auto flex min-h-10 max-w-[1200px] flex-wrap items-center justify-between gap-x-2 px-4 sm:px-6 lg:px-8">
+          <div ref={waqtRef} className="relative min-w-[170px] flex-1">
             <button
               type="button"
               aria-haspopup="dialog"
               aria-expanded={waqtOpen}
               onClick={() => setWaqtOpen((o) => !o)}
-              className="inline-flex min-h-9 max-w-full items-center gap-1.5 overflow-hidden"
+              aria-label={t.prayerTimes}
+              className="inline-flex min-h-9 max-w-full items-center gap-1.5"
             >
-              <SiteIcon name="moon" size={15} />
-              <span className="whitespace-nowrap">{hijri}</span>
-              <span aria-hidden="true" className="opacity-45">·</span>
-              <span className={`min-w-0 truncate font-semibold ${dark ? "text-gold-300" : "text-primary-700"}`}>
-                {waqt ? `${t.names[waqt.prayer] ?? waqt.prayer} ${hm(waqt.start)}–${hm(waqt.end)}` : t.prayerTimes}
+              {/* Each half names itself on hover (owner 2026-11-23): the date, then the prayer times. */}
+              <span data-tip={t.hijri} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <SiteIcon name="moon" size={15} />
+                {hijri}
               </span>
-              <SiteIcon name="chevronDown" size={13} />
+              <span aria-hidden="true" className="opacity-45">·</span>
+              {/* The adzan icon in place of the words "Prayer times" (owner 2026-11-23); the current window, when known, beside it. */}
+              <span data-tip={t.prayerTimes} className="inline-flex min-w-0 items-center gap-1.5">
+                <SiteIcon name="adzan" size={18} className={dark ? "text-gold-300" : "text-primary-700"} />
+                {waqt && (
+                  <span className={`min-w-0 truncate font-semibold ${dark ? "text-gold-300" : "text-primary-700"}`}>
+                    {`${t.names[waqt.prayer] ?? waqt.prayer} ${hm(waqt.start)}–${hm(waqt.end)}`}
+                  </span>
+                )}
+                <SiteIcon name="chevronDown" size={13} />
+              </span>
             </button>
             {waqtOpen && (
               <div role="dialog" aria-label={t.today} className="absolute left-0 top-[calc(100%+6px)] z-40 flex w-[min(320px,calc(100vw-32px))] flex-col gap-3 rounded-2xl border border-sand-200 bg-white p-4 text-primary-900 shadow-[0_18px_40px_rgba(8,27,22,.24)]">
@@ -262,61 +350,156 @@ export function SiteNav({ active = "none", tone = "light" }: { active?: SiteNavK
             )}
           </div>
 
-          <div ref={langRef} className="relative flex-none">
+          <div className="ml-auto flex flex-none items-center gap-1 sm:gap-3">
+          {/* Uthmani / IndoPak for every Arabic ayah on the site (players included).
+              The mark is a word drawn in the chosen script, so the two look different (owner 2026-11-23). */}
+          <div ref={scriptRef} className="relative flex-none">
             <button
               type="button"
               aria-haspopup="menu"
-              aria-expanded={langOpen}
-              aria-label={t.lang}
-              onClick={() => setLangOpen((o) => !o)}
+              aria-expanded={scriptOpen}
+              aria-label={`${t.script}: ${sc[script]}`}
+              data-tip={t.script}
+              onClick={() => setScriptOpen((o) => !o)}
               className="inline-flex min-h-9 items-center gap-1.5 px-1"
             >
-              <SiteIcon name="translate" size={18} className={dark ? "text-gold-300" : "text-primary-700"} />
-              <span className={`font-semibold ${lang === "ta" ? "font-site-tamil" : ""} ${dark ? "text-gold-300" : "text-primary-700"}`}>{curLang}</span>
+              <span aria-hidden="true" lang="ar" dir="rtl" className={`text-[19px] leading-none ${accent}`} style={{ fontFamily: script === "indopak" ? "'IndoPak', serif" : "'Uthmanic Hafs', serif", fontWeight: 600 }}>{SCRIPT_SAMPLE}</span>
+              <span className={`font-semibold ${accent}`}>{sc[script]}</span>
               <SiteIcon name="chevronDown" size={13} />
             </button>
-            {langOpen && (
-              <div role="menu" aria-label={t.lang} className="absolute right-0 top-[calc(100%+6px)] z-40 flex max-h-[70vh] w-[min(240px,calc(100vw-32px))] flex-col gap-0.5 overflow-auto rounded-2xl border border-sand-200 bg-white p-2 text-primary-900 shadow-[0_18px_40px_rgba(8,27,22,.24)]">
-                <span className="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#5a625e]">{t.lang}</span>
-                {SITE_LANG_OPTIONS.map((l) => {
-                  const ready = isSiteReady(l.id);
-                  const on = l.id === lang;
+            {scriptOpen && (
+              <div role="menu" aria-label={t.script} className="absolute right-0 top-[calc(100%+6px)] z-40 flex w-[200px] flex-col gap-0.5 rounded-2xl border border-sand-200 bg-white p-2 text-primary-900 shadow-[0_18px_40px_rgba(8,27,22,.24)]">
+                <span className="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#5a625e]">{t.script}</span>
+                {(["uthmani", "indopak"] as QuranScript[]).map((k) => {
+                  const on = k === script;
                   return (
                     <button
-                      key={l.id}
+                      key={k}
                       type="button"
                       role="menuitemradio"
                       aria-checked={on}
-                      aria-disabled={!ready}
-                      disabled={!ready}
                       onClick={() => {
-                        setLang(l.id);
-                        setLangOpen(false);
+                        setScript(k);
+                        setScriptOpen(false);
                       }}
-                      dir={l.id === "ur" ? "rtl" : undefined}
-                      className={`flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-left text-[15px] ${on ? "bg-primary-50 font-semibold text-primary-700" : ready ? "hover:bg-sand-100" : "cursor-not-allowed text-[#8a918d]"}`}
+                      className={`flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-left text-[15px] ${on ? "bg-primary-50 text-primary-700" : "hover:bg-sand-100"}`}
                     >
-                      <span className={l.id === "ta" ? "font-site-tamil" : ""}>{l.label}</span>
-                      {on ? <SiteIcon name="check" size={18} /> : !ready && <span className="rounded-full bg-sand-100 px-2 py-0.5 text-[10px] font-semibold text-[#a97c33]">{t.soon}</span>}
+                      <span className="inline-flex items-center gap-2.5">
+                        <span aria-hidden="true" lang="ar" dir="rtl" className="w-11 text-center text-[22px] leading-none text-primary-700" style={{ fontFamily: k === "indopak" ? "'IndoPak', serif" : "'Uthmanic Hafs', serif", fontWeight: 600 }}>{SCRIPT_SAMPLE}</span>
+                        {sc[k]}
+                      </span>
+                      {on && <SiteIcon name="check" size={18} />}
                     </button>
                   );
                 })}
               </div>
             )}
           </div>
+
+          {/* One language menu (owner 2026-11-23): the app (site) language and the
+              language the Arabic is translated into, each with its own list. */}
+          <div ref={langRef} className="relative flex-none">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={langOpen}
+              aria-label={`${t.appLang}: ${curLang} · ${t.meaning}: ${curMeaning}`}
+              data-tip={t.lang}
+              data-tip-align="end"
+              onClick={() => {
+                setLangView("home");
+                setLangOpen((o) => !o);
+              }}
+              className="inline-flex min-h-9 items-center gap-1 px-1"
+            >
+              <TranslateIcon width={20} height={20} className={accent} />
+              <SiteIcon name="chevronDown" size={13} />
+            </button>
+            {langOpen && (
+              <div role="menu" aria-label={t.lang} className="absolute right-0 top-[calc(100%+6px)] z-40 flex max-h-[70vh] w-[min(320px,calc(100vw-32px))] flex-col gap-0.5 overflow-auto rounded-2xl border border-sand-200 bg-white p-2 text-primary-900 shadow-[0_18px_40px_rgba(8,27,22,.24)]">
+                {langView === "home" ? (
+                  <>
+                    {([
+                      ["app", t.appLang, curLang, lang === "ta" ? "font-site-tamil" : "", undefined],
+                      ["meaning", t.meaning, curMeaning, "", curMeaningFont],
+                    ] as const).map(([k, label, value, cls, font]) => (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setLangView(k)}
+                        className="flex min-h-12 items-center justify-between gap-3 rounded-xl px-3 text-left hover:bg-sand-100"
+                      >
+                        <span className={`min-w-0 text-[14px] leading-snug text-[#5a625e] ${lang === "ta" ? "font-site-tamil" : ""}`}>{label}</span>
+                        {/* The choice is never cut short: the label wraps instead. */}
+                        <span className="inline-flex flex-none items-center gap-1 font-semibold text-primary-700">
+                          <span className={`whitespace-nowrap text-[15px] ${cls}`} style={font ? { fontFamily: font } : undefined}>{value}</span>
+                          <SiteIcon name="chevronRight" size={15} className="flex-none opacity-60" />
+                        </span>
+                      </button>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    <button type="button" onClick={() => setLangView("home")} className="flex min-h-10 items-center gap-1.5 rounded-xl px-2 text-left text-[12px] font-semibold uppercase tracking-wider text-[#5a625e] hover:bg-sand-100">
+                      <SiteIcon name="chevronLeft" size={15} />
+                      {langView === "app" ? t.appLang : t.meaning}
+                    </button>
+                    {langView === "app"
+                      ? SITE_LANG_OPTIONS.map((l) => {
+                          const ready = isSiteReady(l.id);
+                          const on = l.id === lang;
+                          return (
+                            <button
+                              key={l.id}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={on}
+                              aria-disabled={!ready}
+                              disabled={!ready}
+                              onClick={() => {
+                                setLang(l.id);
+                                setLangView("home");
+                              }}
+                              dir={l.id === "ur" ? "rtl" : undefined}
+                              className={`flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-left text-[15px] ${on ? "bg-primary-50 text-primary-700" : ready ? "hover:bg-sand-100" : "cursor-not-allowed text-[#8a918d]"}`}
+                            >
+                              <span className={l.id === "ta" ? "font-site-tamil" : ""}>{l.label}</span>
+                              {on ? <SiteIcon name="check" size={18} /> : !ready && <span className="rounded-full bg-sand-100 px-2 py-0.5 text-[10px] font-semibold text-[#a97c33]">{t.soon}</span>}
+                            </button>
+                          );
+                        })
+                      : MEANING_LANG_OPTIONS.map((l) => {
+                          const on = l.id === mlang;
+                          return (
+                            <button
+                              key={l.id}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={on}
+                              onClick={() => {
+                                setMlang(l.id);
+                                setLangView("home");
+                              }}
+                              className={`flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-left ${on ? "bg-primary-50 text-primary-700" : "hover:bg-sand-100"}`}
+                            >
+                              <span className="flex min-w-0 flex-col">
+                                <span dir={l.dir} className="text-[15px]" style={l.font ? { fontFamily: l.font } : undefined}>{l.label}</span>
+                                <span className="truncate text-[11px] font-normal text-[#8a918d]">{l.hint}</span>
+                              </span>
+                              {on ? <SiteIcon name="check" size={18} /> : isSpokenMeaning(l.id) && <span className="flex-none rounded-full bg-sand-100 px-2 py-0.5 text-[10px] font-semibold text-[#a97c33]">{t.spoken}</span>}
+                            </button>
+                          );
+                        })}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+          </div>
         </div>
       </div>
 
-      {/* Main nav (sticks to the top on scroll) */}
-      <div ref={spacerRef} style={{ height: stuck ? barH : undefined }}>
-      <div
-        ref={barRef}
-        className={
-          stuck
-            ? `fixed inset-x-0 top-0 z-50 max-h-screen overflow-y-auto backdrop-blur-md ${dark ? "bg-[rgba(8,27,22,.92)]" : "bg-sand-50/95 shadow-[0_6px_24px_rgba(15,46,37,.10)]"}`
-            : ""
-        }
-      >
+      {/* Main nav */}
       <header className={`mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 ${stuck ? "py-2.5" : "py-4"}`}>
         <Link href="/home" className={`flex min-h-11 items-center gap-2.5 no-underline ${strong}`}>
           <Image src="/brand-logo-96.png" alt="" width={38} height={38} priority />
@@ -342,9 +525,12 @@ export function SiteNav({ active = "none", tone = "light" }: { active?: SiteNavK
             <SiteIcon name="play" size={16} />
             {t.cta}
           </Link>
+          {tool}
           <button
             type="button"
             aria-label={menu ? t.close : t.open}
+            data-tip={menu ? t.close : t.open}
+            data-tip-align="end"
             aria-expanded={menu}
             onClick={() => setMenu((m) => !m)}
             className={`grid h-[46px] w-[46px] place-items-center rounded-[14px] ${pill} ${lang === "ta" ? "min-[1260px]:hidden" : "min-[1060px]:hidden"}`}

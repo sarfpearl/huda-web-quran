@@ -428,11 +428,12 @@ export function CenterVerseDisplay({
           : null;
   const extraMeaning = useExtraMeaning(translationLang, meaningTarget);
   // Meaning word timings: the Bismillah prelude's meaning clip is 1:1's, so
-  // its words are 1:1's; the other preludes have none of their own.
+  // its words are 1:1's; the Isti'adhah's are "ayah 0" of Surah 1 (owner
+  // 2026-11-23: its meaning words light up too); other preludes have none.
   const preludeKind =
     activeItemForFit && "type" in activeItemForFit && activeItemForFit.type !== "ayah" ? activeItemForFit.type : undefined;
   const targetSurahNum =
-    preludeKind === "bismillah"
+    preludeKind === "bismillah" || preludeKind === "istiadhah"
       ? 1
       : preludeKind
         ? undefined
@@ -442,6 +443,8 @@ export function CenterVerseDisplay({
   const targetAyahNum =
     preludeKind === "bismillah"
       ? 1
+      : preludeKind === "istiadhah"
+        ? 0
       : preludeKind
         ? undefined
         : activeItemForFit && "ayahNumber" in activeItemForFit

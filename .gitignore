@@ -2,6 +2,8 @@
 /.next
 /.next-prod
 /.next-dev-alt
+/.next-site
+/.next-sitebuild
 /out
 /build
 .DS_Store

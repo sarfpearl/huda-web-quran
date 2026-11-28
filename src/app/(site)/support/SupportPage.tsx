@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteIcon } from "@/components/site/icons";
-import { Accent, ButtonLink, Eyebrow, H2, Wrap } from "@/components/site/ui";
+import { Accent, ButtonLink, Eyebrow, H2, Wrap, useTamilClass } from "@/components/site/ui";
 import { useCopy } from "@/lib/site/lang";
 import { mediaUrl } from "@/lib/media";
 import { qrMatrix } from "@/lib/qr";
@@ -20,7 +20,7 @@ const COPY = {
     upiP: "Scan the code with Google Pay, PhonePe, Paytm or your bank app, or copy the UPI ID. Any amount helps.",
     amount: "Amount", yourChoice: "Your choice", payApp: "Pay with a UPI app", upiId: "UPI ID", notSet: "Not set up yet",
     noFee: "Straight to the bank account, no fee.", scan: "Scan with any UPI app",
-    kofiTag: "Outside India · coming soon", kofiP: "A way to give by card from anywhere is on its way.", soon: "Coming soon", kofiGo: "Give on Ko-fi",
+    kofiTag: "Outside India · coming soon", kofiP: "A way to give by card from anywhere is on its way, in shā’ Allāh.", soon: "Coming soon", kofiGo: "Give on Ko-fi",
     noMoney: "No money needed", otherH: "Other ways to help",
     giftH: "How your gift is used",
     giftP: "Every gift goes to the costs above — hosting, media storage and new meaning audio — and nothing else. HuDa stays free and ad-free either way, and giving never unlocks anything.",
@@ -28,12 +28,12 @@ const COPY = {
     why: [
       ["computer", "Hosting the site", "Keeping hudaguidance.com fast and online, day and night."],
       ["wave", "Audio and media", "Storing and serving the recitations, meaning audio and background scenes."],
-      ["globe", "New languages", "Preparing the spoken meaning in more languages, one at a time."],
+      ["globe", "New languages", "Preparing the spoken meaning in more languages, one at a time, in shā’ Allāh."],
     ],
     ways: [
-      ["share", "Share HuDa", "Send a Surah or an ayah to family and friends — the link opens right on it.", "Copy the HuDa link →", "copy"],
-      ["flag", "Report a mistake", "Spotted a wrong word, a timing slip or a broken page? Tell us and we will fix it.", "Write to us →", "/contact"],
-      ["heart", "Make a dua", "Remember the people who make and use HuDa in your prayers.", "Read a dua from the Quran →", "/ayah/dua-of-yunus"],
+      ["share", "Share HuDa", "Send a Surah or an ayah to family and friends — the link opens right on it.", "Copy the HuDa link\u00a0→", "copy"],
+      ["flag", "Report a mistake", "Spotted a wrong word, a timing slip or a broken page? Tell us and we will fix it.", "Write to us\u00a0→", "/contact"],
+      ["heart", "Make a dua", "Remember the people who make and use HuDa in your prayers.", "Read a dua from the Quran\u00a0→", "/ayah/dua-of-yunus"],
     ],
     linkCopied: "Link copied ✓",
   },
@@ -46,7 +46,7 @@ const COPY = {
     upiP: "Google Pay, PhonePe, Paytm அல்லது உங்கள் வங்கி ஆப்பில் QR-ஐ ஸ்கேன் செய்யுங்கள், அல்லது UPI ID-ஐ நகலெடுங்கள். எந்தத் தொகையும் உதவும்.",
     amount: "தொகை", yourChoice: "உங்கள் விருப்பம்", payApp: "UPI ஆப்பில் செலுத்து", upiId: "UPI ID", notSet: "இன்னும் அமைக்கப்படவில்லை",
     noFee: "நேரடியாக வங்கிக் கணக்கிற்கு, கட்டணம் இல்லை.", scan: "எந்த UPI ஆப்பிலும் ஸ்கேன் செய்யுங்கள்",
-    kofiTag: "இந்தியாவுக்கு வெளியே · விரைவில்", kofiP: "எங்கிருந்தும் கார்டு மூலம் வழங்கும் வசதி விரைவில் வரும்.", soon: "விரைவில்", kofiGo: "Ko-fi-ல் வழங்குங்கள்",
+    kofiTag: "இந்தியாவுக்கு வெளியே · விரைவில்", kofiP: "எங்கிருந்தும் கார்டு மூலம் வழங்கும் வசதி விரைவில் வரும், இன் ஷா அல்லாஹ்.", soon: "விரைவில்", kofiGo: "Ko-fi-ல் வழங்குங்கள்",
     noMoney: "பணம் தேவையில்லை", otherH: "உதவ வேறு வழிகள்",
     giftH: "உங்கள் நன்கொடை எப்படிப் பயன்படுகிறது",
     giftP: "ஒவ்வொரு நன்கொடையும் மேலே உள்ள செலவுகளுக்கே — hosting, media சேமிப்பு, புதிய பொருள் ஒலி — வேறு எதற்கும் இல்லை. எப்படியிருந்தாலும் HuDa இலவசமாகவும் விளம்பரமின்றியும் இருக்கும்; நன்கொடை எதையும் கூடுதலாகத் திறக்காது.",
@@ -57,9 +57,9 @@ const COPY = {
       ["globe", "புதிய மொழிகள்", "மேலும் பல மொழிகளில் பொருள் ஒலியை ஒவ்வொன்றாகத் தயாரிப்பது."],
     ],
     ways: [
-      ["share", "HuDa-வைப் பகிருங்கள்", "ஒரு சூராவையோ ஆயத்தையோ குடும்பத்தினருக்கும் நண்பர்களுக்கும் அனுப்புங்கள் — இணைப்பு நேரடியாக அங்கேயே திறக்கும்.", "HuDa இணைப்பை நகலெடு →", "copy"],
-      ["flag", "பிழையைத் தெரிவியுங்கள்", "தவறான வார்த்தை, நேரப் பிழை அல்லது வேலை செய்யாத பக்கத்தைப் பார்த்தீர்களா? சொல்லுங்கள், சரிசெய்வோம்.", "எங்களுக்கு எழுதுங்கள் →", "/contact"],
-      ["heart", "துஆ செய்யுங்கள்", "HuDa-வை உருவாக்குபவர்களையும் பயன்படுத்துபவர்களையும் உங்கள் துஆக்களில் நினைவுகூருங்கள்.", "குர்ஆனிலிருந்து ஒரு துஆவைப் படியுங்கள் →", "/ayah/dua-of-yunus"],
+      ["share", "HuDa-வைப் பகிருங்கள்", "ஒரு சூராவையோ ஆயத்தையோ குடும்பத்தினருக்கும் நண்பர்களுக்கும் அனுப்புங்கள் — இணைப்பு நேரடியாக அங்கேயே திறக்கும்.", "HuDa இணைப்பை நகலெடு\u00a0→", "copy"],
+      ["flag", "பிழையைத் தெரிவியுங்கள்", "தவறான வார்த்தை, நேரப் பிழை அல்லது வேலை செய்யாத பக்கத்தைப் பார்த்தீர்களா? சொல்லுங்கள், சரிசெய்வோம்.", "எங்களுக்கு எழுதுங்கள்\u00a0→", "/contact"],
+      ["heart", "துஆ செய்யுங்கள்", "HuDa-வை உருவாக்குபவர்களையும் பயன்படுத்துபவர்களையும் உங்கள் துஆக்களில் நினைவுகூருங்கள்.", "குர்ஆனிலிருந்து ஒரு துஆவைப் படியுங்கள்\u00a0→", "/ayah/dua-of-yunus"],
     ],
     linkCopied: "இணைப்பு நகலெடுக்கப்பட்டது ✓",
   },
@@ -104,6 +104,7 @@ export function SupportPage() {
       /* clipboard blocked */
     }
   };
+  const ta = useTamilClass();
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText("https://www.hudaguidance.com");
@@ -115,14 +116,14 @@ export function SupportPage() {
   };
 
   return (
-    <>
+    <div className={ta}>
       <SiteNav active="none" tone="light" />
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-primary-900 text-sand-50">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={mediaUrl("/assets/images/surah/067-al-mulk.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-35" />
-        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,46,37,.35),rgba(15,46,37,.95))]" />
+        <img src={mediaUrl("/assets/images/surah/009-at-tawbah.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,46,37,.55),rgba(15,46,37,.85))]" />
         <Wrap className="relative py-[clamp(48px,7vw,84px)] text-center">
           <Eyebrow tone="light">{t.eyebrow}</Eyebrow>
           <h1 className="mx-auto mt-3.5 max-w-[820px] text-[clamp(34px,5.4vw,56px)] font-semibold leading-[1.12] tracking-[-.5px]">
@@ -155,8 +156,8 @@ export function SupportPage() {
       </Wrap>
 
       {/* Give */}
-      <Wrap className="scroll-mt-6 pt-[clamp(56px,8vw,96px)]">
-        <div id="give" className="flex flex-col gap-6 min-[901px]:flex-row">
+      <Wrap className="pt-[clamp(56px,8vw,96px)]">
+        <div id="give" className="scroll-mt-[128px] flex flex-col gap-6 min-[901px]:flex-row">
           <article className="flex min-w-0 flex-1 flex-wrap items-center gap-7 rounded-[26px] bg-primary-900 p-[26px_20px] text-sand-100 sm:p-10">
             <div className="min-w-0 flex-[1_1_260px]">
               <span className="inline-flex rounded-full bg-primary-500 px-3 py-1.5 text-[12px] font-semibold text-white">{t.upiTag}</span>
@@ -233,7 +234,7 @@ export function SupportPage() {
 
       {/* Other ways */}
       <Wrap className="pt-[clamp(56px,8vw,96px)]">
-        <div id="other" className="scroll-mt-6">
+        <div id="other" className="scroll-mt-[128px]">
           <Eyebrow tone="green">{t.noMoney}</Eyebrow>
           <H2>{t.otherH}</H2>
         </div>
@@ -271,6 +272,6 @@ export function SupportPage() {
           </div>
         </div>
       </Wrap>
-    </>
+    </div>
   );
 }

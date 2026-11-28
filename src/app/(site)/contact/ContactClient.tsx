@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteIcon } from "@/components/site/icons";
 import { Accent, Eyebrow, Wrap, useTamilClass } from "@/components/site/ui";
 import { useCopy, useSiteLang } from "@/lib/site/lang";
-import { sendFeedback, FEEDBACK_MAX_CHARS, type FeedbackKind } from "@/lib/feedback";
+import { sendFeedback, shrinkImageFile, FEEDBACK_MAX_CHARS, type FeedbackKind } from "@/lib/feedback";
+import { siteToast } from "@/lib/site/notify";
 import { CONTACT } from "./content";
+import { mediaUrl } from "@/lib/media";
 
 const EMAIL = "huda.sarf@gmail.com";
 /** Topic order matches CONTACT.*.topics: Feedback, Translation mistake, Audio or reciter, Feature idea, Something else. */
@@ -15,10 +17,10 @@ const TOPIC_KIND: FeedbackKind[] = ["other", "issue", "issue", "improvement", "o
 const MISTAKE = 1;
 const HELP_HREF = ["/faq", "/learn", "/support"];
 
-/** Form states — not in the design; short copy added for them. */
+/** Form states — answered by a toast only (owner 2026-11-24: no email app opening). */
 const STATUS = {
-  en: { sending: "Sending…", sent: "Thank you — your message reached us.", mail: "We couldn't send it from here, so your email app is opening with the message ready. You can also write to", empty: "Please write a message first." },
-  ta: { sending: "அனுப்பப்படுகிறது…", sent: "நன்றி — உங்கள் செய்தி எங்களை வந்தடைந்தது.", mail: "இங்கிருந்து அனுப்ப முடியவில்லை; செய்தி தயாராக உங்கள் மின்னஞ்சல் ஆப் திறக்கிறது. நீங்கள் நேரடியாகவும் எழுதலாம்:", empty: "முதலில் ஒரு செய்தியை எழுதுங்கள்." },
+  en: { attach: "Add a screenshot or photo", optional: "optional", remove: "Remove the image", badImage: "That image can’t be used — try another one.", sentNoImage: "Thank you — your message reached us, but the image didn’t upload.", sending: "Sending…", sent: "Thank you — your message reached us.", failed: `Couldn’t send it just now — please try again, or write to ${EMAIL}.`, empty: "Please write a message first." },
+  ta: { attach: "ஒரு screenshot அல்லது படத்தைச் சேர்க்க", optional: "விருப்பம்", remove: "படத்தை நீக்கு", badImage: "அந்தப் படத்தைப் பயன்படுத்த முடியவில்லை — வேறொன்றை முயலுங்கள்.", sentNoImage: "நன்றி — உங்கள் செய்தி வந்தடைந்தது, ஆனால் படம் பதிவேறவில்லை.", sending: "அனுப்பப்படுகிறது…", sent: "நன்றி — உங்கள் செய்தி எங்களை வந்தடைந்தது.", failed: `இப்போது அனுப்ப முடியவில்லை — மீண்டும் முயலுங்கள், அல்லது ${EMAIL}-க்கு எழுதுங்கள்.`, empty: "முதலில் ஒரு செய்தியை எழுதுங்கள்." },
 };
 
 const FIELD = "flex min-w-0 flex-col gap-1.5 text-[13px] font-medium text-[#2c322f]";
@@ -38,14 +40,32 @@ export default function ContactClient() {
   const [ref, setRef] = useState("");
   const [mLang, setMLang] = useState(0);
   const [message, setMessage] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "mail" | "empty">("idle");
+  const [sending, setSending] = useState(false);
+  // One image may go with the message (the feedback store keeps one per message).
+  const [shot, setShot] = useState<Blob | null>(null);
+  const [shotName, setShotName] = useState("");
+  const [shotUrl, setShotUrl] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!shot) return setShotUrl("");
+    const u = URL.createObjectURL(shot);
+    setShotUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [shot]);
+  const pickImage = async (file: File | undefined) => {
+    if (!file) return;
+    const blob = await shrinkImageFile(file);
+    if (!blob) return siteToast(s.badImage, false);
+    setShot(blob);
+    setShotName(file.name);
+  };
 
   const isMistake = topic === MISTAKE;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!message.trim()) {
-      setState("empty");
+      siteToast(s.empty, false);
       return;
     }
     const en = CONTACT.en;
@@ -57,23 +77,25 @@ export default function ContactClient() {
       isMistake && `Language: ${en.langs[mLang]}`,
     ].filter(Boolean) as string[];
     const body = [...head, "", message.trim()].join("\n");
-    setState("sending");
+    setSending(true);
     let ok = false;
+    let imageLost = false;
     try {
-      const res = await sendFeedback({ kind: TOPIC_KIND[topic], message: body.slice(0, FEEDBACK_MAX_CHARS), screenshot: null, uiLang: lang });
+      const res = await sendFeedback({ kind: TOPIC_KIND[topic], message: body.slice(0, FEEDBACK_MAX_CHARS), screenshot: shot, uiLang: lang });
       ok = res.ok;
+      if (res.ok && shot && !res.screenshotUploaded) imageLost = true;
     } catch {
       ok = false;
     }
+    setSending(false);
     if (ok) {
-      setState("sent");
+      siteToast(imageLost ? s.sentNoImage : s.sent, !imageLost);
       setMessage("");
       setRef("");
+      setShot(null);
       return;
     }
-    setState("mail");
-    const subject = `HuDa — ${en.topics[topic]}`;
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    siteToast(s.failed, false);
   }
 
   return (
@@ -82,19 +104,23 @@ export default function ContactClient() {
         <SiteNav active="contact" tone="light" />
       </div>
 
-      <section className="bg-[linear-gradient(180deg,#f5f1e8_0%,#fbf9f4_100%)]">
-        <Wrap className="pb-[clamp(28px,4vw,40px)] pt-[clamp(40px,6vw,68px)]">
-          <Eyebrow>{t.eyebrow}</Eyebrow>
-          <h1 className="m-0 mt-3 max-w-[760px] text-[clamp(34px,5.4vw,56px)] font-semibold leading-[1.1] tracking-[-.8px] text-primary-900">
+      {/* Every info-page hero carries a Surah scene (owner 2026-11-25): Ash-Sharh, the opening. */}
+      <section className="relative overflow-hidden bg-primary-900 text-sand-100">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={mediaUrl("/assets/images/surah/094-ash-sharh.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,46,37,.92)_0%,rgba(15,46,37,.7)_55%,rgba(15,46,37,.35)_100%)]" />
+        <Wrap className="relative pb-[clamp(36px,5vw,56px)] pt-[clamp(44px,6vw,72px)]">
+          <Eyebrow tone="light">{t.eyebrow}</Eyebrow>
+          <h1 className="m-0 mt-3 max-w-[760px] text-[clamp(34px,5.4vw,56px)] font-semibold leading-[1.1] tracking-[-.8px] text-sand-50">
             {t.titleA}
-            <Accent className="text-gold-600">{t.titleB}</Accent>
+            <Accent className="text-gold-300">{t.titleB}</Accent>
           </h1>
-          <p className="m-0 mt-3.5 max-w-[620px] text-[clamp(15px,1.6vw,17px)] leading-[1.7] text-[#5a625e]">{t.lead}</p>
+          <p className="m-0 mt-3.5 max-w-[620px] text-[clamp(15px,1.6vw,17px)] leading-[1.7] text-sand-200">{t.lead}</p>
         </Wrap>
       </section>
 
-      <Wrap className="pb-[clamp(64px,8vw,100px)] pt-[clamp(20px,3vw,32px)]">
-        <div className="flex flex-col gap-7 min-[901px]:flex-row min-[901px]:items-start">
+      <Wrap className="pb-[clamp(64px,8vw,100px)] pt-[clamp(28px,4vw,44px)]">
+        <div className="flex flex-col gap-7 min-[901px]:flex-row min-[901px]:items-stretch">
           {/* Form */}
           <form onSubmit={onSubmit} noValidate className="box-border flex w-full min-w-0 flex-1 flex-col gap-[18px] rounded-[26px] border border-sand-200 bg-white px-5 py-6 sm:p-9">
             <fieldset className="m-0 min-w-0 border-0 p-0">
@@ -154,28 +180,65 @@ export default function ContactClient() {
               </div>
             )}
 
-            <label className={FIELD}>
+            {/* The message box takes the rest of the card, so the card is as tall as the three panels beside it. */}
+            <label className={`${FIELD} flex-1`}>
               {t.message}
               <textarea
                 rows={5}
                 placeholder={isMistake ? t.phMistake : t.phMsg}
                 value={message}
                 maxLength={FEEDBACK_MAX_CHARS}
-                onChange={(e) => {
-                  setMessage(e.target.value);
-                  if (state === "empty" || state === "sent") setState("idle");
-                }}
-                className={`${INPUT} min-h-[130px] resize-y`}
+                onChange={(e) => setMessage(e.target.value)}
+                className={`${INPUT} min-h-[160px] flex-1 resize-y`}
               />
             </label>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {shot ? (
+                <span className="relative inline-flex max-w-full items-center gap-3 rounded-2xl border border-sand-300 bg-sand-50 py-2 pl-2 pr-11">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {shotUrl && <img src={shotUrl} alt="" className="h-12 w-12 flex-none rounded-lg object-cover" />}
+                  <span className="min-w-0 truncate text-[13px] text-[#2c322f]">{shotName}</span>
+                  <button
+                    type="button"
+                    onClick={() => setShot(null)}
+                    aria-label={s.remove}
+                    data-tip={s.remove}
+                    className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[#5a625e] hover:bg-sand-200 hover:text-primary-900"
+                  >
+                    <SiteIcon name="close" size={16} />
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-dashed border-sand-300 bg-white px-4 py-2 text-[13.5px] font-medium text-primary-900 hover:border-primary-700"
+                >
+                  <SiteIcon name="image" size={18} />
+                  {s.attach}
+                  <span className="font-normal text-[#5a625e]">· {s.optional}</span>
+                </button>
+              )}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  void pickImage(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </div>
 
             <div className="flex flex-wrap items-center gap-3.5">
               <button
                 type="submit"
-                disabled={state === "sending"}
+                disabled={sending}
                 className="min-h-[50px] cursor-pointer rounded-full border-0 bg-primary-700 px-[26px] py-3.5 text-[15px] font-semibold text-white hover:bg-primary-900 disabled:opacity-60"
               >
-                {state === "sending" ? s.sending : t.send}
+                {sending ? s.sending : t.send}
               </button>
               <span className="flex-[1_1_220px] text-[12px] text-[#5a625e]">
                 {t.privacyNote}{" "}
@@ -185,23 +248,6 @@ export default function ContactClient() {
               </span>
             </div>
 
-            <div aria-live="polite" className="text-[14px] leading-[1.6]">
-              {state === "sent" && (
-                <p className="m-0 flex items-center gap-2 rounded-xl bg-[#eef6f1] px-3.5 py-3 font-medium text-primary-700">
-                  <SiteIcon name="check" size={18} />
-                  {s.sent}
-                </p>
-              )}
-              {state === "mail" && (
-                <p className="m-0 rounded-xl bg-sand-100 px-3.5 py-3 text-[#2c322f]">
-                  {s.mail}{" "}
-                  <a href={`mailto:${EMAIL}`} className="break-all font-semibold text-primary-700">
-                    {EMAIL}
-                  </a>
-                </p>
-              )}
-              {state === "empty" && <p className="m-0 text-[#a3412c]">{s.empty}</p>}
-            </div>
           </form>
 
           {/* Side */}

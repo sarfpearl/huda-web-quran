@@ -3,18 +3,108 @@
 "use client";
 
 import { submitLaunchNotify } from "@/lib/site/notify";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { useSiteLang } from "@/lib/site/lang";
 import { css, M, usePageFonts } from "@/lib/site/dcRuntime";
 
-const PAGE_CSS = "@layer base {\n[lang=\"ta\"] [style*=\"--font-site-accent\"]{font-family:var(--font-site-tamil-accent),var(--font-site-tamil),sans-serif!important;font-style:normal!important}\n.gl{display:inline-block;margin-inline-end:.3em;white-space:nowrap;font-feature-settings:normal;line-height:1.9}\n.gl-dark{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.gl-on{text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.gl-next{opacity:.6}\na{color:#1a5140}a:hover{color:#0f2e25}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.ar{font-family:'Uthmanic Hafs',serif;font-feature-settings:normal;font-weight:400}\n.ar-shadow{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.w-on{color:#fcd34d;text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.w-past{color:rgba(255,255,255,.95)}\n.w-next{color:rgba(255,255,255,.6)}\n.eyebrow{margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}\n.h2{margin:10px 0 0;font-size:clamp(28px,4.2vw,44px);line-height:1.15;font-weight:600;color:#0f2e25}\n.two-col{display:flex;gap:24px}\n.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}\n.hero-row{display:flex;gap:56px;align-items:center}\n.phones{position:relative;flex:0 0 420px;height:600px}\n@media (max-width:1024px){\n .wrap{padding:0 24px}\n .hero-row{gap:32px}\n .phones{flex-basis:360px}\n}\n@media (max-width:900px){\n .two-col{flex-direction:column}\n .two-col > *{flex:none!important;width:100%;box-sizing:border-box}\n .g3{grid-template-columns:minmax(0,1fr)}\n .hero-row{flex-direction:column}\n .phones{flex:none;width:100%;max-width:420px;height:560px}\n}\n@media (max-width:640px){\n .wrap{padding:0 16px}\n .card-pad{padding:26px 22px!important}\n .phones{height:520px}\n .phone-back{display:none!important}\n .phone-front{left:50%!important;transform:translateX(-50%) rotate(0deg)!important}\n}\n}";
+const PAGE_CSS = "@layer base {\n[lang=\"ta\"] [style*=\"--font-site-accent\"]{font-family:var(--font-site-tamil-accent),var(--font-site-tamil),sans-serif!important;font-style:normal!important}\n.gl{display:inline-block;margin-inline-end:.3em;white-space:nowrap;font-feature-settings:normal;line-height:1.9}\n.gl-dark{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.gl-on{text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.gl-next{opacity:.6}\na{color:#1a5140}a:hover{color:#0f2e25}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.ar{font-family:'Uthmanic Hafs',serif!important;font-feature-settings:normal;font-weight:400}\n[data-script=\"indopak\"] .ar{font-family:'IndoPak','Uthmanic Hafs',serif!important}\n.ar-shadow{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.w-on{color:#fcd34d;text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.w-past{color:rgba(255,255,255,.95)}\n.w-next{color:rgba(255,255,255,.6)}\n.eyebrow{margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}\n.h2{margin:10px 0 0;font-size:clamp(28px,4.2vw,44px);line-height:1.15;font-weight:600;color:#0f2e25}\n.two-col{display:flex;gap:24px}\n.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}\n.hero-row{display:flex;gap:56px;align-items:center}\n.phones{position:relative;flex:0 0 420px;height:600px}\n@media (max-width:1024px){\n .wrap{padding:0 24px}\n .hero-row{gap:32px}\n .phones{flex-basis:360px}\n}\n@media (max-width:900px){\n .two-col{flex-direction:column}\n .two-col > *{flex:none!important;width:100%;box-sizing:border-box}\n .g3{grid-template-columns:minmax(0,1fr)}\n .hero-row{flex-direction:column}\n .phones{flex:none;width:100%;max-width:420px;height:560px}\n}\n@media (max-width:640px){\n .wrap{padding:0 16px}\n .card-pad{padding:26px 22px!important}\n .phones{height:520px}\n .phone-back{display:none!important}\n .phone-front{left:50%!important;transform:translateX(-50%) rotate(0deg)!important}\n}\n}";
 
 function initialState() {
   const o: any = {};
   (function (this: any, props: any) {  var l = 'en'; try { l = localStorage.getItem('huda-site-lang') || 'en'; } catch (e) {} this.state = { lang: l === 'ta' ? 'ta' : 'en' }; 
   }).call(o, {});
   return o.state || {};
+}
+
+/*
+ * The app's prayer flow in one upright phone (owner 2026-11-23: not two tilted phones):
+ * the three screens from the app's design (Figma "Huda Right Guidance") take turns —
+ * it asks, you say where you prayed, it is recorded — with the three steps below,
+ * each of which can be tapped. Still for visitors who prefer reduced motion.
+ */
+const FLOW = [
+  { src: "/app/app-fajr.webp", en: "It asks", ta: "கேட்கும்", altEn: "The Fajr countdown, asking whether you prayed", altTa: "ஃபஜ்ர் நேரம் முடியும் வரை கணக்கு, தொழுதீர்களா என்று கேட்கும்" },
+  { src: "/app/app-where.webp?v=2", en: "Where you prayed", ta: "எங்கே தொழுதீர்கள்", altEn: "Choosing where you prayed: home or masjid", altTa: "எங்கே தொழுதீர்கள்: வீடு அல்லது மஸ்ஜித்" },
+  { src: "/app/app-done.webp", en: "Recorded", ta: "பதிவானது", altEn: "Alhamdulillah, your prayer has been recorded", altTa: "அல்ஹம்துலில்லாஹ், உங்கள் தொழுகை பதிவானது" },
+];
+/** Four screens of the app being built (simulator screenshots from the HuDa Right project). */
+const INSIDE = [
+  { src: "/app/real-schedule.webp", enT: "Daily schedule", taT: "தினசரி அட்டவணை", en: "Every prayer time of the day, each with its own reminder.", ta: "அன்றைய எல்லா தொழுகை நேரங்களும், ஒவ்வொன்றுக்கும் நினைவூட்டல்." },
+  { src: "/app/real-qada.webp", enT: "Missed a prayer?", taT: "தொழுகை தவறியதா?", en: "It offers a Qada reminder, so it is not forgotten.", ta: "கழா நினைவூட்டல் தரும், அதனால் மறந்துபோகாது." },
+  { src: "/app/real-fasting.webp", enT: "Fasting days", taT: "நோன்பு நாட்கள்", en: "Sahar and the fasting days of the Hijri month.", ta: "ஸஹர் நேரமும் ஹிஜ்ரி மாதத்தின் நோன்பு நாட்களும்." },
+  { src: "/app/real-track.webp", enT: "Track every salah", taT: "ஒவ்வொரு தொழுகையும்", en: "Fard, Sunnah and Nafl, ticked off one by one.", ta: "ஃபர்ள், சுன்னத், நஃபில் — ஒவ்வொன்றாகக் குறிக்கலாம்." },
+];
+
+/** The app is still being built: every screen shown here is an early prototype (owner 2026-11-23). */
+const PROTO = {
+  en: { tag: "Prototype", note: "Early preview, not the final app — the screens will change as we build it." },
+  ta: { tag: "முன்மாதிரி", note: "இது ஆரம்ப முன்னோட்டம், இறுதி ஆப் அல்ல — உருவாக்கும்போது திரைகள் மாறும்." },
+};
+
+function ProtoNote({ ta, light = false }: { ta: boolean; light?: boolean }) {
+  const t = PROTO[ta ? "ta" : "en"];
+  return (
+    <p className={`proto ${light ? "proto-light" : ""}`}>
+      <span className="proto-tag">{t.tag}</span>
+      {t.note}
+    </p>
+  );
+}
+
+/** The questions, one open at a time (owner 2026-11-23): opening one closes the other. */
+function QAList({ items }: { items: { q: string; a: string }[] }) {
+  const [open, setOpen] = useState(0);
+  return (
+    <>
+      {items.map((q, n) => (
+        <details key={n} className="qa" open={open === n}>
+          <summary
+            onClick={(e) => {
+              e.preventDefault();
+              setOpen(open === n ? -1 : n);
+            }}
+          >
+            <span className="qa-n">{String(n + 1).padStart(2, "0")}</span>
+            <span style={{ flex: 1, minWidth: 0 }}>{q.q}</span>
+            <span className="qa-ic" aria-hidden="true">+</span>
+          </summary>
+          <p style={{ margin: 0, padding: "0 22px 20px 74px", fontSize: 15, lineHeight: 1.7, color: "#5a625e" }}>{q.a}</p>
+        </details>
+      ))}
+    </>
+  );
+}
+
+function AppFlow({ ta, label }: { ta: boolean; label: string }) {
+  const [i, setI] = useState(0);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (held || (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    const t = window.setInterval(() => setI((n) => (n + 1) % FLOW.length), 3200);
+    return () => window.clearInterval(t);
+  }, [held]);
+  return (
+    <div className="phones flow" aria-label={label}>
+      <div className="flow-phone">
+        {FLOW.map((f, n) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={f.src} src={f.src} alt={n === i ? (ta ? f.altTa : f.altEn) : ""} aria-hidden={n !== i} width={390} height={844} style={{ opacity: n === i ? 1 : 0 }} />
+        ))}
+      </div>
+      <ol className="flow-steps">
+        {FLOW.map((f, n) => (
+          <li key={f.src}>
+            <button type="button" aria-pressed={n === i} onClick={() => { setI(n); setHeld(true); }} className={n === i ? "on" : ""}>
+              <span className="flow-n">{n + 1}</span>
+              {ta ? f.ta : f.en}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <ProtoNote ta={ta} />
+    </div>
+  );
 }
 
 export default function AppClient() {
@@ -45,7 +135,7 @@ export default function AppClient() {
         builtLead: 'These are built and being tested now. The app opens to your next prayer.',
         later: 'Coming later', plannedTitle: 'Planned, not built yet', planned: 'Planned',
         webOrApp: 'Web or app?', twoA: 'Two HuDas, ', twoB: 'one purpose', appCol: 'HuDa – Right Guidance app', web: 'Web', app: 'App',
-        useWeb: 'Use HuDa Web now', aboutApp: 'About the app'
+        useWeb: 'Use HuDa Web now', aboutApp: 'About the app', qEyebrow: 'Questions', qLead: 'Short answers about the HuDa – Right Guidance app. Something else on your mind? Write to us.', askUs: 'Ask us'
       },
       ta: {
         badge: 'விரைவில் · Android & iOS', heroAccent: 'உங்கள் தினசரி தொழுகைத் துணை',
@@ -58,7 +148,7 @@ export default function AppClient() {
         builtLead: 'இவை உருவாக்கப்பட்டு இப்போது சோதிக்கப்படுகின்றன. App உங்கள் அடுத்த தொழுகையுடன் திறக்கும்.',
         later: 'பின்னர் வருபவை', plannedTitle: 'திட்டமிடப்பட்டவை, இன்னும் உருவாக்கப்படவில்லை', planned: 'திட்டம்',
         webOrApp: 'Web-ஆ, app-ஆ?', twoA: 'இரண்டு HuDa, ', twoB: 'ஒரே நோக்கம்', appCol: 'HuDa – Right Guidance app', web: 'Web', app: 'App',
-        useWeb: 'இப்போதே HuDa Web பயன்படுத்துங்கள்', aboutApp: 'App பற்றி'
+        useWeb: 'இப்போதே HuDa Web பயன்படுத்துங்கள்', aboutApp: 'App பற்றி', qEyebrow: 'கேள்விகள்', qLead: 'HuDa – Right Guidance ஆப் பற்றிய சுருக்கமான பதில்கள். வேறு கேள்வி இருந்தால் எங்களுக்கு எழுதுங்கள்.', askUs: 'எங்களிடம் கேளுங்கள்'
       }
     }[lang];
     var dot = function (state) {
@@ -103,7 +193,7 @@ export default function AppClient() {
     ]).map(function (f, i) { f.tint = TT[i % TT.length]; return f; });
     var planned = ta ? [
       { title: "இலக்குகள், சாதனைகள்", body: "சிறிய தினசரி இலக்குகள், மென்மையாகக் கண்காணிக்கப்படும்.", icon: I.sparkles },
-      { title: "Mac, Windows app", body: "பலர் கேட்டால், கணினிக்கும் HuDa app.", icon: I.computer }
+      { title: "Mac, Windows ஆப்", body: "பலர் கேட்டால், கணினிக்கும் HuDa app.", icon: I.computer }
     ] : [
       { title: "Goals & achievements", body: "Small daily goals, gently tracked.", icon: I.sparkles },
       { title: "Mac & Windows apps", body: "If enough people ask, HuDa on your computer too.", icon: I.computer }
@@ -117,8 +207,8 @@ export default function AppClient() {
       { k: "தொழுகை", web: "தொழுகை நேரங்கள், தினசரி நினைவூட்டல்", app: "பள்ளிவாசல் / இருப்பிடம் / உங்கள் நேரம்; கழா; இகாமத் நினைவூட்டல்கள்; கிப்லா" },
       { k: "பதிவுகள்", web: "—", app: "தொழுகை, தஸ்பீஹ் எண்ணிக்கை, ஹஜ், உம்ரா" },
       { k: "தஸ்பீஹ்", web: "—", app: "பல வகை திக்ர்கள், அதோடு உங்கள் சொந்த தஸ்பீஹ்" },
-      { k: "Offline", web: "உலாவியிலிருந்து முகப்புத் திரையில் சேர்க்கலாம்", app: "Offline-ல் முதலில் சேமிக்கும்; இணையம் வந்ததும் ஒத்திசைக்கும்" },
-      { k: "எங்கே", web: "எந்த உலாவியிலும், இன்றே", app: "Android & iOS — விரைவில் (பலர் கேட்டால் Mac, Windows)" }
+      { k: "இணையம் இல்லாமல்", web: "உலாவியிலிருந்து முகப்புத் திரையில் சேர்க்கலாம்", app: "Offline-ல் முதலில் சேமிக்கும்; இணையம் வந்ததும் ஒத்திசைக்கும்" },
+      { k: "எங்கே", web: "எந்த உலாவியிலும், இன்றே", app: "Android & iOS — விரைவில், இன் ஷா அல்லாஹ் (பலர் கேட்டால் Mac, Windows)" }
     ] : [
       { k: "Made for", web: "Listening to and reading the Quran", app: "Everything in HuDa Web, plus your day of prayer" },
       { k: "Quran", web: "51 reciters, word-by-word highlight, Tajweed colours, reading mode", app: "Same as HuDa Web, plus the Mushaf and letter-by-letter audio" },
@@ -129,7 +219,7 @@ export default function AppClient() {
       { k: "Tracking", web: "—", app: "Salah, tasbih counts, Hajj and Umrah" },
       { k: "Tasbih", web: "—", app: "Many kinds of dhikr, plus your own" },
       { k: "Offline", web: "Add to your home screen from the browser", app: "Offline-first; syncs when online" },
-      { k: "Where", web: "Any browser, today", app: "Android & iOS — coming soon (Mac & Windows later, if people ask)" }
+      { k: "Where", web: "Any browser, today", app: "Android & iOS — coming soon, in shā’ Allāh (Mac & Windows later, if people ask)" }
     ];
     return {
       lang: lang, t: Tx,
@@ -138,12 +228,12 @@ export default function AppClient() {
       prayers: prayers, tabs: tabs, built: built, planned: planned, cmp: cmp,
       qs: ta ? [
         { q: 'இது HuDa Web போலவேதானா?', a: 'HuDa Web-ல் உள்ள அனைத்தும் இதில் உண்டு, அதோடு பள்ளிவாசல் / உங்கள் தொழுகை நேரங்கள், கழா, பதிவுகள், தஸ்பீஹ், மனனம், நூரானி காயிதா பாடம்.' },
-        { q: 'App எப்போது வெளிவரும்?', a: 'இப்போது உருவாக்கி வருகிறோம்; தேதி இன்னும் முடிவாகவில்லை. மேலே உங்கள் மின்னஞ்சலைக் கொடுத்தால், வெளியீட்டு நாளில் எழுதுவோம்.' },
+        { q: 'App எப்போது வெளிவரும்?', a: 'இப்போது உருவாக்கி வருகிறோம்; தேதி இன்னும் முடிவாகவில்லை, ஆனால் விரைவில் வரும், இன் ஷா அல்லாஹ். மேலே உங்கள் மின்னஞ்சலைக் கொடுத்தால், வெளியீட்டு நாளில் எழுதுவோம்.' },
         { q: 'கணக்கு தேவையா?', a: 'இல்லை. Guest-ஆகத் தொடங்கலாம்; சாதனங்களுக்கு இடையே பதிவை வைத்திருக்க email, Google அல்லது தொலைபேசி எண் மூலம் உள்நுழையலாம்.' },
         { q: 'கட்டணம் உண்டா?', a: 'இல்லை. HuDa Web போலவே செயலியும் இலவசம், விளம்பரங்கள் இல்லை.' }
       ] : [
         { q: 'Is it the same as HuDa Web?', a: 'It has everything HuDa Web has, plus prayer times by your masjid or your own, Qada, tracking, Tasbih, memorisation and a Noorani Qaida course.' },
-        { q: 'When will the app be out?', a: 'We are building it now and there is no fixed date yet. Leave your email above and we will write to you on launch day.' },
+        { q: 'When will the app be out?', a: 'We are building it now and there is no fixed date yet, but it is coming soon, in shā’ Allāh. Leave your email above and we will write to you on launch day.' },
         { q: 'Do I need an account?', a: 'No. You can start in guest mode, or sign in with email, Google or your phone number to keep your log across devices.' },
         { q: 'Will it cost anything?', a: 'No. Like HuDa Web, the app is free and has no ads.' }
       ]
@@ -155,24 +245,58 @@ export default function AppClient() {
       <style>{PAGE_CSS}</style>
       <div lang={v.lang} style={css("font-family:var(--font-poppins),var(--font-site-tamil),system-ui,sans-serif;color:#141716;background:#fbf9f4;width:100%;overflow-x:hidden")}>
   <style>{`
-    .feat-grid{'{'}display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px{'}'}
-    .plan-grid{'{'}display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px{'}'}
-    .cmp-row{'{'}display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:0;border-top:1px solid #e9e2d3{'}'}
-    .cmp-row > *{'{'}padding:16px 18px;box-sizing:border-box;min-width:0{'}'}
-    .cmp-head{'{'}display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr){'}'}
-    .cmp-head > *{'{'}padding:18px;box-sizing:border-box{'}'}
-    .cmp-lbl{'{'}display:none{'}'}
-    .chip{'{'}display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.3px;padding:4px 10px;border-radius:999px;white-space:nowrap{'}'}
-    @media (max-width:1024px){'{'}.feat-grid{'{'}grid-template-columns:repeat(2,minmax(0,1fr)){'}'}.plan-grid{'{'}grid-template-columns:repeat(3,minmax(0,1fr)){'}'}{'}'}
-    @media (max-width:760px){'{'}
-      .cmp-head{'{'}display:none{'}'}
-      .cmp-row{'{'}grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:0;background:#fff;border:1px solid #e9e2d3;border-radius:18px;overflow:hidden;margin-top:10px{'}'}
-      .cmp-row > :first-child{'{'}grid-column:1/-1;background:#f5f1e8;font-weight:600;padding:12px 16px{'}'}
-      .cmp-row > *{'{'}padding:12px 16px{'}'}
-      .cmp-lbl{'{'}display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600;margin-bottom:4px{'}'}
-      .cmp-box{'{'}border:0!important;background:transparent!important{'}'}
-    {'}'}
-    @media (max-width:640px){'{'}.feat-grid{'{'}grid-template-columns:minmax(0,1fr){'}'}.plan-grid{'{'}grid-template-columns:repeat(2,minmax(0,1fr)){'}'}.plan-grid > :last-child{'{'}grid-column:1/-1{'}'}{'}'}
+    .feat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .plan-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+    .cmp-row{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:0;border-top:1px solid #e9e2d3}
+    .cmp-row > *{padding:16px 18px;box-sizing:border-box;min-width:0}
+    .cmp-head{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr)}
+    .cmp-head > *{padding:18px;box-sizing:border-box}
+    .cmp-lbl{display:none}
+    .phones.flow{height:auto!important;display:flex;flex-direction:column;align-items:center;gap:20px}
+    .flow-phone{position:relative;width:270px;aspect-ratio:390/844;padding:10px;border-radius:44px;background:#141716;box-sizing:content-box;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06)}
+    .flow-phone img{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:cover;border-radius:34px;transition:opacity .6s ease}
+    .flow-steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+    .flow-steps button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#d8cdb8;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+    .flow-steps button.on{background:#d9b871;border-color:#d9b871;color:#0f2e25}
+    .flow-n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.12);font-size:12px}
+    .flow-steps button.on .flow-n{background:#0f2e25;color:#e8d19a}
+    @media (max-width:640px){.flow-phone{width:230px}}
+    .proto{margin:0;display:flex;align-items:center;gap:10px;max-width:420px;font-size:12.5px;line-height:1.5;color:#d8cdb8;text-align:left}
+    .proto-tag{flex:none;padding:4px 10px;border-radius:999px;border:1px dashed #d9b871;color:#e8d19a;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+    .proto-light{color:#5a625e}
+    .proto-light .proto-tag{border-color:#a97c33;color:#a97c33}
+    .inside{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
+    .inside-phone{aspect-ratio:1206/2622;padding:6px;border-radius:30px;background:#141716;box-shadow:0 22px 44px rgba(15,46,37,.18);transition:transform .25s}
+    .inside li:hover .inside-phone{transform:translateY(-4px)}
+    .inside-phone img{display:block;width:100%;height:100%;object-fit:cover;border-radius:24px}
+    .inside-t{margin:16px 0 0;font-size:16px;font-weight:600;color:#0f2e25}
+    .inside-b{margin:4px 0 0;font-size:14px;line-height:1.6;color:#5a625e}
+    @media (max-width:900px){.inside{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .qa-wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,64px);align-items:start}
+    .qa-side{position:relative}
+    .qa-phone{margin-top:32px;width:180px;height:390px;padding:7px;border-radius:30px;background:#141716;box-sizing:border-box;transform:rotate(-4deg);box-shadow:0 24px 50px rgba(15,46,37,.25)}
+    .qa{background:#fff;border:1px solid #e9e2d3;border-radius:20px;transition:border-color .2s,box-shadow .2s}
+    .qa:hover{border-color:#aed7c1}
+    .qa[open]{border-color:#aed7c1;box-shadow:0 14px 30px rgba(15,46,37,.08)}
+    .qa summary{list-style:none;display:flex;align-items:center;gap:16px;cursor:pointer;padding:18px 22px;font-weight:600;font-size:16px;line-height:1.45;color:#0f2e25}
+    .qa summary::-webkit-details-marker{display:none}
+    .qa-n{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#eef6f1;color:#1a5140;font-size:13px;font-weight:700}
+    .qa[open] .qa-n{background:#1a5140;color:#fff}
+    .qa-ic{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid #d8cdb8;color:#1a5140;font-size:18px;line-height:1;transition:transform .2s}
+    .qa[open] .qa-ic{transform:rotate(45deg)}
+    @media (max-width:900px){.qa-wrap{grid-template-columns:minmax(0,1fr)}.qa-phone{display:none}}
+    @media (max-width:640px){.qa summary{padding:16px;gap:12px}.qa p{padding:0 16px 18px 64px!important}}
+    .chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.3px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+    @media (max-width:1024px){.feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media (max-width:760px){
+      .cmp-head{display:none}
+      .cmp-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:0;background:#fff;border:1px solid #e9e2d3;border-radius:18px;overflow:hidden;margin-top:10px}
+      .cmp-row > :first-child{grid-column:1/-1;background:#f5f1e8;font-weight:600;padding:12px 16px}
+      .cmp-row > *{padding:12px 16px}
+      .cmp-lbl{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600;margin-bottom:4px}
+      .cmp-box{border:0!important;background:transparent!important}
+    }
+    @media (max-width:640px){.feat-grid{grid-template-columns:minmax(0,1fr)}.plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-grid > :last-child{grid-column:1/-1}}
   `}</style>
 
 {/* HERO */}
@@ -209,60 +333,7 @@ export default function AppClient() {
       </div>
 
       {/* Phones: sample screens built in HTML */}
-      <div className="phones" aria-label={v.t.sampleScreens}>
-        {/* Back phone: Qibla + reminder */}
-        <div className="phone-back" aria-hidden="true" style={css("position:absolute;left:0;top:50px;width:240px;height:490px;border-radius:38px;background:#141716;padding:10px;box-sizing:border-box;transform:rotate(-8deg);box-shadow:0 30px 70px rgba(0,0,0,.5)")}>
-          <div style={css("height:100%;border-radius:30px;overflow:hidden;background:#fbf9f4;display:flex;flex-direction:column;align-items:center;padding:30px 16px 16px;box-sizing:border-box;gap:12px")}>
-            <div style={css("font-size:13px;font-weight:600;color:#0f2e25")}>{v.t.qibla}</div>
-            <div style={css("position:relative;width:170px;height:170px;border-radius:50%;border:2px solid #d6ebe0;background:#fff;display:grid;place-items:center;box-shadow:inset 0 0 0 10px #eef6f1")}>
-              <span style={css("position:absolute;top:10px;font-size:10px;font-weight:600;color:#5a625e")}>N</span>
-              <span style={css("position:absolute;bottom:10px;font-size:10px;color:#5a625e")}>S</span>
-              <span style={css("position:absolute;left:12px;font-size:10px;color:#5a625e")}>W</span>
-              <span style={css("position:absolute;right:12px;font-size:10px;color:#5a625e")}>E</span>
-              <div style={css("width:6px;height:120px;border-radius:6px;background:linear-gradient(#a97c33 50%,#d8cdb8 50%);transform:rotate(38deg)")}></div>
-              <span style={css("position:absolute;width:40px;height:40px;border-radius:50%;background:#1a5140;color:#e8d19a;display:grid;place-items:center")}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 22V5.9907C3 5.25783 3 4.8914 3.20387 4.62261C3.40774 4.35383 3.76006 4.25575 4.46471 4.0596L11.4647 2.11106C11.7307 2.03702 11.8637 2 12 2C12.1363 2 12.2693 2.03702 12.5353 2.11106L19.5353 4.0596C20.2399 4.25575 20.5923 4.35383 20.7961 4.62261C21 4.8914 21 5.25783 21 5.9907V22 M2 22H22 M3 9L11.5661 7.04882C11.8519 6.98373 12.1481 6.98373 12.4339 7.04882L21 9 M19.65 12.7L21 13M15.6 11.8L16.5 12M12.9 11.2L12 11L11.1 11.2M4.35 12.7L3 13M8.4 11.8L7.5 12 M12 7V22" /></svg>
-              </span>
-            </div>
-            <div style={css("font-size:11px;color:#5a625e")}>{v.t.qiblaNote}</div>
-            <div style={css("width:100%;background:#fff;border:1px solid #e9e2d3;border-radius:16px;padding:10px 12px;box-sizing:border-box;display:flex;align-items:center;gap:10px")}>
-              <span style={css("width:30px;height:30px;border-radius:10px;background:#e8d19a;color:#0f2e25;display:grid;place-items:center;flex:none")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15.5 18C15.5 19.933 13.933 21.5 12 21.5C10.067 21.5 8.5 19.933 8.5 18 M19.2311 18H4.76887C3.79195 18 3 17.208 3 16.2311C3 15.762 3.18636 15.3121 3.51809 14.9803L4.12132 14.3771C4.68393 13.8145 5 13.0514 5 12.2558V9.5C5 5.63401 8.13401 2.5 12 2.5C15.866 2.5 19 5.634 19 9.5V12.2558C19 13.0514 19.3161 13.8145 19.8787 14.3771L20.4819 14.9803C20.8136 15.3121 21 15.762 21 16.2311C21 17.208 20.208 18 19.2311 18Z" /></svg></span>
-              <span style={css("flex:1;font-size:11px;line-height:1.35;color:#2c322f")}><b style={css("font-weight:600")}>{v.t.iqamah}</b><br />{v.t.iqamahNote}</span>
-            </div>
-          </div>
-        </div>
-        {/* Front phone: prayer dashboard */}
-        <div className="phone-front" aria-hidden="true" style={css("position:absolute;left:150px;top:0;width:260px;height:540px;border-radius:42px;background:#141716;padding:11px;box-sizing:border-box;transform:rotate(5deg);box-shadow:0 40px 90px rgba(0,0,0,.6)")}>
-          <div style={css("position:relative;height:100%;border-radius:32px;overflow:hidden;background:#0f2e25;color:#f5f1e8;display:flex;flex-direction:column")}>
-            <div style={css("position:absolute;top:10px;left:50%;transform:translateX(-50%);width:80px;height:22px;border-radius:999px;background:#141716")}></div>
-            <div style={css("padding:44px 18px 0")}>
-              <div style={css("font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#e8d19a")}>{v.t.sampleScreen}</div>
-              <div style={css("margin-top:4px;font-size:12px;color:#d8cdb8")}>{v.t.hijriCity}</div>
-            </div>
-            <div style={css("position:relative;width:150px;height:150px;margin:16px auto 0")}>
-              <svg width="150" height="150" viewBox="0 0 150 150" style={css("position:absolute;inset:0")}><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="9" /><circle cx="75" cy="75" r="64" fill="none" stroke="#d9b871" strokeWidth="9" strokeLinecap="round" strokeDasharray="402" strokeDashoffset="150" transform="rotate(-90 75 75)" /></svg>
-              <div style={css("position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center")}>
-                <span style={css("font-size:11px;color:#d8cdb8")}>{v.t.nextAsr}</span>
-                <b style={css("font-size:24px;font-weight:600;letter-spacing:.5px")}>01:24:10</b>
-                <span style={css("font-size:10px;color:#d8cdb8")}>{v.t.sampleCountdown}</span>
-              </div>
-            </div>
-            <div style={css("margin:18px 14px 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:6px 12px")}>
-              {(v.prayers || []).map((p: any, $index: number) => (<Fragment key={$index}>
-                <div style={css("display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:12px")}>
-                  <span style={css("flex:1")}>{p.n}</span>
-                  <span style={css(p.dot)}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={p.icon} /></svg></span>
-                </div>
-              </Fragment>))}
-            </div>
-            <div style={css("margin-top:auto;display:flex;justify-content:space-around;padding:12px 10px 16px;background:rgba(0,0,0,.25)")}>
-              {(v.tabs || []).map((t: any, $index: number) => (<Fragment key={$index}>
-                <span style={css(t.style)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={t.icon} /></svg></span>
-              </Fragment>))}
-            </div>
-          </div>
-        </div>
-      </div>
+      <AppFlow ta={v.lang === "ta"} label={v.t.sampleScreens} />
     </div>
   </div>
 </section>
@@ -331,21 +402,50 @@ export default function AppClient() {
     </Fragment>))}
   </div>
   <div style={css("display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:24px")}>
-    <a href="/web" style={css("display:inline-flex;align-items:center;gap:8px;background:#1a5140;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;min-height:48px;box-sizing:border-box")}>{v.t.useWeb}
+    <a href="/" style={css("display:inline-flex;align-items:center;gap:8px;background:#1a5140;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;min-height:48px;box-sizing:border-box")}>{v.t.useWeb}
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18.5 12L4.99997 12 M13 18C13 18 19 13.5811 19 12C19 10.4188 13 6 13 6" /></svg></a>
   </div>
 </section>
 
-{/* QUESTIONS */}
-<section className="wrap" style={css("padding-top:clamp(64px,8vw,100px);padding-bottom:clamp(64px,8vw,100px)")}>
-  <h2 className="h2" style={css("font-size:clamp(24px,3vw,32px)")}>{v.t.aboutApp}</h2>
-  <div style={css("display:flex;flex-direction:column;gap:10px;margin-top:20px;max-width:820px")}>
-    {(v.qs || []).map((q: any, $index: number) => (<Fragment key={$index}>
-      <details style={css("background:#fff;border:1px solid #e9e2d3;border-radius:18px;padding:16px 20px")}>
-        <summary style={css("cursor:pointer;font-weight:600;font-size:16px;color:#0f2e25;min-height:28px;line-height:1.5;padding:8px 0")}>{q.q}</summary>
-        <p style={css("margin:10px 0 0;font-size:14px;line-height:1.65;color:#5a625e")}>{q.a}</p>
-      </details>
-    </Fragment>))}
+{/* QUESTIONS — redesigned (owner 2026-11-23: "too empty"): a sand band, the heading with a
+    line, two ways onward and the app's "prayer recorded" screen on the left; numbered
+    questions opening and closing on the right, the first one open. */}
+<section style={css("background:#f5f1e8;border-top:1px solid #e9e2d3;margin-top:clamp(64px,8vw,100px)")}>
+  {/* Inside the app: four screens from the app being built (HuDa Right simulator, 2026-11). */}
+  <div className="wrap" style={css("padding-top:clamp(56px,7vw,90px)")}>
+    <div style={css("display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:28px")}>
+      <div>
+        <p className="eyebrow" style={css("color:#a97c33")}>{v.lang === "ta" ? "ஆப்பின் உள்ளே" : "Inside the app"}</p>
+        <h2 className="h2" style={css("font-size:clamp(26px,3vw,36px);line-height:1.2")}>{v.lang === "ta" ? "இப்போது உருவாகிக்கொண்டிருக்கிறது" : "Being built right now"}</h2>
+      </div>
+      <ProtoNote ta={v.lang === "ta"} light />
+    </div>
+    <ul className="inside">
+      {INSIDE.map((x) => (
+        <li key={x.src}>
+          <div className="inside-phone">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={x.src} alt={v.lang === "ta" ? x.ta : x.en} width={560} height={1218} loading="lazy" />
+          </div>
+          <p className="inside-t">{v.lang === "ta" ? x.taT : x.enT}</p>
+          <p className="inside-b">{v.lang === "ta" ? x.ta : x.en}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div className="wrap qa-wrap" style={css("padding-top:clamp(48px,6vw,80px);padding-bottom:clamp(56px,7vw,90px)")}>
+    <div className="qa-side">
+      <p className="eyebrow" style={css("color:#a97c33")}>{v.t.qEyebrow}</p>
+      <h2 className="h2" style={css("font-size:clamp(28px,3.4vw,40px);line-height:1.15")}>{v.t.aboutApp}</h2>
+      <p style={css("margin:14px 0 0;font-size:16px;line-height:1.7;color:#5a625e;max-width:420px")}>{v.t.qLead}</p>
+      <div style={css("display:flex;gap:10px;flex-wrap:wrap;margin-top:24px")}>
+        <a href="/" style={css("display:inline-flex;align-items:center;gap:8px;background:#1a5140;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:999px;min-height:46px;box-sizing:border-box")}>{v.t.useWeb} →</a>
+        <a href="/contact" style={css("display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #d8cdb8;color:#0f2e25;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:999px;min-height:46px;box-sizing:border-box")}>{v.t.askUs}</a>
+      </div>
+    </div>
+    <div style={css("display:flex;flex-direction:column;gap:12px;min-width:0")}>
+      <QAList items={v.qs || []} />
+    </div>
   </div>
 </section>
 

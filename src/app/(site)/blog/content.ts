@@ -1,6 +1,10 @@
 /* Copy from the approved design (en/ta dictionaries, verbatim). */
 export const FEATURED_SLUG = "how-meaning-audio-works";
-export const FEATURED_IMG = "/assets/images/surah/001-al-fatihah.webp?v=1";
+/** The featured post's picture: Al-Qasas's artwork, the lamp and the chest of
+ *  books, without the Surah name over it (owner 2026-11-24). */
+export const FEATURED_IMGS = { en: "/assets/images/surah/028-al-qasas.webp?v=1", ta: "/assets/images/surah/028-al-qasas.webp?v=1" };
+/** Site pictures live on the media host; the blog's own ones ship with the site. */
+export const blogImg = (path: string, media: (p: string) => string) => (path.startsWith("/blog/") ? path : media(path));
 export const CAT_IDS = ["all", "guide", "quran", "news", "updates"] as const;
 export const BLOG = {
   "en": {
@@ -54,7 +58,7 @@ export const BLOG = {
         "cat": "news",
         "tag": "News",
         "time": "2 min read",
-        "title": "Hindi meaning audio is on its way",
+        "title": "Hindi meaning audio is on its way, in shā’ Allāh",
         "img": "/assets/images/surah/055-ar-rahman.webp?v=1"
       },
       {
@@ -63,7 +67,7 @@ export const BLOG = {
         "tag": "Guide",
         "time": "2 min read",
         "title": "Reading mode: the whole Surah on one page",
-        "img": "/assets/images/surah/067-al-mulk.webp?v=1"
+        "img": "/assets/images/surah/012-yusuf.webp?v=1"
       },
       {
         "slug": "now-in-47-languages",
@@ -71,7 +75,7 @@ export const BLOG = {
         "tag": "Updates",
         "time": "2 min read",
         "title": "Now in 47 languages",
-        "img": "/assets/images/surah/001-al-fatihah.webp?v=1"
+        "img": "/assets/images/surah/019-maryam.webp?v=1"
       },
       {
         "slug": "surah-al-mulk-meaning",
@@ -134,7 +138,7 @@ export const BLOG = {
         "cat": "news",
         "tag": "செய்தி",
         "time": "2 நிமிட வாசிப்பு",
-        "title": "ஹிந்தி பொருள் ஒலி விரைவில்",
+        "title": "ஹிந்தி பொருள் ஒலி விரைவில், இன் ஷா அல்லாஹ்",
         "img": "/assets/images/surah/055-ar-rahman.webp?v=1"
       },
       {
@@ -143,7 +147,7 @@ export const BLOG = {
         "tag": "வழிகாட்டி",
         "time": "2 நிமிட வாசிப்பு",
         "title": "வாசிப்பு முறை: முழு சூராவும் ஒரே பக்கத்தில்",
-        "img": "/assets/images/surah/067-al-mulk.webp?v=1"
+        "img": "/assets/images/surah/012-yusuf.webp?v=1"
       },
       {
         "slug": "now-in-47-languages",
@@ -151,7 +155,7 @@ export const BLOG = {
         "tag": "புதுப்பிப்புகள்",
         "time": "2 நிமிட வாசிப்பு",
         "title": "இப்போது 47 மொழிகளில்",
-        "img": "/assets/images/surah/001-al-fatihah.webp?v=1"
+        "img": "/assets/images/surah/019-maryam.webp?v=1"
       },
       {
         "slug": "surah-al-mulk-meaning",

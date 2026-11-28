@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SiteShell } from "@/components/site/SiteShell";
 import { FamousAyahView } from "@/components/site/quran/FamousAyahView";
-import { FAMOUS_ARABIC } from "@/lib/site/quranIndex";
+import { FAMOUS_ARABIC, juzSpan } from "@/lib/site/quranIndex";
 import { BAND_RECITER_PHOTO, MEANING_LANGS, qpcArabic, meaningMap, sceneOf, surahHead } from "@/lib/site/readerData";
 import { QURAN_SURAHS } from "@/lib/data/quran";
 import { SURAH_NAMES } from "@/lib/data/surahNames";
@@ -58,7 +58,8 @@ export default async function FamousAyahPage({ params }: Props) {
   const a = famousAyahBySlug((await params).slug);
   if (!a) notFound();
   const { s, wholeSurah } = passageInfo(a);
-  const head = surahHead(a.surah);
+  // The Juz of the passage itself (not the whole Surah's range: 2:255 is Juz 3, not 1–3).
+  const head = { ...surahHead(a.surah), juz: juzSpan(a.surah, a.from, a.to) };
   const ayat = (await readSurahText(a.surah)).filter((x) => x.ayah >= a.from && x.ayah <= a.to);
   const qpc = await qpcArabic(a.surah);
   const readUrl = `/surah/${a.surah}/read`;

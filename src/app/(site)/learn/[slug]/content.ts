@@ -197,10 +197,10 @@ const EN: ArticleCopy = {
         {
           n: "1",
           title: "Open Translation",
-          body: "At the top of the player, tap the Translation button (the A/அ icon).",
-          bodyApp: "On the playing screen, tap the A/அ icon at the top.",
+          body: "At the top of the player, tap the Translation button (the 文A icon).",
+          bodyApp: "On the playing screen, tap the 文A icon at the top.",
           shot: "top bar, Translation button",
-          ui: "A/அ  Translation",
+          ui: "文A  Translation",
         },
         {
           n: "2",
@@ -230,16 +230,16 @@ const EN: ArticleCopy = {
       h1Accent: "after each ayah",
       time: "1 minute",
       intro:
-        "HuDa can read the meaning of each ayah aloud right after it is recited. It works in Tamil and English today; Hindi is coming next.",
+        "HuDa can read the meaning of each ayah aloud right after it is recited. It works in Tamil and English today; Hindi is coming next, in shā’ Allāh.",
       tip: "choose \"Meaning only\" to listen to the meanings one after another, without the recitation — handy while driving.",
       steps: [
         {
           n: "1",
           title: "Open Translation",
-          body: "At the top of the player, tap the Translation button (the A/அ icon).",
-          bodyApp: "On the playing screen, tap the A/அ icon at the top.",
+          body: "At the top of the player, tap the Translation button (the 文A icon).",
+          bodyApp: "On the playing screen, tap the 文A icon at the top.",
           shot: "top bar, Translation button",
-          ui: "A/அ  Translation",
+          ui: "文A  Translation",
         },
         {
           n: "2",
@@ -462,7 +462,7 @@ const TA: ArticleCopy = {
     device: "சாதனம்",
     webTab: "Web குர்ஆன்",
     appTab: "மொபைல் செயலி",
-    crumbLearn: "வழிகாட்டி",
+    crumbLearn: "கற்க",
     guides: "வழிகாட்டிகள்",
     shot: "திரைக்காட்சி",
     tipLabel: "குறிப்பு:",
@@ -603,10 +603,10 @@ const TA: ArticleCopy = {
         {
           n: "1",
           title: "மொழிபெயர்ப்பைத் திறங்கள்",
-          body: "பிளேயரின் மேலே உள்ள மொழிபெயர்ப்பு (A/அ) பொத்தானைத் தொடுங்கள்.",
-          bodyApp: "ஒலிக்கும் திரையின் மேலே உள்ள A/அ குறியைத் தொடுங்கள்.",
+          body: "பிளேயரின் மேலே உள்ள மொழிபெயர்ப்பு (文A) பொத்தானைத் தொடுங்கள்.",
+          bodyApp: "ஒலிக்கும் திரையின் மேலே உள்ள 文A குறியைத் தொடுங்கள்.",
           shot: "மேல் பட்டை, மொழிபெயர்ப்பு பொத்தான்",
-          ui: "A/அ  மொழிபெயர்ப்பு",
+          ui: "文A  மொழிபெயர்ப்பு",
         },
         {
           n: "2",
@@ -636,16 +636,16 @@ const TA: ArticleCopy = {
       h1Accent: "பொருளைக் கேளுங்கள்",
       time: "1 நிமிடம்",
       intro:
-        "ஒவ்வொரு ஆயத்தும் ஓதப்பட்ட உடனே அதன் பொருளை HuDa வாசித்துக் காட்டும். இப்போது தமிழிலும் ஆங்கிலத்திலும் கிடைக்கிறது; அடுத்து இந்தி வருகிறது.",
+        "ஒவ்வொரு ஆயத்தும் ஓதப்பட்ட உடனே அதன் பொருளை HuDa வாசித்துக் காட்டும். இப்போது தமிழிலும் ஆங்கிலத்திலும் கிடைக்கிறது; அடுத்து இந்தி வருகிறது, இன் ஷா அல்லாஹ்.",
       tip: "ஓதல் இல்லாமல் பொருள்களை மட்டும் ஒன்றன் பின் ஒன்றாகக் கேட்க \"பொருள் மட்டும்\" என்பதைத் தேர்ந்தெடுங்கள் — பயணத்தின்போது வசதியானது.",
       steps: [
         {
           n: "1",
           title: "மொழிபெயர்ப்பைத் திறங்கள்",
-          body: "பிளேயரின் மேலே உள்ள மொழிபெயர்ப்பு (A/அ) பொத்தானைத் தொடுங்கள்.",
-          bodyApp: "ஒலிக்கும் திரையின் மேலே உள்ள A/அ குறியைத் தொடுங்கள்.",
+          body: "பிளேயரின் மேலே உள்ள மொழிபெயர்ப்பு (文A) பொத்தானைத் தொடுங்கள்.",
+          bodyApp: "ஒலிக்கும் திரையின் மேலே உள்ள 文A குறியைத் தொடுங்கள்.",
           shot: "மேல் பட்டை, மொழிபெயர்ப்பு பொத்தான்",
-          ui: "A/அ  மொழிபெயர்ப்பு",
+          ui: "文A  மொழிபெயர்ப்பு",
         },
         {
           n: "2",

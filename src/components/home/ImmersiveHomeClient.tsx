@@ -140,6 +140,15 @@ const formatClock = (sec: number) => {
 // Ayah meaning shown or not (handleToggleMeaning).
 const SHOW_MEANING_KEY = "huda:show-meaning";
 
+/** `?play=1` on a deep link (the website's « Listen »): read once and drop it from the address. */
+function takePlayParam(): boolean {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("play") !== "1") return false;
+  url.searchParams.delete("play");
+  window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  return true;
+}
+
 export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink | null } = {}) {
   const player = useAudioPlayer();
   const [mounted, setMounted] = useState(false);
@@ -178,7 +187,9 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   useEffect(() => {
     if (!deepLink) return;
     const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    if (nav?.type === "reload") window.location.replace("/");
+    // (The entry is the document's: after a page change inside the site — a website « Listen » —
+    // it can be the reload of an earlier page, not of this link.)
+    if (nav?.type === "reload" && nav.name === window.location.href) window.location.replace("/");
   }, [deepLink]);
 
   // Load persisted preferences ONCE on mount. This must NOT depend on
@@ -1598,11 +1609,13 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       updateBookmarks(
         onAirBookmarked ? bookmarks.filter((b) => bookmarkId(b) !== id) : [bookmarkFor(onAirAyah)]
       );
+      showNotice(t(language, onAirBookmarked ? "Bookmark removed" : "Bookmark added"));
       return;
     }
     if (pageBookmarks.length) {
       const drop = new Set(pageBookmarks.map(bookmarkId));
       updateBookmarks(bookmarks.filter((b) => !drop.has(bookmarkId(b))));
+      showNotice(t(language, "Bookmark removed"));
       return;
     }
     const at = player.isPlaying && readingAyah ? readingAyah : visibleAyah ?? readingAyah;
@@ -1611,6 +1624,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       ? { kind: "juz", juz: readingJuz.id, ...at, at: Date.now() }
       : { kind: "surah", ...at, at: Date.now() };
     updateBookmarks([b]);
+    showNotice(t(language, "Bookmark added"));
   };
   const bookmarkOn = readingActive ? pageBookmarks.length > 0 : onAirBookmarked;
   const mainBookmark = bookmarks[0] ?? null;
@@ -1681,7 +1695,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   const openSurahSeqRef = useRef(0);
   // Recite a Surah from an ayah: a seek within the playing Surah, else that
   // Surah's track cued (or played, when playing) at the ayah.
-  const openSurahAt = (surahNum: number, ayah: number, cue = false) => {
+  const openSurahAt = (surahNum: number, ayah: number, cue = false, autoplay = false) => {
     const seq = ++openSurahSeqRef.current;
     if (!cue && surahNum === activeSurah?.number) {
       handleReadSeek(ayah);
@@ -1689,7 +1703,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     }
     const track = surahTracksForCurrentReciter[surahNum - 1];
     if (!track) return;
-    const wasPlaying = player.isPlaying;
+    const wasPlaying = player.isPlaying || autoplay;
     const start = (startAt?: (dur: number) => number) => {
       if (seq !== openSurahSeqRef.current) return;
       const opts = startAt ? { startAt } : undefined;
@@ -1726,11 +1740,25 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     // /surah/1/7 plays, and Safari swaps the page) — keep what is playing
     // instead of starting the Surah again from that ayah.
     if (player.current) return;
+    // A website « Listen » link (?play=1, owner 2026-11-26) tries to start at once: browsers that
+    // allow it after the tap on the site play; others (Safari) refuse and the Surah stays cued.
+    const autoplay = takePlayParam();
     // Cue even though the landing already shows this Surah: nothing is loaded yet.
-    openSurahAt(deepLink.surah, deepLink.ayah, true);
+    openSurahAt(deepLink.surah, deepLink.ayah, true, autoplay);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted]);
+  // The same for a Juz link: start the Juz instead of offering « ▶ Juz N ».
+  const juzAutoRef = useRef(false);
+  useEffect(() => {
+    if (!mounted || juzAutoRef.current || deepLink?.kind !== "juz" || player.current) return;
+    juzAutoRef.current = true;
+    if (takePlayParam()) handleSelectJuz(deepLink.juz);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted]);
   const juzLink = deepLink?.kind === "juz" && !hasPlayed ? deepLink.juz : null;
+  // The browser refused to start by itself (a « Listen » link on Safari / iOS
+  // without an unlocked element): one tap to play, not silence.
+  const refusedPill = player.playRefused && !player.isPlaying;
 
   // The address follows what is playing (a refresh or a shared link comes
   // back to it): /surah/N/ayah, or /juz/N. "/" stays until something plays.
@@ -2088,7 +2116,32 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
         className={`${landFocusOn ? "hidden " : ""}pointer-events-none absolute inset-x-0 top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+5.75rem)] z-30`}
       >
       <AnimatePresence>
-        {!readingActive && (showBookmarkPill || showContinuePill || juzLink) && !player.isPlaying && !player.isLoading && !engagement.composerOpen && (
+        {!readingActive && refusedPill && !engagement.composerOpen && (
+          <motion.div
+            key="play-refused"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3 }}
+            className="flex justify-center px-4"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                haptic();
+                player.togglePlay();
+              }}
+              className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-emerald-300/50 bg-black/55 backdrop-blur-md py-2.5 px-5 text-sm sm:text-base font-semibold text-sand-50 shadow-lg hover:text-white cursor-pointer"
+            >
+              <PlayIcon className="text-emerald-300" />
+              <span>
+                {t(language, "Play recitation")}
+                {activeSurah ? ` · ${surahNameIn(activeSurah.number, language)}${deepLink?.kind === "surah" && deepLink.surah === activeSurah.number ? ` ${deepLink.surah}:${deepLink.ayah}` : ""}` : ""}
+              </span>
+            </button>
+          </motion.div>
+        )}
+        {!readingActive && !refusedPill && (showBookmarkPill || showContinuePill || juzLink) && !player.isPlaying && !player.isLoading && !engagement.composerOpen && (
           <motion.div
             key="main-bookmark"
             initial={{ opacity: 0, y: -8 }}

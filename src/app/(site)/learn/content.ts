@@ -22,7 +22,7 @@ export const LEARN = {
       "h1": "Everything HuDa can do,",
       "h1Accent": "one step at a time",
       "lead": "Short guides with screenshots. Pick the device you use — the steps change to match.",
-      "appSoon": "The mobile app is coming soon — these guides will be ready on launch day.",
+      "appSoon": "The mobile app is coming soon, in shā’ Allāh — these guides will be ready on launch day.",
       "quickEyebrow": "Quick start",
       "quickTitle": "Listening in under a minute",
       "allGuides": "All guides",
@@ -31,7 +31,7 @@ export const LEARN = {
       "searchPh": "Search guides…",
       "videoEyebrow": "Video tutorials",
       "videoTitle": "Prefer to watch?",
-      "videoLead": "Short screen recordings of each guide.",
+      "videoLead": "Short screen recordings of HuDa Web with sound, one to two minutes each.",
       "videoTag": "[VIDEO — to record]",
       "helpTitle": "Can't find what you need?",
       "helpBody": "Look through the common questions, or write to us — we read every message.",
@@ -47,7 +47,7 @@ export const LEARN = {
       {
         "n": "2",
         "title": "Choose voice & language",
-        "body": "Tap the reciter photo, then the A/அ button."
+        "body": "Tap the reciter photo, then the 文A button."
       },
       {
         "n": "3",
@@ -59,15 +59,18 @@ export const LEARN = {
     "videos": [
       {
         "title": "Getting started with HuDa",
-        "img": "/assets/images/surah/001-al-fatihah.webp?v=1"
+        "img": "/learn/video/start.webp?v=5",
+        "video": "/learn/video/start.mp4?v=5"
       },
       {
         "title": "Hear the meaning after each ayah",
-        "img": "/assets/images/surah/018-al-kahf.webp?v=1"
+        "img": "/learn/video/meaning.webp?v=5",
+        "video": "/learn/video/meaning.mp4?v=5"
       },
       {
         "title": "Reading mode and bookmarks",
-        "img": "/assets/images/surah/067-al-mulk.webp?v=1"
+        "img": "/learn/video/reading.webp?v=5",
+        "video": "/learn/video/reading.mp4?v=5"
       }
     ],
     "guides": [
@@ -172,7 +175,7 @@ export const LEARN = {
       "h1": "HuDa செய்யும் அனைத்தும்,",
       "h1Accent": "ஒவ்வொரு படியாக",
       "lead": "திரைக்காட்சிகளுடன் கூடிய சிறு வழிகாட்டிகள். நீங்கள் பயன்படுத்தும் சாதனத்தைத் தேர்ந்தெடுங்கள் — படிகள் அதற்கேற்ப மாறும்.",
-      "appSoon": "மொபைல் செயலி விரைவில் வருகிறது — வெளியீட்டு நாளில் இந்த வழிகாட்டிகள் தயாராக இருக்கும்.",
+      "appSoon": "மொபைல் செயலி விரைவில் வருகிறது, இன் ஷா அல்லாஹ் — வெளியீட்டு நாளில் இந்த வழிகாட்டிகள் தயாராக இருக்கும்.",
       "quickEyebrow": "விரைவுத் தொடக்கம்",
       "quickTitle": "ஒரு நிமிடத்துக்குள் கேட்கத் தொடங்குங்கள்",
       "allGuides": "அனைத்து வழிகாட்டிகளும்",
@@ -181,7 +184,7 @@ export const LEARN = {
       "searchPh": "வழிகாட்டிகளைத் தேடுக…",
       "videoEyebrow": "வீடியோ விளக்கங்கள்",
       "videoTitle": "பார்த்துக் கற்க விரும்புகிறீர்களா?",
-      "videoLead": "ஒவ்வொரு வழிகாட்டிக்கும் சிறு திரைப் பதிவுகள்.",
+      "videoLead": "HuDa Web-இன் ஒலியுடன் கூடிய சிறு திரைப் பதிவுகள், ஒவ்வொன்றும் ஒன்று முதல் இரண்டு நிமிடம்.",
       "videoTag": "[வீடியோ — பதிவு செய்ய வேண்டும்]",
       "helpTitle": "தேவையானது கிடைக்கவில்லையா?",
       "helpBody": "பொதுவான கேள்விகளைப் பாருங்கள், அல்லது எங்களுக்கு எழுதுங்கள் — ஒவ்வொரு செய்தியையும் படிக்கிறோம்.",
@@ -197,7 +200,7 @@ export const LEARN = {
       {
         "n": "2",
         "title": "காரியையும் மொழியையும் தேர்ந்தெடுங்கள்",
-        "body": "காரியின் படத்தைத் தொட்டு, பின் A/அ பொத்தானைத் தொடுங்கள்."
+        "body": "காரியின் படத்தைத் தொட்டு, பின் 文A பொத்தானைத் தொடுங்கள்."
       },
       {
         "n": "3",
@@ -209,15 +212,18 @@ export const LEARN = {
     "videos": [
       {
         "title": "HuDa-வைத் தொடங்குவது",
-        "img": "/assets/images/surah/001-al-fatihah.webp?v=1"
+        "img": "/learn/video/start.webp?v=5",
+        "video": "/learn/video/start.mp4?v=5"
       },
       {
         "title": "ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருளைக் கேட்பது",
-        "img": "/assets/images/surah/018-al-kahf.webp?v=1"
+        "img": "/learn/video/meaning.webp?v=5",
+        "video": "/learn/video/meaning.mp4?v=5"
       },
       {
         "title": "வாசிப்பு முறையும் புக்மார்க்குகளும்",
-        "img": "/assets/images/surah/067-al-mulk.webp?v=1"
+        "img": "/learn/video/reading.webp?v=5",
+        "video": "/learn/video/reading.mp4?v=5"
       }
     ],
     "guides": [

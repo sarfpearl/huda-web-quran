@@ -1,22 +1,79 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteIcon, type SiteIconName } from "@/components/site/icons";
 import { Accent, Wrap, useTamilClass } from "@/components/site/ui";
-import { useCopy } from "@/lib/site/lang";
+import { useCopy, useSiteLang } from "@/lib/site/lang";
 import { DeviceTabs, useDevice } from "../DeviceTabs";
 import { LEARN, type GuideSlug } from "../content";
 import { ARTICLE } from "./content";
 
+// Guides whose steps show a short looping clip (a finger taps the control)
+// instead of a still screenshot: public/learn/clips/{en,ta}/<slug>-<n>.mp4 + .webp poster.
+const CLIPS: Partial<Record<string, true>> = { bookmarks: true };
+
+/** A muted, looping step clip that plays only while on screen (and not with reduced motion). */
+function StepClip({ src, label }: { src: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) v.play().catch(() => {});
+      else v.pause();
+    });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [src]);
+  return (
+    <video
+      ref={ref}
+      key={src}
+      src={`${src}.mp4`}
+      poster={`${src}.webp`}
+      width={390}
+      height={844}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label={label}
+      className="block h-auto w-full rounded-[22px]"
+    />
+  );
+}
+
 export default function GuideClient({ slug }: { slug: string }) {
   const learn = useCopy(LEARN);
   const a = useCopy(ARTICLE);
+  const { lang } = useSiteLang();
   const ta = useTamilClass();
   const [device, setDevice] = useDevice();
   const [voted, setVoted] = useState(false);
   const isApp = device === "app";
+  const stripRef = useRef<HTMLDivElement>(null);
+
+  // On phones the topics are one sideways strip; bring this guide's chip into view.
+  useEffect(() => {
+    const center = () => {
+      const strip = stripRef.current;
+      const cur = strip?.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!strip || !cur || strip.scrollWidth <= strip.clientWidth) return;
+      const s = strip.getBoundingClientRect();
+      const c = cur.getBoundingClientRect();
+      strip.scrollLeft += c.left - s.left - (s.width - c.width) / 2;
+    };
+    center();
+    // Chip widths change once the web fonts arrive; centre again then.
+    let live = true;
+    document.fonts?.ready.then(() => live && center());
+    return () => {
+      live = false;
+    };
+  }, [slug, a]);
 
   const idx = Math.max(0, learn.guides.findIndex((g) => g.slug === slug));
   const guide = learn.guides[idx];
@@ -57,9 +114,9 @@ export default function GuideClient({ slug }: { slug: string }) {
           {/* Topics */}
           <nav
             aria-label={t.guides}
-            className="box-border min-w-0 self-stretch min-[901px]:sticky min-[901px]:top-6 min-[901px]:w-[240px] min-[901px]:flex-none min-[901px]:self-start min-[901px]:rounded-[22px] min-[901px]:border min-[901px]:border-sand-200 min-[901px]:bg-white min-[901px]:p-3 lg:w-[290px]"
+            className="box-border min-w-0 self-stretch min-[901px]:sticky min-[901px]:top-[calc(var(--site-nav-h,105px)+24px)] min-[901px]:w-[240px] min-[901px]:flex-none min-[901px]:self-start min-[901px]:rounded-[22px] min-[901px]:border min-[901px]:border-sand-200 min-[901px]:bg-white min-[901px]:p-3 lg:w-[290px]"
           >
-            <div className="flex flex-row gap-2.5 overflow-x-auto pb-2 pt-0.5 [scrollbar-width:none] min-[901px]:flex-col min-[901px]:gap-0.5 min-[901px]:overflow-visible min-[901px]:p-0 [&::-webkit-scrollbar]:hidden">
+            <div ref={stripRef} className="flex flex-row gap-2.5 overflow-x-auto pb-2 pt-0.5 [scrollbar-width:none] min-[901px]:flex-col min-[901px]:gap-0.5 min-[901px]:overflow-visible min-[901px]:p-0 [&::-webkit-scrollbar]:hidden">
               {learn.guides.map((g, i) => {
                 const cur = g.slug === slug;
                 return (
@@ -85,7 +142,7 @@ export default function GuideClient({ slug }: { slug: string }) {
           <article className="min-w-0 flex-1">
             <p className="m-0 max-w-[680px] text-[15px] leading-[1.7] text-[#2c322f]">{copy.intro}</p>
             <ol className="m-0 mt-7 flex list-none flex-col gap-[18px] p-0">
-              {copy.steps.map((s) => (
+              {copy.steps.map((s, i) => (
                 <li key={s.n} className="flex flex-col items-stretch gap-6 rounded-3xl border border-sand-200 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-3">
@@ -94,12 +151,35 @@ export default function GuideClient({ slug }: { slug: string }) {
                     </div>
                     <p className="m-0 mt-3 text-[15px] leading-[1.7] text-[#2c322f]">{isApp ? (s.bodyApp ?? s.body) : s.body}</p>
                   </div>
-                  <div className="relative box-border flex h-[220px] w-full flex-none flex-col justify-end overflow-hidden rounded-[22px] border-[6px] border-[#141716] bg-primary-900 p-3 sm:h-[250px] sm:w-[200px]">
-                    <span className="absolute left-3 right-3 top-3 text-center text-[11px] text-sand-300">
-                      [{t.shot} — {s.shot}]
-                    </span>
-                    <span className="self-center rounded-xl bg-gold-400 px-3 py-2 text-center text-[12px] font-semibold text-primary-900 shadow-[0_0_0_4px_rgba(217,184,113,.35)]">{s.ui}</span>
-                  </div>
+                  {isApp ? (
+                    <div className="relative box-border flex h-[220px] w-full flex-none flex-col justify-end overflow-hidden rounded-[22px] border-[6px] border-[#141716] bg-primary-900 p-3 sm:h-[250px] sm:w-[200px]">
+                      <span className="absolute left-3 right-3 top-3 text-center text-[11px] text-sand-300">
+                        [{t.shot} — {s.shot}]
+                      </span>
+                      <span className="self-center rounded-xl bg-gold-400 px-3 py-2 text-center text-[12px] font-semibold text-primary-900 shadow-[0_0_0_4px_rgba(217,184,113,.35)]">{s.ui}</span>
+                    </div>
+                  ) : (
+                    // A real HuDa Web screenshot (phone size); the control to tap has a gold ring.
+                    <div className="box-border w-[min(100%,250px)] flex-none self-center overflow-hidden rounded-[28px] border-[6px] border-[#141716] bg-[#141716] sm:w-[220px]">
+                      {CLIPS[guide.slug] ? (
+                        <StepClip
+                          src={`/learn/clips/${lang}/${guide.slug}-${i + 1}`}
+                          label={`${t.shot}: ${s.shot}`}
+                        />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={`/learn/shots/${lang}/${guide.slug}-${i + 1}.webp`}
+                          alt={`${t.shot}: ${s.shot}`}
+                          width={390}
+                          height={844}
+                          loading="lazy"
+                          decoding="async"
+                          className="block h-auto w-full rounded-[22px]"
+                        />
+                      )}
+                    </div>
+                  )}
                 </li>
               ))}
             </ol>

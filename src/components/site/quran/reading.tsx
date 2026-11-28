@@ -1,5 +1,7 @@
 "use client";
 
+import { ListenLink } from "./ListenLink";
+import { SceneVideo } from "@/components/site/SceneVideo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { resolveSurahClip } from "@/components/home/SurahCinematicBackground";
 import { GlyphAyah } from "@/components/site/GlyphAyah";
@@ -240,6 +242,10 @@ export function ScenePanel({
   const ref = useRef<HTMLDivElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
+  // The clip is painted on a canvas (SceneVideo: no Safari ▶/⏸ glyph), shown
+  // only while it really plays — the artwork stays in sight otherwise.
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => setPlaying(false), [clip]);
   useEffect(() => {
     if (!clip) return;
     const el = ref.current;
@@ -259,6 +265,17 @@ export function ScenePanel({
     io.observe(el);
     return () => io.disconnect();
   }, [clip]);
+  // Safari only autoplays a video that is muted *as an attribute*; React sets
+  // `muted` as a property only, so the clip sat paused there. Mark it muted
+  // explicitly and start it once it is mounted.
+  useEffect(() => {
+    const v = vid.current;
+    if (!clip || !near || !v) return;
+    v.defaultMuted = true;
+    v.muted = true;
+    v.setAttribute("muted", "");
+    v.play().catch(() => {});
+  }, [clip, near]);
   const overlay = dim ?? (clip ? 0.64 : 0.54);
   return (
     <div
@@ -269,7 +286,7 @@ export function ScenePanel({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={scene} alt="" aria-hidden="true" loading="lazy" decoding="async" width={1280} height={720} className="absolute inset-0 h-full w-full object-cover" />
       {clip && near && (
-        <video
+        <SceneVideo
           ref={vid}
           src={clip}
           muted
@@ -277,8 +294,11 @@ export function ScenePanel({
           playsInline
           autoPlay
           preload="metadata"
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover"
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onWaiting={() => setPlaying(false)}
+          onEmptied={() => setPlaying(false)}
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${playing ? "opacity-100 transition-opacity duration-500" : "opacity-0"}`}
         />
       )}
       <span aria-hidden="true" className="absolute inset-0 bg-black" style={{ opacity: overlay }} />
@@ -327,21 +347,25 @@ export function Segmented<T extends string>({
   options,
   onPick,
   textFrom = "always",
+  stretch = false,
   className = "",
 }: {
   label: string;
   value: T;
-  options: { id: T; text: string; icon?: SiteIconName }[];
+  /** `tip`: a fuller name for the tooltip (the button keeps the short word). */
+  options: { id: T; text: string; icon?: SiteIconName; tip?: string }[];
   onPick: (v: T) => void;
   /** "never": icons only (the words stay for screen readers and as a tooltip); "lg": words from 1024px. */
   textFrom?: "always" | "lg" | "never";
+  /** Fill the row, the options sharing it equally (the phone settings sheet). */
+  stretch?: boolean;
   className?: string;
 }) {
   const iconOnly = textFrom === "never" ? "w-10 justify-center px-0" : textFrom === "lg" ? "w-10 justify-center px-0 lg:w-auto lg:px-4" : "px-3 sm:px-4";
   const words = textFrom === "never" ? "sr-only" : textFrom === "lg" ? "sr-only lg:not-sr-only" : "";
   const { lang } = useSiteLang();
   return (
-    <div role="radiogroup" aria-label={label} className={`flex flex-none gap-1 rounded-full border border-sand-200 bg-sand-50 p-1 ${className}`}>
+    <div role="radiogroup" aria-label={label} className={`flex gap-1 rounded-full border border-sand-200 bg-sand-50 p-1 ${stretch ? "w-full" : "flex-none"} ${className}`}>
       {options.map((o) => (
         <button
           key={o.id}
@@ -349,8 +373,8 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o.id}
           onClick={() => onPick(o.id)}
-          title={o.text}
-          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 font-[inherit] text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-400 sm:text-[14px] ${iconOnly} ${lang === "ta" ? "font-site-tamil" : ""} ${value === o.id ? "bg-primary-700 font-semibold text-white" : "bg-transparent font-medium text-primary-700 hover:bg-[#eef6f1]"}`}
+          title={o.tip ?? (textFrom === "always" ? undefined : o.text)}
+          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full ${stretch ? "flex-1 justify-center" : ""} border-0 font-[inherit] text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-400 sm:text-[14px] ${iconOnly} ${lang === "ta" ? "font-site-tamil" : ""} ${value === o.id ? "bg-primary-700 font-semibold text-white" : "bg-transparent font-medium text-primary-700 hover:bg-[#eef6f1]"}`}
         >
           {o.icon && <SiteIcon name={o.icon} size={17} />}
           <span className={words}>{o.text}</span>
@@ -361,7 +385,7 @@ export function Segmented<T extends string>({
 }
 
 /** GlyphAyah, mounted only when it scrolls near the viewport (page fonts are heavy). */
-export function LazyGlyphAyah({ surah, ayah, text, className = "" }: { surah: number; ayah: number; text: string; className?: string }) {
+export function LazyGlyphAyah({ surah, ayah, text, className = "", active = -1 }: { surah: number; ayah: number; text: string; className?: string; active?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   useEffect(() => {
@@ -383,10 +407,13 @@ export function LazyGlyphAyah({ surah, ayah, text, className = "" }: { surah: nu
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  useEffect(() => {
+    if (active >= 0) setOn(true);
+  }, [active]);
   return (
     <div ref={ref}>
       {on ? (
-        <GlyphAyah surah={surah} ayah={ayah} text={text} className={className} />
+        <GlyphAyah surah={surah} ayah={ayah} text={text} className={className} active={active} />
       ) : (
         <p lang="ar" dir="rtl" className={`font-arabic text-white [text-shadow:0_1px_3px_rgba(0,0,0,.9),0_0_6px_rgba(0,0,0,.55)] ${className}`}>
           {text}
@@ -397,9 +424,9 @@ export function LazyGlyphAyah({ surah, ayah, text, className = "" }: { surah: nu
 }
 
 /** The meaning paragraph in its language's face and direction. */
-export function MeaningText({ l, text, className = "" }: { l: MeaningLang; text: string | undefined; className?: string }) {
+export function MeaningText({ l, text, className = "", onDark = false }: { l: MeaningLang; text: string | undefined; className?: string; onDark?: boolean }) {
   if (text === undefined) {
-    return <p className={`h-6 w-2/3 animate-pulse rounded bg-sand-100 ${className}`} aria-hidden="true" />;
+    return <p className={`h-6 w-2/3 animate-pulse rounded ${onDark ? "bg-white/20" : "bg-sand-100"} ${className}`} aria-hidden="true" />;
   }
   const ta = l.id === "ta";
   const rtl = l.dir === "rtl";
@@ -407,7 +434,7 @@ export function MeaningText({ l, text, className = "" }: { l: MeaningLang; text:
     <p
       lang={l.id}
       dir={l.dir}
-      className={`break-words text-[#2c322f] ${ta ? "font-site-tamil text-[clamp(15px,1.6vw,17px)] leading-[1.85]" : rtl ? "text-right text-[clamp(17px,1.8vw,20px)] leading-[2.1]" : "text-[clamp(14px,1.5vw,16px)] leading-[1.8]"} ${className}`}
+      className={`break-words ${onDark ? "text-sand-50 [text-shadow:0_1px_3px_rgba(0,0,0,.85)]" : "text-[#2c322f]"} ${ta ? "font-site-tamil text-[length:calc(clamp(15px,1.6vw,17px)*var(--rs,1))] leading-[1.85]" : rtl ? "text-right text-[length:calc(clamp(17px,1.8vw,20px)*var(--rs,1))] leading-[2.1]" : "text-[length:calc(clamp(14px,1.5vw,16px)*var(--rs,1))] leading-[1.8]"} ${className}`}
       style={l.font && !ta ? { fontFamily: l.font } : undefined}
     >
       {text}
@@ -472,9 +499,9 @@ export function ListenBand({
         <div className="font-semibold">{title}</div>
         <div className="text-[13px] text-sand-300">{body}</div>
       </div>
-      <a href={href} className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-gold-400 px-5 font-semibold text-primary-900 no-underline">
+      <ListenLink href={href} className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-gold-400 px-5 font-semibold text-primary-900 no-underline">
         {cta}
-      </a>
+      </ListenLink>
     </div>
   );
 }

@@ -6,50 +6,21 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { Accent, Eyebrow, Wrap, useTamilClass } from "@/components/site/ui";
 import { useCopy, useSiteLang } from "@/lib/site/lang";
 import { mediaUrl } from "@/lib/media";
-import { sendFeedback } from "@/lib/feedback";
-import { BLOG, CAT_IDS, FEATURED_IMG, FEATURED_SLUG } from "./content";
+import { submitEmailNotify } from "@/lib/site/notify";
+import { BLOG, CAT_IDS, FEATURED_IMGS, FEATURED_SLUG } from "./content";
 import { POST_DATE_ISO } from "./[slug]/posts";
 
-const EMAIL = "huda.sarf@gmail.com";
-/** Not in the design: the notify form's result line. */
-const NOTE = {
-  en: { thanks: "Thank you — we'll write when there's news.", mail: "Your email app is opening so you can send the request to", bad: "Please enter your email." },
-  ta: { thanks: "நன்றி — செய்தி வரும்போது எழுதுவோம்.", mail: "கோரிக்கையை அனுப்ப உங்கள் மின்னஞ்சல் ஆப் திறக்கிறது:", bad: "உங்கள் மின்னஞ்சலை உள்ளிடுங்கள்." },
-};
+/** The blog's sign-up: a toast says how it went (owner 2026-11-24: no email app). */
+const notify = (e: React.FormEvent<HTMLFormElement>) =>
+  submitEmailNotify(e, "Blog — notify me", { en: "Thank you — we’ll write when there’s news.", ta: "நன்றி — செய்தி வரும்போது எழுதுவோம்." });
 
 export default function BlogClient() {
   const { t, cats, posts } = useCopy(BLOG);
-  const note = useCopy(NOTE);
   const { lang } = useSiteLang();
   const ta = useTamilClass();
   const [cat, setCat] = useState(0);
-  const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "thanks" | "mail" | "bad">("idle");
 
   const shown = cat === 0 ? posts : posts.filter((p) => p.cat === CAT_IDS[cat]);
-
-  async function notify(e: React.FormEvent) {
-    e.preventDefault();
-    const v = email.trim();
-    if (!/^\S+@\S+\.\S+$/.test(v)) {
-      setState("bad");
-      return;
-    }
-    const message = `[Blog — notify me] ${v}`;
-    let ok = false;
-    try {
-      ok = (await sendFeedback({ kind: "other", message, screenshot: null, uiLang: lang })).ok;
-    } catch {
-      ok = false;
-    }
-    if (ok) {
-      setState("thanks");
-      setEmail("");
-    } else {
-      setState("mail");
-      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("HuDa — notify me")}&body=${encodeURIComponent(message)}`;
-    }
-  }
 
   return (
     <div className={ta}>
@@ -64,30 +35,14 @@ export default function BlogClient() {
           {t.h1a} <Accent className="text-gold-600">{t.h1b}</Accent>
         </h1>
         <p className="m-0 mt-3.5 max-w-[620px] text-[clamp(15px,1.6vw,17px)] leading-[1.7] text-[#5a625e]">{t.lead}</p>
-        <div role="group" aria-label={t.filter} className="mt-6 flex flex-nowrap gap-2 overflow-x-auto pb-1.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
-          {cats.map((label, i) => {
-            const on = i === cat;
-            return (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setCat(i)}
-                className={`min-h-11 flex-none cursor-pointer rounded-full border px-[18px] py-2.5 text-[14px] ${on ? "border-primary-700 bg-primary-700 font-semibold text-white" : "border-sand-300 bg-white font-medium text-primary-900"}`}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
       </Wrap>
 
       {/* Featured */}
       <Wrap className="pt-7">
         <Link href={`/blog/${FEATURED_SLUG}`} className="group flex flex-col overflow-hidden rounded-[28px] bg-primary-900 no-underline min-[901px]:min-h-[420px] min-[901px]:flex-row">
-          <span className="relative block h-[260px] flex-none overflow-hidden min-[901px]:h-auto min-[901px]:flex-[1_1_55%]">
+          <span className="relative block aspect-[16/10] flex-none overflow-hidden min-[901px]:aspect-auto min-[901px]:h-auto min-[901px]:flex-[1_1_55%]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={mediaUrl(FEATURED_IMG)} alt="" width={660} height={420} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+            <img src={mediaUrl(FEATURED_IMGS[lang])} alt="" width={660} height={420} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
             <span className="absolute left-[18px] top-[18px] rounded-full bg-gold-400 px-3 py-1.5 text-[12px] font-semibold text-primary-900">{t.featured}</span>
           </span>
           <span className="box-border flex flex-col justify-center gap-3 px-[26px] py-[30px] text-sand-100 min-[901px]:flex-[1_1_45%] min-[901px]:p-11">
@@ -102,11 +57,26 @@ export default function BlogClient() {
 
       {/* Grid */}
       <Wrap className="pt-[clamp(44px,6vw,64px)]">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        {/* The category chips sit with the posts they filter (owner 2026-11-24:
+            above the featured card they changed only what was far below). */}
+        <div className="flex flex-col gap-4 min-[901px]:flex-row min-[901px]:items-center min-[901px]:justify-between">
           <h2 className="m-0 text-[clamp(24px,3.2vw,34px)] font-semibold leading-[1.15] text-primary-900">{t.latest}</h2>
-          <span className="text-[13px] text-[#5a625e]" aria-live="polite">
-            {t.showing} {cats[cat]}
-          </span>
+          <div role="group" aria-label={t.filter} className="flex flex-nowrap gap-2 overflow-x-auto pb-1.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
+            {cats.map((label, i) => {
+              const on = i === cat;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setCat(i)}
+                  className={`min-h-11 flex-none cursor-pointer rounded-full border px-[18px] py-2.5 text-[14px] ${on ? "border-primary-700 bg-primary-700 font-semibold text-white" : "border-sand-300 bg-white font-medium text-primary-900"}`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </div>
         <div className="mt-6 grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((b) => (
@@ -126,12 +96,8 @@ export default function BlogClient() {
             </Link>
           ))}
         </div>
-        {/* All sample posts are already shown; the button stays for the design, disabled until there are more posts. */}
-        <div className="mt-7 flex justify-center">
-          <button type="button" disabled className="min-h-[46px] cursor-not-allowed rounded-full border border-primary-700 bg-white px-6 py-3 text-[14px] font-semibold text-primary-700 opacity-60">
-            {t.more}
-          </button>
-        </div>
+        {/* « Load more posts » comes back once there are more posts than fit here; a
+            button that does nothing looked broken (testing sheet row 12, 2026-11-24). */}
       </Wrap>
 
       {/* Notify */}
@@ -152,29 +118,12 @@ export default function BlogClient() {
                 type="email"
                 autoComplete="email"
                 placeholder="you@example.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (state !== "idle") setState("idle");
-                }}
                 className="box-border min-h-12 min-w-0 flex-[1_1_220px] rounded-full border border-sand-300 bg-white px-[18px] py-3 text-[14px] focus:border-primary-700 focus:outline-none"
               />
               <button type="submit" className="min-h-12 flex-[1_1_auto] cursor-pointer rounded-full border-0 bg-primary-700 px-[22px] py-3 text-[14px] font-semibold text-white hover:bg-primary-900">
                 {t.notify}
               </button>
             </form>
-            <p aria-live="polite" className="m-0 mt-2 min-h-[1em] text-[13px] text-[#2c322f]">
-              {state === "thanks" && note.thanks}
-              {state === "bad" && note.bad}
-              {state === "mail" && (
-                <>
-                  {note.mail}{" "}
-                  <a href={`mailto:${EMAIL}`} className="break-all font-semibold text-primary-700">
-                    {EMAIL}
-                  </a>
-                </>
-              )}
-            </p>
           </div>
         </div>
       </Wrap>

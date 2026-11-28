@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const baqarah = await readSurahText(2);
-  const ayah = baqarah.find((a) => a.ayah === 2);
-  return <AboutClient ayahText={ayah?.arabic ?? ""} />;
+  const luqman = await readSurahText(31);
+  const text = (n: number) => luqman.find((a) => a.ayah === n)?.arabic ?? "";
+  return <AboutClient ayahTexts={[3, 4, 5].map(text)} />;
 }

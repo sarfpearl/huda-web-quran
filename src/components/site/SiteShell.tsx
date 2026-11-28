@@ -20,7 +20,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 function SiteRoot({ children }: { children: React.ReactNode }) {
   const { lang } = useSiteLang();
   return (
-    <div data-site-page lang={lang} className="site-root min-h-screen w-full overflow-x-hidden bg-sand-50 text-[#141716]">
+    <div data-site-page lang={lang} className="site-root min-h-screen w-full overflow-x-clip bg-sand-50 text-[#141716]">
       {children}
       <SiteFooter />
     </div>

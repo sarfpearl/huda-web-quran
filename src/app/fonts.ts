@@ -263,7 +263,12 @@ export const notoSansTamil = localFont({
   src: [{ path: "./fonts/noto-sans-tamil-var.woff2", weight: "100 900", style: "normal" }],
   display: "swap",
   variable: "--font-site-tamil",
-  declarations: [{ prop: "unicode-range", value: "U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC" }],
+  declarations: [
+    { prop: "unicode-range", value: "U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC" },
+    // Noto Sans Tamil draws ~12% taller than Poppins at one font-size: scaled to
+    // the English letters' height everywhere on the website (owner 2026-11-23).
+    { prop: "size-adjust", value: "89%" },
+  ],
 });
 export const atmTamilAccent = localFont({
   src: [{ path: "./fonts/atm032-bold-tamil.woff2", weight: "700", style: "normal" }],

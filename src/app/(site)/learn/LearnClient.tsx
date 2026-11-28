@@ -1,17 +1,256 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ArrowExpandIcon, ArrowShrinkIcon } from "@/components/ui/Icon";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteIcon, type SiteIconName } from "@/components/site/icons";
 import { Accent, ButtonLink, Eyebrow, H2, Wrap, useTamilClass } from "@/components/site/ui";
 import { useCopy } from "@/lib/site/lang";
-import { mediaUrl } from "@/lib/media";
 import { DeviceTabs, useDevice } from "./DeviceTabs";
 import { LEARN } from "./content";
 
 const FEATURED = "meaning-audio";
 /** Not in the design: shown when the guide search matches nothing. */
+/** Words people search with that a guide's own text may not use (Tamil too). */
+const SEARCH_ALSO: Record<string, string> = {
+  "getting-started": "install home screen add app pwa download start begin நிறுவ முகப்புத் திரை தொடங்க",
+  "find-a-surah": "search juz surah find தேடு சூரா ஜுஸ்உ",
+  "change-reciter": "reciter voice imam qari sheikh காரி குரல் இமாம்",
+  "meaning-language": "translation language tamil english urdu மொழிபெயர்ப்பு மொழி பொருள்",
+  "meaning-audio": "voice spoken read aloud listen meaning audio குரல் பொருள் ஒலி",
+  "reading-mode": "mushaf page read text only வாசிப்பு முஸ்ஹஃப் பக்கம்",
+  "tajweed-colours": "tajweed colors colour rules தஜ்வீத் நிறம்",
+  "bookmarks": "bookmark save mark continue reading புக்மார்க் சேமி",
+  "prayer-times": "prayer salah namaz adhan athan reminder iqamah தொழுகை நேரம் அதான் நினைவூட்டல்",
+  "record-share": "record video share reel status பதிவு வீடியோ பகிர்",
+};
+
+const PLAYER = {
+  en: { expand: "Full screen", shrink: "Exit full screen", close: "Close", replay: "Play again", play: "Play", pause: "Pause", seek: "Video position" },
+  ta: { expand: "முழுத் திரை", shrink: "முழுத் திரையிலிருந்து வெளியேறு", close: "மூடு", replay: "மீண்டும் இயக்கு", play: "இயக்கு", pause: "நிறுத்து", seek: "வீடியோ நிலை" },
+};
+
+const GOLD_PLAY = (
+  <span className="grid h-[58px] w-[58px] place-items-center rounded-full bg-gold-400 text-primary-900 shadow-[0_10px_24px_rgba(0,0,0,.35)] transition-transform group-hover:scale-105">
+    <SiteIcon name="play" size={20} />
+  </span>
+);
+
+/**
+ * One tutorial card (owner 2026-11-24): the poster with the gold play button.
+ * A tap opens the video in the middle of the screen at its normal size, with
+ * sound; the expand button there takes it full screen. Closing brings the card
+ * back to its poster and play button; so does the end of the video.
+ */
+function TutorialVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={poster} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      <button
+        type="button"
+        aria-label={label}
+        onClick={() => setOpen(true)}
+        className="group absolute inset-0 grid cursor-pointer place-items-center border-0 bg-[rgba(8,27,22,.25)] p-0"
+      >
+        {GOLD_PLAY}
+      </button>
+      {open && <VideoLightbox src={src} poster={poster} label={label} onClose={close} />}
+    </>
+  );
+}
+
+function VideoLightbox({ src, poster, label, onClose }: { src: string; poster: string; label: string; onClose: () => void }) {
+  const t = useCopy(PLAYER);
+  const frame = useRef<HTMLDivElement>(null);
+  const vid = useRef<HTMLVideoElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const [apiFull, setApiFull] = useState(false);
+  // When the browser refuses real full screen, the picture fills the window instead.
+  const [winFull, setWinFull] = useState(false);
+  const full = apiFull || winFull;
+  const winFullRef = useRef(false);
+  winFullRef.current = winFull;
+  const [ended, setEnded] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [pos, setPos] = useState(0);
+  const [dur, setDur] = useState(0);
+
+  // The progress line follows the video smoothly while it plays.
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      const v = vid.current;
+      if (v && v.duration) setPos(v.currentTime / v.duration);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeBtn.current?.focus({ preventScroll: true });
+    vid.current?.play().catch(() => {});
+    const onKey = (e: KeyboardEvent) => {
+      const v = vid.current;
+      if (v && e.key === " " && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        if (v.paused) v.play().catch(() => {});
+        else v.pause();
+        return;
+      }
+      if (e.key !== "Escape" || document.fullscreenElement) return;
+      if (winFullRef.current) setWinFull(false);
+      else onClose();
+    };
+    const onFs = () => setApiFull(document.fullscreenElement === frame.current);
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFs);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    };
+  }, [onClose]);
+
+  const toggleFull = () => {
+    const f = frame.current;
+    const v = vid.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (document.fullscreenElement) return void document.exitFullscreen().catch(() => {});
+    if (winFull) return setWinFull(false);
+    if (f?.requestFullscreen) f.requestFullscreen().catch(() => setWinFull(true));
+    else if (v?.webkitEnterFullscreen) v.webkitEnterFullscreen(); // iPhone Safari: only the video itself can go full screen
+    else setWinFull(true);
+  };
+  const replay = () => {
+    const v = vid.current;
+    if (!v) return;
+    v.currentTime = 0;
+    setEnded(false);
+    v.play().catch(() => {});
+  };
+
+  const togglePlay = () => {
+    const v = vid.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  };
+  // Seeking on the line: a tap jumps there, a drag scrubs.
+  const seekTo = (clientX: number, el: HTMLElement) => {
+    const v = vid.current;
+    if (!v || !v.duration) return;
+    const r = el.getBoundingClientRect();
+    const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    v.currentTime = f * v.duration;
+    setPos(f);
+    if (ended) setEnded(false);
+  };
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  const iconBtn =
+    "inline-grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-white/15 bg-[rgba(8,27,22,.6)] p-0 text-white backdrop-blur-md hover:bg-[rgba(8,27,22,.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400";
+
+  const buttons = (
+    <>
+      <button type="button" onClick={toggleFull} aria-label={full ? t.shrink : t.expand} data-tip={full ? t.shrink : t.expand} data-tip-align="end" className={iconBtn}>
+        {full ? <ArrowShrinkIcon width={18} height={18} /> : <ArrowExpandIcon width={18} height={18} />}
+      </button>
+      <button ref={closeBtn} type="button" onClick={onClose} aria-label={t.close} data-tip={t.close} data-tip-align="end" className={iconBtn}>
+        <SiteIcon name="close" size={18} />
+      </button>
+    </>
+  );
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className="fixed inset-0 z-[300] flex items-center justify-center bg-[rgba(6,20,16,.82)] p-4 backdrop-blur-sm"
+    >
+      <div className="w-full min-w-0 max-w-[min(1600px,calc((100dvh-7rem)*1.6))]">
+        {/* Title and buttons above the picture, clear of the app's own buttons in the recording. */}
+        <div className={`mb-3 flex items-center justify-between gap-3 ${full ? "invisible" : ""}`}>
+          <p className="m-0 min-w-0 truncate text-[15px] font-semibold text-white">{label}</p>
+          <div className="flex flex-none gap-2">{buttons}</div>
+        </div>
+        <div ref={frame} className={`relative overflow-hidden bg-black ${winFull ? "!fixed inset-0 z-[1] grid place-items-center" : full ? "grid h-full w-full place-items-center" : "aspect-[16/10] rounded-[18px] shadow-[0_30px_80px_rgba(0,0,0,.5)]"}`}>
+          <video
+            ref={vid}
+            src={src}
+            poster={poster}
+            disablePictureInPicture
+            playsInline
+            preload="auto"
+            onClick={togglePlay}
+            onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
+            onEnded={() => setEnded(true)}
+            onPlay={() => {
+              setEnded(false);
+              setPaused(false);
+            }}
+            onPause={() => setPaused(true)}
+            className="h-full w-full cursor-pointer object-contain"
+          />
+          {(ended || paused) && (
+            <button
+              type="button"
+              aria-label={ended ? t.replay : t.play}
+              onClick={ended ? replay : togglePlay}
+              className="group absolute inset-0 grid cursor-pointer place-items-center border-0 bg-[rgba(8,27,22,.35)] p-0"
+            >
+              {GOLD_PLAY}
+            </button>
+          )}
+          {/* The progress: a 4px gold line along the bottom edge (owner 2026-11-24);
+              tap it to jump, drag along it to scrub. The touch area is taller than the line. */}
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label={t.seek}
+            aria-valuemin={0}
+            aria-valuemax={Math.round(dur)}
+            aria-valuenow={Math.round(pos * dur)}
+            aria-valuetext={`${mmss(pos * dur)} / ${mmss(dur)}`}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              seekTo(e.clientX, e.currentTarget);
+            }}
+            onPointerMove={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) seekTo(e.clientX, e.currentTarget);
+            }}
+            onKeyDown={(e) => {
+              const v = vid.current;
+              if (!v) return;
+              if (e.key === "ArrowRight") v.currentTime = Math.min(v.duration, v.currentTime + 5);
+              else if (e.key === "ArrowLeft") v.currentTime = Math.max(0, v.currentTime - 5);
+              else return;
+              e.preventDefault();
+            }}
+            className="group/seek absolute inset-x-0 bottom-0 z-[2] flex h-5 cursor-pointer touch-none items-end focus-visible:outline-none"
+          >
+            <span className="relative block h-[4px] w-full bg-white/25 transition-[height] group-hover/seek:h-[6px] group-focus-visible/seek:h-[6px]">
+              <span className="absolute inset-y-0 left-0 bg-gold-400" style={{ width: `${pos * 100}%` }} />
+            </span>
+          </div>
+          {/* Full screen hides the bar above, so the buttons come along onto the picture. */}
+          {full && <div className="absolute right-4 top-4 z-[1] flex gap-2">{buttons}</div>}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 const NONE = { en: "No guides match that search.", ta: "இந்தத் தேடலுக்குப் பொருந்தும் வழிகாட்டிகள் இல்லை." };
 
 export default function LearnClient() {
@@ -25,7 +264,7 @@ export default function LearnClient() {
   const q = query.trim().toLowerCase();
   const list = guides
     .map((g, i) => (i === 0 && isApp ? { ...g, body: appGettingStarted } : g))
-    .filter((g) => !q || `${g.title} ${g.body}`.toLowerCase().includes(q));
+    .filter((g: any) => !q || `${g.title} ${g.body} ${SEARCH_ALSO[g.slug] ?? ""}`.toLowerCase().includes(q));
 
   return (
     <div className={ta}>
@@ -115,15 +354,9 @@ export default function LearnClient() {
         <div className="mt-[26px] grid grid-cols-1 gap-[18px] min-[901px]:grid-cols-3">
           {videos.map((v) => (
             <figure key={v.title} className="m-0 overflow-hidden rounded-[22px] border border-sand-200 bg-white">
-              <div className="relative aspect-video bg-primary-900">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={mediaUrl(v.img)} alt="" loading="lazy" width={400} height={225} className="absolute inset-0 h-full w-full object-cover opacity-55" />
-                <span className="absolute inset-0 grid place-items-center">
-                  <span className="grid h-[58px] w-[58px] place-items-center rounded-full bg-gold-400 text-primary-900 shadow-[0_10px_24px_rgba(0,0,0,.35)]">
-                    <SiteIcon name="play" size={20} />
-                  </span>
-                </span>
-                <span className="absolute left-3 top-3 rounded-full bg-[rgba(8,27,22,.7)] px-2.5 py-1 text-[11px] text-sand-100">{t.videoTag}</span>
+              <div className="relative aspect-[16/10] bg-primary-900">
+                {/* Screen recordings of HuDa Web (captured from the app, 2026-11-24), with the app's own sound and a soft tick on every tap. */}
+                <TutorialVideo src={(v as any).video} poster={(v as any).img} label={v.title} />
               </div>
               <figcaption className="px-[18px] py-4">
                 <span className="block text-[15px] font-semibold text-primary-900">{v.title}</span>

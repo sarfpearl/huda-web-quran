@@ -544,7 +544,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 16px;
-  background: radial-gradient(ellipse at 50% 42%, #10251d 0%, #0e100f 62%);
+  background: #0f2e25; /* Deep Forest, as the Press page "On dark" logo */
   color: #e9e2d3;
   transition: opacity 0.5s ease, visibility 0s linear 0.5s;
 }
@@ -561,8 +561,21 @@ html:has([data-reading-page]) #huda-splash {
 .huda-splash-logo {
   width: min(42vw, 176px);
   height: auto;
-  filter: drop-shadow(0 8px 28px rgba(252, 211, 77, 0.18));
+  filter: drop-shadow(0 0 14px rgba(217, 184, 113, 0.45));
   animation: huda-splash-breathe 2.4s ease-in-out infinite;
+}
+/* Small soft gold glow behind the logo, about 1.5x its size (Press page look) */
+.huda-splash-glow {
+  position: relative;
+  display: flex;
+  isolation: isolate;
+}
+.huda-splash-glow::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 48%, rgba(217, 184, 113, 0.34) 0%, rgba(217, 184, 113, 0.12) 38%, rgba(15, 46, 37, 0) 68%);
 }
 .huda-splash-name {
   margin-top: 18px;
@@ -993,6 +1006,13 @@ input[type="search"]::-webkit-search-results-decoration {
 html:has([data-site-page]) #huda-splash {
   display: none !important;
 }
+/* Website pages clip sideways instead of hiding: overflow-x: hidden turns
+   html/body into scroll boxes, which breaks position: sticky (the side menus
+   on Credits, FAQ, Legal). clip keeps the same no-sideways-scroll result. */
+html:has([data-site-page]),
+html:has([data-site-page]) body {
+  overflow-x: clip;
+}
 @layer base {
   /* In the base layer so Tailwind font utilities (font-arabic, font-site-accent …) still win. */
   .site-root {
@@ -1001,4 +1021,44 @@ html:has([data-site-page]) #huda-splash {
   .site-root :where(h1, h2, h3, h4, p, span, a, div, li, button, label, input, textarea, select) {
     font-family: inherit;
   }
+}
+
+@layer base {
+/* Site tooltip (owner 2026-11-23): hovering an icon button names it.
+   Put data-tip="…" on the button; data-tip-pos="below" | "above" (default below). */
+[data-tip] { position: relative; }
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; left: 50%; top: calc(100% + 8px);
+  transform: translate(-50%, -2px);
+  padding: 6px 10px; border-radius: 8px;
+  background: #0f2e25; color: #fff;
+  font: 500 12px/1.3 var(--font-poppins), var(--font-site-tamil), system-ui, sans-serif;
+  letter-spacing: 0; text-transform: none; white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(8, 27, 22, .25);
+  opacity: 0; pointer-events: none; z-index: 60;
+  transition: opacity .15s ease, transform .15s ease;
+}
+[data-tip-pos="above"]::after { top: auto; bottom: calc(100% + 8px); transform: translate(-50%, 2px); }
+[data-tip-align="end"]::after { left: auto; right: 0; transform: translateY(-2px); }
+[data-tip-pos="above"][data-tip-align="end"]::after { transform: translateY(2px); }
+@media (hover: hover) {
+  [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); transition-delay: .25s; }
+  [data-tip-align="end"]:hover::after, [data-tip-align="end"]:focus-visible::after { transform: none; }
+}
+[data-tip][aria-expanded="true"]::after { opacity: 0 !important; }
+}
+
+/* Tamil: no wide letter-spacing. Spacing pulls a Tamil syllable's parts apart
+   (« தொ ட ர் பி ல் ») — the eyebrows and small caps labels keep their size and
+   weight, only the tracking goes (2026-11-24). */
+.font-site-tamil [class*="tracking-"] {
+  letter-spacing: 0.01em;
+}
+/* Every site page in Tamil (owner 2026-11-25: the eyebrows, the footer's
+   column heads, card tags …), whether the spacing comes from a Tailwind
+   tracking class, a page's .eyebrow rule or an inline style. :lang() keeps it
+   where a part is marked English or Arabic (lang="en" / "ar"). */
+html:has([data-site-page]) :lang(ta):is([class*="tracking-"], [style*="letter-spacing"], .eyebrow, .tag) {
+  letter-spacing: 0.01em !important;
 }

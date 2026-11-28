@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
+import { SiteIcon } from "@/components/site/icons";
 import { Accent, Wrap } from "@/components/site/ui";
 import { useCopy, useSiteLang } from "@/lib/site/lang";
 
@@ -28,6 +29,9 @@ const COPY = {
     groups: (n: number) => [`All ${n}`, "Saudi Arabia", "Egypt", "Kuwait", "Other countries"],
     one: " reciter",
     many: " reciters",
+    search: "Search reciters",
+    searchPh: "Search a reciter — Sudais, Minshawi, عفاسي, Egypt…",
+    none: (q: string) => `No reciter matches “${q}”. Try part of the name (Sudais, Basit) or a country.`,
   },
   ta: {
     eyebrow: "காரிகள்",
@@ -39,6 +43,9 @@ const COPY = {
     groups: (n: number) => [`அனைவரும் ${n}`, "சவூதி அரேபியா", "எகிப்து", "குவைத்", "பிற நாடுகள்"],
     one: " காரி",
     many: " காரிகள்",
+    search: "காரிகளைத் தேடு",
+    searchPh: "காரியைத் தேடுங்கள் — Sudais, Minshawi, எகிப்து…",
+    none: (q: string) => `“${q}” என்ற பெயரில் காரி இல்லை. பெயரின் ஒரு பகுதியை (Sudais, Basit) அல்லது நாட்டைத் தேடுங்கள்.`,
   },
 };
 
@@ -55,6 +62,22 @@ const TINTS: [string, string][] = [
   ["#aed7c1", "#0f2e25"],
   ["#e9e2d3", "#1f664c"],
 ];
+
+/** Loose spelling for search: Mishary = Mishari, Al-Sudais = Sudais, harakat ignored. */
+function fold(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0300-\u036f]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/\b(al|el|as|ash|ad|az|ar|an|at)[-\s]/g, "")
+    .replace(/[-'’`.\s]/g, "")
+    .replace(/ee|y/g, "i")
+    .replace(/ou|oo/g, "u")
+    .replace(/(.)\1/g, "$1");
+}
 
 function initials(name: string) {
   const words = name
@@ -101,7 +124,11 @@ export function RecitersView({ reciters }: { reciters: SiteReciter[] }) {
   const { lang } = useSiteLang();
   const ta = lang === "ta";
   const [c, setC] = useState("all");
-  const list = reciters.filter((r) => (c === "all" ? true : c === "other" ? !MAIN.includes(r.country) : r.country === c));
+  const [q, setQ] = useState("");
+  const fq = fold(q.trim());
+  const list = reciters
+    .filter((r) => (c === "all" ? true : c === "other" ? !MAIN.includes(r.country) : r.country === c))
+    .filter((r) => !fq || [r.name, r.ar, r.id, r.country, COUNTRY_TA[r.country] ?? "", r.style].some((f) => fold(f).includes(fq)));
   const faces = ["alafasy", "sudais", "ghamdi", "abdulbaset"].map((id) => reciters.find((r) => r.id === id)).filter((r): r is SiteReciter => !!r);
   const groups = t.groups(reciters.length);
 
@@ -129,6 +156,26 @@ export function RecitersView({ reciters }: { reciters: SiteReciter[] }) {
             {t.h1(reciters.length)} <Accent className="font-medium text-gold-300">{t.h1Accent}</Accent>
           </h1>
           <p className={`mx-auto mt-3 max-w-[600px] text-[clamp(14px,1.5vw,16px)] leading-[1.7] text-sand-300 ${ta ? "font-site-tamil" : ""}`}>{t.lead}</p>
+          {/* Find a reciter by name (English or Arabic) or country (owner 2026-11-23). */}
+          <div role="search" className="relative mx-auto mt-[26px] max-w-[560px] text-left">
+            <label htmlFor="reciter-search" className="sr-only">
+              {t.search}
+            </label>
+            <span className="pointer-events-none absolute left-[18px] top-1/2 -translate-y-1/2 text-[#5a625e]">
+              <SiteIcon name="search" size={20} />
+            </span>
+            <input
+              id="reciter-search"
+              type="search"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setC("all");
+              }}
+              placeholder={t.searchPh}
+              className={`min-h-[54px] w-full rounded-full border-0 bg-sand-50 py-4 pl-[50px] pr-5 font-[inherit] text-[15px] text-[#141716] shadow-[0_14px_34px_rgba(0,0,0,.3)] outline-none focus-visible:ring-2 focus-visible:ring-gold-400 ${ta ? "font-site-tamil" : ""}`}
+            />
+          </div>
         </Wrap>
       </section>
 
@@ -162,6 +209,9 @@ export function RecitersView({ reciters }: { reciters: SiteReciter[] }) {
       </Wrap>
 
       <Wrap className="pb-[clamp(56px,7vw,90px)] pt-[18px]">
+        {list.length === 0 && (
+          <p className={`m-0 rounded-[20px] border border-sand-200 bg-white px-5 py-8 text-center text-[15px] text-[#5a625e] ${ta ? "font-site-tamil" : ""}`}>{t.none(q.trim())}</p>
+        )}
         <section aria-label={t.eyebrow} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3.5 min-[901px]:grid-cols-3 min-[1025px]:grid-cols-4">
           {list.map((r, i) => (
             <Link

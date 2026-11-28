@@ -30,7 +30,7 @@ export const FAQ = {
           },
           {
             "q": "Who makes HuDa?",
-            "a": "HuDa is made by Sarf Pearl and Afreen — a small, independent team. See the About page for the story."
+            "a": "HuDa is made by Sarfras (Sarf Pearl) and Afreen Parveen — a small, independent team. See the About page for the story."
           },
           {
             "q": "Do I need an account?",
@@ -48,7 +48,7 @@ export const FAQ = {
           },
           {
             "q": "How do I hear the meaning after each ayah?",
-            "a": "Open Translation (the A/அ button), choose Tamil or English, and switch on \"Read the meaning aloud\". Pick \"Ayah + meaning\" or \"Meaning only\"."
+            "a": "Open Translation (the 文A button), choose Tamil or English, and switch on \"Read the meaning aloud\". Pick \"Ayah + meaning\" or \"Meaning only\"."
           },
           {
             "q": "Can I listen without the internet?",
@@ -70,7 +70,7 @@ export const FAQ = {
           },
           {
             "q": "Which languages have the spoken meaning?",
-            "a": "Tamil and English now. Hindi is in progress, then more languages one at a time."
+            "a": "Tamil and English now. Hindi is in progress, then more languages one at a time, in shā’ Allāh."
           },
           {
             "q": "Whose translations does HuDa use?",
@@ -88,7 +88,7 @@ export const FAQ = {
         "items": [
           {
             "q": "When are the Android and iOS apps coming?",
-            "a": "Soon. Leave your email on the Mobile app page and we will write to you on launch day."
+            "a": "Soon, in shā’ Allāh. Leave your email on the Mobile app page and we will write to you on launch day."
           },
           {
             "q": "Can I use HuDa like an app today?",
@@ -106,7 +106,7 @@ export const FAQ = {
           },
           {
             "q": "I found a mistake in a translation. What should I do?",
-            "a": "Write to huda.sarf@gmail.com with the Surah and ayah number. We check every report."
+            "a": "On the Contact page, choose \"Translation mistake\" and add the Surah and ayah — you can attach a screenshot too. Or write to huda.sarf@gmail.com. We check every report against the translator’s published text."
           },
           {
             "q": "How can I support HuDa?",
@@ -146,7 +146,7 @@ export const FAQ = {
           },
           {
             "q": "HuDa-வை உருவாக்குபவர் யார்?",
-            "a": "HuDa-வை சர்ஃப் பேர்லும் அஃப்ரீனும் உருவாக்குகிறார்கள் — ஒரு சிறிய, சுயாதீனக் குழு. முழு கதை “எங்களைப் பற்றி” பக்கத்தில்."
+            "a": "HuDa-வை Sarfras (Sarf Pearl)-உம் Afreen Parveen-உம் உருவாக்குகிறார்கள் — ஒரு சிறிய, சுயாதீனக் குழு. முழு கதை “எங்களைப் பற்றி” பக்கத்தில்."
           },
           {
             "q": "கணக்கு தேவையா?",
@@ -164,7 +164,7 @@ export const FAQ = {
           },
           {
             "q": "ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருளைக் கேட்பது எப்படி?",
-            "a": "\"மொழிபெயர்ப்பு\" (A/அ பொத்தான்) திறந்து, தமிழ் அல்லது English-ஐத் தேர்ந்தெடுத்து, \"பொருளை வாசித்துக் காட்டு\"-ஐ on செய்யுங்கள். பிறகு \"ஆயத் + பொருள்\" அல்லது \"பொருள் மட்டும்\" என்பதைத் தேர்ந்தெடுங்கள்."
+            "a": "\"மொழிபெயர்ப்பு\" (文A பொத்தான்) திறந்து, தமிழ் அல்லது English-ஐத் தேர்ந்தெடுத்து, \"பொருளை வாசித்துக் காட்டு\"-ஐ on செய்யுங்கள். பிறகு \"ஆயத் + பொருள்\" அல்லது \"பொருள் மட்டும்\" என்பதைத் தேர்ந்தெடுங்கள்."
           },
           {
             "q": "இணையம் இல்லாமல் கேட்கலாமா?",
@@ -186,7 +186,7 @@ export const FAQ = {
           },
           {
             "q": "பொருள் ஒலி எந்த மொழிகளில் உள்ளது?",
-            "a": "இப்போது தமிழ், English. ஹிந்தி தயாராகிக் கொண்டிருக்கிறது; பிறகு ஒவ்வொன்றாக மேலும் மொழிகள் வரும்."
+            "a": "இப்போது தமிழ், English. ஹிந்தி தயாராகிக் கொண்டிருக்கிறது; பிறகு ஒவ்வொன்றாக மேலும் மொழிகள் வரும், இன் ஷா அல்லாஹ்."
           },
           {
             "q": "எந்த மொழிபெயர்ப்புகள் பயன்படுத்தப்படுகின்றன?",
@@ -204,7 +204,7 @@ export const FAQ = {
         "items": [
           {
             "q": "Android, iOS ஆப் எப்போது வரும்?",
-            "a": "விரைவில். மொபைல் ஆப் பக்கத்தில் உங்கள் email-ஐக் கொடுங்கள்; வெளியாகும் நாளில் தெரிவிப்போம்."
+            "a": "விரைவில், இன் ஷா அல்லாஹ். மொபைல் ஆப் பக்கத்தில் உங்கள் email-ஐக் கொடுங்கள்; வெளியாகும் நாளில் தெரிவிப்போம்."
           },
           {
             "q": "இப்போதே ஆப் போலப் பயன்படுத்தலாமா?",
@@ -222,7 +222,7 @@ export const FAQ = {
           },
           {
             "q": "மொழிபெயர்ப்பில் பிழை கண்டால் என்ன செய்வது?",
-            "a": "சூரா, ஆயத் எண்ணுடன் huda.sarf@gmail.com-க்கு எழுதுங்கள். ஒவ்வொரு புகாரையும் சரிபார்க்கிறோம்."
+            "a": "தொடர்பு பக்கத்தில் \"மொழிபெயர்ப்புப் பிழை\"-ஐத் தேர்ந்தெடுத்து சூரா, ஆயத் எண்ணைச் சேருங்கள் — ஒரு screenshot-ஐயும் இணைக்கலாம். அல்லது huda.sarf@gmail.com-க்கு எழுதுங்கள். ஒவ்வொரு புகாரையும் மொழிபெயர்ப்பாளரின் வெளியிடப்பட்ட உரையுடன் ஒப்பிட்டுச் சரிபார்க்கிறோம்."
           },
           {
             "q": "HuDa-வை எப்படி ஆதரிப்பது?",

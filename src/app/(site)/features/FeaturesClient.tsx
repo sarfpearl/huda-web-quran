@@ -2,12 +2,14 @@
 /* eslint-disable */
 "use client";
 
+import { spokenLangsLine } from "@/lib/site/spokenLangs";
+import { AyahDemo } from "@/components/site/AyahDemo";
 import { Fragment, useMemo, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { useSiteLang } from "@/lib/site/lang";
 import { css, M, usePageFonts } from "@/lib/site/dcRuntime";
 
-const PAGE_CSS = "@layer base {\n[lang=\"ta\"] [style*=\"--font-site-accent\"]{font-family:var(--font-site-tamil-accent),var(--font-site-tamil),sans-serif!important;font-style:normal!important}\n.gl{display:inline-block;margin-inline-end:.3em;white-space:nowrap;font-feature-settings:normal;line-height:1.9}\n.gl-dark{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.gl-on{text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.gl-next{opacity:.6}\na{color:#1a5140}a:hover{color:#0f2e25}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.ar{font-family:'Uthmanic Hafs',serif;font-feature-settings:normal;font-weight:400}\n.ar-shadow{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.w-on{color:#fcd34d;text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.w-past{color:rgba(255,255,255,.95)}\n.w-next{color:rgba(255,255,255,.6)}\n.eyebrow{margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}\n.h2{margin:10px 0 0;font-size:clamp(28px,4.2vw,44px);line-height:1.15;font-weight:600;color:#0f2e25}\n.two-col{display:flex;gap:24px}\n.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}\n.jump{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}\n.group{display:flex;gap:40px;align-items:flex-start}\n.group-head{flex:0 0 280px;position:sticky;top:24px}\n@media (max-width:1024px){\n .wrap{padding:0 24px}\n .group{flex-direction:column;gap:20px}\n .group-head{position:static;flex:none}\n .g3{grid-template-columns:repeat(2,minmax(0,1fr))}\n}\n@media (max-width:900px){\n .two-col{flex-direction:column}\n .two-col > *{flex:none!important;width:100%;box-sizing:border-box}\n}\n@media (max-width:640px){\n .wrap{padding:0 16px}\n .g3{grid-template-columns:minmax(0,1fr)}\n .card-pad{padding:24px 20px!important}\n .demo-ar{font-size:30px!important}\n}\n.fcard{transition:border-color .2s,transform .2s}\n.fcard:hover{border-color:#aed7c1;transform:translateY(-3px)}\n}";
+const PAGE_CSS = "@layer base {\n[lang=\"ta\"] [style*=\"--font-site-accent\"]{font-family:var(--font-site-tamil-accent),var(--font-site-tamil),sans-serif!important;font-style:normal!important}\n.gl{display:inline-block;margin-inline-end:.3em;white-space:nowrap;font-feature-settings:normal;line-height:1.9}\n.gl-dark{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.gl-on{text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.gl-next{opacity:.6}\na{color:#1a5140}a:hover{color:#0f2e25}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.ar{font-family:'Uthmanic Hafs',serif!important;font-feature-settings:normal;font-weight:400}\n[data-script=\"indopak\"] .ar{font-family:'IndoPak','Uthmanic Hafs',serif!important}\n.ar-shadow{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.w-on{color:#fcd34d;text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.w-past{color:rgba(255,255,255,.95)}\n.w-next{color:rgba(255,255,255,.6)}\n.eyebrow{margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}\n.h2{margin:10px 0 0;font-size:clamp(28px,4.2vw,44px);line-height:1.15;font-weight:600;color:#0f2e25}\n.two-col{display:flex;gap:24px}\n.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}\n.jump{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}\n.group{display:flex;gap:40px;align-items:flex-start}\n.group-head{flex:0 0 280px;position:sticky;top:24px}\n@media (max-width:1024px){\n .wrap{padding:0 24px}\n .group{flex-direction:column;gap:20px}\n .group-head{position:static;flex:none}\n .g3{grid-template-columns:repeat(2,minmax(0,1fr))}\n}\n@media (max-width:900px){\n .two-col{flex-direction:column}\n .two-col > *{flex:none!important;width:100%;box-sizing:border-box}\n}\n@media (max-width:640px){\n .wrap{padding:0 16px}\n .g3{grid-template-columns:minmax(0,1fr)}\n .card-pad{padding:24px 20px!important}\n .demo-ar{font-size:24px!important}\n}\n.fcard{transition:border-color .2s,transform .2s}\n.fcard:hover{border-color:#aed7c1;transform:translateY(-3px)}\n}";
 
 function initialState() {
   const o: any = {};
@@ -20,6 +22,9 @@ function initialState() {
   }).call(o, {});
   return o.state || {};
 }
+
+/** Aal Imran 3:8 by al-Minshawi: word starts measured on the clip by forced alignment. */
+const FEAT_STARTS: [number, number][] = [[0.08, 0], [1.16, 1], [1.6, 2], [2.34, 3], [3.7, 4], [4.4, 5], [4.82, 6], [6.24, 7], [6.96, 8], [7.66, 9], [8.1, 10], [9.42, 11], [11.96, 12], [13.44, 13], [14.34, 14]];
 
 export default function FeaturesClient() {
   const { lang, setLang } = useSiteLang();
@@ -62,14 +67,14 @@ export default function FeaturesClient() {
         eyebrow: 'Features', h1a: 'Everything HuDa does,', h1b: 'in one place',
         lead: 'Five things HuDa helps you do — listen, read, understand, keep a daily habit and share.',
         groupsAria: 'Feature groups', demoEyebrow: 'How a word looks while it is recited',
-        meaning: 'Allah, the Eternal Refuge.', lgOn: 'Word being recited', lgPast: 'Already recited', lgNext: 'Coming next', ref: 'Al-Ikhlas 112:2',
+        meaning: '[Who say], "Our Lord, let not our hearts deviate after You have guided us and grant us from Yourself mercy. Indeed, You are the Bestower.', lgOn: 'Word being recited', lgPast: 'Already recited', lgNext: 'Coming next', ref: 'Aal Imran 3:8', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
         ctaH2: 'See it for yourself', ctaBody: 'Open any Surah and try the features above — it’s free.', ctaListen: 'Start listening', ctaGuides: 'Step-by-step guides'
       },
       ta: {
         eyebrow: 'வசதிகள்', h1a: 'HuDa செய்யும் அனைத்தும்,', h1b: 'ஒரே இடத்தில்',
         lead: 'HuDa உங்களுக்கு உதவும் ஐந்து விஷயங்கள் — கேட்க, படிக்க, புரிந்துகொள்ள, தினசரி பழக்கமாக்க, பகிர.',
         groupsAria: 'வசதிக் குழுக்கள்', demoEyebrow: 'ஓதப்படும்போது ஒரு வார்த்தை எப்படித் தெரியும்',
-        meaning: 'அல்லாஹ் (எவரிடத்தும்) தேவையற்றவன்.', lgOn: 'ஓதப்படும் வார்த்தை', lgPast: 'ஏற்கனவே ஓதப்பட்டது', lgNext: 'அடுத்து வருவது', ref: 'அல்-இக்லாஸ் 112:2',
+        meaning: '"எங்கள் இறைவனே! நீ எங்களுக்கு நேர் வழியைக் காட்டியபின் எங்கள் இதயங்களை (அதிலிருந்து) தவறுமாறு செய்து விடாதே! இன்னும் நீ உன் புறத்திலிருந்து எங்களுக்கு (ரஹ்மத் என்னும்) நல்லருளை அளிப்பாயாக! நிச்சயமாக நீயே பெருங் கொடையாளியாவாய்!" (என்று அவர்கள் பிரார்த்தனை செய்வார்கள்.)', lgOn: 'ஓதப்படும் வார்த்தை', soundOn: 'ஒலியை இயக்கு', soundOff: 'ஒலியை நிறுத்து', lgPast: 'ஏற்கனவே ஓதப்பட்டது', lgNext: 'அடுத்து வருவது', ref: 'ஆல இம்ரான் 3:8',
         ctaH2: 'நீங்களே பாருங்கள்', ctaBody: 'எந்த சூராவையும் திறந்து மேலே உள்ள வசதிகளை முயற்சியுங்கள் — இலவசம்.', ctaListen: 'கேட்கத் தொடங்குங்கள்', ctaGuides: 'படிப்படியான வழிகாட்டிகள்'
       }
     }[lang];
@@ -80,7 +85,7 @@ export default function FeaturesClient() {
         items: [
           { href: '/reciters', icon: I.people, en: ['51 reciters', 'Mishary Alafasy, Abdur-Rahman As-Sudais and many more. Switch any time; your choice is remembered.'], ta: ['51 காரிகள்', 'மிஷாரி அல்-அஃபாஸி, அப்துர்-ரஹ்மான் அஸ்-ஸுதைஸ் மற்றும் பலர். எப்போதும் மாற்றலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.'] },
           { href: '/features/word-by-word', icon: I.word, en: ['Word-by-word highlight', 'Each word glows gold the moment it is recited, so your eyes never lose the place.'], ta: ['வார்த்தைக்கு வார்த்தை ஒளிர்வு', 'ஓதப்படும் கணத்தில் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்; இடம் தவறாது.'] },
-          { href: '/learn/getting-started', icon: I.image, en: ['Calm scenes', 'Real nature footage or still artwork behind the text — switch between them in one tap.'], ta: ['அமைதியான காட்சிகள்', 'உரைக்குப் பின்னால் இயற்கைக் காட்சிகள் அல்லது ஓவியங்கள் — ஒரே தொடுதலில் மாற்றலாம்.'] }
+          { href: '/web', icon: I.image, en: ['Calm scenes', 'Real nature footage or still artwork behind the text — switch between them in one tap.'], ta: ['அமைதியான காட்சிகள்', 'உரைக்குப் பின்னால் இயற்கைக் காட்சிகள் அல்லது ஓவியங்கள் — ஒரே தொடுதலில் மாற்றலாம்.'] }
         ] },
       { id: 'read', en: 'Read', ta: 'படியுங்கள்', dot: '#c69749', tint: '#e8d19a', icon: I.book,
         leadEn: 'The text itself, shown with care.', leadTa: 'குர்ஆன் உரை, கவனத்துடன் காட்டப்படுகிறது.',
@@ -93,14 +98,14 @@ export default function FeaturesClient() {
         leadEn: 'The meaning, beside the Arabic — and spoken aloud.', leadTa: 'அரபிக்கு அருகில் பொருள் — ஒலியாகவும்.',
         items: [
           { href: '/languages', icon: I.globe, en: ['47 meaning languages', 'Tamil, English, Hindi, Urdu, Malayalam, Bengali, Indonesian, Chinese and many more.'], ta: ['47 பொருள் மொழிகள்', 'தமிழ், ஆங்கிலம், ஹிந்தி, உருது, மலையாளம், வங்காளம், இந்தோனேசியம், சீனம் மற்றும் பல.'] },
-          { href: '/features/meaning-audio', icon: I.voice, en: ['Meaning read aloud', 'After each ayah, a voice reads its meaning — Tamil and English today, Hindi next.'], ta: ['பொருள் ஒலி', 'ஒவ்வொரு ஆயத்துக்குப் பிறகும் ஒரு குரல் அதன் பொருளை வாசிக்கும் — இப்போது தமிழ், ஆங்கிலம்; அடுத்து ஹிந்தி.'] },
+          { href: '/features/meaning-audio', icon: I.voice, en: ['Meaning read aloud', 'After each ayah, a voice reads its meaning — ' + spokenLangsLine('en')], ta: ['பொருள் ஒலி', 'ஒவ்வொரு ஆயத்துக்குப் பிறகும் ஒரு குரல் அதன் பொருளை வாசிக்கும் — ' + spokenLangsLine('ta')] },
           { href: '/features/meaning-audio', icon: I.swap, en: ['Ayah + meaning, or meaning only', 'Hear the recitation and then its meaning, or just the meanings one after another.'], ta: ['ஆயத் + பொருள், அல்லது பொருள் மட்டும்', 'ஓதுதலைக் கேட்டு பின் அதன் பொருள், அல்லது பொருள்களை மட்டும் ஒன்றன்பின் ஒன்றாக.'] }
         ] },
       { id: 'habit', en: 'Daily habit', ta: 'தினசரி பழக்கம்', dot: '#7dbd9d', tint: '#eef6f1', icon: I.bell,
         leadEn: 'Small helps to come back every day.', leadTa: 'தினமும் திரும்பி வர சிறு உதவிகள்.',
         items: [
           { href: '/learn/bookmarks', icon: I.bookmark, en: ['Bookmarks', 'Mark an ayah and pick up exactly where you stopped.'], ta: ['புத்தகக்குறிகள்', 'ஒரு ஆயத்தைக் குறித்து, நிறுத்திய இடத்திலிருந்தே தொடருங்கள்.'] },
-          { href: '/learn/getting-started', icon: I.bell, en: ['Reminders', 'A gentle daily nudge to read or listen, at the time you choose.'], ta: ['நினைவூட்டல்கள்', 'நீங்கள் தேர்ந்தெடுக்கும் நேரத்தில், படிக்க அல்லது கேட்க ஒரு மென்மையான நினைவூட்டல்.'] },
+          { href: '/learn/prayer-times', icon: I.bell, en: ['Reminders', 'A gentle daily nudge to read or listen, at the time you choose.'], ta: ['நினைவூட்டல்கள்', 'நீங்கள் தேர்ந்தெடுக்கும் நேரத்தில், படிக்க அல்லது கேட்க ஒரு மென்மையான நினைவூட்டல்.'] },
           { href: '/learn/prayer-times', icon: I.mosque, en: ['Prayer times', 'For your location, with the next prayer up front.'], ta: ['தொழுகை நேரங்கள்', 'உங்கள் இடத்துக்கு ஏற்ப, அடுத்த தொழுகை முதலில்.'] }
         ] },
       { id: 'share', en: 'Share', ta: 'பகிருங்கள்', dot: '#a97c33', tint: '#f5f1e8', icon: I.share,
@@ -151,17 +156,17 @@ export default function FeaturesClient() {
   <div className="card-pad" style={css("position:relative;overflow:hidden;border-radius:28px;background:#0f2e25;color:#f5f1e8;padding:clamp(28px,4vw,48px);text-align:center")}>
     <img src={M("/assets/images/surah/002-al-baqarah.webp?v=1")} alt="" aria-hidden="true" style={css("position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35")} />
     <div aria-hidden="true" style={css("position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(8,27,22,.35),rgba(8,27,22,.85))")}></div>
-    <div style={css("position:relative")}>
-      <p className="eyebrow" style={css("color:#e8d19a")}>{v.t.demoEyebrow}</p>
-      <p className="demo-ar" lang="ar" dir="rtl" aria-label="ٱللَّهُ ٱلصَّمَدُ" style={css("margin:18px 0 0;font-size:48px;line-height:1.9")}><span className="gl gl-dark" style={css("font-family:'qpc-v4-p604';font-palette:--huda-tj-p604")}>ﱆ</span><span className="gl gl-on" style={css("font-family:'qpc-v4-p604';font-palette:--huda-tj-on-p604")}>ﱇ</span><span className="gl gl-dark" style={css("font-family:'qpc-v4-p604';font-palette:--huda-tj-p604")}>ﱈ</span></p>
-      <p style={css("margin:6px 0 0;font-size:15px;color:#f5f1e8")}>{v.t.meaning}</p>
+    {/* Aal Imran 3:8 by Muhammad Siddiq al-Minshawi, then its meaning read aloud. */}
+    <AyahDemo surah={3} ayah={8} text="رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ ٱلْوَهَّابُ" src="/home/audio/feat-3-8.mp3" starts={FEAT_STARTS} lang={v.lang === "ta" ? "ta" : "en"}
+      meaning={v.t.meaning} head={<p className="eyebrow" style={css("color:#e8d19a")}>{v.t.demoEyebrow}</p>}
+      glyphClassName="demo-ar mx-auto mb-0 mt-[18px] max-w-[980px] text-center text-[clamp(28px,3.6vw,44px)] leading-[2] [text-wrap:balance]" meaningStyle={css("margin:8px auto 0;max-width:760px;font-size:17px;line-height:1.65;color:#f5f1e8")}>
       <div style={css("display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:12px;color:#d8cdb8")}>
         <span style={css("display:inline-flex;align-items:center;gap:8px")}><span style={css("width:12px;height:12px;border-radius:4px;background:#fcd34d;box-shadow:0 0 10px rgba(251,191,36,.7)")}></span>{v.t.lgOn}</span>
         <span style={css("display:inline-flex;align-items:center;gap:8px")}><span style={css("width:12px;height:12px;border-radius:4px;background:rgba(255,255,255,.95)")}></span>{v.t.lgPast}</span>
         <span style={css("display:inline-flex;align-items:center;gap:8px")}><span style={css("width:12px;height:12px;border-radius:4px;background:rgba(255,255,255,.6)")}></span>{v.t.lgNext}</span>
-        <span style={css("color:#e8d19a")}>{v.t.ref}</span>
+        <span style={css("color:#e8d19a")}>{v.t.ref} · {v.lang === "ta" ? "அல்-மின்ஷாவி" : "Al-Minshawi"}</span>
       </div>
-    </div>
+    </AyahDemo>
   </div>
 </section>
 
@@ -200,7 +205,7 @@ export default function FeaturesClient() {
       <p style={css("margin:8px 0 0;font-size:15px;line-height:1.65;color:#5a625e")}>{v.t.ctaBody}</p>
     </div>
     <div style={css("display:flex;gap:12px;flex-wrap:wrap")}>
-      <a href="/web" style={css("display:inline-flex;align-items:center;background:#1a5140;color:#fff;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:999px;min-height:48px;box-sizing:border-box")}>{v.t.ctaListen}</a>
+      <a href="/" style={css("display:inline-flex;align-items:center;background:#1a5140;color:#fff;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:999px;min-height:48px;box-sizing:border-box")}>{v.t.ctaListen}</a>
       <a href="/learn" style={css("display:inline-flex;align-items:center;border:1px solid #c69749;color:#a97c33;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:999px;min-height:48px;box-sizing:border-box")}>{v.t.ctaGuides}</a>
     </div>
   </div>

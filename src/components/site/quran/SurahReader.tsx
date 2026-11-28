@@ -1,8 +1,9 @@
 "use client";
 
+import { ListenLink } from "./ListenLink";
 import Link from "next/link";
 import { quranImageUrl } from "@/lib/data/quran";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { IndoPakAyah, MushafReader, SCRIPT_COPY, SurahHead, useIndoPakAyat, useQuranScript } from "./MushafReader";
 import { surahMeaning } from "@/lib/data/surahMeaningsTa";
@@ -13,7 +14,6 @@ import { useCopy } from "@/lib/site/lang";
 import {
   LazyGlyphAyah,
   ListenBand,
-  MeaningChips,
   MeaningText,
   ScenePanel,
   Segmented,
@@ -26,6 +26,16 @@ import {
   type MeaningLang,
   type MeaningMap,
 } from "./reading";
+import { GoToAyah, useHashLanding, useJumpToAyah } from "./GoToAyah";
+import { LangPicker, useMeaningOn } from "./LangPicker";
+import { useHeight, useStuckNavHeight } from "./stickyTop";
+import { AsideToggle, ReaderAside, asideForSurah } from "./ReaderAside";
+import { NOT_PHONE, PHONE_ONLY, ReaderSettings } from "./ReaderSettings";
+import { AutoReadBar, AutoReadButton, useAutoRead } from "./AutoRead";
+import { ScrollJump, usePastArea } from "./ScrollJump";
+import { TextSizeButton, scaleStyle, useTextScale } from "./textScale";
+
+
 
 /*
  * A Surah's reading page (Surah-Ya-Sin.dc.html): hero, meaning-language chips
@@ -64,8 +74,8 @@ export interface SurahReaderProps {
 }
 
 const BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
-
 const READ_MODE_KEY = "huda-site-read-mode";
+
 
 const COPY = {
   en: {
@@ -77,12 +87,11 @@ const COPY = {
     share: "Share",
     meaningLang: "Meaning language",
     more: "More languages",
-    goTo: "Go to ayah",
-    goToHint: (k: number) => `Ayah 1–${k}`,
+    modeLabel: "How to read",
+    modes: ["Ayah", "Reading"],
+    modeTips: ["Ayah mode", "Reading mode"],
     visualLabel: "Scene behind the Arabic",
     visuals: ["Video", "Image"],
-    modeLabel: "How to read",
-    modes: ["Ayah mode", "Reading mode"],
     modeHint: ["Arabic with its meaning", "Only the Arabic, like a Mushaf"],
     otherSurahs: "Other Surahs",
     prev: "Previous",
@@ -106,12 +115,11 @@ const COPY = {
     share: "பகிர்",
     meaningLang: "பொருள் மொழி",
     more: "மேலும் மொழிகள்",
-    goTo: "ஆயத்துக்குச் செல்",
-    goToHint: (k: number) => `ஆயத் 1–${k}`,
+    modeLabel: "படிக்கும் முறை",
+    modes: ["ஆயத்", "வாசிப்பு"],
+    modeTips: ["ஆயத் முறை", "வாசிப்பு முறை"],
     visualLabel: "அரபிக்குப் பின்னால் காட்சி",
     visuals: ["வீடியோ", "படம்"],
-    modeLabel: "படிக்கும் முறை",
-    modes: ["ஆயத் முறை", "வாசிப்பு முறை"],
     modeHint: ["அரபியும் அதன் பொருளும்", "அரபி மட்டும், முஸ்ஹஃப் போல"],
     otherSurahs: "மற்ற சூராக்கள்",
     prev: "முந்தையது",
@@ -143,16 +151,8 @@ export function SurahReader(p: SurahReaderProps) {
   }, [current, load, loadBism, showBismillah]);
 
   const [script, pickScript] = useQuranScript();
-  const [visual, pickVisual] = useVisualMode();
   const sc = SCRIPT_COPY[site === "ta" ? "ta" : "en"];
-  const indo = useIndoPakAyat([n], script === "indopak");
-  const nameP = { name: surah.name, tamil: surah.tamil };
-  const appUrl = `/surah/${n}`;
-  const readHref = (k: number) => (p.fixedLang ? `/surah/${k}/read/${p.fixedLang}` : `/surah/${k}/read`);
-  const nat = p.native;
-  const h1 = nat ? nat.h1 : site === "ta" ? COPY.ta.h1(nameP) : COPY.en.h1(nameP);
-  const sub = nat ? nat.sub : t.sub;
-
+  const [visual, pickVisual] = useVisualMode();
   // Ayah mode (Arabic + meaning, the default and what search engines read) or
   // Reading mode (only the Arabic, flowing like a Mushaf). Remembered per viewer.
   const [mode, setMode] = useState<"ayah" | "read">("ayah");
@@ -167,17 +167,57 @@ export function SurahReader(p: SurahReaderProps) {
       localStorage.setItem(READ_MODE_KEY, m);
     } catch {}
   };
+  const [meaningOn] = useMeaningOn();
+  const navH = useStuckNavHeight();
+  const bar = useRef<HTMLDivElement>(null);
+  const barH = useHeight(bar);
+  const area = useRef<HTMLDivElement>(null);
+  const pastAyat = usePastArea(area, bar, navH);
+  const aside = useMemo(() => asideForSurah(n), [n]);
+  const autoItems = useMemo(() => p.ayat.map((a) => ({ id: `ayah-${a.ayah}`, surah: n, ayah: a.ayah })), [p.ayat, n]);
+  const barTop = useCallback(() => bar.current?.offsetHeight ?? 0, []);
+  const auto = useAutoRead(autoItems, barTop, mode === "read");
+  const [textScale] = useTextScale();
+  useEffect(() => {
+    auto.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
+  const jump = useJumpToAyah((_s, a) => `ayah-${a}`, bar);
+  useHashLanding(bar);
+  const indo = useIndoPakAyat([n], script === "indopak");
+  const nameP = { name: surah.name, tamil: surah.tamil };
+  const appUrl = `/surah/${n}`;
+  const readHref = (k: number) => (p.fixedLang ? `/surah/${k}/read/${p.fixedLang}` : `/surah/${k}/read`);
+  const nat = p.native;
+  const h1 = nat ? nat.h1 : site === "ta" ? COPY.ta.h1(nameP) : COPY.en.h1(nameP);
+  const sub = nat ? nat.sub : t.sub;
 
-  const goTo = (a: string) => {
-    const el = document.getElementById(`ayah-${a}`);
-    if (!el) return;
-    history.replaceState(null, "", `#ayah-${a}`);
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+
 
   return (
     <>
-      <SiteNav active="quran" tone="light" />
+      <SiteNav
+        active="quran"
+        tone="light"
+        tool={
+          <>
+          <AutoReadButton auto={auto} compact className={PHONE_ONLY} />
+          <ReaderSettings
+            mode={mode}
+            onMode={pickMode}
+            visual={visual}
+            onVisual={pickVisual}
+            langs={p.langs}
+            lang={current}
+            onLang={pick}
+            segments={[{ surah: n, from: 1, to: surah.verses, name: surah.name, tamil: surah.tamil, ayat: p.ayat }]}
+            onGo={jump}
+          />
+          </>
+        }
+      />
+      <AutoReadBar auto={auto} />
+      <ScrollJump area="#ayah-area" />
 
       {/* ── Hero ── */}
       <section className="relative overflow-hidden bg-primary-900 text-sand-50">
@@ -186,16 +226,16 @@ export function SurahReader(p: SurahReaderProps) {
         <img src={quranImageUrl("surah", n)} alt="" aria-hidden="true" width={1280} height={720} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-[.5]" />
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,27,22,.45)_0%,rgba(15,46,37,.7)_55%,rgba(8,27,22,.96)_100%)]" />
         <Wrap className="relative pb-[clamp(40px,6vw,58px)] pt-6">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap gap-1.5 text-[13px] text-sand-300">
-            <Link href="/quran" className="inline-flex min-h-6 items-center text-sand-300">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[14px] leading-none text-sand-300">
+            <Link href="/quran" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
               {t.crumbQuran}
             </Link>
-            <span aria-hidden="true">›</span>
-            <Link href="/quran" className="inline-flex min-h-6 items-center text-sand-300">
+            <SiteIcon name="chevronRight" size={15} className="flex-none opacity-70" />
+            <Link href="/quran" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
               {t.crumbSurahs}
             </Link>
-            <span aria-hidden="true">›</span>
-            <span className="text-white">{t.nameOf(nameP)}</span>
+            <SiteIcon name="chevronRight" size={15} className="flex-none opacity-70" />
+            <span className="inline-flex min-h-7 items-center font-medium text-white">{t.nameOf(nameP)}</span>
           </nav>
           <div className="mt-[clamp(26px,4vw,40px)] text-center">
             <p
@@ -224,76 +264,63 @@ export function SurahReader(p: SurahReaderProps) {
               ))}
             </div>
             <div className="mt-6 flex flex-wrap justify-center gap-2.5">
-              <a href={appUrl} className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-gold-400 px-[22px] font-semibold text-primary-900 no-underline">
+              <ListenLink href={`${appUrl}?play=1`} className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-gold-400 px-[22px] font-semibold text-primary-900 no-underline">
                 <SiteIcon name="play" size={18} />
                 {t.listenCta(nameP)}
-              </a>
+              </ListenLink>
               <ShareButton label={t.share} title={`Surah ${surah.name}`} />
             </div>
           </div>
         </Wrap>
       </section>
 
-      {/* ── Toolbar ── */}
-      <div className="border-b border-sand-200 bg-white">
-        {/* Phones: [mode][video|image] … [go to] / [script][languages]. Wider: [script][mode][video|image] … [go to] / [languages] (owner, 2026-11-22). */}
-        <Wrap className="flex flex-wrap items-center gap-x-2 gap-y-3 py-3">
-          <Segmented className="order-1 sm:order-2" textFrom="lg" label={t.modeLabel} value={mode} onPick={pickMode} options={[{ id: "ayah", text: t.modes[0], icon: "list" }, { id: "read", text: t.modes[1], icon: "book" }]} />
-          <Segmented className="order-4 sm:order-1" label={sc.label} value={script} onPick={pickScript} options={[{ id: "uthmani", text: sc.uthmani }, { id: "indopak", text: sc.indopak }]} />
-          {mode === "ayah" && <Segmented className="order-2 sm:order-3" textFrom="never" label={t.visualLabel} value={visual} onPick={pickVisual} options={[{ id: "video", text: t.visuals[0], icon: "video" }, { id: "image", text: t.visuals[1], icon: "image" }]} />}
-          <label className="order-3 ml-auto flex flex-none items-center gap-2.5 text-sm leading-none text-[#5a625e] sm:order-4">
-            <span className="max-sm:sr-only">{t.goTo}</span>
-            <span className="relative inline-flex items-center">
-              <select
-                defaultValue=""
-                onChange={(e) => goTo(e.target.value)}
-                title={t.goTo}
-                className="h-11 cursor-pointer appearance-none rounded-xl border border-sand-300 bg-sand-50 pl-3.5 pr-9 font-[inherit] text-sm font-medium text-primary-900"
-              >
-                <option value="" disabled>
-                  {t.goToHint(p.ayat.length)}
-                </option>
-                {p.ayat.map((a) => (
-                  <option key={a.ayah} value={a.ayah}>
-                    {a.ayah}
-                  </option>
-                ))}
-              </select>
-              <span className="pointer-events-none absolute right-3 text-primary-700">
-                <SiteIcon name="chevronDown" size={16} />
-              </span>
-            </span>
-          </label>
-          {mode === "ayah" && (
-            <div className="order-5 min-w-0 flex-1 sm:basis-full">
-              <MeaningChips langs={p.langs} value={current} onPick={pick} label={t.meaningLang} moreLabel={t.more} />
-            </div>
-          )}
+      {/* ── Toolbar: sticks under the nav. Phones: [script] … [go to] / [mode][video|image] … [language]. ── */}
+      <div
+        ref={bar}
+        style={{ top: navH }}
+        aria-hidden={pastAyat || undefined}
+        className={`sticky z-40 ${NOT_PHONE} border-b border-sand-200 bg-white transition duration-200 ${pastAyat ? "pointer-events-none -translate-y-full opacity-0" : ""}`}
+      >
+        <Wrap className="relative flex flex-wrap items-center gap-x-2 gap-y-2 py-2 sm:gap-y-3 sm:py-3">
+          <Segmented className="order-1" label={sc.label} value={script} onPick={pickScript} options={[{ id: "uthmani", text: sc.uthmani }, { id: "indopak", text: sc.indopak }]} />
+          <span aria-hidden="true" className="order-3 h-0 basis-full sm:hidden" />
+          <Segmented className="order-4 sm:order-2" textFrom="lg" label={t.modeLabel} value={mode} onPick={pickMode} options={[{ id: "ayah", text: t.modes[0], icon: "list", tip: t.modeTips[0] }, { id: "read", text: t.modes[1], icon: "book", tip: t.modeTips[1] }]} />
+          {mode === "ayah" && <Segmented className="order-5 sm:order-3" textFrom="never" label={t.visualLabel} value={visual} onPick={pickVisual} options={[{ id: "video", text: t.visuals[0], icon: "video" }, { id: "image", text: t.visuals[1], icon: "image" }]} />}
+          <TextSizeButton className="ml-auto sm:order-4" />
+          <AutoReadButton auto={auto} className="sm:order-4" />
+          {mode === "ayah" && <LangPicker className="sm:order-4" langs={p.langs} value={current} onPick={pick} label={t.meaningLang} />}
+          <GoToAyah className="order-2 sm:order-5" segments={[{ surah: n, from: 1, to: surah.verses, name: surah.name, tamil: surah.tamil, ayat: p.ayat }]} onGo={jump} />
+          {/* The sidebar's hide / show, at the toolbar's right end, next to the sidebar it moves. */}
+          <AsideToggle className="order-6" />
         </Wrap>
       </div>
 
       {/* ── Reader ── */}
-      <main className="select-text">
+      <main className="select-text" style={scaleStyle(textScale)}>
         <Wrap className="pt-[clamp(28px,4vw,44px)]">
-          <div className={`mx-auto ${mode === "ayah" ? "max-w-[1160px]" : "max-w-[1000px]"}`}>
+          {/* The ayat, and from 901px the sidebar beside them (like the famous ayah pages). */}
+          <div className="flex flex-col items-stretch gap-[clamp(24px,3vw,40px)] min-[901px]:flex-row min-[901px]:items-start">
+          <div data-read-col className="min-w-0 flex-1">
             {mode === "ayah" && <SurahHead surah={n} scene={p.scene} name={site === "ta" ? surah.tamil : surah.name} meaning={surahMeaning(n, site === "ta" ? "ta" : "en", SURAH_NAMES[n - 1]?.[1] ?? "")} />}
+            {/* The reading area: the toolbar and the scroll tab stay within it. */}
+            <div id="ayah-area" ref={area} style={{ scrollMarginTop: navH + barH + 12 }}>
             {mode === "ayah" && showBismillah && (
               <div className="border-b border-sand-200 pb-[22px] text-center">
                 <ScenePanel scene={p.scene} video={sceneVideo(n, 1)}>
-                  <p lang="ar" dir="rtl" className="m-0 text-center font-arabic text-[clamp(28px,4vw,40px)] leading-[1.9] text-white [text-shadow:0_1px_3px_rgba(0,0,0,.9),0_0_6px_rgba(0,0,0,.55)]">
+                  <p lang="ar" dir="rtl" className="m-0 text-center font-arabic text-[length:calc(clamp(28px,4vw,40px)*var(--rs,1))] leading-[1.9] text-white [text-shadow:0_1px_3px_rgba(0,0,0,.9),0_0_6px_rgba(0,0,0,.55)]">
                     {BISMILLAH}
                   </p>
+                  {meaningOn && bism.meanings[current]?.[1] && (
+                    <p
+                      lang={lang.id}
+                      dir={lang.dir}
+                      className={`m-0 mt-3 text-center text-[length:calc(14px*var(--rs,1))] text-sand-100 [text-shadow:0_1px_3px_rgba(0,0,0,.85)] ${lang.id === "ta" ? "font-site-tamil" : ""}`}
+                      style={lang.font && lang.id !== "ta" ? { fontFamily: lang.font } : undefined}
+                    >
+                      {bism.meanings[current][1]}
+                    </p>
+                  )}
                 </ScenePanel>
-                {mode === "ayah" && bism.meanings[current]?.[1] && (
-                  <p
-                    lang={lang.id}
-                    dir={lang.dir}
-                    className={`m-0 mt-[26px] text-sm text-[#5a625e] ${lang.id === "ta" ? "font-site-tamil" : ""}`}
-                    style={lang.font && lang.id !== "ta" ? { fontFamily: lang.font } : undefined}
-                  >
-                    {bism.meanings[current][1]}
-                  </p>
-                )}
               </div>
             )}
 
@@ -302,6 +329,7 @@ export function SurahReader(p: SurahReaderProps) {
                 ranges={[{ surah: n, from: 1, to: surah.verses }]}
                 scene={p.scene}
                 idOf={(_s, a) => `ayah-${a}`}
+                active={auto.active}
                 names={{ [n]: { name: site === "ta" ? surah.tamil : surah.name, meaning: surahMeaning(n, site === "ta" ? "ta" : "en", SURAH_NAMES[n - 1]?.[1] ?? "") } }}
               />
             ) : (
@@ -312,19 +340,19 @@ export function SurahReader(p: SurahReaderProps) {
                   <li
                     key={a.ayah}
                     id={`ayah-${a.ayah}`}
-                    className="grid scroll-mt-6 grid-cols-1 gap-3 border-b border-sand-200 py-[22px] sm:grid-cols-[64px_minmax(0,1fr)] sm:gap-5 sm:py-7"
+                    className="grid scroll-mt-[124px] grid-cols-1 gap-3 border-b border-sand-200 py-[22px] sm:grid-cols-[64px_minmax(0,1fr)] sm:gap-5 sm:py-7"
                   >
                     <div className="flex flex-row items-center justify-between gap-2.5 sm:flex-col sm:justify-start">
                       <span className="inline-flex h-10 min-w-[52px] items-center justify-center whitespace-nowrap rounded-xl bg-[#eef6f1] px-2 text-[13px] font-semibold text-primary-700">
                         {ref}
                       </span>
-                      <a
-                        href={a.ayah > 1 ? `/surah/${n}/${a.ayah}` : appUrl}
+                      <ListenLink
+                        href={`${a.ayah > 1 ? `/surah/${n}/${a.ayah}` : appUrl}?play=1`}
                         aria-label={t.listenAyah(ref)}
                         className="inline-grid h-11 w-11 place-items-center rounded-full border border-[#aed7c1] text-primary-700 no-underline hover:bg-[#eef6f1]"
                       >
                         <SiteIcon name="play" size={18} />
-                      </a>
+                      </ListenLink>
                     </div>
                     <div className="min-w-0">
                       {p.famous[a.ayah]?.map((f) => (
@@ -336,25 +364,27 @@ export function SurahReader(p: SurahReaderProps) {
                           {site === "ta" ? f.tamil : f.name} ›
                         </Link>
                       ))}
-                      {/* Phones / portrait: Arabic, then the meaning below. From 1024px: side by side — the Arabic on the right, its meaning on the left. */}
-                      <div className="flex flex-col gap-[22px] min-[1024px]:flex-row-reverse min-[1024px]:items-center min-[1024px]:gap-8">
-                        <div className="min-w-0 min-[1024px]:flex-[1.35]">
-                          <ScenePanel scene={p.scene} video={sceneVideo(n, a.ayah)}>
-                            {indo ? (
-                              <IndoPakAyah text={indo.get(`${n}:${a.ayah}`) ?? a.arabic} ayah={a.ayah} className="m-0 text-right text-[clamp(26px,3.2vw,40px)] leading-[2.1]" />
-                            ) : (
-                              <LazyGlyphAyah surah={n} ayah={a.ayah} text={a.arabic} className="m-0 text-right text-[clamp(28px,3.4vw,44px)] leading-[2]" />
-                            )}
-                          </ScenePanel>
-                        </div>
-                        <MeaningText l={lang} text={meanings[current]?.[a.ayah]} className="m-0 min-w-0 min-[1024px]:flex-1" />
-                      </div>
+                      {/* The Arabic, then its meaning under it on the same scene. */}
+                      <ScenePanel scene={p.scene} video={sceneVideo(n, a.ayah)}>
+                        {/* Auto scroll lights the words through GlyphAyah (it draws IndoPak too). */}
+                        {indo && !auto.on ? (
+                          <IndoPakAyah text={indo.get(`${n}:${a.ayah}`) ?? a.arabic} ayah={a.ayah} className="m-0 text-right text-[length:calc(clamp(26px,3.2vw,40px)*var(--rs,1))] leading-[2.1]" />
+                        ) : (
+                          <LazyGlyphAyah surah={n} ayah={a.ayah} text={a.arabic} active={auto.activeFor(`ayah-${a.ayah}`)} className="m-0 text-right text-[length:calc(clamp(28px,3.4vw,44px)*var(--rs,1))] leading-[2]" />
+                        )}
+                        {meaningOn && (
+                          <div className="mt-4 border-t border-white/15 pt-4">
+                            <MeaningText l={lang} text={meanings[current]?.[a.ayah]} onDark className="m-0 min-w-0" />
+                          </div>
+                        )}
+                      </ScenePanel>
                     </div>
                   </li>
                 );
               })}
             </ol>
             )}
+            </div>
 
             {/* Prev / next */}
             <nav aria-label={t.otherSurahs} className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -416,6 +446,8 @@ export function SurahReader(p: SurahReaderProps) {
               </div>
             )}
           </div>
+          <ReaderAside items={aside} top={navH + (pastAyat ? 0 : barH) + 16} title="famous" />
+          </div>
         </Wrap>
       </main>
 
@@ -427,7 +459,7 @@ export function SurahReader(p: SurahReaderProps) {
             title={t.bandTitle(nameP)}
             body={t.bandBody}
             cta={t.bandCta}
-            href={appUrl}
+            href={`${appUrl}?play=1`}
             className="mx-auto max-w-[860px]"
           />
         </Wrap>

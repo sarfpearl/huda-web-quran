@@ -22,13 +22,15 @@ export function siteToast(text: string, ok = true) {
   }, 3600);
 }
 
+type Said = { en: string; ta: string };
+
 /**
- * The "tell me when the app is out" email forms (/home, /app). The address is
- * saved with the feedback messages (Supabase submit_feedback, kind "other"),
- * prefixed "App launch notify:" so the owner can find them. A toast says how
- * it went; on success the field is cleared.
+ * The email sign-up forms. The address is saved with the feedback messages
+ * (Supabase submit_feedback, kind "other") under `label`, so the owner can find
+ * them. Only a toast answers — no email app opens, nothing else on the page
+ * changes (owner 2026-11-24); on success the field is cleared.
  */
-export async function submitLaunchNotify(e: React.FormEvent<HTMLFormElement>) {
+export async function submitEmailNotify(e: React.FormEvent<HTMLFormElement>, label: string, thanks: Said) {
   e.preventDefault();
   const form = e.currentTarget;
   const input = form.querySelector<HTMLInputElement>('input[type="email"]');
@@ -42,12 +44,21 @@ export async function submitLaunchNotify(e: React.FormEvent<HTMLFormElement>) {
     return;
   }
   if (button) button.disabled = true;
-  const res = await sendFeedback({ kind: "other", message: `App launch notify: ${email}`, screenshot: null, uiLang: ta ? "ta" : "en" });
+  let ok = false;
+  try {
+    ok = (await sendFeedback({ kind: "other", message: `${label}: ${email}`, screenshot: null, uiLang: ta ? "ta" : "en" })).ok;
+  } catch {
+    ok = false;
+  }
   if (button) button.disabled = false;
-  if (res.ok) {
+  if (ok) {
     if (input) input.value = "";
-    siteToast(ta ? "நன்றி! செயலி வெளிவந்ததும் உங்களுக்கு எழுதுவோம்." : "Thank you! We’ll email you when the app is out.");
+    siteToast(ta ? thanks.ta : thanks.en);
   } else {
     siteToast(ta ? "இப்போது சேமிக்க முடியவில்லை — சிறிது நேரம் கழித்து முயலுங்கள்." : "Couldn’t save that just now — please try again later.", false);
   }
 }
+
+/** The "tell me when the app is out" forms (/home, /app). */
+export const submitLaunchNotify = (e: React.FormEvent<HTMLFormElement>) =>
+  submitEmailNotify(e, "App launch notify", { en: "Thank you! We’ll email you when the app is out.", ta: "நன்றி! செயலி வெளிவந்ததும் உங்களுக்கு எழுதுவோம்." });
