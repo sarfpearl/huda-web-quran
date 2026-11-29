@@ -65,3 +65,34 @@ export function afterSplash(): Promise<void> {
     observer.observe(root, { attributes: true, attributeFilter: ["class"] });
   });
 }
+
+/**
+ * Opened by a deep link (/surah/36/3, /juz/30 — the website's Listen
+ * buttons)? Then the recitation comes first: no location sheet, install
+ * guide or tour on arrival (owner, 2026-11-28); they wait for a later visit,
+ * and the tour is offered by a small chip (FirstVisitTour). Read from the
+ * address the page was opened at, before playback moves it.
+ */
+let openedByLink: boolean | null = null;
+export function arrivedByDeepLink(): boolean {
+  if (openedByLink === null) {
+    openedByLink = typeof window !== "undefined" && /^\/(surah|juz)\/\d+/.test(window.location.pathname);
+  }
+  return openedByLink;
+}
+
+/**
+ * The deep-link tour invite (FirstVisitTour) and the feedback lantern's
+ * first-visit peek came out together (owner, 2026-11-28): the peek waits
+ * until the invite is over — dismissed, timed out, or the tour it opened
+ * has ended — or won't be offered this visit at all.
+ */
+let inviteOver: ((shown: boolean) => void) | null = null;
+const invitePromise: Promise<boolean> = new Promise((resolve) => {
+  inviteOver = resolve;
+});
+/** `shown`: it was on screen (then the gift swings out right after it). */
+export function endTourInvite(shown = false) {
+  inviteOver?.(shown);
+}
+export const afterTourInvite = () => invitePromise;
