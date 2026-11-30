@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { fetchIstiadhahWords, fetchSurahGlyphs, fetchSurahWords, glyphStyle, isWebKit, loadPageFont, unloadPageFont, type GlyphVerse } from "@/lib/data/quranGlyphs";
 import { useQuranScript, arNum } from "@/components/site/quran/MushafReader";
+import { TAJWEED_SVG_KEYS } from "@/lib/data/tajweedSvgKeys";
 
 /**
  * One ayah drawn exactly like the app's player: the King Fahd QPC v4 Tajweed
@@ -122,14 +123,20 @@ export function GlyphAyah({
   const indo = script === "indopak";
   const [indoWords, setIndoWords] = useState<string[] | null>(null);
   const [svg, setSvg] = useState<SvgAyah | null>(null);
+  // Safari and a fixed website ayah: drawn from its SVG only, never from the
+  // page fonts — no font swapping in and out, and the fonts' small WebKit
+  // budget stays free for the other ayat (owner 2026-11-30: flicker on iPad).
+  // (Known on the first client render, so no page font starts loading first;
+  // the server draws the same plain fallback either way.)
+  const svgOnly = typeof window !== "undefined" && !indo && isWebKit() && TAJWEED_SVG_KEYS.has(`${surah}-${ayah}`);
   useEffect(() => {
-    if (indo || !isWebKit()) return;
+    if (!svgOnly) return;
     let live = true;
     fetchTajweedSvg(surah, ayah).then((v) => live && setSvg(v));
     return () => {
       live = false;
     };
-  }, [indo, surah, ayah]);
+  }, [svgOnly, surah, ayah]);
   useEffect(() => {
     if (!indo) return;
     let live = true;
@@ -144,7 +151,7 @@ export function GlyphAyah({
   // `live` given (a card): on WebKit its page font is loaded only while live,
   // as a temporary page, and released when it goes quiet.
   const lazy = live !== undefined;
-  const want = !lazy || live || (typeof window !== "undefined" && !isWebKit());
+  const want = !svgOnly && (!lazy || live || (typeof window !== "undefined" && !isWebKit()));
   useEffect(() => {
     if (!want) {
       setVerse(null);
@@ -177,7 +184,7 @@ export function GlyphAyah({
         unloadPageFont(p);
       });
     };
-  }, [surah, ayah, want, lazy]);
+  }, [surah, ayah, want, lazy]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (indo) {
     const words = indoWords ?? safeWords(text);
@@ -216,7 +223,7 @@ export function GlyphAyah({
     );
   }
 
-  if (!verse && svg && svg.w.length > 0) {
+  if (svgOnly && svg && svg.w.length > 0) {
     const shownSvg = svg.w.slice(from, to);
     return (
       <p lang="ar" dir="rtl" aria-label={text} className={className} style={style}>
@@ -229,14 +236,13 @@ export function GlyphAyah({
                 w={w}
                 u={svg.u}
                 ink={on ? "#fcd34d" : "#ffffff"}
-                style={{ filter: on ? "drop-shadow(0 0 9px rgba(251,191,36,.6)) drop-shadow(0 1px 1.5px rgba(0,0,0,.9))" : "drop-shadow(0 1px 1.5px rgba(0,0,0,.9))" }}
               />
             </span>
           );
           return i === shownSvg.length - 1 && svg.e && to === undefined ? (
             <span key={i} className="inline-block whitespace-nowrap">
               {word}
-              <SvgGlyph w={svg.e} u={svg.u} ink="#ffffff" style={{ filter: "drop-shadow(0 1px 1.5px rgba(0,0,0,.9))" }} />
+              <SvgGlyph w={svg.e} u={svg.u} ink="#ffffff" />
             </span>
           ) : (
             word

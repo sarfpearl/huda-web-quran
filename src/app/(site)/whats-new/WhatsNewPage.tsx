@@ -117,7 +117,7 @@ export function WhatsNewPage() {
 
       <section className="relative overflow-hidden bg-primary-900 text-sand-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={mediaUrl("/assets/images/surah/103-al-asr.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        <img src={mediaUrl("/assets/images/surah/103-al-asr.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-40" />
         <Wrap className="relative pb-[clamp(36px,5vw,52px)] pt-[clamp(40px,6vw,64px)]">
           <Eyebrow tone="light">{t.eyebrow}</Eyebrow>
           <h1 className="mt-2.5 max-w-[780px] text-[clamp(34px,5vw,52px)] font-semibold leading-[1.12]">

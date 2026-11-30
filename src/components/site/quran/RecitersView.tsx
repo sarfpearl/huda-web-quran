@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
@@ -137,6 +138,10 @@ export function RecitersView({ reciters }: { reciters: SiteReciter[] }) {
       <SiteNav active="quran" tone="light" />
 
       <section className="relative overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#1f664c_0%,#0f2e25_55%,#081b16_100%)] text-sand-50">
+        {/* A scene behind the heading, as on the other pages (owner 2026-11-30): Al-Muzzammil, « recite the Quran ». */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={mediaUrl("/assets/images/surah/073-al-muzzammil.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-[.4]" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,46,37,.35),rgba(15,46,37,.95))]" />
         <Wrap className="relative pb-[clamp(40px,6vw,60px)] pt-[clamp(40px,6vw,64px)] text-center">
           <div className="flex justify-center pl-3.5">
             {faces.map((r) => (

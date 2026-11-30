@@ -123,8 +123,8 @@ export default function FeaturesClient() {
     return {
       lang: lang, t: T, groups: groups,
       setLang: function (v) { self.setState({ lang: v === 'ta' ? 'ta' : 'en' }); },
-      h1Style: 'margin:12px auto 0;max-width:820px;font-size:' + (ta ? 'clamp(28px,4.6vw,50px);line-height:1.3;letter-spacing:0' : 'clamp(34px,5.4vw,58px);line-height:1.12;letter-spacing:-.8px') + ';font-weight:600;color:#0f2e25',
-      h1Accent: 'display:block;color:#1f664c;' + (ta ? 'font-style:normal' : "font-family:var(--font-site-accent),serif;font-style:italic")
+      h1Style: 'margin:12px auto 0;max-width:820px;font-size:' + (ta ? 'clamp(28px,4.6vw,50px);line-height:1.3;letter-spacing:0' : 'clamp(34px,5.4vw,58px);line-height:1.12;letter-spacing:-.8px') + ';font-weight:600;color:#fbf9f4',
+      h1Accent: 'display:block;color:#e8d19a;' + (ta ? 'font-style:normal' : "font-family:var(--font-site-accent),serif;font-style:italic")
     };
   
   }).call(self);
@@ -138,11 +138,14 @@ export default function FeaturesClient() {
 </div>
 
 {/* INTRO */}
-<section style={css("background:linear-gradient(180deg,#eef6f1 0%,#fbf9f4 100%)")}>
-  <div className="wrap" style={css("padding-top:clamp(44px,6vw,72px);padding-bottom:clamp(36px,5vw,56px);text-align:center")}>
-    <p className="eyebrow" style={css("color:#1f664c")}>{v.t.eyebrow}</p>
+{/* A scene behind the heading, as on the other pages (owner 2026-11-30): Ar-Rahman. */}
+<section style={css("position:relative;overflow:hidden;background:#0f2e25;color:#fbf9f4")}>
+  <img src={M("/assets/images/surah/055-ar-rahman.webp?v=1")} alt="" aria-hidden="true" style={css("position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.4")} />
+  <div aria-hidden="true" style={css("position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,46,37,.35),rgba(15,46,37,.95))")}></div>
+  <div className="wrap" style={css("position:relative;padding-top:clamp(44px,6vw,72px);padding-bottom:clamp(36px,5vw,56px);text-align:center")}>
+    <p className="eyebrow" style={css("color:#e8d19a")}>{v.t.eyebrow}</p>
     <h1 style={css(v.h1Style)}>{v.t.h1a}<span style={css(v.h1Accent)}>{v.t.h1b}</span></h1>
-    <p style={css("margin:16px auto 0;max-width:620px;font-size:clamp(15px,1.6vw,17px);line-height:1.7;color:#5a625e")}>{v.t.lead}</p>
+    <p style={css("margin:16px auto 0;max-width:620px;font-size:clamp(15px,1.6vw,17px);line-height:1.7;color:#d8cdb8")}>{v.t.lead}</p>
     <nav className="jump" aria-label={v.t.groupsAria} style={css("margin-top:26px")}>
       {(v.groups || []).map((g: any, $index: number) => (<Fragment key={$index}>
         <a href={`#${g.id}`} style={css("text-decoration:none;background:#fff;border:1px solid #d6ebe0;color:#0f2e25;font-weight:500;font-size:14px;padding:10px 18px;border-radius:999px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px")}><span style={css(`width:8px;height:8px;border-radius:50%;background:${g.dot}`)}></span>{g.name}</a>

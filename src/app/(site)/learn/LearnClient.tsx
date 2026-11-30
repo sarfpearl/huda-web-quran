@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -272,17 +273,21 @@ export default function LearnClient() {
       </div>
 
       {/* Intro */}
-      <section className="border-b border-[#d6ebe0] bg-[#eef6f1]">
-        <Wrap className="pb-[clamp(36px,5vw,52px)] pt-[clamp(40px,6vw,64px)]">
-          <Eyebrow tone="green">{t.eyebrow}</Eyebrow>
-          <h1 className="m-0 mt-3 max-w-[820px] text-[clamp(34px,5.4vw,56px)] font-semibold leading-[1.1] text-primary-900">
-            {t.h1} <Accent className="text-primary-600">{t.h1Accent}</Accent>
+      {/* A scene behind the heading, as on the other pages (owner 2026-11-30): Al-'Alaq, « Read ». */}
+      <section className="relative overflow-hidden bg-primary-900 text-sand-50">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={mediaUrl("/assets/images/surah/096-al-alaq.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-[.4]" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,46,37,.35),rgba(15,46,37,.95))]" />
+        <Wrap className="relative pb-[clamp(36px,5vw,52px)] pt-[clamp(40px,6vw,64px)]">
+          <Eyebrow tone="light">{t.eyebrow}</Eyebrow>
+          <h1 className="m-0 mt-3 max-w-[820px] text-[clamp(34px,5.4vw,56px)] font-semibold leading-[1.1] text-sand-50">
+            {t.h1} <Accent className="text-gold-300">{t.h1Accent}</Accent>
           </h1>
-          <p className="m-0 mt-4 max-w-[640px] text-[clamp(15px,1.6vw,17px)] leading-[1.7] text-[#5a625e]">{t.lead}</p>
+          <p className="m-0 mt-4 max-w-[640px] text-[clamp(15px,1.6vw,17px)] leading-[1.7] text-sand-300">{t.lead}</p>
           <div className="mt-[26px]">
             <DeviceTabs device={device} onPick={setDevice} label={t.device} webTab={t.webTab} appTab={t.appTab} icons />
           </div>
-          {isApp && <p className="m-0 mt-3.5 text-[13px] font-medium text-gold-600">{t.appSoon}</p>}
+          {isApp && <p className="m-0 mt-3.5 text-[13px] font-medium text-gold-300">{t.appSoon}</p>}
         </Wrap>
       </section>
 

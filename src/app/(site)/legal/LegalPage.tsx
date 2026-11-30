@@ -391,7 +391,7 @@ export function LegalPage() {
           src={mediaUrl("/assets/images/surah/049-al-hujurat.webp?v=1")}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover opacity-25"
+          className="absolute inset-0 h-full w-full object-cover opacity-40"
         />
         <Wrap className="relative pb-[clamp(32px,5vw,48px)] pt-[clamp(40px,6vw,64px)]">
           <Eyebrow tone="light">{t.eyebrow}</Eyebrow>

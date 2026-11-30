@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
@@ -101,22 +102,26 @@ export default function GuideClient({ slug }: { slug: string }) {
       </div>
 
       {/* Intro */}
-      <section className="border-b border-[#d6ebe0] bg-[#eef6f1]">
-        <Wrap className="pb-[clamp(32px,5vw,48px)] pt-[clamp(28px,4vw,40px)]">
-          <nav aria-label="Breadcrumb" className="text-[13px] text-[#5a625e]">
-            <Link href="/learn" className="inline-flex min-h-11 items-center text-primary-700 hover:text-primary-900">
+      {/* A scene behind the heading, as on the other pages (owner 2026-11-30). */}
+      <section className="relative overflow-hidden bg-primary-900 text-sand-50">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={mediaUrl("/assets/images/surah/096-al-alaq.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-[.4]" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,46,37,.35),rgba(15,46,37,.95))]" />
+        <Wrap className="relative pb-[clamp(32px,5vw,48px)] pt-[clamp(28px,4vw,40px)]">
+          <nav aria-label="Breadcrumb" className="text-[13px] text-sand-300">
+            <Link href="/learn" className="inline-flex min-h-11 items-center text-sand-100 hover:text-white">
               {t.crumbLearn}
             </Link>{" "}
             › <span>{guide.n}</span>
           </nav>
-          <h1 className="m-0 mt-2 max-w-[820px] text-[clamp(30px,4.6vw,48px)] font-semibold leading-[1.12] text-primary-900">
-            {copy.h1} <Accent className="text-primary-600">{copy.h1Accent}</Accent>
+          <h1 className="m-0 mt-2 max-w-[820px] text-[clamp(30px,4.6vw,48px)] font-semibold leading-[1.12] text-sand-50">
+            {copy.h1} <Accent className="text-gold-300">{copy.h1Accent}</Accent>
           </h1>
           <div className="mt-[22px] flex flex-wrap items-center gap-3.5">
             <DeviceTabs device={device} onPick={setDevice} label={t.device} webTab={t.webTab} appTab={t.appTab} />
-            <span className="text-[13px] text-[#5a625e]">{a.meta(idx + 1, deviceName, copy.time)}</span>
+            <span className="text-[13px] text-sand-300">{a.meta(idx + 1, deviceName, copy.time)}</span>
           </div>
-          {isApp && <p className="m-0 mt-3.5 text-[13px] font-medium text-gold-600">{learn.t.appSoon}</p>}
+          {isApp && <p className="m-0 mt-3.5 text-[13px] font-medium text-gold-300">{learn.t.appSoon}</p>}
         </Wrap>
       </section>
 

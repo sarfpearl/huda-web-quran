@@ -301,8 +301,9 @@ export default function AppClient() {
 
 {/* HERO */}
 <section style={css("position:relative;overflow:hidden;background:#081b16;color:#fbf9f4")}>
-  <img src={M("/assets/images/surah/067-al-mulk.webp?v=1")} alt="" aria-hidden="true" style={css("position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3")} />
-  <div aria-hidden="true" style={css("position:absolute;inset:0;background:linear-gradient(160deg,rgba(8,27,22,.55) 0%,rgba(8,27,22,.88) 60%,#081b16 100%)")}></div>
+  {/* Owner 2026-11-30: the scene could hardly be seen — a brighter one (Al-Insan), less dimmed. */}
+  <img src={M("/assets/images/surah/076-al-insan.webp?v=1")} alt="" aria-hidden="true" style={css("position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5")} />
+  <div aria-hidden="true" style={css("position:absolute;inset:0;background:linear-gradient(160deg,rgba(8,27,22,.35) 0%,rgba(8,27,22,.75) 60%,#081b16 100%)")}></div>
   <div style={css("position:relative")}>
     <SiteNav active="app" tone="dark" />
   </div>
