@@ -335,6 +335,22 @@ export function TopicPickerModal({
     return () => clearTimeout(timer);
   }, [isOpen, activeTab]);
 
+  // A new search: its results from the first one — the list kept where it
+  // was scrolled to, and a match (114) sat above, out of sight.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    list.scrollTop = 0;
+    const wrap = scrollWrapRef.current;
+    if (!wholeScroll || !wrap) return;
+    // Phones: the panel scrolls as one, the search row stuck at its top.
+    const sticky = 72;
+    const above = list.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
+    if (above < sticky) wrap.scrollTop = Math.max(0, wrap.scrollTop + above - sticky);
+    // Only on a new query.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery]);
+
   // Listener counts per Surah / Juz for the list (one request per tab, while
   // the browser is open). Stays null — icons only — without Supabase.
   const [viewCounts, setViewCounts] = useState<Record<"surah" | "juz", Record<string, number> | null>>({

@@ -841,6 +841,13 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     return { elapsed: before + inAyah, total };
   }, [juzAyahDurations, juzMeasured, player.ayahSequence, player.currentTime]);
 
+  // The lock screen shows the same Juz time.
+  const { reportJuzTiming } = player;
+  useEffect(() => {
+    reportJuzTiming(isJuz ? juzTiming : null);
+  }, [reportJuzTiming, isJuz, juzTiming]);
+  useEffect(() => () => reportJuzTiming(null), [reportJuzTiming]);
+
   // While a Juz prelude clip plays (Surah name / Isti'adhah / Bismillah before an ayah),
   // show that text instead of the upcoming ayah.
   const juzPreType = isJuz ? player.ayahSequence?.preType ?? null : null;
@@ -1116,6 +1123,21 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     setMeaningCues(meaningCues);
     return () => setMeaningCues(null);
   }, [setMeaningCues, meaningCues]);
+
+  // A drop on the player's bar starts from the start of the recited word it
+  // lands in (whole-Surah track: the Surah's own word timings).
+  const { setRecitationSnap } = player;
+  const segmentsRef = useRef(segments);
+  segmentsRef.current = segments;
+  useEffect(() => {
+    setRecitationSnap((t) => {
+      const seg = segmentsRef.current?.find((g) => t >= g.startTime && t < g.endTime);
+      let start = seg ? seg.startTime : t;
+      for (const w of seg?.words ?? []) if (w.startTime <= t) start = Math.max(start, w.startTime);
+      return start;
+    });
+    return () => setRecitationSnap(null);
+  }, [setRecitationSnap]);
 
   // The player asks at the end of each per-ayah Juz clip (`index`), and when
   // a whole-Surah track ends (null: its last ayah).
