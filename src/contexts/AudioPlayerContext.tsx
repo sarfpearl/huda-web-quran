@@ -389,7 +389,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   }, []);
   const meaningCuesRef = useRef<MeaningCue[]>([]);
   // Meaning only (setMeaningOnly): the recitation is muted and skipped —
-  // but its Bismillah preludes are heard, then the Bismillah's meaning;
+  // but its Bismillah preludes are heard (then, as with Ayah + meaning, the
+  // Bismillah's meaning);
   // recitingRef: a `recite` cue's ayah is heard too.
   const meaningOnlyRef = useRef(false);
   const [meaningOnly, setMeaningOnlyState] = useState(false);
@@ -2274,9 +2275,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // A prelude's meaning is being read (the Isti'adhah's prelude, paused
     // just before its end, still fires `ended`): on only once it is over.
     if (meaningRef.current?.then === "prelude") return;
-    // Meaning only: the Bismillah's meaning first (the screen stays on it).
+    // With meaning audio (Ayah + meaning, meaning only): the Bismillah's
+    // meaning after it, before the Surah (the screen stays on it).
     const bm = bismillahMeaningRef.current;
-    if (meaningOnlyRef.current && isPreludeRef.current && preludeKindRef.current === "bismillah" && bm && !meaningRef.current) {
+    if (isPreludeRef.current && preludeKindRef.current === "bismillah" && bm && !meaningRef.current) {
       startMeaningRef.current(bm.url, bm.key, "prelude");
       return;
     }
@@ -2718,9 +2720,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // Per-ayah Juz sequence: advance to the next ayah in the chosen voice.
     const seq = ayahSeqRef.current;
     if (seq) {
-      // Meaning only: a Bismillah clip ended — its meaning before the ayah's.
+      // With meaning audio: a Bismillah clip ended — its meaning before the ayah.
       const bm = bismillahMeaningRef.current;
-      if (meaningOnlyRef.current && bm && seq.preStep >= 0 && seq.pre[seq.index]?.[seq.preStep]?.type === "bismillah" && juzBismillahDoneRef.current !== seq.index) {
+      if (bm && seq.preStep >= 0 && seq.pre[seq.index]?.[seq.preStep]?.type === "bismillah" && juzBismillahDoneRef.current !== seq.index) {
         juzBismillahDoneRef.current = seq.index;
         startMeaning(bm.url, bm.key, "advance");
         return;
