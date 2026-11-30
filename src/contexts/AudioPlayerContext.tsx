@@ -24,6 +24,9 @@ import {
 } from "@/lib/data/service";
 import { cbrMasterUrl, reciterHasSurah } from "@/lib/data/quranReciters";
 import { alog, elInfo } from "@/lib/audioDebug";
+import { loadMeaningTimings, type SurahMeaningTimings } from "@/lib/data/meaningTimings";
+import type { MeaningVoice } from "@/lib/data/meaningAudio";
+import type { TranslationLang } from "@/lib/data/translations";
 import AudioDebugPanel from "@/components/player/AudioDebugPanel";
 import { READING_SYNCED_EVENT } from "@/lib/lastRead";
 
@@ -162,6 +165,14 @@ interface AudioPlayerApi extends AudioPlayerState {
   setMeaningCues: (cues: MeaningCue[] | null) => void;
   /** A Juz's time as the in-app player shows it, for the lock screen. */
   reportJuzTiming: (t: { elapsed: number; total: number } | null) => void;
+  /** With meaning audio: all that is heard — the recitation and every ayah's
+   *  meaning (meaning only: the meanings) — as one time and length; null
+   *  without (the recitation's own currentTime / duration then). */
+  timeline: { position: number; total: number } | null;
+  /** Seek on that timeline: there, from the start of the word it lands in. */
+  seekTimeline: (t: number) => void;
+  /** The page's: the start of the recited word at `t` (for seekTimeline). */
+  setRecitationSnap: (fn: ((t: number) => number) | null) => void;
   /** The meaning clip read after ayah `index` of a per-ayah sequence — or,
    *  with null, after a whole-Surah track's last ayah — if any. */
   setAyahMeaning: (fn: ((index: number | null) => { url: string; key: string } | null) | null) => void;
@@ -1968,15 +1979,17 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }
     return 5; // until the lengths are in
   };
-  const lastLockRef = useRef<{ position: number; total: number; rate: number; at: number; cap: number } | null>(null);
-  pushLockPositionRef.current = () => {
-    if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
-    // The lock screen's bar is all that is heard: the recitation and, with
-    // meaning audio, every ayah's meaning after it (a Surah of 40 s with 80 s
-    // of meanings: 2:00) — with meaning only, the meanings alone. It runs
-    // while either plays and waits through the opening clips (the Surah's
-    // name, the Bismillah) and between two clips; placed from where the
-    // Surah is, from the playing element's own clock, so it never steps back.
+  // ── One timeline of all that is heard ─────────────────────────────────
+  // The recitation and, with meaning audio, every ayah's meaning after it (a
+  // Surah of 40 s with 40 s of meanings: 1:20) — with meaning only, the
+  // meanings alone. The in-app player's bar and the lock screen's both show
+  // it, and both seek on it. It runs while either plays and waits through the
+  // opening clips (the Surah's name, the Bismillah) and between two clips;
+  // placed from where the Surah is, from the playing element's own clock, so
+  // it never steps back.
+  type Timeline = { position: number; total: number; rate: number; held: boolean };
+  const lastTimelineRef = useRef<{ position: number; total: number; rate: number; at: number; cap: number } | null>(null);
+  const timelineNow = (): Timeline | null => {
     const seq = ayahSeqRef.current;
     const m = meaningRef.current;
     const mel = meaningAudioRef.current;
@@ -1994,7 +2007,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     let total: number;
     if (seq) {
       const jt = juzTimingRef.current;
-      if (!only && !(jt && jt.total > 0)) return;
+      if (!only && !(jt && jt.total > 0)) return null;
       const ask = ayahMeaningRef.current;
       let meanings = 0;
       let before = 0;
@@ -2008,7 +2021,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       total = (only ? 0 : jt!.total) + meanings;
       position = (only ? 0 : jt!.elapsed) + before + melTime;
     } else {
-      if (!(duration > 0) || !Number.isFinite(duration)) return;
+      if (!(duration > 0) || !Number.isFinite(duration)) return null;
       const cues = meaningCuesRef.current;
       const lastClip = cues.length ? ayahMeaningRef.current?.(null) : null;
       const meanings = cues.reduce((a, c) => a + meaningLen(c), 0) + meaningLen(lastClip);
@@ -2020,39 +2033,163 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         const i = cues.findIndex((c) => c.key === m.key);
         const before = (i < 0 ? cues : cues.slice(0, i)).reduce((a, c) => a + meaningLen(c), 0);
         position = (only ? 0 : i < 0 ? duration : cues[i].at) + before + melTime;
+      } else if (only && cues.length) {
+        // Between two meanings, or meaning only over: where it got to.
+        const last = lastTimelineRef.current;
+        if (!last) return { position: 0, total, rate: 0.01, held: true };
+        return {
+          position: Math.min(last.cap, last.position + ((performance.now() - last.at) / 1000) * last.rate),
+          total: last.total,
+          rate: 0.01,
+          held: true,
+        };
       } else {
-        // Between two meanings, or meaning only over: the bar stays where it
-        // got to (sent again, so a pause shows that place too).
-        const last = lastLockRef.current;
-        if (only && cues.length) {
-          if (!last) return;
-          position = Math.min(last.cap, last.position + ((performance.now() - last.at) / 1000) * last.rate);
-          total = last.total;
-          try {
-            navigator.mediaSession.setPositionState({ duration: total, playbackRate: 0.01, position });
-          } catch {
-            /* ignore */
-          }
-          lastLockRef.current = { position, total, rate: 0.01, at: performance.now(), cap: position };
-          return;
-        }
         // (The element's own clock: the screen's can still be a meaning's
         // held time just after the recitation went on.)
         const r = el && el.readyState >= 1 ? Math.max(0, el.currentTime - currentTrimOffsetRef.current) : currentTime;
         position = r + cues.filter((c) => c.at <= r + 0.05).reduce((a, c) => a + meaningLen(c), 0);
+        // The Surah read to its end, its last ayah's meaning too: all of it.
+        if (lastClip && r >= duration - 0.25 && meaningCueReadRef.current === lastClip.key) position += meaningLen(lastClip);
       }
     }
     total = Math.max(total, position);
     position = Math.max(0, position);
+    // (Up to the end of the meaning playing: not past it while the next loads.)
+    const cap = inMeaning && m ? Math.min(total, position - melTime + meaningLen({ url: mel?.getAttribute("src") ?? "", key: m.key })) : total;
+    lastTimelineRef.current = { position, total, rate, at: performance.now(), cap };
+    return { position, total, rate, held: false };
+  };
+  pushLockPositionRef.current = () => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
+    const tl = timelineNow();
+    if (!tl) return;
     try {
-      navigator.mediaSession.setPositionState({ duration: total, playbackRate: rate, position });
+      navigator.mediaSession.setPositionState({ duration: tl.total, playbackRate: tl.held ? 0.01 : tl.rate, position: tl.position });
     } catch {
       /* ignore */
     }
-    // (Up to the end of the meaning playing: not past it while the next loads.)
-    const cap = inMeaning && m ? Math.min(total, position - melTime + meaningLen({ url: mel?.getAttribute("src") ?? "", key: m.key })) : total;
-    lastLockRef.current = { position, total, rate, at: performance.now(), cap };
   };
+  // Meaning audio on: the timeline above is the player's own (in-app bar,
+  // lock screen); off, the recitation's clock as before.
+  const meaningsOn = () =>
+    meaningOnlyRef.current || meaningCuesRef.current.length > 0 || Boolean(ayahSeqRef.current && ayahMeaningRef.current?.(0));
+
+  // A drop on the timeline: there, a little before — from the start of the
+  // word it lands in (a long Arabic word, a meaning's word), so it is heard
+  // from its beginning.
+  const recitationSnapRef = useRef<((t: number) => number) | null>(null);
+  const meaningWordsRef = useRef<Map<string, SurahMeaningTimings | null>>(new Map());
+  const meaningWordStart = (clip: { url: string; key: string }, offset: number): number => {
+    const at = /\/audio\/meaning\/v\d+\/([a-z]+)\/([a-z]+)\/\d{6}\.mp3/.exec(clip.url);
+    const [surah, ayah] = clip.key.split(":").map(Number);
+    if (!at) return offset;
+    const id = `${at[1]}/${at[2]}/${surah}`;
+    if (!meaningWordsRef.current.has(id)) {
+      meaningWordsRef.current.set(id, null);
+      loadMeaningTimings(at[1] as MeaningVoice, at[2] as TranslationLang, surah).then((t) => meaningWordsRef.current.set(id, t));
+    }
+    const words = meaningWordsRef.current.get(id)?.[String(ayah)];
+    if (!words?.length) return offset;
+    let start = 0;
+    for (const [, begin] of words) if (begin <= offset) start = begin;
+    return Math.max(0, start - 0.05);
+  };
+  // A meaning heard from `offset` into it (set when the clip starts).
+  const meaningStartAtRef = useRef<{ key: string; at: number } | null>(null);
+  const seekTimeline = (t: number) => {
+    const seq = ayahSeqRef.current;
+    const only = meaningOnlyRef.current;
+    if (seq) {
+      // A Juz: to the ayah the place falls in (its recitation, then its meaning).
+      const ask = ayahMeaningRef.current;
+      const known = ayahDurRef.current;
+      let sum = 0;
+      for (const d of known.values()) sum += d;
+      const avg = known.size ? sum / known.size : 6;
+      let acc = 0;
+      for (let i = 0; i < seq.urls.length; i++) {
+        acc += (only ? 0 : known.get(i) ?? avg) + meaningLen(ask?.(i));
+        if (t < acc || i === seq.urls.length - 1) {
+          jumpToAyah(i);
+          return;
+        }
+      }
+      return;
+    }
+    const cues = meaningCuesRef.current;
+    const lastClip = cues.length ? ayahMeaningRef.current?.(null) : null;
+    let acc = 0;
+    let from = 0;
+    const parts: { rec?: [number, number]; clip?: MeaningCue | { url: string; key: string }; last?: boolean }[] = [];
+    for (const c of cues) {
+      if (!only) parts.push({ rec: [from, c.at] });
+      parts.push({ clip: c });
+      from = c.at;
+    }
+    if (!only) parts.push({ rec: [from, duration] });
+    if (lastClip) parts.push({ clip: lastClip, last: true });
+    for (let p = 0; p < parts.length; p++) {
+      const part = parts[p];
+      const len = part.rec ? Math.max(0, part.rec[1] - part.rec[0]) : meaningLen(part.clip);
+      if (t < acc + len || p === parts.length - 1) {
+        const into = Math.max(0, Math.min(len, t - acc));
+        if (part.rec) {
+          const r = part.rec[0] + into;
+          const snapped = recitationSnapRef.current?.(r) ?? r;
+          seek(Math.max(0, Math.min(r, snapped - 0.05)));
+        } else if (part.clip) {
+          seekMeaning(part.clip, meaningWordStart(part.clip, into), Boolean(part.last));
+        }
+        return;
+      }
+      acc += len;
+    }
+  };
+  // Straight to an ayah's meaning, `offset` into it.
+  const seekMeaning = (clip: MeaningCue | { url: string; key: string }, offset: number, last: boolean) => {
+    const el = audioRef.current;
+    meaningOnlyOverRef.current = false;
+    userPausedRef.current = false;
+    cancelMeaning();
+    if (isPreludeRef.current) {
+      preludeAudioRef.current?.pause();
+      preludeQueueRef.current = [];
+      isPreludeRef.current = false;
+      setIsPrelude(false);
+      setPreludeType(null);
+    }
+    meaningCueReadRef.current = clip.key;
+    meaningStartAtRef.current = offset > 0.1 ? { key: clip.key, at: offset } : null;
+    startHold();
+    if (last || !("at" in clip)) {
+      meaningSeekFloorRef.current = duration;
+      meaningDoneRef.current = -1;
+      el?.pause();
+      setCurrentTime(Math.max(0, duration - 0.5));
+      startMeaning(clip.url, clip.key, "advance");
+    } else {
+      meaningSeekFloorRef.current = Math.max(0, clip.at - 0.01);
+      startMeaning(clip.url, clip.key, "resume", clip.at, clip.showAt);
+    }
+  };
+  // The lock screen's ±10 s and its scrubbing: on the same timeline.
+  if (meaningsOn()) {
+    const tl = timelineNow();
+    if (tl) {
+      mediaActionsRef.current.time = tl.position;
+      mediaActionsRef.current.seek = seekTimeline;
+    }
+  }
+  // The in-app player's bar (null: meaning audio off — the recitation's clock).
+  const timelineHere = meaningsOn() ? timelineNow() : null;
+  const tlPosition = timelineHere?.position ?? null;
+  const tlTotal = timelineHere?.total ?? null;
+  const seekTimelineRef = useRef(seekTimeline);
+  seekTimelineRef.current = seekTimeline;
+  const seekTimelineCb = useCallback((t: number) => seekTimelineRef.current(t), []);
+  const setRecitationSnap = useCallback((fn: ((t: number) => number) | null) => {
+    recitationSnapRef.current = fn;
+  }, []);
   const reportJuzTiming = useCallback((t: { elapsed: number; total: number } | null) => {
     const was = juzTimingRef.current;
     juzTimingRef.current = t;
@@ -2496,6 +2633,17 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       } else if (mel.currentTime > 0) {
         mel.currentTime = 0;
       }
+      // Dropped inside this meaning on the timeline: from there.
+      const startAt = meaningStartAtRef.current;
+      if (startAt && startAt.key !== key) meaningStartAtRef.current = null;
+      else if (startAt && mel.readyState >= 1) {
+        try {
+          mel.currentTime = startAt.at;
+        } catch {
+          /* ignore */
+        }
+        meaningStartAtRef.current = null;
+      }
       // Can't start (no tap yet on iOS, say): carry on without it — or, with
       // meaning only (nothing else to hear), wait for play.
       mel.play().catch((e: unknown) => {
@@ -2751,6 +2899,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       setAyahSequenceNext,
       setMeaningCues,
       reportJuzTiming,
+      timeline: tlPosition !== null && tlTotal !== null ? { position: tlPosition, total: tlTotal } : null,
+      seekTimeline: seekTimelineCb,
+      setRecitationSnap,
       setAyahMeaning,
       unlockMeaning,
       primeFromTap,
@@ -2806,6 +2957,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       setAyahSequenceNext,
       setMeaningCues,
       reportJuzTiming,
+      tlPosition,
+      tlTotal,
+      seekTimelineCb,
+      setRecitationSnap,
       setAyahMeaning,
       unlockMeaning,
       primeFromTap,
@@ -3032,6 +3187,16 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         onSeeked={(e) => {
           if (meaningRef.current) {
             setMeaningCurrentTime(e.currentTarget.currentTime);
+          }
+        }}
+        onLoadedMetadata={(e) => {
+          const startAt = meaningStartAtRef.current;
+          if (!startAt || meaningRef.current?.key !== startAt.key) return;
+          meaningStartAtRef.current = null;
+          try {
+            e.currentTarget.currentTime = startAt.at;
+          } catch {
+            /* ignore */
           }
         }}
         onPlaying={(e) => {

@@ -1124,6 +1124,21 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     return () => setMeaningCues(null);
   }, [setMeaningCues, meaningCues]);
 
+  // A drop on the player's bar starts from the start of the recited word it
+  // lands in (whole-Surah track: the Surah's own word timings).
+  const { setRecitationSnap } = player;
+  const segmentsRef = useRef(segments);
+  segmentsRef.current = segments;
+  useEffect(() => {
+    setRecitationSnap((t) => {
+      const seg = segmentsRef.current?.find((g) => t >= g.startTime && t < g.endTime);
+      let start = seg ? seg.startTime : t;
+      for (const w of seg?.words ?? []) if (w.startTime <= t) start = Math.max(start, w.startTime);
+      return start;
+    });
+    return () => setRecitationSnap(null);
+  }, [setRecitationSnap]);
+
   // The player asks at the end of each per-ayah Juz clip (`index`), and when
   // a whole-Surah track ends (null: its last ayah).
   const meaningAtEndRef = useRef<(index: number | null) => { url: string; key: string } | null>(() => null);
