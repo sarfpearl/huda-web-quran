@@ -380,8 +380,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // The sequence index whose meaning was just read (its onEnded goes on);
   // TRACK_MEANING_DONE: a whole-Surah track's last ayah.
   const meaningDoneRef = useRef(-1);
+  // Bumped when what the timeline counts changes outside React state (the
+  // page's meaning cues, the meaning lengths arriving): a render follows.
+  const [timelineRev, setTimelineRev] = useState(0);
   const setAyahMeaning = useCallback((fn: ((index: number | null) => { url: string; key: string } | null) | null) => {
     ayahMeaningRef.current = fn;
+    setTimelineRev((v) => v + 1);
   }, []);
   const meaningCuesRef = useRef<MeaningCue[]>([]);
   // Meaning only (setMeaningOnly): the recitation is muted and skipped —
@@ -423,6 +427,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   }, []);
   const setMeaningCues = useCallback((cues: MeaningCue[] | null) => {
     meaningCuesRef.current = cues ?? [];
+    // The timeline's length follows (a setting changed while paused: the bar
+    // and the lock screen showed the old length until something played).
+    setTimelineRev((v) => v + 1);
   }, []);
   // The recitation's clock between iOS's coarse `currentTime` steps.
   const clockStepRef = useRef<{ raw: number; wall: number } | null>(null);
@@ -1970,7 +1977,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           .catch(() => ({}))
           .then((j: Record<string, number[]>) => {
             lens.set(id, j);
-            pushLockPositionRef.current();
+            setTimelineRev((v) => v + 1);
           });
       }
       const [surah, ayah] = clip.key.split(":").map(Number);
@@ -1988,7 +1995,6 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // placed from where the Surah is, from the playing element's own clock, so
   // it never steps back.
   type Timeline = { position: number; total: number; rate: number; held: boolean };
-  const lastTimelineRef = useRef<{ position: number; total: number; rate: number; at: number; cap: number } | null>(null);
   const timelineNow = (): Timeline | null => {
     const seq = ayahSeqRef.current;
     const m = meaningRef.current;
@@ -2034,15 +2040,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         const before = (i < 0 ? cues : cues.slice(0, i)).reduce((a, c) => a + meaningLen(c), 0);
         position = (only ? 0 : i < 0 ? duration : cues[i].at) + before + melTime;
       } else if (only && cues.length) {
-        // Between two meanings, or meaning only over: where it got to.
-        const last = lastTimelineRef.current;
-        if (!last) return { position: 0, total, rate: 0.01, held: true };
-        return {
-          position: Math.min(last.cap, last.position + ((performance.now() - last.at) / 1000) * last.rate),
-          total: last.total,
-          rate: 0.01,
-          held: true,
-        };
+        // Between two meanings, not started yet, or over: the meanings read
+        // so far (from where the Surah is — so a setting changed meanwhile
+        // shows its own length and place).
+        if (meaningOnlyOverRef.current) return { position: total, total, rate: 0.01, held: true };
+        const readTo = meaningOnlyAtRef.current;
+        const done = readTo === null ? 0 : cues.filter((c) => c.at <= readTo + 0.01).reduce((a, c) => a + meaningLen(c), 0);
+        return { position: Math.min(total, done), total, rate: 0.01, held: true };
       } else {
         // (The element's own clock: the screen's can still be a meaning's
         // held time just after the recitation went on.)
@@ -2054,9 +2058,6 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }
     total = Math.max(total, position);
     position = Math.max(0, position);
-    // (Up to the end of the meaning playing: not past it while the next loads.)
-    const cap = inMeaning && m ? Math.min(total, position - melTime + meaningLen({ url: mel?.getAttribute("src") ?? "", key: m.key })) : total;
-    lastTimelineRef.current = { position, total, rate, at: performance.now(), cap };
     return { position, total, rate, held: false };
   };
   pushLockPositionRef.current = () => {
@@ -2190,6 +2191,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const setRecitationSnap = useCallback((fn: ((t: number) => number) | null) => {
     recitationSnapRef.current = fn;
   }, []);
+  // The length changed (meaning on / off, meaning only, another language or
+  // voice): the lock screen at once, not at the next clip.
+  const tlTotalRounded = tlTotal === null ? null : Math.round(tlTotal);
+  useEffect(() => {
+    pushLockPositionRef.current();
+  }, [tlTotalRounded, timelineRev]);
   const reportJuzTiming = useCallback((t: { elapsed: number; total: number } | null) => {
     const was = juzTimingRef.current;
     juzTimingRef.current = t;
