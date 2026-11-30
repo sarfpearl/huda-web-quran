@@ -1,0 +1,124 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { ReadLanguageNav } from "@/components/seo/ReadLanguageNav";
+import { SiteShell } from "@/components/site/SiteShell";
+import { SurahReader } from "@/components/site/quran/SurahReader";
+import { BAND_RECITER_PHOTO, MEANING_LANGS, qpcArabic, famousBySurah, meaningMap, neighbour, sceneOf, surahHead } from "@/lib/site/readerData";
+import { QURAN_SURAHS } from "@/lib/data/quran";
+import { parseSurahLink } from "@/lib/deepLink";
+import {
+  OG_LOCALE,
+  READ_LANGUAGES,
+  hasMeaningAudioAnyVoice,
+  readAlternateLanguages,
+  readCopy,
+  readLanguage,
+  readSurahInLanguage,
+  surahNameIn,
+  translatorOf,
+} from "@/lib/readLanguages";
+import { absoluteUrl, notFoundMetadata, shareMetadata, siteConfig } from "@/lib/site";
+
+/*
+ * A Surah's reading page in one meaning language: the Arabic text with that
+ * language's translation, its title and headings in the language's own script,
+ * built at deploy time — what search engines index for "Surah Ya-Sin in
+ * Malayalam" and the like. Every ayah links back into the app to listen.
+ * The languages come from translations.ts (see src/lib/readLanguages.ts).
+ */
+
+type Props = { params: Promise<{ surah: string; lang: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return Array.from({ length: 114 }, (_, i) => READ_LANGUAGES.map((l) => ({ surah: String(i + 1), lang: l.id }))).flat();
+}
+
+function pageInfo(n: number, langId: string) {
+  const l = readLanguage(langId);
+  if (!l) return null;
+  const s = QURAN_SURAHS[n - 1];
+  const copy = readCopy(l);
+  const { name, meaning } = surahNameIn(l.id, n);
+  const audio = hasMeaningAudioAnyVoice(l.id, n);
+  const surahPhrase = copy.surah(name);
+  const title = `${surahPhrase} (${s.arabicName}) — ${copy.translation}${audio ? ` · ${copy.audio}` : ""}`;
+  const description = copy.description({
+    surah: surahPhrase,
+    arabicName: s.arabicName,
+    n,
+    verses: s.verses,
+    translator: translatorOf(l),
+    audio,
+  });
+  return { l, s, copy, name, meaning, audio, surahPhrase, title, description };
+}
+
+async function resolve(params: Props["params"]) {
+  const p = await params;
+  const link = parseSurahLink(p.surah);
+  if (!link || link.kind !== "surah") return null;
+  const info = pageInfo(link.surah, p.lang);
+  return info ? { n: link.surah, ...info } : null;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const r = await resolve(params);
+  if (!r) return notFoundMetadata;
+  const url = absoluteUrl(`/surah/${r.n}/read/${r.l.id}`);
+  const share = shareMetadata({ title: r.title, description: r.description, url });
+  return {
+    // The language's own title, without the English site suffix.
+    title: { absolute: `${r.title} · ${siteConfig.name}` },
+    description: r.description,
+    alternates: { canonical: url, languages: readAlternateLanguages(r.n, absoluteUrl) },
+    ...share,
+    openGraph: { ...share.openGraph, locale: OG_LOCALE[r.l.id] ?? share.openGraph.locale },
+  };
+}
+
+export default async function SurahReadLanguagePage({ params }: Props) {
+  const r = await resolve(params);
+  if (!r) notFound();
+  const { n, l, s, copy, surahPhrase } = r;
+  const ayat = await readSurahInLanguage(n, l.id);
+  const qpc = await qpcArabic(n);
+  const head = surahHead(n);
+  const appUrl = `/surah/${n}`;
+  const pageUrl = `/surah/${n}/read/${l.id}`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: siteConfig.fullName, item: absoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: `Surah ${s.name}`, item: absoluteUrl(appUrl) },
+      { "@type": "ListItem", position: 3, name: surahPhrase, item: absoluteUrl(pageUrl) },
+    ],
+  };
+
+  return (
+    <SiteShell>
+      <JsonLd data={jsonLd} />
+      <SurahReader
+        n={n}
+        surah={head}
+        scene={sceneOf(n)}
+        reciterPhoto={BAND_RECITER_PHOTO}
+        ayat={ayat.map((a) => ({ ayah: a.ayah, arabic: qpc[a.ayah] ?? a.arabic }))}
+        famous={famousBySurah(n, head.verses)}
+        langs={MEANING_LANGS}
+        initial={{ [l.id]: Object.fromEntries(ayat.map((a) => [a.ayah, a.meaning])) }}
+        bismillah={await meaningMap(1, [l.id], 1, 1)}
+        fixedLang={l.id}
+        native={{ h1: surahPhrase, sub: copy.translation, dir: l.dir, font: l.font, lang: l.id }}
+        prev={neighbour(n - 1)}
+        next={neighbour(n + 1)}
+      >
+        <ReadLanguageNav surah={n} current={l.id} />
+      </SurahReader>
+    </SiteShell>
+  );
+}

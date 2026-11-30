@@ -8,8 +8,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   // The immersive home is also served at its deep links (/surah/36, /juz/30),
   // and the address follows playback there (lib/deepLink) — so after the
   // first play "/" becomes /surah/1 and must stay locked.
-  // /surah/36/read is the plain, scrollable reading page, not the app.
-  const isHome = pathname === "/" || (/^\/(surah|juz)\//.test(pathname) && !/\/read\/?$/.test(pathname));
+  // /surah/36/read (and /surah/36/read/<lang>) is the plain, scrollable reading page, not the app
+  // (nor is /ayah/<slug>, which this test never matches).
+  const isHome = pathname === "/" || (/^\/(surah|juz)\//.test(pathname) && !/\/read(\/[a-z]{2,3})?\/?$/.test(pathname));
 
   // The immersive home is a fixed full-screen view — lock the document so
   // mobile browsers can't scroll or rubber-band it.
@@ -102,6 +103,10 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // The website pages (/home, /features, /quran, /surah/<n>/read …) bring their
+  // own full-width layout (SiteShell): render them as they are.
+  if (isSitePage(pathname)) return <>{children}</>;
+
   if (isHome) {
     return (
       // 99% alpha, not opaque: iOS 26 Safari clips opaque fixed layers to the
@@ -115,11 +120,17 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Only the 404 / error pages render outside the immersive home.
+  // Outside the immersive home: the 404 / error pages (website design, full
+  // width) and the admin / loader tools (kept in their centred column).
+  const tool = /^\/(admin|loaders)(\/|$)/.test(pathname ?? "");
   return (
     <>
       <SkipLink href="#main">Skip to content</SkipLink>
-      <main id="main" tabIndex={-1} className="app-shell mx-auto min-h-screen max-w-6xl px-4 sm:px-6 outline-none">
+      <main
+        id="main"
+        tabIndex={-1}
+        className={tool ? "app-shell mx-auto min-h-screen max-w-6xl px-4 sm:px-6 outline-none" : "min-h-screen w-full outline-none"}
+      >
         {children}
       </main>
     </>
@@ -183,4 +194,14 @@ function iPhoneAppCorner(): number {
     "430x932": 55, // 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus
   };
   return radii[`${w}x${h}`] ?? 62; // 16 Pro and later, Air
+}
+
+/** Website routes: full-width info pages with their own nav and footer. */
+const SITE_ROOTS = ["home", "web", "app", "features", "quran", "reciters", "languages", "learn", "faq", "blog", "about", "contact", "support", "whats-new", "credits", "legal", "press", "ayah"];
+export function isSitePage(pathname: string | null): boolean {
+  if (!pathname) return false;
+  if (/^\/surah\/\d+\/read(\/[a-z]{2,3})?\/?$/.test(pathname)) return true;
+  if (/^\/juz\/\d+\/read\/?$/.test(pathname)) return true;
+  const first = pathname.split("/")[1] ?? "";
+  return SITE_ROOTS.includes(first);
 }

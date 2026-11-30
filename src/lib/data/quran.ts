@@ -374,16 +374,16 @@ import {
 const surahVerseCount = (n: number): number =>
   SURAH_METADATA_EXTRAS[n]?.verses ?? 0;
 
-// [surah, ayah] where each Juz begins (1-indexed). Uses the INDO-PAK (South
-// Asian) Juz division — the one the app's Juz names follow (Juz 4 "Lan
-// Tanaloo" 3:92, Juz 23 "Wa Mali" 36:22, etc.) and that Sheikh Maher's full-Juz
-// files use. This differs from the King Fahd/Madani division at Juz 4, 7, 11,
-// 20, 21, 23; using King Fahd boundaries here made every non-Maher (per-ayah)
-// reciter start a few ayahs off from Maher and from the printed Mushaf.
+// [surah, ayah] where each Juz begins (1-indexed). The King Fahd / Madani
+// Mushaf division, as Quran.com and most apps use (owner 2026-11-27: follow
+// what everyone uses, don't make our own). It differs from the Indo-Pak one
+// at Juz 4 (3:93), 7 (5:82), 11 (9:93), 20 (27:56), 21 (29:46), 23 (36:28);
+// the Juz keep their traditional names. Every reciter plays a Juz ayah by
+// ayah (Maher's full-Juz files, Indo-Pak cut, go unplayed).
 const JUZ_START_AYAH: [number, number][] = [
-  [1, 1], [2, 142], [2, 253], [3, 92], [4, 24], [4, 148], [5, 83], [6, 111], [7, 88], [8, 41],
-  [9, 94], [11, 6], [12, 53], [15, 1], [17, 1], [18, 75], [21, 1], [23, 1], [25, 21], [27, 60],
-  [29, 45], [33, 31], [36, 22], [39, 32], [41, 47], [46, 1], [51, 31], [58, 1], [67, 1], [78, 1],
+  [1, 1], [2, 142], [2, 253], [3, 93], [4, 24], [4, 148], [5, 82], [6, 111], [7, 88], [8, 41],
+  [9, 93], [11, 6], [12, 53], [15, 1], [17, 1], [18, 75], [21, 1], [23, 1], [25, 21], [27, 56],
+  [29, 46], [33, 31], [36, 28], [39, 32], [41, 47], [46, 1], [51, 31], [58, 1], [67, 1], [78, 1],
 ];
 
 /** Ordered [surah, ayah] pairs that make up a Juz (1–30), inclusive. */

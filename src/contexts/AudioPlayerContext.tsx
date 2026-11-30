@@ -165,6 +165,13 @@ interface AudioPlayerApi extends AudioPlayerState {
   setAyahMeaning: (fn: ((index: number | null) => { url: string; key: string } | null) | null) => void;
   /** Call inside a tap that turns meaning audio on (iOS: lets it start later). */
   unlockMeaning: () => void;
+  /** Inside a website tap that opens the app to play (« Listen »): start every
+   *  player element on a silent clip, so iOS lets the app start the recitation
+   *  by itself after the page change. Nothing loaded only. */
+  primeFromTap: () => void;
+  /** The browser refused to start a recitation by itself (autoplay policy):
+   *  show a one-tap Play. Cleared once anything plays. */
+  playRefused: boolean;
   /**
    * Meaning only: the recitation stays silent and only the meanings are read,
    * one ayah after another — a whole-Surah track goes from cue to cue (the
@@ -536,6 +543,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const [queue, setQueue] = useState<BayanWithRelations[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [playRefused, setPlayRefused] = useState(false);
+  useEffect(() => { if (isPlaying) setPlayRefused(false); }, [isPlaying]);
+  /** A self-started play() the browser refused (not a load error). */
+  const noteRefusal = (e: unknown) => {
+    if (e instanceof DOMException && e.name === "NotAllowedError") setPlayRefused(true);
+  };
   const [meaningClip, setMeaningClip] = useState<MeaningClipState | null>(null);
   const [meaningCurrentTime, setMeaningCurrentTime] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -705,6 +718,45 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     mel.play().then(() => { if (mel.getAttribute("src") === SILENT_WAV) mel.pause(); }).catch(() => { meaningUnlockedRef.current = false; });
   }, []);
 
+  const primeFromTap = useCallback(() => {
+    for (const el of [audioARef.current, audioBRef.current, preludeAudioRef.current]) {
+      if (!el || !el.paused || (el.getAttribute("src") && el.getAttribute("src") !== SILENT_WAV)) continue;
+      // Looping silent clip, not muted: a muted start doesn't unlock the element
+      // on iOS (see unlockMeaning). Looping: no `ended` reaching the player's handlers.
+      const { loop } = el;
+      el.loop = true;
+      el.src = SILENT_WAV;
+      el.play()
+        .then(() => {
+          // Only while still on the silent clip: the recitation may have taken over.
+          if (el.getAttribute("src") !== SILENT_WAV) return;
+          // (Our own pause: not the system's, so nothing tries to resume it.)
+          userPausedRef.current = true;
+          el.pause();
+        })
+        .catch(() => {})
+        .finally(() => {
+          el.loop = loop;
+        });
+    }
+    // The hold too (see HOLD_SRC): started once here, so the app may start
+    // it by itself with the recitation after the page change.
+    const h = holdAudioRef.current;
+    if (h && h.paused && isAppleTouch()) {
+      if (!h.getAttribute("src")) h.src = HOLD_SRC;
+      holdOwnAtRef.current = Date.now();
+      h.play()
+        .then(() => {
+          if (holdWantedRef.current) return;
+          holdOwnAtRef.current = Date.now();
+          h.pause();
+        })
+        .catch(() => {});
+    }
+    standbyUnlockedRef.current = true;
+    unlockMeaning();
+  }, [unlockMeaning]);
+
   /**
    * Loads a track into the HTML5 audio element (with its Surah prelude when
    * one applies). Falls back to a known-good recitation if the track has no URL.
@@ -803,9 +855,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
               pel.play().then(() => {
                 setIsPlaying(true);
                 kickIfStuck(pel);
-              }).catch(() => {
+              }).catch((e) => {
                 setIsPlaying(false);
                 setIsLoading(false);
+                noteRefusal(e);
               });
             }
           }
@@ -870,7 +923,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         // start is placed (onLoaded), the recitation itself not played.
         const meaningOnlyStart = autoplay && meaningOnlyRef.current && isSurah;
         if (autoplay && !meaningOnlyStart) {
-          el.play().then(() => kickIfStuck(el)).catch(() => setIsPlaying(false));
+          el.play().then(() => kickIfStuck(el)).catch((e) => {
+            setIsPlaying(false);
+            noteRefusal(e);
+          });
         }
 
         // Once metadata arrives, apply duration
@@ -918,7 +974,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       el.load();
       el.addEventListener("loadedmetadata", () => {
         setIsLoading(false);
-        if (autoplay) el.play().catch(() => setIsPlaying(false));
+        if (autoplay) el.play().catch((e) => { setIsPlaying(false); noteRefusal(e); });
       }, { once: true });
     },
     [kickIfStuck, cancelMeaning]
@@ -1166,7 +1222,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // and the time frozen (a Bismillah / ayah that silently never advances).
       // The whole-Surah path already recovers this; the per-ayah Juz engine did
       // not, so a stuck prelude/ayah stalled the sequence. Reload it in place.
-      sb.play().then(() => kickIfStuck(sb)).catch(() => {});
+      sb.play().then(() => kickIfStuck(sb)).catch(noteRefusal);
     } else if (cur) {
       cur.muted = muted;
       cur.src = ayahSrc(url);
@@ -1174,7 +1230,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       cur.load();
       startClipAt(cur, startAt);
       setDuration(0);
-      cur.play().then(() => kickIfStuck(cur)).catch(() => {});
+      cur.play().then(() => kickIfStuck(cur)).catch(noteRefusal);
     }
     // The previous clip's time must not be read against the new ayah's words
     // (it flashed the new ayah's last word and jerked the scroll).
@@ -1406,9 +1462,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       el.play().then(() => {
         setIsPlaying(true);
         setIsLoading(false);
-      }).catch(() => {
+      }).catch((e) => {
         setIsPlaying(false);
         setIsLoading(false);
+        noteRefusal(e);
       });
     }
   }, [isPlaying, cancelMeaning, startHold]);
@@ -1951,9 +2008,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       pel.play().then(() => {
         setIsPlaying(true);
         kickIfStuck(pel);
-      }).catch(() => {
+      }).catch((e) => {
         setIsPlaying(false);
         setIsLoading(false);
+        noteRefusal(e);
       });
       return;
     }
@@ -1982,9 +2040,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     el.play().then(() => {
       setIsPlaying(true);
       kickIfStuck(el);
-    }).catch(() => {
+    }).catch((e) => {
       setIsPlaying(false);
       setIsLoading(false);
+      noteRefusal(e);
     });
   }, [kickIfStuck]);
   onPreludeEndedRef.current = onPreludeEnded;
@@ -2532,6 +2591,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       setMeaningCues,
       setAyahMeaning,
       unlockMeaning,
+      primeFromTap,
+      playRefused,
       setMeaningOnly,
       setBismillahMeaning,
       setIstiadhahMeaning,
@@ -2584,6 +2645,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       setMeaningCues,
       setAyahMeaning,
       unlockMeaning,
+      primeFromTap,
+      playRefused,
       setMeaningOnly,
       setBismillahMeaning,
       setIstiadhahMeaning,
