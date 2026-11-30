@@ -38,6 +38,52 @@ const findVerse = (surah: number, ayah: number, script: "uthmani" | "indopak") =
   return get(surah).then((all) => all?.find((x) => x.a === ayah) ?? null);
 };
 
+
+/**
+ * Safari fallback with the Tajweed colours (owner 2026-11-30): Safari holds only
+ * a couple of page fonts, so a fixed website ayah (home cards, hero, headings,
+ * demos) is drawn from SVG paths of the same QPC v4 glyphs instead —
+ * scripts/generation/build-tajweed-svg.py → public/data/tajweed-svg/<s>-<a>.json.
+ * Ayat not built there keep the plain Uthmani fallback.
+ */
+type SvgWord = [number, number, [number, string][]];
+type SvgAyah = { u: number; w: SvgWord[]; e: SvgWord | null };
+const svgCache = new Map<string, Promise<SvgAyah | null>>();
+function fetchTajweedSvg(surah: number, ayah: number): Promise<SvgAyah | null> {
+  const key = `${surah}-${ayah}`;
+  let p = svgCache.get(key);
+  if (!p) {
+    p = fetch(`/data/tajweed-svg/${key}.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<SvgAyah>) : null))
+      .catch(() => null);
+    svgCache.set(key, p);
+  }
+  return p;
+}
+/** The font's dark Tajweed palette (CPAL 1), as loadPageFont sets it up: entry 0
+ *  (the letters) is the ink; 13 the ornament's white outline; 10–12 and 14 clear. */
+const TJ_DARK = ["", "#9d9999", "#999999", "#e30000", "#ff8e3b", "#ffc1e0", "#26b55d", "#3c84d5", "#00deff", "#ff5e8e", null, null, null, "#ffffff", null, "#919999"];
+function SvgGlyph({ w, u, ink, style }: { w: SvgWord; u: number; ink: string; style?: React.CSSProperties }) {
+  const [x0, x1, layers] = w;
+  // A 1em box (0.7em above the baseline, 0.3em below) so the line keeps its
+  // height; the ink spills over it like a font glyph's does.
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox={`${x0} ${-0.7 * u} ${x1 - x0} ${u}`}
+      overflow="visible"
+      style={{ display: "inline-block", width: `${(x1 - x0) / u}em`, height: "1em", verticalAlign: "-0.3em", overflow: "visible", ...style }}
+    >
+      <g transform="scale(1,-1)">
+        {layers.map(([c, d], i) => {
+          const fill = c === 0 ? ink : TJ_DARK[c];
+          return fill ? <path key={i} d={d} fill={fill} /> : null;
+        })}
+      </g>
+    </svg>
+  );
+}
+
 export function GlyphAyah({
   surah,
   ayah,
@@ -75,6 +121,15 @@ export function GlyphAyah({
   const [script] = useQuranScript();
   const indo = script === "indopak";
   const [indoWords, setIndoWords] = useState<string[] | null>(null);
+  const [svg, setSvg] = useState<SvgAyah | null>(null);
+  useEffect(() => {
+    if (indo || !isWebKit()) return;
+    let live = true;
+    fetchTajweedSvg(surah, ayah).then((v) => live && setSvg(v));
+    return () => {
+      live = false;
+    };
+  }, [indo, surah, ayah]);
   useEffect(() => {
     if (!indo) return;
     let live = true;
@@ -152,6 +207,36 @@ export function GlyphAyah({
             <span key={i} className="inline-block whitespace-nowrap">
               {word}
               <span aria-hidden="true" className="inline-block align-middle text-[0.8em] text-gold-300">{arNum(ayah)}</span>
+            </span>
+          ) : (
+            word
+          );
+        })}
+      </p>
+    );
+  }
+
+  if (!verse && svg && svg.w.length > 0) {
+    const shownSvg = svg.w.slice(from, to);
+    return (
+      <p lang="ar" dir="rtl" aria-label={text} className={className} style={style}>
+        {shownSvg.map((w, i) => {
+          const on = i === active;
+          const next = active >= 0 && i > active;
+          const word = (
+            <span key={i} aria-hidden="true" data-on={on ? "1" : undefined} className="inline-block whitespace-nowrap" style={{ marginInlineEnd: "0.3em", opacity: next ? 0.6 : 1 }}>
+              <SvgGlyph
+                w={w}
+                u={svg.u}
+                ink={on ? "#fcd34d" : "#ffffff"}
+                style={{ filter: on ? "drop-shadow(0 0 9px rgba(251,191,36,.6)) drop-shadow(0 1px 1.5px rgba(0,0,0,.9))" : "drop-shadow(0 1px 1.5px rgba(0,0,0,.9))" }}
+              />
+            </span>
+          );
+          return i === shownSvg.length - 1 && svg.e && to === undefined ? (
+            <span key={i} className="inline-block whitespace-nowrap">
+              {word}
+              <SvgGlyph w={svg.e} u={svg.u} ink="#ffffff" style={{ filter: "drop-shadow(0 1px 1.5px rgba(0,0,0,.9))" }} />
             </span>
           ) : (
             word
