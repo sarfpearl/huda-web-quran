@@ -461,6 +461,18 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // A Juz with meanings: each ayah's meaning-clip length, for the lock
   // screen's Juz bar (with meaning only no ayah clip loads at all).
   const meaningDurRef = useRef<Map<number, number>>(new Map());
+  // A whole Surah's lock-screen bar: the lengths of the clips heard around
+  // its recitation — each ayah's meaning (by key) and the opening clips (the
+  // Surah's name, Isti'adhah, Bismillah, their meanings), in the order played.
+  const clipDurRef = useRef<Map<string, number>>(new Map());
+  const openingRef = useRef<{ track: string | null; keys: string[] }>({ track: null, keys: [] });
+  const noteOpening = (key: string, dur: number) => {
+    const id = currentRef.current?.id ?? null;
+    const o = openingRef.current;
+    if (o.track !== id) openingRef.current = { track: id, keys: [] };
+    if (!openingRef.current.keys.includes(key)) openingRef.current.keys.push(key);
+    if (Number.isFinite(dur) && dur > 0) clipDurRef.current.set(key, dur);
+  };
 
   // After a call — or the iPad home-screen app coming back from another app —
   // iOS can leave the element "playing" without sound or time moving (pause
@@ -1923,6 +1935,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     const seq = ayahSeqRef.current;
     const m = meaningRef.current;
     const mel = meaningAudioRef.current;
+    // The clip due isn't sounding yet (still loading, between two clips): the
+    // bar waits for it — run on, it went past and then back.
+    const due = m ? mel : isPreludeRef.current ? preludeAudioRef.current : audioRef.current;
+    const sounding = Boolean(due && !due.paused && due.readyState >= 3);
+    const rateNow = sounding ? playbackRate || 1 : 0.01;
     // A Juz: one bar over the whole Juz — each ayah's recitation and its
     // meaning after it, in one timeline. iOS showed each clip's own few
     // seconds (the recitation's, then the meaning's), and the Juz's full
@@ -1948,11 +1965,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const inAyahMeaning = Boolean(m && mel && m.then === "advance");
       // A prelude clip (Isti'adhah, Bismillah, their meanings): the bar waits.
       const waiting = !inAyahMeaning && (seq.preStep >= 0 || Boolean(m));
-      const within = inAyahMeaning ? recited(seq.index) + (Number.isFinite(mel!.currentTime) ? mel!.currentTime : 0) : waiting ? 0 : currentTime;
+      const within = inAyahMeaning ? recited(seq.index) + (Number.isFinite(mel!.currentTime) ? mel!.currentTime : 0) : waiting ? 0 : audioRef.current && audioRef.current.readyState >= 1 ? Math.max(0, audioRef.current.currentTime - currentTrimOffsetRef.current) : currentTime;
       try {
         navigator.mediaSession.setPositionState({
           duration: total,
-          playbackRate: waiting ? 0.01 : playbackRate || 1,
+          playbackRate: waiting ? 0.01 : rateNow,
           position: Math.min(total, Math.max(0, before + within)),
         });
       } catch {
@@ -1960,25 +1977,58 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }
       return;
     }
+    // A whole Surah: one bar over all that is heard — the opening clips,
+    // the recitation (none with meaning only) and every ayah's meaning, each
+    // where it falls. Placed from where the Surah is, so never backwards; the
+    // meanings not heard yet count at the average length of those heard.
     if (!(duration > 0) || !Number.isFinite(duration)) return;
-    const time = currentTime;
-    const total = duration;
-    const position = Math.min(Math.max(0, time), total);
-    let rate = playbackRate || 1;
-    // A meaning clip playing: the Surah's clock waits. iOS showed the clip's
-    // own 0–5 s instead (each new clip restarted the bar). The bar stays on
-    // the Surah and creeps, over the clip, to where it goes on next — never
-    // back. (A rate of 0 isn't allowed.)
-    if (m && mel) {
-      const cues = meaningCuesRef.current;
-      const i = cues.findIndex((c) => c.key === m.key);
-      let target = total; // the last ayah's meaning, then the Surah's end
-      if (i >= 0) target = !meaningOnlyRef.current ? cues[i].at : cues[i + 1] ? cues[i + 1].showAt ?? cues[i + 1].at : total;
-      const left = mel.duration - mel.currentTime;
-      rate = Number.isFinite(left) && left > 0.2 && target > position ? Math.min(4, Math.max(0.01, (target - position) / left)) : 0.01;
+    const lens = clipDurRef.current;
+    const opening = openingRef.current.track === (currentRef.current?.id ?? null) ? openingRef.current.keys : [];
+    const lenOf = (k: string) => lens.get(k) ?? 0;
+    const openingTotal = opening.reduce((a, k) => a + lenOf(k), 0);
+    const openingBefore = (k: string) => {
+      const i = opening.indexOf(k);
+      return i < 0 ? openingTotal : opening.slice(0, i).reduce((a, x) => a + lenOf(x), 0);
+    };
+    const cues = meaningCuesRef.current;
+    const only = meaningOnlyRef.current;
+    let heard = 0;
+    let n = 0;
+    for (const c of cues) {
+      const d = lens.get(c.key);
+      if (d) {
+        heard += d;
+        n++;
+      }
     }
+    const avg = n ? heard / n : 5;
+    const mlen = (k: string) => lens.get(k) ?? avg;
+    const lastKey = cues.length ? ayahMeaningRef.current?.(null)?.key ?? null : null;
+    const meaningsTotal = cues.reduce((a, c) => a + mlen(c.key), 0) + (lastKey ? mlen(lastKey) : 0);
+    let total = openingTotal + (only ? 0 : duration) + meaningsTotal;
+    const pel = preludeAudioRef.current;
+    const clipTime = (el: HTMLAudioElement | null) => (el && Number.isFinite(el.currentTime) ? el.currentTime : 0);
+    let position: number;
+    if (m && m.then === "prelude") position = openingBefore(`m:${m.key}`) + clipTime(mel);
+    else if (isPreludeRef.current && pel) position = openingBefore(pel.getAttribute("src") ?? "") + clipTime(pel);
+    else if (m) {
+      // An ayah's meaning: after the recitation up to its stop, and the
+      // meanings before it.
+      const i = cues.findIndex((c) => c.key === m.key);
+      const before = (i < 0 ? cues : cues.slice(0, i)).reduce((a, c) => a + mlen(c.key), 0);
+      position = openingTotal + (only ? 0 : i < 0 ? duration : cues[i].at) + before + clipTime(mel);
+    } else {
+      // Between two meanings (meaning only): the bar stays where it is.
+      if (only && cues.length) return;
+      // (The element's own clock: the screen's can still be the meaning's
+      // held time just after the recitation went on.)
+      const mainEl = audioRef.current;
+      const r = mainEl && mainEl.readyState >= 1 ? Math.max(0, mainEl.currentTime - currentTrimOffsetRef.current) : currentTime;
+      position = openingTotal + r + cues.filter((c) => c.at <= r + 0.05).reduce((a, c) => a + mlen(c.key), 0);
+    }
+    total = Math.max(total, position);
     try {
-      navigator.mediaSession.setPositionState({ duration: total, playbackRate: rate, position });
+      navigator.mediaSession.setPositionState({ duration: total, playbackRate: rateNow, position: Math.max(0, position) });
     } catch {
       /* ignore */
     }
@@ -2918,6 +2968,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           alog(`playing ${elInfo("prelude", e.currentTarget)}`);
           applyMediaMetadata();
           if (isPreludeRef.current) setIsLoading(false);
+          if (isPreludeRef.current && !ayahSeqRef.current) noteOpening(e.currentTarget.getAttribute("src") ?? "", e.currentTarget.duration);
+          pushLockPositionRef.current();
         }}
         // Paused from outside (another app's sound, a call): show play. Not
         // when a switch already started it again, or it was emptied.
@@ -2960,6 +3012,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           const seqNow = ayahSeqRef.current;
           const mdur = e.currentTarget.duration;
           if (seqNow && meaningRef.current.then === "advance" && Number.isFinite(mdur) && mdur > 0) meaningDurRef.current.set(seqNow.index, mdur);
+          if (!seqNow) {
+            const mk = meaningRef.current.key;
+            if (meaningRef.current.then === "prelude") noteOpening(`m:${mk}`, mdur);
+            else if (Number.isFinite(mdur) && mdur > 0) clipDurRef.current.set(mk, mdur);
+          }
           // After the clip took over the lock screen: the Surah's (Juz's) bar again.
           pushLockPositionRef.current();
           setIsPlaying(true);
