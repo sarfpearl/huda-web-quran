@@ -841,6 +841,13 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     return { elapsed: before + inAyah, total };
   }, [juzAyahDurations, juzMeasured, player.ayahSequence, player.currentTime]);
 
+  // The lock screen shows the same Juz time.
+  const { reportJuzTiming } = player;
+  useEffect(() => {
+    reportJuzTiming(isJuz ? juzTiming : null);
+  }, [reportJuzTiming, isJuz, juzTiming]);
+  useEffect(() => () => reportJuzTiming(null), [reportJuzTiming]);
+
   // While a Juz prelude clip plays (Surah name / Isti'adhah / Bismillah before an ayah),
   // show that text instead of the upcoming ayah.
   const juzPreType = isJuz ? player.ayahSequence?.preType ?? null : null;
