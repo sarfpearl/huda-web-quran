@@ -32,13 +32,13 @@ export function MeaningLine({
   const style: CSSProperties | undefined = font ? { ...baseStyle, fontFamily: font } : baseStyle;
   if (!words || !words.length) {
     return (
-      <p className={className} style={style} lang={lang} dir={dir}>
+      <p data-recite="meaning" className={className} style={style} lang={lang} dir={dir}>
         {fallback}
       </p>
     );
   }
   return (
-    <p className={className} style={style} lang={lang} dir={dir} aria-label={words.map((w) => w[0]).join(" ")}>
+    <p data-recite="meaning" className={className} style={style} lang={lang} dir={dir} aria-label={words.map((w) => w[0]).join(" ")}>
       {words.map((w, i) => (
         <span
           key={i}

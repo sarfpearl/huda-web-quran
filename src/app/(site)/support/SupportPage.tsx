@@ -122,7 +122,7 @@ export function SupportPage() {
       {/* Hero */}
       <section className="relative overflow-hidden bg-primary-900 text-sand-50">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={mediaUrl("/assets/images/surah/009-at-tawbah.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+        <img src={mediaUrl("/assets/images/surah/057-al-hadid.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-80" />
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,46,37,.55),rgba(15,46,37,.85))]" />
         <Wrap className="relative py-[clamp(48px,7vw,84px)] text-center">
           <Eyebrow tone="light">{t.eyebrow}</Eyebrow>

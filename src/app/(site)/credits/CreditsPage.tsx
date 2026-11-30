@@ -124,7 +124,7 @@ export function CreditsPage() {
       <SiteNav active="none" tone="light" />
       <section className="relative overflow-hidden bg-primary-900 text-sand-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={mediaUrl("/assets/images/surah/096-al-alaq.webp")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-[50%_40%] opacity-40" />
+        <img src={mediaUrl("/assets/images/surah/014-ibrahim.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-[50%_40%] opacity-40" />
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,27,22,.85)_0%,rgba(8,27,22,.45)_60%,rgba(8,27,22,.2)_100%)]" />
         <Wrap className="relative pb-[clamp(36px,5vw,52px)] pt-[clamp(40px,6vw,64px)]">
           <Eyebrow tone="light">{t.eyebrow}</Eyebrow>

@@ -388,7 +388,7 @@ export function LegalPage() {
         {/* Surah al-Hujurat's artwork: the Surah that says "do not spy" (49:12). */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={mediaUrl("/assets/images/surah/049-al-hujurat.webp?v=1")}
+          src={mediaUrl("/assets/images/surah/004-an-nisa.webp?v=1")}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover opacity-40"

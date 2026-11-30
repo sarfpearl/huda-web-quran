@@ -46,7 +46,7 @@ export default function FaqClient() {
       {/* Intro + search */}
       <section className="relative overflow-hidden bg-primary-900 text-sand-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={mediaUrl("/assets/images/surah/067-al-mulk.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+        <img src={mediaUrl("/assets/images/surah/016-an-nahl.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-40" />
         <Wrap className="relative py-[clamp(44px,6vw,72px)] text-center">
           <Eyebrow tone="light">{t.eyebrow}</Eyebrow>
           <h1 className="mx-auto mt-3 max-w-[760px] text-[clamp(30px,5vw,52px)] font-semibold leading-[1.15]">

@@ -107,7 +107,7 @@ export default function ContactClient() {
       {/* Every info-page hero carries a Surah scene (owner 2026-11-25): Ash-Sharh, the opening. */}
       <section className="relative overflow-hidden bg-primary-900 text-sand-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={mediaUrl("/assets/images/surah/094-ash-sharh.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+        <img src={mediaUrl("/assets/images/surah/049-al-hujurat.webp?v=1")} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-70" />
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,46,37,.92)_0%,rgba(15,46,37,.7)_55%,rgba(15,46,37,.35)_100%)]" />
         <Wrap className="relative pb-[clamp(36px,5vw,56px)] pt-[clamp(44px,6vw,72px)]">
           <Eyebrow tone="light">{t.eyebrow}</Eyebrow>

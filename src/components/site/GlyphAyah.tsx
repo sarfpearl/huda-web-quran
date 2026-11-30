@@ -190,7 +190,7 @@ export function GlyphAyah({
     const words = indoWords ?? safeWords(text);
     const list = indoWords ? words.slice(from, to) : words;
     return (
-      <p lang="ar" dir="rtl" aria-label={text} className={`font-arabic quran-indopak text-white ${className}`} style={style}>
+      <p data-recite="ar" lang="ar" dir="rtl" aria-label={text} className={`font-arabic quran-indopak text-white ${className}`} style={style}>
         {list.map((w, i) => {
           const on = i === active;
           const next = active >= 0 && i > active;
@@ -226,7 +226,7 @@ export function GlyphAyah({
   if (svgOnly && svg && svg.w.length > 0) {
     const shownSvg = svg.w.slice(from, to);
     return (
-      <p lang="ar" dir="rtl" aria-label={text} className={className} style={style}>
+      <p data-recite="ar" lang="ar" dir="rtl" aria-label={text} className={className} style={style}>
         {shownSvg.map((w, i) => {
           const on = i === active;
           const next = active >= 0 && i > active;
@@ -254,7 +254,7 @@ export function GlyphAyah({
 
   if (!verse) {
     return (
-      <p lang="ar" dir="rtl" aria-label={text} className={`font-arabic text-white [text-shadow:0_1px_3px_rgba(0,0,0,.9),0_0_6px_rgba(0,0,0,.55)] ${className}`} style={style}>
+      <p data-recite="ar" lang="ar" dir="rtl" aria-label={text} className={`font-arabic text-white [text-shadow:0_1px_3px_rgba(0,0,0,.9),0_0_6px_rgba(0,0,0,.55)] ${className}`} style={style}>
         {(qpcWords ? qpcWords.slice(from, to) : safeWords(text)).map((w, i) => (
           <span
             key={i}
@@ -281,7 +281,7 @@ export function GlyphAyah({
     </span>
   );
   return (
-    <p lang="ar" dir="rtl" aria-label={text} className={className} style={style}>
+    <p data-recite="ar" lang="ar" dir="rtl" aria-label={text} className={className} style={style}>
       {shown.map(([code, page], i) => {
         const on = i === active;
         const next = active >= 0 && i > active;

@@ -263,7 +263,7 @@ export function useRecitation(starts: WordStart[], meaning?: MeaningSpec, mode: 
   useEffect(() => {
     if (hasMeaning && pending.current) {
       pending.current = false;
-      if (onScreen.current && !userPaused.current) play(true);
+      if (inView.current && !userPaused.current) play(true);
     }
   }, [hasMeaning, play]);
 
@@ -273,7 +273,7 @@ export function useRecitation(starts: WordStart[], meaning?: MeaningSpec, mode: 
     activeRef.current = active;
     if (active) {
       done.current = initialDoneRef.current;
-      if (onScreen.current && !userPaused.current && !done.current) play(true);
+      if (inView.current && !userPaused.current && !done.current) play(true);
     } else {
       pending.current = false;
       pauseAll();
@@ -345,30 +345,70 @@ export function useRecitation(starts: WordStart[], meaning?: MeaningSpec, mode: 
     };
   }, []);
 
-  // Play while on screen (looping), pause when it leaves.
+  // Start only once the words can be read whole (owner 2026-11-30): the
+  // Arabic and its meaning ([data-recite] inside the box) entirely on screen,
+  // below the sticky site header — or, where the screen is too short for both,
+  // the Arabic alone. Until then it stays still. Pause once it has left the
+  // screen entirely; back in full view, it carries on.
   useEffect(() => {
     const el = box.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
+    const readable = () => {
+      const parts = Array.from(el.querySelectorAll<HTMLElement>("[data-recite]")).filter((p) => p.getClientRects().length > 0);
+      const list = parts.length ? parts : [el];
+      const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-nav-h")) || 0;
+      const bottom = window.innerHeight;
+      const right = window.innerWidth;
+      const whole = (p: HTMLElement) => {
+        const r = p.getBoundingClientRect();
+        return r.height > 0 && r.top >= top - 1 && r.bottom <= bottom + 1 && r.left >= -1 && r.right <= right + 1;
+      };
+      if (list.every(whole)) return true;
+      const ar = list.find((p) => p.dataset.recite === "ar");
+      if (!ar || !whole(ar)) return false;
+      // Not room for both: the Arabic is enough.
+      const rs = list.map((p) => p.getBoundingClientRect());
+      const tall = Math.max(...rs.map((r) => r.bottom)) - Math.min(...rs.map((r) => r.top));
+      return tall > bottom - top - 8;
+    };
+    const check = () => {
+      const seen = onScreen.current && readable();
+      inView.current = seen;
+      if (!seen || !activeRef.current) return;
+      const cur = phaseRef.current === "meaning" ? maudio.current : audio.current;
+      if (!userPaused.current && !done.current && cur?.paused) play(false);
+    };
+    let raf = 0;
+    const onScroll = () => {
+      if (raf || !onScreen.current) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        check();
+      });
+    };
     const io = new IntersectionObserver(
       ([e]) => {
-        // Half of it on screen, or (a card taller than the screen) filling 40% of it.
-        const seen = e.isIntersecting && (e.intersectionRatio >= 0.5 || e.intersectionRect.height >= window.innerHeight * 0.4);
-        inView.current = seen;
         onScreen.current = e.isIntersecting;
-        if (!activeRef.current) return;
-        if (seen) {
-          const cur = phaseRef.current === "meaning" ? maudio.current : audio.current;
-          if (!userPaused.current && !done.current && cur?.paused) play(false);
-        } else if (!e.isIntersecting) pauseAll(); // only once it has left the screen entirely
+        if (!e.isIntersecting) {
+          inView.current = false;
+          if (activeRef.current) pauseAll(); // only once it has left the screen entirely
+          return;
+        }
+        check();
       },
-      { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5] },
+      { threshold: [0, 0.25, 0.5, 0.75, 1] },
     );
     io.observe(el);
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    window.addEventListener("resize", onScroll);
     return () => {
       io.disconnect();
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
       window.clearTimeout(loopTimer.current);
     };
-  }, [play]);
+  }, [play]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Once through: stop, back at the first word.
   const again = useCallback(() => {

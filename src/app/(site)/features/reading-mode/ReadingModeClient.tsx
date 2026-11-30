@@ -51,7 +51,7 @@ export default function ReadingModeClient() {
 
 {/* HERO */}
 <section style={css("position:relative;overflow:hidden;background:#081b16;color:#fbf9f4")}>
-  <img src={M("/assets/images/surah/018-al-kahf.webp?v=1")} alt="" aria-hidden="true" style={css("position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.4")} />
+  <img src={M("/assets/images/surah/002-al-baqarah.webp?v=1")} alt="" aria-hidden="true" style={css("position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.4")} />
   <div aria-hidden="true" style={css("position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,27,22,.6) 0%,rgba(8,27,22,.45) 35%,rgba(8,27,22,.95) 85%,#081b16 100%)")}></div>
   <div style={css("position:relative")}>
     <SiteNav active="features" tone="dark" />

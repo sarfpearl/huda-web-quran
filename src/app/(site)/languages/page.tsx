@@ -18,5 +18,5 @@ export const metadata: Metadata = {
 
 export default function Page() {
   // Languages come from src/lib/data/translations.ts (read on the server by readLanguages.ts).
-  return <LanguagesView langs={MEANING_LANGS} withPages={READ_LANGUAGES.map((l) => l.id)} heroImage={quranImageUrl("juz", 30)} />;
+  return <LanguagesView langs={MEANING_LANGS} withPages={READ_LANGUAGES.map((l) => l.id)} heroImage={quranImageUrl("surah", 30) /* Ar-Rum 30:22: the diversity of your languages */} />;
 }

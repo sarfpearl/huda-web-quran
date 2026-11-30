@@ -463,7 +463,7 @@ function SurahSlider({ reads, t, lang }: { reads: any[]; t: { soundOn: string; s
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
         const i = Number((e.target as HTMLElement).dataset.i);
-        if (e.isIntersecting && e.intersectionRatio >= 0.85) inView.current.add(i);
+        if (e.isIntersecting && e.intersectionRatio >= 0.98) inView.current.add(i); // the whole card: its words can be read (owner 2026-11-30)
         else inView.current.delete(i);
         if (e.isIntersecting) shown.add(i);
         else shown.delete(i);
@@ -478,7 +478,7 @@ function SurahSlider({ reads, t, lang }: { reads: any[]; t: { soundOn: string; s
       if (c >= 0) stop();
       const n = nextInView();
       if (n >= 0) start(n);
-    }, { threshold: [0, 0.85, 1] });
+    }, { threshold: [0, 0.98, 1] });
     root.querySelectorAll<HTMLElement>("[data-i]").forEach((el) => io.observe(el));
     return () => { io.disconnect(); stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
