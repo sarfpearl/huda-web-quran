@@ -131,7 +131,7 @@ export function ReaderAside({ items, top, title }: { items: AsideItem[]; top: nu
       <div className="rounded-[22px] bg-sand-100 p-[22px]">
         <h2 className={`m-0 text-base font-semibold text-primary-900 ${ta ? "font-site-tamil" : ""}`}>{t.phoneTitle}</h2>
         <p className={`m-0 mb-3 mt-1.5 text-[13px] leading-[1.6] text-[#5a625e] ${ta ? "font-site-tamil" : ""}`}>{t.phoneBody}</p>
-        <Link href="/app" className={`inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 ${ta ? "font-site-tamil" : ""}`}>
+        <Link href="/mobile-app" className={`inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 ${ta ? "font-site-tamil" : ""}`}>
           {t.notify}
         </Link>
       </div>

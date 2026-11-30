@@ -39,8 +39,8 @@ export default function WebClient() {
     var T = {
       en: {
         badge: '● Available now · free',
-        heroBody: 'Open hudaguidance.com in any browser and the Quran plays full screen: each word lights up as it is recited, the meaning sits beside the Arabic, and calm scenes move behind it. Nothing to install.',
-        ctaOpen: 'Open hudaguidance.com', ctaHome: 'Add it to your home screen',
+        heroBody: 'Open hudaguidance.com/app in any browser and the Quran plays full screen: each word lights up as it is recited, the meaning sits beside the Arabic, and calm scenes move behind it. Nothing to install.',
+        ctaOpen: 'Open hudaguidance.com/app', ctaHome: 'Add it to your home screen',
         meaning: 'Say, "He is Allah, [who is] One,',
         tourEyebrow: 'A quick tour', tourTitle: 'Four screens you’ll use', tourAccent: 'every day',
 
@@ -51,8 +51,8 @@ export default function WebClient() {
       },
       ta: {
         badge: '● இப்போது கிடைக்கிறது · இலவசம்',
-        heroBody: 'எந்த உலாவியிலும் hudaguidance.com-ஐத் திறந்தால் குர்ஆன் முழுத் திரையில் ஒலிக்கும்: ஓதப்படும் ஒவ்வொரு வார்த்தையும் ஒளிரும், அரபியின் அருகிலேயே பொருள் இருக்கும், பின்னணியில் அமைதியான காட்சிகள் நகரும். எதையும் நிறுவ வேண்டாம்.',
-        ctaOpen: 'hudaguidance.com-ஐத் திறக்க', ctaHome: 'முகப்புத் திரையில் சேர்க்க',
+        heroBody: 'எந்த உலாவியிலும் hudaguidance.com/app-ஐத் திறந்தால் குர்ஆன் முழுத் திரையில் ஒலிக்கும்: ஓதப்படும் ஒவ்வொரு வார்த்தையும் ஒளிரும், அரபியின் அருகிலேயே பொருள் இருக்கும், பின்னணியில் அமைதியான காட்சிகள் நகரும். எதையும் நிறுவ வேண்டாம்.',
+        ctaOpen: 'hudaguidance.com/app-ஐத் திறக்க', ctaHome: 'முகப்புத் திரையில் சேர்க்க',
         meaning: '(நபியே!) நீர் கூறுவீராக: அல்லாஹ் அவன் ஒருவனே.',
         tourEyebrow: 'ஒரு சிறு அறிமுகம்', tourTitle: 'தினமும் பயன்படுத்தும்', tourAccent: 'நான்கு திரைகள்',
 
@@ -79,13 +79,13 @@ export default function WebClient() {
         { tag: 'Reciters', title: '51 reciters to choose from', body: 'Tap the reciter photo to switch voice; HuDa remembers your choice.', img: "/web/tour-reciters.webp?v=2" }
       ],
       install: ta ? [
-        { device: 'iPhone & iPad', browser: 'Safari', icon: phone, steps: S(['Safari-ல் hudaguidance.com-ஐத் திறக்கவும்.', 'Share பொத்தானைத் தொடவும்.', '“Add to Home Screen” தேர்ந்தெடுத்து, Add அழுத்தவும்.']) },
-        { device: 'Android', browser: 'Chrome', icon: phone, steps: S(['Chrome-ல் hudaguidance.com-ஐத் திறக்கவும்.', 'மேலே வலதுபுறம் உள்ள ⋮ menu-வைத் தொடவும்.', '“Install app” அல்லது “Add to Home screen” தேர்ந்தெடுக்கவும்.']) },
-        { device: 'கணினி', browser: 'Chrome / Edge', icon: computer, steps: S(['hudaguidance.com-ஐத் திறக்கவும்.', 'Address bar-ன் வலதுபுறம் உள்ள install icon-ஐ அழுத்தவும்.', 'Install அழுத்தவும் — HuDa தனி window-ல் திறக்கும்.']) }
+        { device: 'iPhone & iPad', browser: 'Safari', icon: phone, steps: S(['Safari-ல் hudaguidance.com/app-ஐத் திறக்கவும்.', 'Share பொத்தானைத் தொடவும்.', '“Add to Home Screen” தேர்ந்தெடுத்து, Add அழுத்தவும்.']) },
+        { device: 'Android', browser: 'Chrome', icon: phone, steps: S(['Chrome-ல் hudaguidance.com/app-ஐத் திறக்கவும்.', 'மேலே வலதுபுறம் உள்ள ⋮ menu-வைத் தொடவும்.', '“Install app” அல்லது “Add to Home screen” தேர்ந்தெடுக்கவும்.']) },
+        { device: 'கணினி', browser: 'Chrome / Edge', icon: computer, steps: S(['hudaguidance.com/app-ஐத் திறக்கவும்.', 'Address bar-ன் வலதுபுறம் உள்ள install icon-ஐ அழுத்தவும்.', 'Install அழுத்தவும் — HuDa தனி window-ல் திறக்கும்.']) }
       ] : [
-        { device: 'iPhone & iPad', browser: 'Safari', icon: phone, steps: S(['Open hudaguidance.com in Safari.', 'Tap the Share button.', 'Choose “Add to Home Screen”, then Add.']) },
-        { device: 'Android', browser: 'Chrome', icon: phone, steps: S(['Open hudaguidance.com in Chrome.', 'Tap the ⋮ menu at the top right.', 'Choose “Install app” or “Add to Home screen”.']) },
-        { device: 'Computer', browser: 'Chrome or Edge', icon: computer, steps: S(['Open hudaguidance.com.', 'Click the install icon at the right of the address bar.', 'Click Install — HuDa opens in its own window.']) }
+        { device: 'iPhone & iPad', browser: 'Safari', icon: phone, steps: S(['Open hudaguidance.com/app in Safari.', 'Tap the Share button.', 'Choose “Add to Home Screen”, then Add.']) },
+        { device: 'Android', browser: 'Chrome', icon: phone, steps: S(['Open hudaguidance.com/app in Chrome.', 'Tap the ⋮ menu at the top right.', 'Choose “Install app” or “Add to Home screen”.']) },
+        { device: 'Computer', browser: 'Chrome or Edge', icon: computer, steps: S(['Open hudaguidance.com/app.', 'Click the install icon at the right of the address bar.', 'Click Install — HuDa opens in its own window.']) }
       ],
       browsers: ['Chrome', 'Safari', 'Edge', 'Firefox', 'Samsung Internet'],
       notes: ta
@@ -113,7 +113,7 @@ export default function WebClient() {
         <h1 style={css("margin:18px 0 0;font-size:clamp(36px,5.6vw,60px);line-height:1.08;font-weight:600;letter-spacing:-1px")}>HuDa <span lang="en" className="web-acc" style={css("color:#e8d19a")}>Web Quran</span></h1>
         <p className="hero-lead" style={css("margin:18px 0 0;font-size:clamp(15px,1.6vw,18px);line-height:1.65;color:#e9e2d3;max-width:520px")}>{v.t.heroBody}</p>
         <div style={css("display:flex;gap:12px;flex-wrap:wrap;margin-top:28px")}>
-          <a href="/" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#d9b871;color:#0f2e25;text-decoration:none;font-weight:600;padding:15px 26px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>
+          <a href="/app" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#d9b871;color:#0f2e25;text-decoration:none;font-weight:600;padding:15px 26px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z" /></svg>{v.t.ctaOpen}</a>
           <a href="#install" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#fbf9f4;text-decoration:none;font-weight:500;padding:15px 24px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>{v.t.ctaHome}</a>
         </div>

@@ -118,7 +118,7 @@ export function takeReturnPath(): string {
     sessionStorage.removeItem(RETURN_KEY);
     if (p && p.startsWith("/") && !p.startsWith("//") && !p.startsWith(AUTH_CALLBACK_PATH)) return p;
   } catch {}
-  return "/";
+  return "/app";
 }
 
 const callbackUrl = () => `${window.location.origin}${AUTH_CALLBACK_PATH}`;

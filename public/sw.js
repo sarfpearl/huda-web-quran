@@ -2,7 +2,7 @@
  * HuDa service worker: the site opens and reads offline.
  *
  * - Pages: network first; offline → the same page from cache, else the
- *   cached home ("/"), else a small "You're offline" page.
+ *   cached app ("/app"), else a small "You're offline" page.
  * - /_next/static (hashed) and the Mushaf page fonts (versioned): cache first.
  * - /data (verses, translations, timings, glyphs): network first, so a fix
  *   reaches everyone at once; offline → the cached copy.
@@ -11,7 +11,7 @@
  *
  * Bump VERSION to drop every cache on the next visit.
  */
-const VERSION = "v3";
+const VERSION = "v4"; // v4: the app moved from / to /app (the website is at /)
 const PAGES = `huda-pages-${VERSION}`;
 const STATIC = `huda-static-${VERSION}`;
 const DATA = `huda-data-${VERSION}`;
@@ -23,7 +23,7 @@ const IMAGE_MAX = 80;
 const PAGE_MAX = 40;
 
 // The home page (it can open any Surah) and what its first paint needs.
-const PRECACHE_PAGES = ["/", "/manifest.webmanifest"];
+const PRECACHE_PAGES = ["/app", "/manifest.webmanifest"];
 const PRECACHE_STATIC = ["/fonts/UthmanicHafs1Ver18.woff2"];
 const PRECACHE_IMAGES = ["/huda-logo.webp?v=3", "/icon-192.png", "/notification-badge.png"];
 
@@ -92,7 +92,7 @@ async function offlinePage(request) {
   const url = new URL(request.url);
   const cache = await caches.open(PAGES);
   // The page itself, ignoring ?query; then the home, which can open any Surah.
-  const page = (await cache.match(url.pathname, { ignoreSearch: true })) || (await cache.match("/"));
+  const page = (await cache.match(url.pathname, { ignoreSearch: true })) || (await cache.match("/app"));
   if (page) return page;
   return new Response(OFFLINE_HTML, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
@@ -209,7 +209,7 @@ self.addEventListener("push", (event) => {
       vibrate: [200, 100, 200],
       lang: data.lang || "en",
       dir: data.lang === "ur" ? "rtl" : "auto",
-      data: { url: data.url || "/" },
+      data: { url: data.url || "/app" },
     }),
   );
 });
@@ -217,7 +217,7 @@ self.addEventListener("push", (event) => {
 // Tap: focus an open HuDa window, else open one.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href;
+  const url = new URL((event.notification.data && event.notification.data.url) || "/app", self.location.origin).href;
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

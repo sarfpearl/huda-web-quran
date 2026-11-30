@@ -7,9 +7,9 @@ import { POST_SLUGS } from "./(site)/blog/content";
 
 // The website pages (src/app/(site)): [path, priority, change frequency].
 const SITE_PAGES: [string, number, "weekly" | "monthly" | "yearly"][] = [
-  ["/home", 0.9, "weekly"],
   ["/web", 0.8, "monthly"],
-  ["/app", 0.8, "monthly"],
+  ["/app", 0.9, "weekly"], // the HuDa Web player
+  ["/mobile-app", 0.8, "monthly"],
   ["/features", 0.8, "monthly"],
   ["/features/word-by-word", 0.7, "monthly"],
   ["/features/meaning-audio", 0.7, "monthly"],

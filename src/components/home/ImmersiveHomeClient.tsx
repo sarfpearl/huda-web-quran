@@ -216,7 +216,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
     // (The entry is the document's: after a page change inside the site — a website « Listen » —
     // it can be the reload of an earlier page, not of this link.)
-    if (nav?.type === "reload" && nav.name === window.location.href) window.location.replace("/");
+    if (nav?.type === "reload" && nav.name === window.location.href) window.location.replace("/app");
   }, [deepLink]);
 
   // Load persisted preferences ONCE on mount. This must NOT depend on
@@ -1949,7 +1949,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   }, [cameByLink, tourChipDue, player.isPlaying, player.isPrelude, liveAyah]);
 
   // The address follows what is playing (a refresh or a shared link comes
-  // back to it): /surah/N/ayah, or /juz/N. "/" stays until something plays.
+  // back to it): /surah/N/ayah, or /juz/N. "/app" stays until something plays.
   const playingLink: DeepLink | null = !player.current
     ? null
     : isQuranTrackId(player.current.id) && activeJuz

@@ -41,6 +41,8 @@ const nextConfig = {
         destination: "https://www.hudaguidance.com/:path",
         permanent: true,
       },
+      // The website moved from /home to / (2026-11-30); the app is at /app.
+      { source: "/home", destination: "/", permanent: true },
     ];
   },
 };

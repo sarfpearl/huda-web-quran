@@ -12,7 +12,7 @@ const COPY = {
     open: "Open HuDa Web",
     cols: [
       { h: "Quran", links: [["All Surahs", "/quran"], ["Surah Ya-Sin", "/surah/36/read"], ["Ayat al-Kursi", "/ayah/ayat-al-kursi"], ["Reciters", "/reciters"], ["Languages", "/languages"]] },
-      { h: "HuDa", links: [["Web Quran", "/web"], ["Mobile app", "/app"], ["Features", "/features"], ["What's new", "/whats-new"], ["Press kit", "/press"]] },
+      { h: "HuDa", links: [["Web Quran", "/web"], ["Mobile app", "/mobile-app"], ["Features", "/features"], ["What's new", "/whats-new"], ["Press kit", "/press"]] },
       { h: "Help", links: [["Learn", "/learn"], ["FAQ", "/faq"], ["Contact", "/contact"], ["Support HuDa", "/support"]] },
       { h: "About", links: [["About us", "/about"], ["Blog", "/blog"], ["Credits", "/credits"], ["Privacy & Terms", "/legal"]] },
     ],
@@ -24,7 +24,7 @@ const COPY = {
     open: "HuDa Web-ஐத் திற",
     cols: [
       { h: "குர்ஆன்", links: [["எல்லா சூராக்களும்", "/quran"], ["சூரா யாஸீன்", "/surah/36/read"], ["ஆயத்துல் குர்ஸி", "/ayah/ayat-al-kursi"], ["காரிகள்", "/reciters"], ["மொழிகள்", "/languages"]] },
-      { h: "HuDa", links: [["இணைய குர்ஆன்", "/web"], ["மொபைல் ஆப்", "/app"], ["வசதிகள்", "/features"], ["புதியவை", "/whats-new"], ["ஊடகத் தொகுப்பு", "/press"]] },
+      { h: "HuDa", links: [["இணைய குர்ஆன்", "/web"], ["மொபைல் ஆப்", "/mobile-app"], ["வசதிகள்", "/features"], ["புதியவை", "/whats-new"], ["ஊடகத் தொகுப்பு", "/press"]] },
       { h: "உதவி", links: [["கற்க", "/learn"], ["கேள்விகள்", "/faq"], ["தொடர்பு", "/contact"], ["HuDa-வை ஆதரிக்க", "/support"]] },
       { h: "பற்றி", links: [["எங்களைப் பற்றி", "/about"], ["வலைப்பதிவு", "/blog"], ["நன்றி", "/credits"], ["தனியுரிமை & விதிமுறைகள்", "/legal"]] },
     ],
@@ -41,7 +41,7 @@ export function SiteFooter() {
           {/* Below desktop: brand text left, numbers + button right whenever both fit (they wrap under it only on narrow phones). Desktop: one column beside the links. */}
           <div className="flex flex-wrap items-end justify-between gap-x-10 lg:max-w-[320px] lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-start lg:gap-0">
            <div className="min-w-[250px] max-w-[380px] flex-[1_1_250px] lg:flex-none">
-            <Link href="/home" className="inline-flex items-center gap-2.5 text-sand-50 no-underline">
+            <Link href="/" className="inline-flex items-center gap-2.5 text-sand-50 no-underline">
               <Image src="/brand-logo-96.png" alt="" width={36} height={36} />
               <span className="text-lg font-semibold">HuDa</span>
             </Link>
@@ -57,7 +57,7 @@ export function SiteFooter() {
                 </div>
               ))}
             </dl>
-            <Link href="/" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-400/60 px-4 text-[13px] font-semibold text-gold-300 no-underline hover:bg-white/5 hover:text-gold-200">
+            <Link href="/app" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-400/60 px-4 text-[13px] font-semibold text-gold-300 no-underline hover:bg-white/5 hover:text-gold-200">
               {t.open} →
             </Link>
            </div>

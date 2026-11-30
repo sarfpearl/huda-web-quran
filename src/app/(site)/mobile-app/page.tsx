@@ -8,8 +8,8 @@ const description = "Everything in HuDa Web plus prayer times, Qada, tracking, T
 export const metadata: Metadata = {
   title: { absolute: title },
   description,
-  alternates: { canonical: "/app" },
-  ...shareMetadata({ title, description, url: absoluteUrl("/app") }),
+  alternates: { canonical: "/mobile-app" },
+  ...shareMetadata({ title, description, url: absoluteUrl("/mobile-app") }),
 };
 
 export default function Page() {

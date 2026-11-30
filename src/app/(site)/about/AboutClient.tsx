@@ -118,7 +118,7 @@ export default function AboutClient({ ayahTexts }: { ayahTexts: string[] }) {
               </span>
               <p className="m-0 text-[14px] leading-[1.65] text-[#2c322f]">
                 {t.appNote}{" "}
-                <Link href="/app" className="font-semibold text-primary-700 hover:text-primary-900">
+                <Link href="/mobile-app" className="font-semibold text-primary-700 hover:text-primary-900">
                   {t.appLink}
                 </Link>
               </p>

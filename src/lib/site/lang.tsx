@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { UI_LANGS, UI_LANG_KEY, isUiLang, type UiLang } from "@/lib/uiLang";
 
 /**
- * The website's language (hudaguidance.com/home and the other info pages).
+ * The website's language (hudaguidance.com/ and the other info pages).
  * It is the SAME setting as the app's own language (`huda-ui-lang`), so a
  * visitor who reads the app in Tamil sees the site in Tamil and vice versa.
  *

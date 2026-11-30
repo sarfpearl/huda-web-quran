@@ -71,12 +71,12 @@ if(want('bookmarks-2')){const br=await ctx(base,'/surah/2/255');
  if(m){await setLp({box:box(m.x-70,m.y-26,m.x+70,m.y+26),z:2.2,cx:195,cy:Math.min(560,m.y+110)});await ring('[data-bookmark]',true);}await hold(2);await encode('bookmarks-2');await br.close();}
 // 3: open the app: only the Bookmark pill, zoomed
 if(want('bookmarks-3')){const br=await ctx({...base,'huda:bookmarks':JSON.stringify([{kind:'surah',surah:2,ayah:255,at:Date.now()}])},null);
- start('bookmarks-3');await p.goto(BASE+'/',{waitUntil:'commit'});let n=0;for(let i=0;i<60;i++){await p.waitForTimeout(250);if(n<3&&i%3===0){await snap(0.3);n++;}if(await p.evaluate(()=>document.documentElement.classList.contains('huda-ready')))break;}
+ start('bookmarks-3');await p.goto(BASE+'/app',{waitUntil:'commit'});let n=0;for(let i=0;i<60;i++){await p.waitForTimeout(250);if(n<3&&i%3===0){await snap(0.3);n++;}if(await p.evaluate(()=>document.documentElement.classList.contains('huda-ready')))break;}
  await p.evaluate(()=>{document.querySelectorAll('button').forEach(b=>{if(/Bookmark|புக்மார்க்/.test(b.innerText)&&b.getBoundingClientRect().top<200)b.id='__pill';});});
  await hold(0.5);const pb=await elBox('#__pill',6);await ring('#__pill',true,'999px');await setLp({box:pb,cx:195,cy:pb.y2+80});await hold(2.25);await encode('bookmarks-3');await br.close();}
 // 4: tap the pill -> the bookmarked ayah -> Play -> tap the bookmark -> "Bookmark removed"
 if(want('bookmarks-4')){const br=await ctx({...base,'huda:bookmarks':JSON.stringify([{kind:'surah',surah:2,ayah:255,at:Date.now()}])},null);
- await p.goto(BASE+'/',{waitUntil:'load',timeout:120000});for(let i=0;i<40;i++){await p.waitForTimeout(250);if(await p.evaluate(()=>document.documentElement.classList.contains('huda-ready')))break;}await p.waitForTimeout(400);
+ await p.goto(BASE+'/app',{waitUntil:'load',timeout:120000});for(let i=0;i<40;i++){await p.waitForTimeout(250);if(await p.evaluate(()=>document.documentElement.classList.contains('huda-ready')))break;}await p.waitForTimeout(400);
  await p.evaluate(()=>{document.querySelectorAll('button').forEach(b=>{if(/Bookmark|புக்மார்க்/.test(b.innerText)&&b.getBoundingClientRect().top<200)b.id='__pill';});});
  start('bookmarks-4');await finger();await hold(0.3);let b=await vis('#__pill');await moveTo(b.x,b.y+4,6);await setLp({box:await elBox('#__pill',6),cx:195,cy:b.y+90});await hold(0.3);await tapQuiet(b.x,b.y);await setLp(null);
  await fingerOff();
@@ -96,16 +96,16 @@ const typeSlow=async(txt)=>{for(const ch of txt){await p.keyboard.type(ch);await
 const T=(en,ta)=>lang==='ta'?ta:en;
 // getting-started-2: the Add to Home Screen guide (its own animated phone)
 if(want('getting-started-2')){const st={...base};delete st['huda-install-dismissed'];const br=await ctx(st,null,IPHONE,true,true);
- await p.goto(BASE+'/',{waitUntil:'load',timeout:120000});await p.waitForSelector('text=/^(Not now|இப்போது வேண்டாம்)$/',{timeout:30000});await p.waitForTimeout(600);
+ await p.goto(BASE+'/app',{waitUntil:'load',timeout:120000});await p.waitForSelector('text=/^(Not now|இப்போது வேண்டாம்)$/',{timeout:30000});await p.waitForTimeout(600);
  await p.getByText(/^(Not now|இப்போது வேண்டாம்)$/).first().click();await p.waitForSelector('text=/Got it/',{timeout:30000});await p.waitForTimeout(300);
  start('getting-started-2');for(let i=0;i<26;i++){await p.waitForTimeout(200);await snap(0.25);}await encode('getting-started-2');await br.close();}
 // getting-started-3: the tour — Begin, then its first stop
 if(want('getting-started-3')){const st={...base};delete st['huda-tour-done'];const br=await ctx(st,null);
- await p.goto(BASE+'/',{waitUntil:'load',timeout:120000});await p.waitForSelector('text=/^(Begin|தொடங்கு)$/',{timeout:30000});await p.waitForTimeout(800);
+ await p.goto(BASE+'/app',{waitUntil:'load',timeout:120000});await p.waitForSelector('text=/^(Begin|தொடங்கு)$/',{timeout:30000});await p.waitForTimeout(800);
  start('getting-started-3');await finger();await hold(0.5);const b=await vis('button:has-text("'+T('Begin','தொடங்கு')+'")');await moveTo(b.x,b.y+4,6);await setLp({box:box(b.x-60,b.y-24,b.x+60,b.y+24),z:1.8,cx:195,cy:b.y-90});await hold(0.4);await setLp(null);await tap(b.x,b.y);await fingerOff();
  for(let i=0;i<10;i++){await p.waitForTimeout(250);await snap(0.25);}await hold(0.8);await encode('getting-started-3');await br.close();}
 // find-a-surah-3: type 2:255, tap the result
-if(want('find-a-surah-3')){const br=await ctx(base,'/');
+if(want('find-a-surah-3')){const br=await ctx(base,'/app');
  await p.mouse.click(...TOP.cb);await p.waitForTimeout(1500);
  start('find-a-surah-3');await finger();await hold(0.3);const i=await vis('input[aria-label="Search the Quran"],input[aria-label="குர்ஆனைத் தேடுக"]');await moveTo(i.x,i.y+4,6);await tap(i.x,i.y);await fingerOff();
  await typeSlow('2:255');await p.waitForTimeout(900);const rb=await textBox(lang==='ta'?/2:255/:/Ayah 255|2:255/,8);await hold(0.3);

@@ -4,7 +4,7 @@ import { SiteFooter } from "./SiteFooter";
 import { SiteLangProvider, useSiteLang } from "@/lib/site/lang";
 
 /**
- * Wraps every website page (/home, /features, /quran, /surah/<n>/read …):
+ * Wraps every website page (/, /features, /quran, /surah/<n>/read …):
  * the language provider, the page root (sand background, Poppins + Noto Sans
  * Tamil) and the footer. Each page renders its own <SiteNav> inside its hero.
  * `data-site-page` hides the app's splash screen (globals.css).

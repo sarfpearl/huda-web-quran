@@ -402,7 +402,7 @@ export default function AppClient() {
     </Fragment>))}
   </div>
   <div style={css("display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:24px")}>
-    <a href="/" style={css("display:inline-flex;align-items:center;gap:8px;background:#1a5140;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;min-height:48px;box-sizing:border-box")}>{v.t.useWeb}
+    <a href="/app" style={css("display:inline-flex;align-items:center;gap:8px;background:#1a5140;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;min-height:48px;box-sizing:border-box")}>{v.t.useWeb}
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18.5 12L4.99997 12 M13 18C13 18 19 13.5811 19 12C19 10.4188 13 6 13 6" /></svg></a>
   </div>
 </section>
@@ -439,7 +439,7 @@ export default function AppClient() {
       <h2 className="h2" style={css("font-size:clamp(28px,3.4vw,40px);line-height:1.15")}>{v.t.aboutApp}</h2>
       <p style={css("margin:14px 0 0;font-size:16px;line-height:1.7;color:#5a625e;max-width:420px")}>{v.t.qLead}</p>
       <div style={css("display:flex;gap:10px;flex-wrap:wrap;margin-top:24px")}>
-        <a href="/" style={css("display:inline-flex;align-items:center;gap:8px;background:#1a5140;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:999px;min-height:46px;box-sizing:border-box")}>{v.t.useWeb} →</a>
+        <a href="/app" style={css("display:inline-flex;align-items:center;gap:8px;background:#1a5140;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:999px;min-height:46px;box-sizing:border-box")}>{v.t.useWeb} →</a>
         <a href="/contact" style={css("display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #d8cdb8;color:#0f2e25;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:999px;min-height:46px;box-sizing:border-box")}>{v.t.askUs}</a>
       </div>
     </div>

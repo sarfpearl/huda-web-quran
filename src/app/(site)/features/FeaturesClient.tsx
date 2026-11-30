@@ -205,7 +205,7 @@ export default function FeaturesClient() {
       <p style={css("margin:8px 0 0;font-size:15px;line-height:1.65;color:#5a625e")}>{v.t.ctaBody}</p>
     </div>
     <div style={css("display:flex;gap:12px;flex-wrap:wrap")}>
-      <a href="/" style={css("display:inline-flex;align-items:center;background:#1a5140;color:#fff;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:999px;min-height:48px;box-sizing:border-box")}>{v.t.ctaListen}</a>
+      <a href="/app" style={css("display:inline-flex;align-items:center;background:#1a5140;color:#fff;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:999px;min-height:48px;box-sizing:border-box")}>{v.t.ctaListen}</a>
       <a href="/learn" style={css("display:inline-flex;align-items:center;border:1px solid #c69749;color:#a97c33;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:999px;min-height:48px;box-sizing:border-box")}>{v.t.ctaGuides}</a>
     </div>
   </div>

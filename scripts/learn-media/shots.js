@@ -25,14 +25,14 @@ const row=l=>l.evaluateHandle(el=>el.parentElement);
 const close=async()=>{await p.keyboard.press('Escape');await W(900);};
 (async()=>{
 // A: onboarding
-await session({},false,'/',async()=>{
+await session({},false,'/app',async()=>{
  await step('gs-1',async()=>{await hl(btn('Allow location'));await shot('getting-started-1');});
  await step('gs-2',async()=>{await btn('Not now').click();await W(4500);await shot('getting-started-2');});
  await step('gs-3',async()=>{await p.getByRole('button',{name:/Got it/}).first().click();await W(3000);await shot('getting-started-3');});
  await step('gs-4',async()=>{await tap(p.getByText(R('Skip',true)).first());await W(5000);if(!(await p.getByLabel(R('Search the Quran')).first().isVisible().catch(()=>false))){await (await at(...TOP.cb)).click();await W(2000);}await shot('getting-started-4');});
 });
 // B: no location
-await session(done,false,'/',async()=>{
+await session(done,false,'/app',async()=>{
  await step('pt-1',async()=>{await hl(await at(...TOP.time));await shot('prayer-times-1');});
 });
 // C: main
@@ -84,7 +84,7 @@ await session({...done,'huda:last-read':JSON.stringify({surah:2,ayah:255,at:Date
 // D: home with bookmark (pill) + reading mode
 await session(done,true,'/surah/2/255',async()=>{
  await btn('Add bookmark').click();await W(800);
- await p.goto(BASE+'/',{waitUntil:'load'});await W(7000);
+ await p.goto(BASE+'/app',{waitUntil:'load'});await W(7000);
  await step('bm-3',async()=>{await hl(p.getByRole('button',{name:R('Bookmark')}).first());await shot('bookmarks-3');});
  await p.goto(BASE+'/surah/2/255',{waitUntil:'load'});await W(7000);
  await syncRm();await (await at(...TOP.rm)).click();await W(3000);

@@ -257,7 +257,7 @@ export const notoSansEthiopic = localFont({
   ],
 });
 
-// Website (hudaguidance.com/home …): Tamil text, Tamil highlighted words, and
+// Website (hudaguidance.com/ …): Tamil text, Tamil highlighted words, and
 // the italic accent words in English headlines. Variable fonts, one file each.
 export const notoSansTamil = localFont({
   src: [{ path: "./fonts/noto-sans-tamil-var.woff2", weight: "100 900", style: "normal" }],

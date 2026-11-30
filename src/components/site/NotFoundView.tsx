@@ -93,7 +93,7 @@ function Hero({ eyebrow, h1a, h1b, lead, children }: { eyebrow: string; h1a: str
 function Links({ t }: { t: Copy }) {
   const links: [string, string, string, "book" | "home" | "help"][] = [
     [t.l1t, t.l1b, "/quran", "book"],
-    [t.l2t, t.l2b, "/home", "home"],
+    [t.l2t, t.l2b, "/", "home"],
     [t.l3t, t.l3b, "/learn", "help"],
   ];
   return (
