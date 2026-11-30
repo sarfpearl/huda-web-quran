@@ -22,13 +22,14 @@ import {
   type GlyphVerse,
   type QuranScript,
 } from "@/lib/data/quranGlyphs";
+import { landscapeQuery } from "@/lib/landscape";
 import { alongLine, followScroll, stopFollow } from "@/lib/followScroll";
 import SurahBanner from "./SurahBanner";
 import { READER_SCALES } from "./ImmersiveHeader";
 import { BookmarkIcon, CloseIcon, PrayerRugIcon } from "@/components/ui/Icon";
 import { isSajdah, isSajdahWord } from "@/lib/data/sajdah";
 import { fitWaqfWords, onFontsLoaded, waqfProps } from "@/lib/waqf";
-import { loadLastRead, saveLastRead, type LastRead } from "@/lib/lastRead";
+import { READING_SYNCED_EVENT, loadLastRead, saveLastRead, type LastRead } from "@/lib/lastRead";
 import { MUSHAF_PAGE_COUNT, MUSHAF_PAGE_STARTS, mushafPageOf } from "@/lib/data/mushafPages";
 import { surahNameIn, t, useUiLang, word } from "@/lib/uiLang";
 
@@ -496,7 +497,13 @@ export function ReadingView({
   // recited ayah while playing, or the ayah at the top of the view after
   // scrolling by hand — never the view merely opening somewhere.
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
-  useEffect(() => setLastRead(loadLastRead()), []);
+  useEffect(() => {
+    const load = () => setLastRead(loadLastRead());
+    load();
+    // A newer place read on another device (the optional account's sync).
+    window.addEventListener(READING_SYNCED_EVENT, load);
+    return () => window.removeEventListener(READING_SYNCED_EVENT, load);
+  }, []);
   useEffect(() => {
     if (playing && active) saveLastRead(active.surah, active.ayah);
   }, [activeKey, playing]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -748,7 +755,7 @@ export function ReadingView({
       if (!playerShown) return void (el.style.bottom = "max(env(safe-area-inset-bottom,0px),var(--vv-bottom,0px))");
       // Phone landscape: the player is a rail at the side, not below — the
       // class's bottom applies (measuring the rail left the text 24px tall).
-      if (window.matchMedia("(orientation: landscape) and (max-height: 500px)").matches) return el.style.removeProperty("bottom");
+      if (window.matchMedia(landscapeQuery()).matches) return el.style.removeProperty("bottom");
       const f = frame.getBoundingClientRect();
       if (!f.height) return el.style.removeProperty("bottom");
       el.style.bottom = `${Math.max(0, host.getBoundingClientRect().bottom - f.top + 8)}px`;

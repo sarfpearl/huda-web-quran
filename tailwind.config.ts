@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
+import { PHONE_LANDSCAPE } from "./src/lib/landscape";
 
 /**
  * Huda Bayan design tokens.
@@ -110,11 +111,11 @@ const config: Config = {
     },
   },
   plugins: [
-    // `phoneland:` — a phone turned sideways (short and wide; portrait and
-    // tablets untouched). A variant, not a `raw` screen: any raw screen turns
+    // `phoneland:` — a phone turned sideways (see
+    // src/lib/landscape.ts; portrait and desktop untouched). A variant, not a `raw` screen: any raw screen turns
     // off every `max-*` breakpoint variant (max-sm:, max-md:) site-wide.
     plugin(({ addVariant }) => {
-      addVariant("phoneland", "@media (orientation: landscape) and (max-height: 500px)");
+      addVariant("phoneland", `@media ${PHONE_LANDSCAPE}`);
     }),
   ],
 };

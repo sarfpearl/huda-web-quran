@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { landscapeQuery } from "@/lib/landscape";
 import { alongLine, followScroll, stopFollow } from "@/lib/followScroll";
 import { isSajdah, isSajdahWord } from "@/lib/data/sajdah";
 import { PrayerRugIcon } from "@/components/ui/Icon";
@@ -29,6 +30,7 @@ import {
 import { translationInfo, useExtraMeaning, type MeaningTarget, type TranslationLang } from "@/lib/data/translations";
 import { isMeaningLang, type MeaningVoice } from "@/lib/data/meaningAudio";
 import { getActiveMeaningWordIndex, useMeaningTimings } from "@/lib/data/meaningTimings";
+import { TOUR_STATE_EVENT } from "@/lib/tour/steps";
 
 interface CenterVerseDisplayProps {
   currentVerse: AyahVerse | null;
@@ -63,8 +65,6 @@ interface CenterVerseDisplayProps {
   meaningCurrentTime?: number;
 }
 
-/** Phone turned sideways (same as the `phoneland` Tailwind screen). */
-const PHONE_LANDSCAPE = "(orientation: landscape) and (max-height: 500px)";
 
 /** Live match of a media query (false on the server and before mount). */
 function useMediaQuery(query: string): boolean {
@@ -116,6 +116,7 @@ function Greeting({ language, style, tagline = true }: { language: UiLang; style
     >
       <div
         ref={bodyRef}
+        data-tour-anchor="greeting"
         className="flex shrink-0 flex-col items-center text-center gap-3 sm:gap-4 phoneland:gap-1 phoneland:pb-3 select-none animate-in fade-in duration-500"
         style={{ transform: scale < 1 ? `scale(${scale})` : undefined, visibility: scale < 0.25 ? "hidden" : undefined }}
       >
@@ -301,6 +302,8 @@ const qpcCache = new Map<string, GlyphVerse>();
 
 /** Fired on window when the visible area (and so the player dock) moves. */
 export const VISIBLE_AREA_EVENT = "huda:visible-area";
+/** After the tour: when the greeting may move again (the player opens at 2s). */
+const TOUR_RELEASE_MS = 2900;
 
 export function CenterVerseDisplay({
   currentVerse,
@@ -337,8 +340,11 @@ export function CenterVerseDisplay({
   const [topInset, setTopInset] = useState<number | null>(null);
   const [hasPills, setHasPills] = useState(false);
   const [sideInset, setSideInset] = useState<number | null>(null);
+  // ⤢ text only hid the player: the stage is padded alike top and bottom, so
+  // the ayah sits in the middle of the screen.
+  const [dockAway, setDockAway] = useState(false);
   const [sceneHeight, setSceneHeight] = useState<number | null>(null);
-  const phoneLandscape = useMediaQuery(PHONE_LANDSCAPE);
+  const phoneLandscape = useMediaQuery(landscapeQuery());
   // Layout phase: measured before the first paint after hydration.
   useLayoutEffect(() => {
     const dock = document.querySelector<HTMLElement>("[data-player-dock]");
@@ -346,12 +352,19 @@ export function CenterVerseDisplay({
     // The Continue / Bookmark pills below the header (0 tall when none show).
     const pills = document.querySelector<HTMLElement>("[data-home-pills]");
     if (!dock && !header) return;
+    // The app tour folds the big player to its pill: the greeting stays where
+    // it was (the tour's first and last cards hang under it), so the stage
+    // doesn't shrink its bottom room until the player has opened again
+    // (owner, 2026-11-28). Growing is always taken.
+    let hold = false;
+    let held = 0;
+    let release = 0;
     const measure = () => {
       // Measured against the full-screen scene (it can run under Safari's bars).
       if (dock) {
         const scene = dock.parentElement?.getBoundingClientRect();
         const rect = dock.getBoundingClientRect();
-        if (window.matchMedia(PHONE_LANDSCAPE).matches) {
+        if (window.matchMedia(landscapeQuery()).matches) {
           // Side rail: the stage keeps the full height and clears the rail on
           // both sides, so the text stays centred on the screen (a hidden
           // rail — tap-to-focus — leaves just the edge gap).
@@ -359,9 +372,12 @@ export function CenterVerseDisplay({
           const railHidden = getComputedStyle(dock).visibility === "hidden";
           setSideInset(railHidden ? 16 : Math.max(0, rect.right - (scene?.left ?? 0)) + 8);
         } else {
-          setBottomInset(Math.max(0, (scene?.bottom ?? window.innerHeight) - rect.top) + 4);
+          const inset = Math.max(0, (scene?.bottom ?? window.innerHeight) - rect.top) + 4;
+          held = hold ? Math.max(held, inset) : inset;
+          setBottomInset(held);
           setSideInset(null);
         }
+        setDockAway(getComputedStyle(dock).visibility === "hidden");
       }
       if (header) {
         const scene = header.parentElement?.getBoundingClientRect();
@@ -386,7 +402,23 @@ export function CenterVerseDisplay({
     // coming back from another app) without resizing: measure it then too —
     // a stale inset left no room and hid the ayah until the player resized.
     window.addEventListener(VISIBLE_AREA_EVENT, measure);
+    const onTour = (e: Event) => {
+      window.clearTimeout(release);
+      if ((e as CustomEvent<boolean>).detail) {
+        hold = true;
+        return;
+      }
+      // The player opens again 2s after the tour (CompactBayanPlayer); let go
+      // just after that.
+      release = window.setTimeout(() => {
+        hold = false;
+        measure();
+      }, TOUR_RELEASE_MS);
+    };
+    window.addEventListener(TOUR_STATE_EVENT, onTour);
     return () => {
+      window.clearTimeout(release);
+      window.removeEventListener(TOUR_STATE_EVENT, onTour);
       ro.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener(VISIBLE_AREA_EVENT, measure);
@@ -402,7 +434,13 @@ export function CenterVerseDisplay({
       ? Math.max(bottomInset, Math.min(topInset, sceneHeight - topInset - LAND_MIN_STAGE))
       : null;
   const stageInsets = {
-    ...(landBottom != null ? { paddingBottom: landBottom } : bottomInset != null ? { paddingBottom: bottomInset } : {}),
+    ...(landBottom != null
+      ? { paddingBottom: landBottom }
+      : dockAway && topInset != null
+        ? { paddingBottom: topInset }
+        : bottomInset != null
+          ? { paddingBottom: bottomInset }
+          : {}),
     ...(topInset != null ? { paddingTop: topInset } : {}),
     ...(sideInset != null ? { paddingLeft: sideInset, paddingRight: sideInset } : {}),
   };
@@ -428,8 +466,8 @@ export function CenterVerseDisplay({
           : null;
   const extraMeaning = useExtraMeaning(translationLang, meaningTarget);
   // Meaning word timings: the Bismillah prelude's meaning clip is 1:1's, so
-  // its words are 1:1's; the Isti'adhah's are "ayah 0" of Surah 1 (owner
-  // 2026-11-23: its meaning words light up too); other preludes have none.
+  // its words are 1:1's; Al-Fatihah's Isti'adhah has its own, "ayah 0" of
+  // Surah 1; the Surah name has none.
   const preludeKind =
     activeItemForFit && "type" in activeItemForFit && activeItemForFit.type !== "ayah" ? activeItemForFit.type : undefined;
   const targetSurahNum =
@@ -445,11 +483,11 @@ export function CenterVerseDisplay({
       ? 1
       : preludeKind === "istiadhah"
         ? 0
-      : preludeKind
-        ? undefined
-        : activeItemForFit && "ayahNumber" in activeItemForFit
-          ? activeItemForFit.ayahNumber
-          : currentVerse?.ayahNumber;
+        : preludeKind
+          ? undefined
+          : activeItemForFit && "ayahNumber" in activeItemForFit
+            ? activeItemForFit.ayahNumber
+            : currentVerse?.ayahNumber;
   const { words: meaningWords } = useMeaningTimings(
     meaningVoice,
     translationLang,
@@ -472,7 +510,9 @@ export function CenterVerseDisplay({
       // a readable floor (data-fit-min, px); past that its pane scrolls instead.
       // Binary-search the largest scale at which `group` fits: short ayahs grow
       // into free space (up to data-fit-max), long ones shrink (to data-fit-min).
-      const fitGroup = (texts: HTMLElement[], fits: () => boolean, maxOverride?: number) => {
+      // capScale: the size cap is scaled (0.78 = a step smaller, 1.25 = a step
+      // larger) — used to hand the emphasis to the language being read aloud.
+      const fitGroup = (texts: HTMLElement[], fits: () => boolean, maxOverride?: number, capScale = 1) => {
         if (texts.length === 0) return;
         texts.forEach((t) => (t.style.fontSize = ""));
         const bases = texts.map((t) => parseFloat(getComputedStyle(t).fontSize));
@@ -481,15 +521,28 @@ export function CenterVerseDisplay({
         // still scrolled — too small for the Tajweed marks.
         // Phone landscape: a higher floor (data-fit-min-land) — a long ayah
         // stays large and its pane scrolls (and follows the recitation).
-        const land = window.matchMedia(PHONE_LANDSCAPE).matches;
+        const land = window.matchMedia(landscapeQuery()).matches;
         // Phone landscape: one fixed size (data-fit-land, px) for every ayah,
         // short or long — a long one keeps it and its pane scrolls.
-        if (land && texts.every((t) => t.dataset.fitLand)) {
-          texts.forEach((t) => (t.style.fontSize = `${Number(t.dataset.fitLand)}px`));
+        // A tablet sideways (iPad, ~820–1024px tall) gets the same layout
+        // with the size scaled to its height (a phone is ~390px tall).
+        // A tablet (taller than a phone) gets that size as its ceiling only:
+        // a long ayah shrinks to fit the screen (down to the landscape floor)
+        // instead of running far past it — at the full fixed size a long
+        // meaning filled the screen and the recited part was out of view.
+        const k = Math.min(1.7, Math.max(1, window.innerHeight / 400));
+        const tabletLand = land && k > 1 && texts.every((t) => t.dataset.fitLand);
+        if (land && !tabletLand && texts.every((t) => t.dataset.fitLand)) {
+          texts.forEach((t) => (t.style.fontSize = `${Math.round(Number(t.dataset.fitLand) * capScale)}px`));
           return;
         }
+        // The readable floor moves with the emphasis too: a long ayah sits at
+        // its floors, so only moving the caps would change nothing there.
         const mins = texts.map(
-          (t, j) => Number((land ? t.dataset.fitMinLand : undefined) ?? t.dataset.fitMin) || bases[j]
+          (t, j) =>
+            (tabletLand
+              ? Math.round(Number(t.dataset.fitMinLand) * Math.min(1.25, k))
+              : Number((land ? t.dataset.fitMinLand : undefined) ?? t.dataset.fitMin) || bases[j]) * capScale
         );
         // Growth cap depends on screen size: medium on phones, larger on
         // tablets, full on desktop (data-fit-max-mobile / -tablet / -max).
@@ -500,10 +553,10 @@ export function CenterVerseDisplay({
               t.dataset.fitMax
           ) || 0;
         const maxs = texts.map((t, j) => {
-          const cap = capOf(t);
+          const cap = tabletLand ? Math.round(Number(t.dataset.fitLand) * k) : capOf(t);
           // Never grow past the cap; shrink the base down to it on small screens.
-          const m = cap > 0 ? cap : bases[j];
-          return maxOverride ? Math.max(mins[j], Math.min(m, maxOverride)) : m;
+          const m = Math.max(mins[j], (cap > 0 ? cap : bases[j]) * capScale);
+          return maxOverride && !tabletLand ? Math.max(mins[j], Math.min(m, maxOverride)) : m;
         });
         const apply = (scale: number) =>
           texts.forEach(
@@ -537,6 +590,13 @@ export function CenterVerseDisplay({
       // MEANING_RATIO of the Arabic size (Arabic clearly larger than the meaning).
       const MEANING_RATIO = 0.6;
       const [arPane, mnPane] = [arabicPaneRef.current, meaningPaneRef.current];
+      // Owner, 2026-11-25: whichever language is being read aloud is the larger
+      // one. While the meaning (Tamil…) is spoken, the Arabic steps down and the
+      // meaning steps up; when the recitation is back, the default sizes return.
+      const meaningFocus = Boolean(mnPane) && meaningSpeakingRef.current;
+      const arScale = meaningFocus ? 0.78 : 1;
+      const mnScale = meaningFocus ? 1.25 : 1;
+      const mnCap = () => (meaningFocus ? undefined : arPx() * MEANING_RATIO);
       const arPx = () => {
         const h = arPane?.querySelector<HTMLElement>("[data-fit-text]");
         return h ? parseFloat(getComputedStyle(h).fontSize) : 0;
@@ -544,19 +604,20 @@ export function CenterVerseDisplay({
       if (cs.flexDirection.startsWith("row")) {
         // Side by side: each column gets the full height; the meaning column is
         // capped relative to the Arabic.
-        if (arPane) fitGroup(textsIn(arPane), () => blockH(arPane) <= avail);
-        if (mnPane) fitGroup(textsIn(mnPane), () => blockH(mnPane) <= avail, arPx() * MEANING_RATIO);
+        if (arPane) fitGroup(textsIn(arPane), () => blockH(arPane) <= avail, undefined, arScale);
+        if (mnPane) fitGroup(textsIn(mnPane), () => blockH(mnPane) <= avail, mnCap(), mnScale);
       } else {
         // Stacked: Arabic first within most of the height (all of it when the
         // meaning is hidden), then the meaning takes what is left.
         const gap = parseFloat(cs.rowGap) || 0;
-        const arBudget = mnPane ? avail * 0.68 : avail;
-        if (arPane) fitGroup(textsIn(arPane), () => blockH(arPane) <= arBudget);
+        const arBudget = mnPane ? avail * (meaningFocus ? 0.5 : 0.68) : avail;
+        if (arPane) fitGroup(textsIn(arPane), () => blockH(arPane) <= arBudget, undefined, arScale);
         if (mnPane) {
           fitGroup(
             textsIn(mnPane),
             () => (arPane ? blockH(arPane) + gap : 0) + blockH(mnPane) <= avail,
-            arPx() * MEANING_RATIO
+            mnCap(),
+            mnScale
           );
         }
       }
@@ -588,7 +649,12 @@ export function CenterVerseDisplay({
     };
     // showGreeting: the first item (e.g. the Isti'adhah) can arrive while the
     // greeting is still up, so the stage mounts later with the same fitKey.
-  }, [fitKey, showTranslation, language, translationLang, extraMeaning, reciterWordSync, Boolean(activeItemForFit), showGreeting]);
+  }, [fitKey, showTranslation, language, translationLang, extraMeaning, reciterWordSync, Boolean(activeItemForFit), showGreeting, meaningSpeaking]);
+
+  const meaningSpeakingRef = useRef(meaningSpeaking);
+  meaningSpeakingRef.current = meaningSpeaking;
+  const meaningWordsRef = useRef(meaningWords);
+  meaningWordsRef.current = meaningWords;
 
   // User manual scrolling: pause followScroll so user swipe/touch doesn't fight auto-scroll
   const userScrollAtRef = useRef(0);
@@ -616,6 +682,21 @@ export function CenterVerseDisplay({
     };
   }, []);
 
+  // Meaning audio: the pane keeps the spoken (highlighted) meaning word in view.
+  const followMeaningIdx = meaningSpeaking ? getActiveMeaningWordIndex(meaningWords, meaningCurrentTime) : -1;
+  useEffect(() => {
+    if (followMeaningIdx < 0) return;
+    const mn = meaningPaneRef.current;
+    if (!mn || !overflows(mn) || performance.now() - userScrollAtRef.current < 4000) return;
+    const el = mn.querySelector<HTMLElement>(`[data-mword-idx="${followMeaningIdx}"]`);
+    if (!el) return;
+    followScroll(mn, () => {
+      const s = mn.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return mn.scrollTop + r.top - s.top - (s.height / 2 - r.height / 2);
+    });
+  }, [followMeaningIdx, fitKey]);
+
   // Auto-scroll, teleprompter-style (followScroll): the Arabic pane drifts
   // with the recitation — the active word's line plus how far along it the
   // word is — so lines flow on instead of stepping; the meaning pane tracks
@@ -632,13 +713,14 @@ export function CenterVerseDisplay({
           const s = ar.getBoundingClientRect();
           const r = el.getBoundingClientRect();
           // Phone landscape: the recited line stays in the middle of the screen.
-          const anchor = window.matchMedia(PHONE_LANDSCAPE).matches ? s.height / 2 - r.height / 2 : s.height * 0.3;
+          const anchor = window.matchMedia(landscapeQuery()).matches ? s.height / 2 - r.height / 2 : s.height * 0.3;
           return ar.scrollTop + r.top - s.top + along - anchor;
         });
       }
     }
     const mn = meaningPaneRef.current;
-    if (mn && overflows(mn) && !userScrolledRecently) {
+    // While the meaning is spoken word by word, that word leads (above).
+    if (mn && overflows(mn) && !userScrolledRecently && !(meaningSpeakingRef.current && meaningWordsRef.current?.length)) {
       const total = ar?.querySelectorAll("[data-word-idx]").length ?? 0;
       const p = total > 1 ? Math.min(1, propWordIndex / (total - 1)) : 0;
       // Hold the meaning at its start for the first 20% of the recitation and
@@ -703,22 +785,28 @@ export function CenterVerseDisplay({
       cancelled = true;
     };
   }, [tjKey, tajweed]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Warm the Bismillah prelude (1:1) — its glyphs, page font and QPC text —
-  // so it draws final on its first frame each time a Surah starts.
+  // Warm both preludes — the Bismillah (1:1) and the Isti'adhah (0:0, built
+  // from 2:67 + 16:98) — their glyphs, page fonts and QPC text, so each draws
+  // final on its first frame each time a Surah starts. Unwarmed, the
+  // Isti'adhah flashed in the Amiri fallback for a few frames before its
+  // Mushaf glyphs swapped in (owner's video, 2026-11-24).
   useEffect(() => {
-    const key = `${script}:1:1`;
-    if (!qpcCache.has(key))
-      fetchSurahWords(1, script).then((vs) => {
-        const v = vs?.find((x) => x.a === 1);
-        if (v) qpcCache.set(key, v);
+    const preludes: [string, (fetchWords: (n: number) => Promise<GlyphVerse[] | null>) => Promise<GlyphVerse | null>][] = [
+      [`${script}:1:1`, (fw) => fw(1).then((vs) => vs?.find((x) => x.a === 1) ?? null)],
+      [`${script}:0:0`, fetchIstiadhahWords],
+    ];
+    for (const [key, find] of preludes) {
+      if (!qpcCache.has(key))
+        find((n) => fetchSurahWords(n, script)).then((v) => {
+          if (v) qpcCache.set(key, v);
+        });
+      if (indoPak || !glyphFontsFor(tajweed) || glyphCache.has(key)) continue;
+      find(fetchSurahGlyphs).then(async (v) => {
+        if (!v) return;
+        const pages = [...new Set([...v.w.map((w) => w[1]), ...(v.e ? [v.e[1]] : [])])];
+        if ((await Promise.all(pages.map((p) => loadPageFont(p)))).every(Boolean)) glyphCache.set(key, v);
       });
-    if (indoPak || !glyphFontsFor(tajweed) || glyphCache.has(key)) return;
-    fetchSurahGlyphs(1).then(async (vs) => {
-      const v = vs?.find((x) => x.a === 1);
-      if (!v) return;
-      const pages = [...new Set([...v.w.map((w) => w[1]), ...(v.e ? [v.e[1]] : [])])];
-      if ((await Promise.all(pages.map((p) => loadPageFont(p)))).every(Boolean)) glyphCache.set(key, v);
-    });
+    }
   }, [script, tajweed, indoPak]);
   const glyphSource = glyphVerse?.key === tjKey ? glyphVerse.verse : tjKey ? glyphCache.get(tjKey) ?? null : null;
   const glyphs =
@@ -887,7 +975,7 @@ export function CenterVerseDisplay({
         >
           <div
             ref={arabicPaneRef}
-            className={`flex flex-col min-h-0 max-h-full overflow-y-auto overscroll-contain no-scrollbar ${
+            className={`flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar ${
               // Stacked (mobile): Arabic keeps its fitted height (≤ 68%) and never
               // shrinks — the meaning pane below takes the rest and scrolls.
               // Padding equals the stage's fade strips (20px top / 20px bottom), so
@@ -992,7 +1080,7 @@ export function CenterVerseDisplay({
           {showTranslation && (
             <div
               ref={meaningPaneRef}
-              className="flex flex-col min-h-0 max-h-full overflow-y-auto overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:border-r md:border-white/15 md:pr-6 lg:pr-10"
+              className="flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:border-r md:border-white/15 md:pr-6 lg:pr-10"
             >
             <p
               data-fit-text
@@ -1005,7 +1093,7 @@ export function CenterVerseDisplay({
               lang={meaning.id}
               dir={meaning.dir}
               style={meaning.font && meaning.id !== "ta" ? { fontFamily: meaning.font } : undefined}
-              className={`${meaning.id === "ta" ? "font-tamil" : meaning.font ? "" : "font-serif sm:font-sans"} ${meaning.dir === "rtl" ? "md:text-right" : "md:text-left tracking-wide"} font-normal ${meaningSpeaking && !meaningWords ? "text-amber-200" : "text-sand-50"} text-center leading-[1.8] sm:leading-[2.1] md:leading-[2.1] lg:leading-[2.1] quran-translation-shadow px-4 sm:px-6 md:px-2 max-w-3xl md:max-w-none m-auto transition-[opacity,color] duration-300 ${translationSizeClass}`}
+              className={`${meaning.id === "ta" ? "font-tamil" : meaning.font ? "" : "font-serif sm:font-sans"} ${meaning.dir === "rtl" ? "md:text-right" : "md:text-left tracking-wide"} font-normal ${meaningSpeaking && !meaningWords ? "text-amber-200" : "text-sand-50"} text-center leading-[1.8] sm:leading-[2.1] md:leading-[2.1] lg:leading-[2.1] quran-translation-shadow [overflow-wrap:anywhere] px-4 sm:px-6 md:px-2 max-w-3xl md:max-w-none m-auto transition-[opacity,color] duration-300 ${translationSizeClass}`}
             >
               {meaningWords && meaningWords.length > 0 ? (
                 meaningWords.map(([w], idx) => {
@@ -1013,6 +1101,7 @@ export function CenterVerseDisplay({
                   return (
                     <span
                       key={idx}
+                      data-mword-idx={idx}
                       className={`inline transition-[color,text-shadow] duration-100 ${
                         isActive
                           ? "text-amber-300 quran-word-glow font-medium"

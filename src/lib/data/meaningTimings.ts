@@ -44,8 +44,8 @@ export function getAyahMeaningTimings(
   timings: SurahMeaningTimings | null,
   ayah: number | undefined
 ): MeaningWordTuple[] | null {
-  // Ayah 0 of Surah 1 is Al-Fatihah's Isti'adhah (its meaning clip 001000).
-  if (!timings || ayah === undefined) return null;
+  // Ayah 0 is Al-Fatihah's Isti'adhah (its meaning clip is 001000).
+  if (!timings || ayah === undefined || ayah < 0) return null;
   return timings[String(ayah)] ?? null;
 }
 

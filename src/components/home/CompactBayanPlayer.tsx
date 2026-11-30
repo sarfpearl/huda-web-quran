@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { landscapeQuery } from "@/lib/landscape";
 import Image from "next/image";
 import type { BayanWithRelations } from "@/types/bayan";
 import { useAudioPlayer, END_MODES } from "@/contexts/AudioPlayerContext";
@@ -36,6 +37,7 @@ import { surahNameIn, t, useUiLang, word, type UiLang } from "@/lib/uiLang";
 import { HoverTooltips } from "@/components/player/HoverTooltips";
 import { VoiceBars } from "@/components/player/VoiceBars";
 import { useOnline } from "@/lib/useOnline";
+import { TOUR_STATE_EVENT } from "@/lib/tour/steps";
 
 interface CompactBayanPlayerProps {
   bayan: BayanWithRelations;
@@ -230,7 +232,7 @@ export function CompactBayanPlayer({
   const toggleCollapsed = (next: boolean, remember = true) => {
     if (next === collapsed) return;
     // Phone landscape has only the side rail (no full player).
-    if (!next && window.matchMedia(PHONE_LANDSCAPE).matches) return;
+    if (!next && window.matchMedia(landscapeQuery()).matches) return;
     // A manual switch overrides any pending auto-restore (see below).
     if (remember) {
       autoCollapsedRef.current = false;
@@ -293,13 +295,41 @@ export function CompactBayanPlayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [forceCompact]);
 
+  // The app tour, on tablet / desktop: the big player folds to its pill so the
+  // lantern's cards have room, and opens again when the tour ends — only if
+  // the tour was what folded it (owner, 2026-11-28).
+  const tourCollapsedRef = useRef(false);
+  useEffect(() => {
+    let reopen = 0;
+    const onTour = (e: Event) => {
+      const on = (e as CustomEvent<boolean>).detail;
+      window.clearTimeout(reopen);
+      if (on) {
+        if (collapsedRef.current || window.matchMedia(SMALL_SCREEN).matches) return;
+        toggleRef.current(true, false);
+        tourCollapsedRef.current = true;
+      } else if (tourCollapsedRef.current) {
+        // 2s after the tour has gone, the big player comes back.
+        reopen = window.setTimeout(() => {
+          tourCollapsedRef.current = false;
+          if (collapsedRef.current) toggleRef.current(false, false);
+        }, 2000);
+      }
+    };
+    window.addEventListener(TOUR_STATE_EVENT, onTour);
+    return () => {
+      window.clearTimeout(reopen);
+      window.removeEventListener(TOUR_STATE_EVENT, onTour);
+    };
+  }, []);
+
   // Phone in landscape: the full player would fill the short screen, so it
   // opens (and turns into) the compact view, drawn as a rail on the left. Turning
   // back to portrait restores the full player if it was showing before.
   const landscapeCollapsedRef = useRef(false);
   const landscapeRestoreRef = useRef(false);
   useEffect(() => {
-    const mq = window.matchMedia(PHONE_LANDSCAPE);
+    const mq = window.matchMedia(landscapeQuery());
     const apply = () => {
       if (mq.matches) {
         if (!collapsedRef.current) {
@@ -665,22 +695,26 @@ export function CompactBayanPlayer({
 
   const ringPct = dragPct ?? Math.min(Math.max(juzProgressPct, 0), 100);
   const thumbAngle = (ringPct / 100) * 2 * Math.PI;
-  // Compact pill hugs its controls at every size, spaced exactly like the full
-  // card's transport row — no stretched pill with empty space around them.
+  // Compact pill hugs its controls, spaced exactly like the full card's
+  // transport row — except on a phone held upright, where it takes the
+  // screen's width (up to 25rem) with the controls spread evenly, so the row
+  // of icons above has room (owner, 2026-11-23, 360px Androids). The width
+  // leaves the frame's 2rem of screen edge, the card's 10px inset each side
+  // in the frame and its 1px border each side (3.375rem in all) — wider, the
+  // card clipped its own first and last buttons.
   const compactView = (
       <div
         ref={compactRef}
-        className={`${viewPos(collapsed)} ${viewBase} ${collapsed ? viewShown : viewHidden} player-compact flex w-max max-w-[calc(100vw-2rem)] justify-center items-center gap-2 sm:gap-3 max-[369px]:gap-1.5 p-2 px-3 max-md:px-4 max-[369px]:px-2 phoneland:flex-col phoneland:gap-2 phoneland:px-2 phoneland:py-2.5`}
+        className={`${viewPos(collapsed)} ${viewBase} ${collapsed ? viewShown : viewHidden} player-compact flex w-max max-md:w-[min(calc(100vw-3.375rem),25rem)] max-w-[calc(100vw-2rem)] justify-center max-md:justify-evenly items-center gap-2 sm:gap-3 max-[369px]:gap-1.5 p-2 px-3 max-md:px-4 max-[369px]:px-2 phoneland:flex-col phoneland:!w-max phoneland:!justify-center phoneland:gap-2 phoneland:px-2 phoneland:py-2.5`}
       >
         {/* Phone landscape: a side rail of previous / play / next only — the
             reciting stays the centre of the screen. */}
         <div className="contents phoneland:hidden">
           <VolumeControl buttonClassName={compactBtn} active={collapsed} />
         </div>
-        {/* Phone landscape rail: the Surah name (English) on top */}
-        <span className="hidden max-w-[4.75rem] truncate text-center text-[10px] font-semibold leading-tight text-sand-100 phoneland:block" title={bayan.title}>
-          {bayan.title}
-        </span>
+        {/* Phone landscape rail: the Surah name (English) on top — a long
+            name slides back and forth so it can be read in full. */}
+        <RailTitle title={bayan.title} />
 
         <button
           type="button"
@@ -697,6 +731,7 @@ export function CompactBayanPlayer({
         {/* Cover = play button, ringed by the seek bar — tap to play / pause, drag the ring to seek */}
         <div
           ref={ringRef}
+          data-tour="play"
           role="slider"
           tabIndex={0}
           // Space / Enter play or pause (onRingKeyDown); the cover button inside
@@ -1044,23 +1079,70 @@ export function CompactBayanPlayer({
           <PrevIcon className="text-lg" />
         </button>
 
-        {/* Play: green light spreading out from the centre, a 50% white rim,
-            and a soft feathered halo (no hard ring) */}
+        {/* Play: the cover inside a round, like the collapsed player — a gold
+            ring around it fills with the track's progress (dot at its tip);
+            while playing, soft light waves ripple outward. */}
         <button
           type="button"
           onClick={() => { haptic(); handlePlayToggle(); }}
           data-tour="play"
-          className="grid h-14 w-14 max-[369px]:h-12 max-[369px]:w-12 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.5)_0%,rgba(16,185,129,0.2)_55%,rgba(16,185,129,0.06)_100%)] backdrop-blur-sm text-emerald-400 shadow-[0_0_40px_14px_rgba(16,185,129,0.22)] border-2 border-white/50 transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+          className={`huda-play-sun group relative h-16 w-16 max-[369px]:h-14 max-[369px]:w-14 shrink-0 rounded-full cursor-pointer transition-transform hover:scale-105 active:scale-95 ${isPlaying ? "is-playing" : ""}`}
           aria-label={isPlaying ? "Pause" : "Play"}
           data-tooltip={isPlaying ? t(language, "Pause") : t(language, "Play")}
         >
-          {isLoading ? (
-            <DotLoader className="text-xl" />
-          ) : isPlaying ? (
-            <PauseIcon className="text-2xl text-amber-400" fill="currentColor" />
-          ) : (
-            <PlayIcon className="text-2xl ml-0.5 text-amber-400" fill="currentColor" />
-          )}
+          <span className="huda-play-wave" aria-hidden="true" />
+          <span className="huda-play-wave huda-play-wave-2" aria-hidden="true" />
+          <span
+            aria-hidden="true"
+            className="absolute inset-[5px] overflow-hidden rounded-full [clip-path:circle(50%)] bg-gradient-to-br from-emerald-950 to-slate-900"
+          >
+            {coverSrc ? (
+              <Image
+                src={coverSrc}
+                alt=""
+                fill
+                unoptimized={true}
+                draggable={false}
+                className="object-cover pointer-events-none"
+                onError={() => setCoverSrc(mediaUrl("/assets/images/bayan/quran.jpg"))}
+              />
+            ) : (
+              <CoverArt seed={bayan.slug} icon={bayan.category.icon} rounded="rounded-full" className="h-full w-full" />
+            )}
+            <span className="absolute inset-0 grid place-items-center rounded-full bg-black/20 text-emerald-400 [&>*]:[filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.9))]">
+              {isLoading ? (
+                <DotLoader className="text-base" />
+              ) : isPlaying ? (
+                <PauseIcon className="text-2xl" fill="currentColor" />
+              ) : (
+                <PlayIcon className="text-2xl ml-0.5" fill="currentColor" />
+              )}
+            </span>
+          </span>
+          <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="16.5" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1.4" />
+            <circle
+              cx="18"
+              cy="18"
+              r="16.5"
+              fill="none"
+              stroke={isQuran ? "#fbbf24" : "#f5f5f4"}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray={`${barPct} 100`}
+              transform="rotate(-90 18 18)"
+              className="transition-[stroke-dasharray] duration-150 ease-linear"
+            />
+            <circle
+              cx={18 + 16.5 * Math.sin((barPct / 100) * 2 * Math.PI)}
+              cy={18 - 16.5 * Math.cos((barPct / 100) * 2 * Math.PI)}
+              r={2.2}
+              fill={isQuran ? "#fde68a" : "#ffffff"}
+              stroke="#ffffff"
+              strokeWidth="0.6"
+            />
+          </svg>
         </button>
 
         <button
@@ -1395,8 +1477,6 @@ function CoverFlight({
 const LATIN_UI = new Set<UiLang>(["en", "id", "tr", "fr", "ms"]);
 
 const SMALL_SCREEN = "(max-width: 767px)";
-/** Same as the `phoneland` Tailwind screen. */
-const PHONE_LANDSCAPE = "(orientation: landscape) and (max-height: 500px)";
 
 // Views sit bottom-centred inside the shell so it can resize around them.
 const viewBase = "transition-[opacity,transform,filter] motion-reduce:transition-none";
@@ -1409,6 +1489,45 @@ const NARROW_BTN = "max-[369px]:h-10 max-[369px]:w-10";
 
 const compactBtn =
   "grid h-12 w-12 max-[369px]:h-10 max-[369px]:w-10 phoneland:h-10 phoneland:w-10 shrink-0 place-items-center rounded-full bg-black/40 text-sand-100 border border-white/10 hover:text-white hover:bg-black/60 active:scale-90 transition-all cursor-pointer";
+
+/** Side-rail Surah name. Fits → static and centred. Too long → slides to its
+ *  end and back (pausing at each end) so the whole name can be read; reduced
+ *  motion keeps it still and truncated, with the full name as a tooltip. */
+function RailTitle({ title }: { title: string }) {
+  const boxRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const text = textRef.current;
+    if (!box || !text) return;
+    const measure = () => {
+      const over = text.scrollWidth - box.clientWidth;
+      setShift(over > 1 ? Math.ceil(over) : 0);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    ro.observe(text);
+    return () => ro.disconnect();
+  }, [title]);
+  return (
+    <span
+      ref={boxRef}
+      className={`hidden w-[4.75rem] overflow-hidden whitespace-nowrap text-[10px] font-semibold leading-tight text-sand-100 phoneland:block ${shift ? "text-left [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]" : "text-center"}`}
+      title={title}
+    >
+      <span
+        key={title}
+        ref={textRef}
+        className={`inline-block ${shift ? "px-1 motion-safe:animate-[huda-rail-marquee_var(--rail-dur)_ease-in-out_infinite] motion-reduce:max-w-full motion-reduce:truncate" : ""}`}
+        style={shift ? ({ "--rail-shift": `-${shift + 8}px`, "--rail-dur": `${Math.max(5, 3 + shift / 12)}s` } as React.CSSProperties) : undefined}
+      >
+        {title}
+      </span>
+    </span>
+  );
+}
 
 /** « » ayah steps inside the Ayat pill — full pill height (36px). */
 // 32px wide (44px hit area via tap-44): with the cover shown, the pill

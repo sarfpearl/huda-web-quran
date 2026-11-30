@@ -861,10 +861,12 @@ html:has([data-reading-page]) #huda-splash {
 .huda-splash-text {
   display: contents;
 }
-/* Phone landscape: too short for the stack — the name, tagline and loader
+/* Phone / tablet landscape (src/lib/landscape.ts): too short for the stack — the name, tagline and loader
    (centred on each other) to the left of the logo, on its middle line; the
    pair centred on the screen */
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px),
+  (orientation: landscape) and (pointer: coarse) and (max-width: 1400px),
+  (orientation: landscape) and (max-width: 1400px) and (max-aspect-ratio: 155/100) {
   .huda-splash-row {
     display: flex;
     flex-direction: row-reverse;
@@ -880,6 +882,25 @@ html:has([data-reading-page]) #huda-splash {
   .huda-splash-logo { width: min(46vh, 180px); }
   .huda-splash-name { margin-top: 0; font-size: 3rem; line-height: 1.1; }
   .huda-splash-mark { margin-top: 18px; font-size: 28px; }
+}
+
+/* Same for a device that says it is a tablet (lib/landscape TABLET_INIT_SCRIPT) */
+@media (orientation: landscape) and (max-width: 1400px) {
+  html.huda-tablet .huda-splash-row {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 44px;
+  }
+  html.huda-tablet .huda-splash-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  html.huda-tablet .huda-splash-logo { width: min(46vh, 180px); }
+  html.huda-tablet .huda-splash-name { margin-top: 0; font-size: 3rem; line-height: 1.1; }
+  html.huda-tablet .huda-splash-mark { margin-top: 18px; font-size: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .huda-splash-logo { animation: none; }
@@ -897,8 +918,10 @@ svg,
 video {
   -webkit-user-drag: none;
 }
-/* Every <video> is a muted background scene: Safari (and the macOS "web app"
-   WebKit shell) still drew its own play glyph in the middle of a paused clip —
+/* Every <video> is a muted background scene. The real fix for WebKit's play
+   glyph is no autoplay attribute on the clips (WebKit forces its start button
+   on an autoplay video it won't start, e.g. Low Power Mode); this is a
+   backstop. Safari (and the macOS "web app" WebKit shell) still drew its own play glyph in the middle of a paused clip —
    over the verse. Hide the whole controls shadow tree, enclosure included: on
    the standalone web app the start-playback button lives in the overlay
    enclosure and survived hiding the button alone. */
@@ -1061,4 +1084,35 @@ html:has([data-site-page]) body {
    where a part is marked English or Arabic (lang="en" / "ar"). */
 html:has([data-site-page]) :lang(ta):is([class*="tracking-"], [style*="letter-spacing"], .eyebrow, .tag) {
   letter-spacing: 0.01em !important;
+}
+
+/* Player: expanded play button light waves (CompactBayanPlayer). */
+.huda-play-wave {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(253, 230, 138, 0.5);
+  opacity: 0;
+  pointer-events: none;
+}
+.huda-play-sun.is-playing .huda-play-wave {
+  animation: huda-play-wave 2.4s ease-out infinite;
+}
+.huda-play-sun.is-playing .huda-play-wave-2 {
+  animation-delay: 1.2s;
+}
+@keyframes huda-play-wave {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .huda-play-sun.is-playing .huda-play-wave { animation: none; }
+}
+
+/* Side-rail Surah name (CompactBayanPlayer RailTitle): slide to the end of a
+   long name, pause, slide back, pause. */
+@keyframes huda-rail-marquee {
+  0%, 18% { transform: translateX(0); }
+  50%, 68% { transform: translateX(var(--rail-shift, 0)); }
+  100% { transform: translateX(0); }
 }

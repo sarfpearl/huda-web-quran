@@ -1,18 +1,19 @@
 "use client";
 
+import { landscapeQuery } from "@/lib/landscape";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import type { BayanWithRelations } from "@/types/bayan";
-import { AndroidIcon, AppleIcon, CheckIcon, ChevronRightIcon, CloseIcon, CopyIcon, FavouriteIcon, KeyboardMicIcon, SearchIcon, SearchIcon02, VoiceSearchIcon, VoiceWaveIcon, SettingsIcon } from "@/components/ui/Icon";
+import { AndroidIcon, AppleIcon, CheckIcon, ChevronRightIcon, CloseIcon, CopyIcon, FavouriteIcon, KeyboardMicIcon, SearchIcon, SearchIcon02, VoiceSearchIcon, VoiceWaveIcon } from "@/components/ui/Icon";
 import { playClick } from "@/lib/clickSound";
 import { cn } from "@/lib/utils";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useBackToClose } from "@/lib/useBackToClose";
 import { useOnlyOneSheet } from "@/lib/useOnlyOneSheet";
 import { useAutoCloseIdle } from "@/lib/useAutoCloseIdle";
-import { PHONE_LANDSCAPE, PLAYER_GLASS, peekScroll, SearchStuckProvider, StickySearch, TitleBacking, useIsMobile, useKeyboardInset } from "@/components/ui/ActionSheet";
+import { PLAYER_GLASS, peekScroll, SearchStuckProvider, StickySearch, TitleBacking, useIsMobile, useIsPhone, useKeyboardInset } from "@/components/ui/ActionSheet";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
 import {
   QURAN_JUZ,
@@ -31,9 +32,12 @@ import { VERSE_TOPICS } from "@/lib/data/verseTopics";
 import { ABOUT } from "@/lib/data/about";
 import { ContentListCard } from "./ContentListCard";
 import { RemindersPage } from "./RemindersPage";
-import { QuranTextPage, SETTINGS_PAGES, SETTINGS_PAGE_TITLE, SettingsList, TextSizePage, TranslationPage, useHomeSettings, type SettingsPage } from "./SettingsPages";
+import { AccountPage } from "./AccountPage";
+import { OPEN_ACCOUNT_EVENT } from "@/lib/settingsEvents";
+import { QuranTextPage, SETTINGS_PAGES, SETTINGS_PAGE_TITLE, ProfileList, SettingsList, TextSizePage, TranslationPage, useHomeSettings, type SettingsPage } from "./SettingsPages";
 import { fetchSurahWords, type QuranScript } from "@/lib/data/quranGlyphs";
 import { compactCount } from "./QuranEngagement";
+import { juzQuarters, type AyahRef } from "@/lib/data/juzQuarters";
 import { getSupabaseRpcClient } from "@/lib/supabase/rpc";
 import { getSessionId } from "@/lib/audio/session";
 import { SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_TAB } from "@/components/ui/selection";
@@ -81,10 +85,17 @@ function VerseLine({ hit, script }: { hit: VerseHit; script: QuranScript }) {
   );
 }
 
+const QUARTER_GLYPHS = ["¼", "½", "¾"] as const;
+const QUARTER_KEYS = [
+  "Quarter of the Juz (Rubʿ) — from {ref}",
+  "Half of the Juz (Niṣf) — from {ref}",
+  "Three quarters of the Juz (Thalātha) — from {ref}",
+] as const;
+
 interface TopicPickerModalProps {
   surahTracks?: BayanWithRelations[];
   /** Play a Juz in the currently-selected reciter's voice (per-ayah). */
-  onSelectJuz?: (juzId: number) => void;
+  onSelectJuz?: (juzId: number, from?: AyahRef) => void;
   /** Cue a Surah at an ayah (Verse search result tapped). */
   onOpenAyah?: (surah: number, ayah: number) => void;
   /** Bump to open the browser from outside (the player's Surah / Juz name). */
@@ -152,12 +163,24 @@ export function TopicPickerModal({
   const player = useAudioPlayer();
   const lang = useUiLang();
   const [isOpen, setIsOpen] = useState(false);
-  // The browser's list, its « About HuDa » view (footer link) or Settings
-  // (⚙ beside Close) and its App-language page; every open starts on the list.
-  const [view, setView] = useState<"list" | "about" | "settings" | SettingsPage>("list");
+  // The browser's list, its « About HuDa » view (the logo above the mic), and
+  // the header profile picture's menu (sign in · Settings · About) with
+  // Settings and its pages; 🔍 opens on the list, the picture on its menu.
+  const [view, setView] = useState<"list" | "profile" | "about" | "settings" | SettingsPage>("list");
+  const startViewRef = useRef<"profile" | null>(null);
+  // About reached from the profile menu goes back there, not to the list.
+  const [aboutFromProfile, setAboutFromProfile] = useState(false);
   useEffect(() => {
-    if (isOpen) setView("list");
+    if (isOpen) setView(startViewRef.current ?? "list");
+    startViewRef.current = null;
   }, [isOpen]);
+  useEffect(() => {
+    if (view === "list") setAboutFromProfile(false);
+  }, [view]);
+  const showProfile = !isFavourites && view === "profile";
+  // The Profile menu is short (sign-in, Settings, About): the panel fits it
+  // instead of standing full height (owner, 2026-11-23).
+  const fitHeight = showProfile;
   const showAbout = !isFavourites && view === "about";
   // A page under Settings (App language, Translation, …).
   const settingsPage = !isFavourites && SETTINGS_PAGES.includes(view as SettingsPage) ? (view as SettingsPage) : null;
@@ -189,8 +212,10 @@ export function TopicPickerModal({
   const isMobile = useIsMobile();
   // Phones, browse list: the whole panel scrolls (header, tabs, topics, list),
   // only the search row stays at the top — a landscape phone has no room for
-  // a fixed header above an inner list.
-  const wholeScroll = isMobile && !showAbout && !showSettings;
+  // a fixed header above an inner list. Tablets keep the fixed header (the
+  // whole panel scrolling to the playing card pushed the tabs under search).
+  const isPhone = useIsPhone();
+  const wholeScroll = isMobile && isPhone && !showAbout && !showSettings && !showProfile;
   const [panelScrolled, setPanelScrolled] = useState(false);
   const scrollWrapRef = useRef<HTMLDivElement>(null);
   // Phone landscape: a little peek on open, so the Surah list below shows.
@@ -283,13 +308,25 @@ export function TopicPickerModal({
     setIsOpen(true);
   }, [openRequest]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The header profile picture: its menu (sign in · Settings · About).
+  useEffect(() => {
+    if (isFavourites) return;
+    const open = () => {
+      startViewRef.current = "profile";
+      setView("profile");
+      setIsOpen(true);
+    };
+    window.addEventListener(OPEN_ACCOUNT_EVENT, open);
+    return () => window.removeEventListener(OPEN_ACCOUNT_EVENT, open);
+  }, [isFavourites]);
+
   // Every open: bring the playing Surah / Juz card to the middle of the list
   // (once the panel has slid in and the list has rendered).
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Phone landscape: open at the top (tabs and topics first); the
     // listener scrolls to the list themself.
-    if (!isOpen || window.matchMedia(PHONE_LANDSCAPE).matches) return;
+    if (!isOpen || window.matchMedia(landscapeQuery()).matches) return;
     const timer = setTimeout(() => {
       listRef.current
         ?.querySelector<HTMLElement>('[aria-current="true"]')
@@ -685,6 +722,7 @@ export function TopicPickerModal({
   const renderJuzCard = (j: (typeof QURAN_JUZ)[number]) => {
     const isTrackCurrent = player.current?.id === `quran-juz-${j.id}`;
     const juzImg = quranThumbUrl("juz", j.id);
+    const quarters = juzQuarters(j.id);
     return (
       <ContentListCard
         key={`juz-${j.id}`}
@@ -699,6 +737,33 @@ export function TopicPickerModal({
         viewCountText={compactCount(countFor("juz", j.id) ?? 0)}
         isActive={isTrackCurrent}
         isPlaying={isTrackCurrent && player.isPlaying}
+        below={onSelectJuz && quarters ? (
+          // ¼ ½ ¾ — the Juz's margin marks: start from its quarter, half
+          // (an-Nisf) or three quarters.
+          <div className="grid grid-cols-3 divide-x divide-white/[0.07] border-t border-white/[0.07]">
+            {quarters.map(([s, a], i) => {
+              const ref = `${s}:${a}`;
+              const label = t(lang, QUARTER_KEYS[i], { ref });
+              return (
+                <button
+                  key={ref}
+                  type="button"
+                  aria-label={`${word("juz", lang)} ${j.id} — ${label}`}
+                  data-tooltip={label}
+                  onClick={() => {
+                    dismissKeyboard();
+                    onSelectJuz(j.id, [s, a]);
+                    setIsOpen(false);
+                  }}
+                  className="flex h-8 min-w-0 items-center justify-center gap-1.5 text-sand-200/55 transition-colors hover:bg-white/[0.06] hover:text-sand-100 active:bg-white/10 cursor-pointer"
+                >
+                  <span className="text-xs font-bold leading-none text-amber-300/85">{QUARTER_GLYPHS[i]}</span>
+                  <span className="truncate text-[11px] font-medium tabular-nums">{ref}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : undefined}
         onClick={() => {
           dismissKeyboard();
           if (onSelectJuz) {
@@ -793,7 +858,7 @@ export function TopicPickerModal({
               // Floating card in the player's glass. Top and right match the
               // header's padding (ImmersiveHeader), so the panel's corner is the
               // trigger button's corner and the morph opens from it.
-              className={`pointer-events-auto fixed z-50 flex flex-col ${PLAYER_GLASS} outline-none ${isMobile ? `inset-x-2 bottom-0 mx-auto h-[86dvh] max-w-[520px] ${kb.bottom > 0 ? "rounded-[28px] border-b" : "rounded-t-[28px] border-b-0"} px-4 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]` : "top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+var(--header-gap,1rem))] bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] right-2 sm:right-8 md:bottom-4 w-[88vw] max-w-md rounded-[28px] sm:rounded-[40px] p-4 md:p-6"} [&>*:not([data-ring])]:[opacity:calc((var(--reveal,1)-0.4)/0.6)]`}
+              className={`pointer-events-auto fixed z-50 flex flex-col ${PLAYER_GLASS} outline-none ${isMobile ? `inset-x-2 bottom-0 mx-auto ${fitHeight ? "h-auto max-h-[86dvh]" : "h-[86dvh]"} max-w-[520px] ${kb.bottom > 0 ? "rounded-[28px] border-b" : "rounded-t-[28px] border-b-0"} px-4 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]` : `top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+var(--header-gap,1rem))] ${fitHeight ? "max-h-[calc(100dvh-max(env(safe-area-inset-top),var(--vv-top,0px))-var(--header-gap,1rem)-1rem)]" : "bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] md:bottom-4"} right-2 sm:right-8 w-[88vw] max-w-md rounded-[28px] sm:rounded-[40px] p-4 md:p-6`} [&>*:not([data-ring])]:[opacity:calc((var(--reveal,1)-0.4)/0.6)]`}
             >
               <span data-ring aria-hidden="true" style={MORPH_RING} className="pointer-events-none absolute" />
               {/* 1. Shared Header — phones: a dark backing fades in behind it once
@@ -804,9 +869,23 @@ export function TopicPickerModal({
                   {(showAbout || showSettings) && (
                     <button
                       type="button"
-                      onClick={() => setView(settingsPage ? "settings" : "list")}
+                      onClick={() =>
+                        setView(
+                          settingsPage === "account" || view === "settings" || (showAbout && aboutFromProfile)
+                            ? "profile"
+                            : settingsPage
+                              ? "settings"
+                              : "list",
+                        )
+                      }
                       className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-sand-200 hover:bg-white/20 hover:text-white transition-colors cursor-pointer active:scale-90"
-                      aria-label={t(lang, settingsPage ? "Settings" : "Back to the list")}
+                      aria-label={
+                        settingsPage && settingsPage !== "account"
+                          ? t(lang, "Settings")
+                          : showAbout && !aboutFromProfile
+                            ? t(lang, "Back to the list")
+                            : t(lang, "Profile")
+                      }
                     >
                       <ChevronRightIcon className="h-4 w-4 rotate-180" />
                     </button>
@@ -817,7 +896,7 @@ export function TopicPickerModal({
                         ? t(lang, "Your Library")
                         : showAbout
                         ? t(lang, "The story & credits")
-                        : showSettings
+                        : showSettings || showProfile
                         ? t(lang, "Your preferences")
                         : t(lang, "Listen & Read")}
                     </span>
@@ -830,36 +909,14 @@ export function TopicPickerModal({
                         ? t(lang, SETTINGS_PAGE_TITLE[settingsPage])
                         : showSettings
                         ? t(lang, "Settings")
+                        : showProfile
+                        ? t(lang, "Profile")
                         : t(lang, "Choose a Surah or Juz")}
                     </h3>
                   </div>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
-                {/* Phone landscape: « About HuDa » as the logo here, not the footer row */}
-                {!isFavourites && !showAbout && !showSettings && (
-                  <button
-                    type="button"
-                    onClick={() => setView("about")}
-                    className="tap-44 pointer-events-auto hidden h-10 w-10 place-items-center overflow-hidden rounded-full bg-white/10 transition-colors hover:bg-white/20 cursor-pointer active:scale-90 phoneland:grid"
-                    aria-label={t(lang, "About HuDa Web Quran")}
-                    data-tooltip={t(lang, "About HuDa Web Quran")}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/huda-logo-circle.webp" alt="" width={40} height={40} className="h-10 w-10 rounded-full object-contain" />
-                  </button>
-                )}
-                {!isFavourites && !showSettings && (
-                  <button
-                    type="button"
-                    onClick={() => setView("settings")}
-                    className="tap-44 pointer-events-auto grid h-10 w-10 place-items-center rounded-full bg-white/10 text-sand-200 hover:bg-white/20 hover:text-white transition-colors cursor-pointer active:scale-90"
-                    aria-label={t(lang, "Settings")}
-                    data-tooltip={t(lang, "Settings")}
-                  >
-                    <SettingsIcon className="h-5 w-5" />
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -879,7 +936,12 @@ export function TopicPickerModal({
               <SearchStuckProvider value={setSearchStuck}>
               <div
                 ref={scrollWrapRef}
-                className={wholeScroll ? "no-scrollbar -mx-4 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 [&>*]:shrink-0" : "contents [&>*]:[opacity:calc((var(--reveal,1)-0.4)/0.6)]"}
+                className={cn(
+                  wholeScroll ? "no-scrollbar -mx-4 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 [&>*]:shrink-0" : "contents [&>*]:[opacity:calc((var(--reveal,1)-0.4)/0.6)]",
+                  // Phones: the list runs on to the panel's bottom edge, not cut
+                  // short by the panel's bottom padding (keyboard closed only).
+                  wholeScroll && !isFavourites && !(kb.bottom > 0) && "-mb-[max(0.75rem,env(safe-area-inset-bottom))]",
+                )}
                 onScrollCapture={(ev) => setPanelScrolled((ev.target as HTMLElement).scrollTop > 0)}
               >
               {settingsPage === "language" ? (
@@ -892,8 +954,18 @@ export function TopicPickerModal({
                 <QuranTextPage />
               ) : settingsPage === "reminders" ? (
                 <RemindersPage onLeave={leaveSettings} />
+              ) : settingsPage === "account" ? (
+                <AccountPage />
               ) : showSettings ? (
                 <SettingsList onOpen={setView} onLeave={leaveSettings} />
+              ) : showProfile ? (
+                <ProfileList
+                  onSettings={() => setView("settings")}
+                  onAbout={() => {
+                    setAboutFromProfile(true);
+                    setView("about");
+                  }}
+                />
               ) : showAbout ? (
                 <AboutView />
               ) : (
@@ -1042,19 +1114,21 @@ export function TopicPickerModal({
                   <div className={wholeScroll ? "relative flex flex-col" : "relative flex min-h-0 flex-1 flex-col"}>
                   <div
                     ref={listRef}
+                    // A finger on the list hides the keyboard. Not on scroll: typing shrinks
+                    // the list, its scroll position jumps, and the search box lost focus
+                    // after one letter.
                     onTouchStart={() => {
-                      if (document.activeElement instanceof HTMLInputElement) {
-                        document.activeElement.blur();
-                      }
-                    }}
-                    onScroll={() => {
                       if (document.activeElement instanceof HTMLInputElement) {
                         document.activeElement.blur();
                       }
                     }}
                     className={cn(
                       wholeScroll ? "space-y-2 pt-1" : "no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-2 pt-1",
-                      !isFavourites && voiceSupported && "pb-20",
+                      // Room for the About logo (and the mic) floating over the list's end.
+                      !isFavourites && (voiceSupported ? "pb-36" : "pb-20"),
+                      // Larger screens: run on through the panel's bottom padding
+                      // to its edge; the bottom corners follow the panel's curve.
+                      !wholeScroll && !isFavourites && "-mb-4 rounded-b-[12px] sm:rounded-b-[24px] md:-mb-6 md:rounded-b-[16px]",
                     )}
                   >
                     {/* BROWSE (box empty): the selected tab's full list. */}
@@ -1167,11 +1241,17 @@ export function TopicPickerModal({
 
                   {/* Voice search: a floating gold button over the list (phones:
                       held at the panel's bottom edge while the panel scrolls). */}
-                  <div className={wholeScroll ? "pointer-events-none sticky bottom-0 z-10 -mt-20 h-20" : "contents"}>
+                  <div
+                    className={cn(
+                      wholeScroll ? "pointer-events-none sticky bottom-0 z-10 -mt-20 h-20" : "contents",
+                      // Keep the mic/logo above the home bar now the list runs to the edge.
+                      wholeScroll && !isFavourites && !(kb.bottom > 0) && "bottom-[max(0.75rem,env(safe-area-inset-bottom))]",
+                    )}
+                  >
                   {!isFavourites && voiceSupported && dictationHint && (
                     <p
                       role="status"
-                      className="pointer-events-auto absolute bottom-[4.75rem] right-3 z-10 max-w-[15rem] rounded-2xl bg-black/80 px-3 py-2 text-xs leading-snug text-sand-100 shadow-lg ring-1 ring-white/10"
+                      className="pointer-events-auto absolute bottom-[4.75rem] right-3 z-10 max-w-[15rem] right-20rounded-2xl bg-black/80 px-3 py-2 text-xs leading-snug text-sand-100 shadow-lg ring-1 ring-white/10"
                     >
                       {/* The keyboard's own mic, drawn where {mic} stands. */}
                       {t(lang, "Tap {mic} on the keyboard to search by voice.")
@@ -1196,34 +1276,29 @@ export function TopicPickerModal({
                       )}
                     </button>
                   )}
+                  {/* « About HuDa »: the logo floats just above the mic, the same
+                      size, on every screen — hidden while searching, when the
+                      keyboard leaves the results little room. */}
+                  {!isFavourites && !(kb.bottom > 0 || searchQuery.trim()) && (
+                    <button
+                      type="button"
+                      onClick={() => setView("about")}
+                      className={cn(
+                        "pointer-events-auto absolute right-3 z-10 grid h-14 w-14 place-items-center overflow-hidden rounded-full bg-white/10 shadow-[0_6px_18px_rgba(0,0,0,0.4)] ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-white/20 cursor-pointer active:scale-90",
+                        voiceSupported ? "bottom-[4.75rem]" : "bottom-3",
+                      )}
+                      aria-label={t(lang, "About HuDa Web Quran")}
+                      data-tooltip={t(lang, "About HuDa Web Quran")}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/huda-logo-circle.webp" alt="" width={56} height={56} className="h-14 w-14 rounded-full object-contain" />
+                    </button>
+                  )}
                   </div>
                   </div>
                 </>
               )}
 
-              {/* 5. Footer: « About HuDa » (the browser only) — not while
-                  searching, when the keyboard leaves the results little room */}
-              {!isFavourites && !showAbout && !showSettings && !(kb.bottom > 0 || searchQuery.trim()) && (
-                <button
-                  type="button"
-                  onClick={() => setView("about")}
-                  className={`mt-3 ${isMobile ? "mb-1.5" : ""} flex w-full shrink-0 items-center gap-3 phoneland:hidden rounded-full border border-white/10 bg-white/5 p-1.5 text-left hover:bg-white/10 transition-colors cursor-pointer`}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/huda-logo-circle.webp" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-contain" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-bold text-white">
-                      {t(lang, "About HuDa Web Quran")}
-                    </span>
-                    <span className="block truncate text-[11px] text-sand-200/60">
-                      {ABOUT.appUrl || ABOUT.appNote
-                        ? t(lang, "The app · credits · feedback")
-                        : t(lang, "Credits · feedback")}
-                    </span>
-                  </span>
-                  <ChevronRightIcon className="h-4 w-4 shrink-0 text-sand-200/60" />
-                </button>
-              )}
               </div>
               </SearchStuckProvider>
             </motion.div>

@@ -4,11 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { t, isRtl, useUiLang } from "@/lib/uiLang";
-import { afterSplash, afterStage } from "@/lib/onboarding";
+import { afterSplash, afterStage, afterTourInvite } from "@/lib/onboarding";
 import { FEEDBACK_PEEKED_KEY, FEEDBACK_UI_ATTR } from "@/lib/feedback";
 import { haptic } from "@/lib/haptics";
 import { swingAngle, threadPath } from "@/lib/feedbackSwing";
 import { CheckIcon, MessageIcon } from "@/components/ui/Icon";
+import { EDGE_OUT_EVENT, OPEN_FEEDBACK_EVENT } from "@/lib/settingsEvents";
+import { SUPPORT_PEEKED_KEY, supportEnabled } from "@/lib/support";
 
 const FeedbackSheet = dynamic(() => import("./FeedbackSheet"), { ssr: false });
 
@@ -59,10 +61,26 @@ const dialogOpen = () => Boolean(document.querySelector('[role="dialog"][aria-mo
  * first visit it swings out once by itself while a Surah plays. After a send
  * the form closes and a thank-you toast shows here.
  */
-export function FeedbackLantern({ playing }: { playing: boolean }) {
+export function FeedbackLantern({ playing, hidden = false }: { playing: boolean; hidden?: boolean }) {
   const lang = useUiLang();
   const reduce = useReducedMotion();
   const [out, setOut] = useState(false);
+
+  // Only one of the gift / the feedback lantern out at a time (owner,
+  // 2026-11-23): say when this one comes out; when the other does, this one
+  // goes back to its place at the edge (still there, just not out).
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(EDGE_OUT_EVENT, { detail: { who: "feedback", out } }));
+  }, [out]);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ who: string; out: boolean }>).detail;
+      if (!d || d.who === "feedback") return;
+      if (d.out) setOut(false);
+    };
+    window.addEventListener(EDGE_OUT_EVENT, on);
+    return () => window.removeEventListener(EDGE_OUT_EVENT, on);
+  }, []);
   const [open, setOpen] = useState(false);
   const [everOpened, setEverOpened] = useState(false);
   const [ready, setReady] = useState(false);
@@ -190,9 +208,39 @@ export function FeedbackLantern({ playing }: { playing: boolean }) {
     return () => cancelAnimationFrame(frame);
   }, [geo, out, reduce]);
 
+  // Not while the deep-link tour invite is up (owner, 2026-11-28).
+  const [inviteOver, setInviteOver] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void afterTourInvite().then(() => live && setInviteOver(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // The gift's own first swing comes first (owner, 2026-11-28): this one
+  // waits until it has been out and gone back.
+  const [giftDone, setGiftDone] = useState(false);
+  useEffect(() => {
+    try {
+      if (!supportEnabled() || localStorage.getItem(SUPPORT_PEEKED_KEY)) return setGiftDone(true);
+    } catch {
+      return setGiftDone(true);
+    }
+    let wasOut = false;
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ who: string; out: boolean }>).detail;
+      if (d?.who !== "gift") return;
+      if (d.out) wasOut = true;
+      else if (wasOut) setGiftDone(true);
+    };
+    window.addEventListener(EDGE_OUT_EVENT, on);
+    return () => window.removeEventListener(EDGE_OUT_EVENT, on);
+  }, []);
+
   // The one peek on the first visit: some way into a recitation.
   useEffect(() => {
-    if (!ready || !playing) return;
+    if (!ready || !playing || !inviteOver || !giftDone) return;
     try {
       if (localStorage.getItem(FEEDBACK_PEEKED_KEY)) return;
     } catch {
@@ -206,7 +254,7 @@ export function FeedbackLantern({ playing }: { playing: boolean }) {
       comeOut();
     }, PEEK_AFTER_PLAY_MS);
     return () => clearTimeout(timer);
-  }, [ready, playing, comeOut]);
+  }, [ready, playing, inviteOver, giftDone, comeOut]);
 
   const openForm = () => {
     clearTimeout(outTimer.current);
@@ -214,6 +262,15 @@ export function FeedbackLantern({ playing }: { playing: boolean }) {
     setEverOpened(true);
     setOpen(true);
   };
+
+  // Settings › Send feedback: the same form, without the lantern's drop.
+  const openFormRef = useRef(openForm);
+  openFormRef.current = openForm;
+  useEffect(() => {
+    const open = () => openFormRef.current();
+    window.addEventListener(OPEN_FEEDBACK_EVENT, open);
+    return () => window.removeEventListener(OPEN_FEEDBACK_EVENT, open);
+  }, []);
 
   const onClick = (e: React.MouseEvent) => {
     haptic();
@@ -241,7 +298,7 @@ export function FeedbackLantern({ playing }: { playing: boolean }) {
   const shown = Boolean(geo) && !open;
 
   return (
-    <div ref={rootRef} data-feedback-lantern="" {...{ [FEEDBACK_UI_ATTR]: "" }} className="pointer-events-none absolute inset-0 z-40">
+    <div ref={rootRef} data-feedback-lantern="" {...{ [FEEDBACK_UI_ATTR]: "" }} className={`${hidden ? "hidden " : ""}pointer-events-none absolute inset-0 z-40`}>
       {geo && (
         <motion.svg
           className="absolute inset-0 h-full w-full overflow-visible"

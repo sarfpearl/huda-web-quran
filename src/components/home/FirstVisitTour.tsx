@@ -5,11 +5,12 @@ import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
 import { useUiLang, isRtl } from "@/lib/uiLang";
 import { tourT } from "@/lib/i18n/tour";
-import { afterSplash, afterStage, finishStage } from "@/lib/onboarding";
+import { afterSplash, afterStage, endTourInvite, finishStage } from "@/lib/onboarding";
 import { useDialogFocus } from "@/lib/useDialogFocus";
-import { OPEN_TOUR_EVENT, TOUR_DONE_KEY, TOUR_STEPS, type TourStep } from "@/lib/tour/steps";
+import { OPEN_TOUR_EVENT, TIP_STEPS, TOUR_STATE_EVENT, TOUR_DONE_KEY, TOUR_STEPS, TOUR_TIP_EVENT, type TourStep } from "@/lib/tour/steps";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
-import { LanternIcon } from "@/components/ui/Icon";
+import { useOnlyOneSheet } from "@/lib/useOnlyOneSheet";
+import { CloseIcon } from "@/components/ui/Icon";
 
 /*
  * First-visit tour: once per browser, right after the onboarding prompts
@@ -17,7 +18,9 @@ import { LanternIcon } from "@/components/ui/Icon";
  * content browser slides in. The feedback lantern's fanoos (the same lantern)
  * glides from control to control, its light on each one and the rest of the
  * screen dimmed, with one short line about each (owner, 2026-11-17: no
- * thread). Skip on every step; Settings › App tour shows it again. The steps
+ * thread between controls; 2026-11-28: the opening and closing cards hang on
+ * a thread from a line under the greeting). Controls are visited top to
+ * bottom as they sit on this screen. Skip on every step; Settings › App tour shows it again. The steps
  * are data (lib/tour/steps); a control that isn't on screen is left out.
  */
 
@@ -30,16 +33,84 @@ const LANTERN_W = 34;
 const LANTERN_H = 58;
 // Lantern ↔ control and lantern ↔ card.
 const NEAR = 6;
+// The yellow ring round the control sits this far outside it; under a
+// control the lantern's hook ring sits on the ring's lowest point (owner,
+// 2026-11-28: merged into the yellow ring, no thread of its own).
+const HALO_PAD = 5;
+const HOOK_ON_RING = 3;
 const CARD_GAP = 10;
-// The lantern's glide: a spring, a little under-damped so
-// it settles with a small sway (stiffness 1/s², damping 1/s).
-const SPRING_K = 55;
-const SPRING_C = 10.5;
-// How far it leans against its motion (rad per px/s), and at most.
-const TILT_PER_SPEED = 0.0011;
-const TILT_MAX = 0.45;
+// The lantern's glide: an ease-in-out move (smootherstep — it speeds up and
+// slows down gently, with no jolt at either end), 0.5–0.9 s by distance. A
+// spring either ran past and came back (a push) or crept in at the end
+// (slow) — owner, 2026-11-28: "ease in, ease out".
+const GLIDE_MIN_S = 0.5;
+const GLIDE_MAX_S = 0.9;
+const GLIDE_S_PER_PX = 1 / 1000;
+// The lantern hangs from the hook like a pendulum: the move's speeding up
+// and slowing down swings it against the move, and it swings on after,
+// losing 2% a second (owner: never quickly). On top runs a steady 5° sway
+// on the same beat, so it never stops — the two add up to one smooth swing
+// (no nudging that made it seem to wait at each side). Its natural
+// frequency² (1/s²), the steady sway (rad), the slow-down (1/s, = 2%/s),
+// and the pull per px/s²; short moves get a stronger pull (up to ×2.8) so a
+// hop between neighbouring buttons still swings. Same beat as the hanging
+// lantern's (SWING_PERIOD_S), so both swing alike.
+const SWING_W2 = (2 * Math.PI / 1.8) ** 2;
+const SWING_REST = (5 * Math.PI) / 180;
+const SWING_DAMP = 2 * Math.log(1 / 0.98);
+const SWING_PULL = 0.0007;
+/** Above this swing (rad, ≈13°) extra damping grows with the square of the excess. */
+const SWING_SOFT = 0.22;
+const SWING_OVER_DAMP = 600;
+/** The furthest it swings (rad, ≈23°): it turns back there, never rests on it. */
+const SWING_LIMIT = 0.4;
+const SWING_REF_PX = 300;
+// The most it leans either way (rad).
+const TILT_MAX = 0.5;
+// The opening / closing card: the line under the greeting, and the thread
+// from it down to the lantern's hook.
+const RAIL_GAP = 14;
+const THREAD = 34;
+// Its swing: the first push, the sway it settles to, one swing's length,
+// and when it starts (as the lantern has grown at the thread's end).
+const SWING_START_DEG = 14;
+const SWING_REST_DEG = 5;
+const SWING_PERIOD_S = 1.8;
+const SWING_DELAY_MS = 1300;
+/** OK on the closing card: how long the backwards opening takes before the tour closes. */
+const CLOSE_MS = 3500;
 // On the first card it floats down into place from this far above.
 const DROP_IN_PX = 28;
+
+const noop = () => {};
+// A visitor who came by a deep link (/surah/36/3) hears the recitation first,
+// no tour on arrival (owner, 2026-11-28): a small chip offers it once the
+// first ayah has ended (or 15 s), on at most two visits, then never again.
+const CHIP_KEY = "huda-tour-chip-offers";
+const CHIP_MAX_VISITS = 2;
+// An ignored chip goes by itself after this.
+const CHIP_SHOW_MS = 25000;
+// The crescent alone (no room for the card): its size, px.
+const MINI_MOON = 40;
+
+function chipOffers() {
+  try {
+    return Number(localStorage.getItem(CHIP_KEY)) || 0;
+  } catch {
+    return CHIP_MAX_VISITS;
+  }
+}
+/** `?tour-invite` on a deep link: shows the invite even after the tour or
+ *  its two offers (checking it on a browser that has seen them), uncounted. */
+const chipForced = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("tour-invite");
+function countChipOffer() {
+  if (chipForced()) return;
+  try {
+    localStorage.setItem(CHIP_KEY, String(chipOffers() + 1));
+  } catch {
+    /* private mode */
+  }
+}
 
 type Rect = { x: number; y: number; w: number; h: number; r: string };
 type Point = { x: number; y: number };
@@ -60,6 +131,22 @@ function markDone() {
 }
 
 /** The step's control as it is on screen, or null when it isn't shown. */
+const tipKey = (name: string) => `huda-tip-${name}`;
+function tipSeen(name: string) {
+  try {
+    return localStorage.getItem(tipKey(name)) === "1";
+  } catch {
+    return false;
+  }
+}
+function markTipSeen(name: string) {
+  try {
+    localStorage.setItem(tipKey(name), "1");
+  } catch {
+    /* private mode: shown again next visit */
+  }
+}
+
 function findTarget(name: string): HTMLElement | null {
   for (const el of document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)) {
     // A `display: contents` wrapper has no box: its first child is the control.
@@ -85,7 +172,50 @@ function rectOf(el: HTMLElement): Rect {
 
 const present = (s: TourStep) => !s.target || Boolean(findTarget(s.target));
 
-export function FirstVisitTour() {
+/** The steps in screen order: everything along the top first, then on down
+ *  (row by row, in reading direction) — a phone's player icons sit at the
+ *  bottom, a desktop's in the header (owner, 2026-11-28). The opening and
+ *  closing cards stay first and last. */
+function inScreenOrder(list: TourStep[], rtl: boolean): TourStep[] {
+  const ROW = 32;
+  const placed = list.map((step, i) => {
+    const el = step.target ? findTarget(step.target) : null;
+    const r = el?.getBoundingClientRect();
+    return { step, i, y: r ? r.top + r.height / 2 : 0, x: r ? r.left + r.width / 2 : 0, has: Boolean(r) };
+  });
+  const head = placed.filter((p) => !p.has && p.i === 0);
+  const tail = placed.filter((p) => !p.has && p.i !== 0);
+  const middle = placed
+    .filter((p) => p.has)
+    .sort((a, b) => Math.round(a.y / ROW) - Math.round(b.y / ROW) || (rtl ? b.x - a.x : a.x - b.x) || a.i - b.i);
+  // Download (Add to Home Screen) leads the row under the greeting (owner's
+  // order); with the player folded to its pill it sits lower, so keep it first.
+  const inst = middle.findIndex((p) => p.step.target === "install");
+  const fav = middle.findIndex((p) => p.step.target === "favourites");
+  if (inst > fav && fav >= 0) middle.splice(fav, 0, ...middle.splice(inst, 1));
+  return [...head, ...middle, ...tail].map((p) => p.step);
+}
+
+/** The greeting (As-salamu alaykum + its tagline): the opening and closing
+ *  cards hang from a line under it. */
+function greetingRect(): DOMRect | null {
+  const el = document.querySelector<HTMLElement>('[data-tour-anchor="greeting"]');
+  const r = el?.getBoundingClientRect();
+  if (!el || !r || r.height < 8 || r.bottom <= 0 || r.top >= innerHeight) return null;
+  if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+  return r;
+}
+
+export function FirstVisitTour({
+  arrivedByLink = false,
+  offerChip = false,
+  chipHidden = false,
+}: {
+  arrivedByLink?: boolean;
+  offerChip?: boolean;
+  /** ⤢ text only: everything but the ayah is hidden — the invite too. */
+  chipHidden?: boolean;
+} = {}) {
   const lang = useUiLang();
   const reduce = useReducedMotion();
   const [steps, setSteps] = useState<TourStep[] | null>(null);
@@ -93,6 +223,28 @@ export function FirstVisitTour() {
   const [rect, setRect] = useState<Rect | null>(null);
   const [card, setCard] = useState({ w: 0, h: 0 });
   const [view, setView] = useState({ w: 0, h: 0 });
+  const [greet, setGreet] = useState<{ top: number; bottom: number; w: number } | null>(null);
+  /** The line the opening / closing card hangs from (its y), for the thread. */
+  const railY = useRef<number | null>(null);
+  const pendulumRef = useRef<HTMLDivElement>(null);
+  /** The hanging lamp (inside the pendulum). */
+  const hangLampRef = useRef<HTMLDivElement>(null);
+  /** This card hangs from the line ({quiet}: the closing card, reached from
+   *  a step — the line and thread are just there and the gliding lantern
+   *  docks on the thread, no opening again; owner, 2026-11-28). */
+  const hangMode = useRef<{ hung: boolean; quiet: boolean }>({ hung: false, quiet: false });
+  /** The gliding lantern's tilt now (rad), which the quiet hanging lamp follows. */
+  const tiltNow = useRef(0);
+  /** The hanging lantern's angle now (rad), handed to the glide on Begin. */
+  const hangAngle = useRef(0);
+  /** Where the line and thread were, kept a moment after Begin so they
+   *  draw back into the knot instead of vanishing. */
+  const hangAt = useRef<{ left: number; top: number; w: number } | null>(null);
+  const [leaving, setLeaving] = useState<{ left: number; top: number; w: number; n: number } | null>(null);
+  /** OK on the closing card: the opening plays backwards (card → drop →
+   *  lantern → thread → line → knot), then the tour closes (owner, 2026-11-28). */
+  const [closing, setClosing] = useState(false);
+  const closingTimer = useRef(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const primaryRef = useRef<HTMLButtonElement>(null);
@@ -100,12 +252,26 @@ export function FirstVisitTour() {
   /** Where the lantern's hook is going (this step) — read by the frame loop. */
   const goal = useRef<Point | null>(null);
   /** The lantern's hook now, and its speed (px/s). */
-  const motion = useRef<{ cur: Point; vel: Point } | null>(null);
+  const motion = useRef<{
+    cur: Point;
+    move: { fx: number; fy: number; tx: number; ty: number; vx: number; vy: number; t0: number; dur: number; gain: number };
+    swing: { a: number; w: number };
+  } | null>(null);
   const open = steps !== null;
+  /** A one-off tip (TIP_STEPS) is showing, not the tour: closing it leaves
+   *  the tour's own "done" and the onboarding stage alone. */
+  const tipRef = useRef(false);
   useDialogFocus(open, dialogRef);
+  // Nothing else stays open under the tour (the install guide, the content
+  // browser…): its opening closes them; it ignores the others' own opening.
+  useOnlyOneSheet(open, noop);
 
+  // Read when the tour starts (a language change mustn't restart it).
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const start = useCallback(() => {
-    const list = TOUR_STEPS.filter(present);
+    tipRef.current = false;
+    const list = inScreenOrder(TOUR_STEPS.filter(present), isRtl(langRef.current));
     setIndex(0);
     setSteps(list);
   }, []);
@@ -113,7 +279,8 @@ export function FirstVisitTour() {
   // First visit: after the onboarding prompts. Otherwise the stage passes at once.
   useEffect(() => {
     const viaSearch = window.location.hash === "#search" || window.location.hash === "#browse";
-    if (isDone() || viaSearch) {
+    // By a deep link: nothing over the recitation; the chip below offers it.
+    if (isDone() || viaSearch || arrivedByLink) {
       finishStage("tour");
       return;
     }
@@ -126,7 +293,261 @@ export function FirstVisitTour() {
       cancelled = true;
       window.clearTimeout(timer);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [start]);
+
+  // The deep-link chip: once per visit, when the home screen says it's due.
+  const [chip, setChip] = useState(false);
+  const chipOfferedRef = useRef(false);
+  useEffect(() => {
+    // Not while ⤢ text only hides the controls (phone landscape goes there
+    // by itself): offered once they're back.
+    if (!arrivedByLink || !offerChip || chipHidden || chipOfferedRef.current) return;
+    chipOfferedRef.current = true;
+    if (!chipForced() && (isDone() || chipOffers() >= CHIP_MAX_VISITS)) return;
+    // Armed: shown (and counted) once there's a free spot for it, below.
+    setChip(true);
+  }, [arrivedByLink, offerChip, chipHidden]);
+  // The feedback lantern's peek waits for the invite (lib/onboarding): none
+  // this visit → at once; else once it's gone and any tour it opened is over.
+  // The edge lanterns (feedback, support) stay in place but don't swing out
+  // by themselves until it's gone (owner, 2026-11-28).
+  const chipArmedRef = useRef(false);
+  const tourFromChipRef = useRef(false);
+  useEffect(() => {
+    const none = !arrivedByLink || (!chipForced() && (isDone() || chipOffers() >= CHIP_MAX_VISITS));
+    if (none && !chipArmedRef.current) endTourInvite();
+  }, [arrivedByLink]);
+  useEffect(() => {
+    if (chip) chipArmedRef.current = true;
+    else if (chipArmedRef.current && !steps && !tourFromChipRef.current) endTourInvite(true);
+  }, [chip, steps]);
+  // Where the invite goes: never over the ayah, the player, the navigation
+  // or the edge lantern (owner, 2026-11-28). The crescent belongs in the sky,
+  // so up under the navigation first — the right, then by the time — else
+  // down beside the player (right, left); on a phone, above the player or
+  // under the header. The first free spot wins, measured while shown (the
+  // ayah changes, the player grows, the window turns); it moves only when its
+  // spot is taken. With no room for the card at all (a phone, the player
+  // open, most ayahs), the crescent alone glows in a small free spot — the
+  // gap in the header, the player's corner — and a tap on it opens the card
+  // (the visitor asked for it, so it may cover for that moment).
+  type ChipPos = { side: boolean; x: number; y: number; free: boolean; mini: { x: number; y: number } | null };
+  const [chipPos, setChipPos] = useState<ChipPos | null>(null);
+  const [chipOpen, setChipOpen] = useState(false);
+  const chipOpenRef = useRef(false);
+  chipOpenRef.current = chipOpen;
+  const chipRef = useRef<HTMLDivElement>(null);
+  const spotRef = useRef<string | null>(null);
+  const miniSpotRef = useRef<string | null>(null);
+  const miniRef = useRef<HTMLButtonElement>(null);
+  const cardSizeRef = useRef<{ w: number; h: number } | null>(null);
+  // Glides to a new spot only once it's shown at its first one.
+  const [chipSettled, setChipSettled] = useState(false);
+  const placed = Boolean(chipPos?.free || chipOpen);
+  useEffect(() => {
+    if (!placed) return setChipSettled(false);
+    const id = window.setTimeout(() => setChipSettled(true), 300);
+    return () => window.clearTimeout(id);
+  }, [placed]);
+  useEffect(() => {
+    if (!chip) {
+      setChipOpen(false);
+      return setChipPos(null);
+    }
+    spotRef.current = null;
+    miniSpotRef.current = null;
+    cardSizeRef.current = null;
+    // The time it stays counts from when it's first seen.
+    let hide = 0;
+    const seen = () => {
+      if (hide) return;
+      countChipOffer();
+      hide = window.setTimeout(() => setChip(false), CHIP_SHOW_MS);
+    };
+    const box = (el: Element | null | undefined, pad = 0) => {
+      const r = el?.getBoundingClientRect();
+      return r && r.width > 0 && r.height > 0
+        ? { l: r.left - pad, t: r.top - pad, r: r.right + pad, b: r.bottom + pad }
+        : null;
+    };
+    type Box = NonNullable<ReturnType<typeof box>>;
+    const overlap = (a: Box, o: Box) =>
+      Math.max(0, Math.min(a.r, o.r) - Math.max(a.l, o.l)) * Math.max(0, Math.min(a.b, o.b) - Math.max(a.t, o.t));
+    // The ayah (and its translation) as drawn: its box is the whole stage,
+    // so the drawn pieces — the leaves — are what counts.
+    const ayahBox = (pad: number) => {
+      const body = document.querySelector("[data-verse-stage] > div");
+      if (!body) return null;
+      let u: Box | null = null;
+      for (const leaf of body.querySelectorAll("*")) {
+        if (leaf.childElementCount) continue;
+        const r = leaf.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        if (leaf instanceof HTMLElement && leaf.checkVisibility && !leaf.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        u = u
+          ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) }
+          : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      }
+      return u && { l: u.l - pad, t: u.t - pad, r: u.r + pad, b: u.b + pad };
+    };
+    const measure = () => {
+      const el = chipRef.current;
+      if (!el) return;
+      const side = innerWidth >= 768;
+      // The card's size as laid out (kept from when it was, while only the
+      // crescent shows).
+      const size = el.classList.contains("huda-invite-wait") && cardSizeRef.current ? cardSizeRef.current : { w: el.offsetWidth, h: el.offsetHeight };
+      cardSizeRef.current = size;
+      const { w, h } = size;
+      const vw = innerWidth;
+      const vh = innerHeight;
+      const header = box(document.querySelector("[data-scene-header]"));
+      const frame = box(document.querySelector("[data-player-frame]"));
+      const lastBtn = box(findTarget("account"));
+      const time = box(document.querySelector('[data-tour="prayer"] > *'));
+      const right = Math.min(vw - EDGE, lastBtn?.r ?? vw - EDGE);
+      const left = Math.max(EDGE, time?.l ?? EDGE);
+      const gap = vw >= 1200 ? 24 : 16;
+      const below = (header?.b ?? EDGE) + gap;
+      const feedback = box(findTarget("feedback"), 8);
+      const obstacles = [
+        // Its line boxes run taller than the letters: a phone's row needs less.
+        ayahBox(side ? 12 : 4),
+        frame && { ...frame, t: frame.t - 8 },
+        header,
+        feedback && { ...feedback, r: vw },
+      ].filter(Boolean) as Box[];
+      const clampX = (x: number) => Math.max(EDGE, Math.min(vw - EDGE - w, x));
+      const clampY = (y: number) => Math.max(EDGE, Math.min(vh - EDGE - h, y));
+      const playerBelow = frame && frame.t > vh / 2;
+      const spots: [string, number, number][] = side
+        ? [
+            ["top-right", right - w, below],
+            ["top-left", left, below],
+            ...(playerBelow
+              ? ([
+                  ["player-right", right - w, frame!.b - h],
+                  ["player-left", left, frame!.b - h],
+                ] as [string, number, number][])
+              : []),
+            ["bottom-right", right - w, vh - EDGE - h],
+          ]
+        : [
+            ["above-player", (vw - w) / 2, (playerBelow ? frame!.t - 8 : vh - EDGE) - h],
+            ["under-header", (vw - w) / 2, below],
+          ];
+      const placed = spots.map(([name, x, y]) => {
+        const r = { l: clampX(x), t: clampY(y), r: clampX(x) + w, b: clampY(y) + h };
+        return { name, x: r.l, y: r.t, hit: obstacles.reduce((n, o) => n + overlap(r, o), 0) };
+      });
+      const current = placed.find((p) => p.name === spotRef.current);
+      const pick =
+        current && current.hit === 0 ? current : placed.find((p) => p.hit === 0) ?? placed.reduce((a, b) => (b.hit < a.hit ? b : a));
+      spotRef.current = pick.name;
+      const free = pick.hit === 0;
+      // No room for the card: the crescent alone, in the first free small spot.
+      let mini: { x: number; y: number } | null = null;
+      if (!free && !chipOpenRef.current) {
+        const M = MINI_MOON;
+        // With its label: as laid out, or about that before the first layout.
+        const MW = miniRef.current?.offsetWidth || M + 90;
+        const buttons = header
+          ? [...document.querySelectorAll("[data-scene-header] button, [data-scene-header] a")].map((b) => box(b, 4)).filter(Boolean) as Box[]
+          : [];
+        const minis: [string, number, number][] = [];
+        if (time) {
+          const nextL = Math.min(...buttons.filter((b) => b.l > time.r).map((b) => b.l), vw - EDGE);
+          if (nextL - time.r >= MW + 16) minis.push(["header-gap", (time.r + nextL) / 2 - MW / 2, (time.t + time.b) / 2 - M / 2]);
+        }
+        if (frame && playerBelow) {
+          minis.push(["player-end", frame.r - MW - 12, frame.t - M - 10], ["player-start", frame.l + 12, frame.t - M - 10]);
+        }
+        minis.push(["under-header", right - MW, below]);
+        const miniObstacles = [obstacles[0], obstacles[1], obstacles[3], time && { ...time, l: time.l - 4, r: time.r + 4 }, ...buttons].filter(
+          Boolean
+        ) as Box[];
+        const tried = minis.map(([name, x, y]) => {
+          const r = { l: x, t: y, r: x + MW, b: y + M };
+          const inView = x >= 4 && y >= 4 && x + MW <= vw - 4 && y + M <= vh - 4;
+          return { name, x, y, ok: inView && miniObstacles.every((o) => overlap(r, o) === 0) };
+        });
+        const keep = tried.find((t) => t.name === miniSpotRef.current && t.ok);
+        const m = keep ?? tried.find((t) => t.ok);
+        miniSpotRef.current = m?.name ?? null;
+        if (m) mini = { x: Math.round(m.x), y: Math.round(m.y) };
+      }
+      // Seen: the card or the crescent is on screen. Neither has room (a long
+      // ayah fills a phone): it waits, out of sight, and fades in once there is.
+      if (free || mini || chipOpenRef.current) seen();
+      setChipPos((p) =>
+        p && p.side === side && p.x === pick.x && p.y === pick.y && p.free === free && p.mini?.x === mini?.x && p.mini?.y === mini?.y
+          ? p
+          : { side, x: pick.x, y: pick.y, free, mini }
+      );
+    };
+    measure();
+    // Again once the layout (side or stacked) has rendered at its own size.
+    const raf = requestAnimationFrame(measure);
+    const id = window.setInterval(measure, 400);
+    addEventListener("resize", measure);
+    return () => {
+      window.clearTimeout(hide);
+      window.clearInterval(id);
+      cancelAnimationFrame(raf);
+      removeEventListener("resize", measure);
+    };
+  }, [chip, lang]);
+  // The card opened from the crescent: placed again at once (its best spot).
+  useEffect(() => {
+    if (chipOpen) spotRef.current = null;
+  }, [chipOpen]);
+
+  // One-off tips: once per browser, never over the tour, and only once the
+  // control is on screen (the action that shows it has only just run).
+  useEffect(() => {
+    const onTip = (e: Event) => {
+      const name = (e as CustomEvent<string>).detail;
+      const tip = TIP_STEPS[name];
+      if (!tip || tipSeen(name)) return;
+      window.setTimeout(() => {
+        if (tip.target && !findTarget(tip.target)) return;
+        setSteps((cur) => {
+          if (cur) return cur;
+          markTipSeen(name);
+          tipRef.current = true;
+          setIndex(0);
+          return [tip];
+        });
+      }, 350);
+    };
+    window.addEventListener(TOUR_TIP_EVENT, onTip);
+    return () => window.removeEventListener(TOUR_TIP_EVENT, onTip);
+  }, []);
+
+  // The whole tour, on tablet / desktop: the big player folds to its pill
+  // (the greeting holds its place — CenterVerseDisplay — so the first and
+  // last cards still hang under it) and opens again 2s after the tour. Once
+  // folded, the order is worked out again (the lantern stays put).
+  const folded = open;
+  useEffect(() => {
+    if (!folded || tipRef.current) return;
+    const reorder = () => {
+      if (tipRef.current) return;
+      const here = stepRef.current;
+      const list = inScreenOrder(TOUR_STEPS.filter(present), isRtl(langRef.current));
+      const at = here ? list.indexOf(here) : -1;
+      if (at < 0) return;
+      setSteps(list);
+      setIndex(at);
+    };
+    window.dispatchEvent(new CustomEvent(TOUR_STATE_EVENT, { detail: true }));
+    const timer = window.setTimeout(reorder, 900);
+    return () => {
+      window.clearTimeout(timer);
+      window.dispatchEvent(new CustomEvent(TOUR_STATE_EVENT, { detail: false }));
+    };
+  }, [folded]);
 
   // Settings › App tour.
   useEffect(() => {
@@ -135,16 +556,58 @@ export function FirstVisitTour() {
   }, [start]);
 
   const close = useCallback(() => {
-    markDone();
+    const wasTip = tipRef.current;
+    tipRef.current = false;
+    window.clearTimeout(closingTimer.current);
+    setClosing(false);
+    if (!wasTip) markDone();
     setSteps(null);
     setRect(null);
     goal.current = null;
     motion.current = null;
-    finishStage("tour");
+    if (!wasTip) finishStage("tour");
+    if (tourFromChipRef.current) {
+      tourFromChipRef.current = false;
+      endTourInvite();
+    }
   }, []);
 
   const step = steps?.[index];
   const last = steps ? index === steps.length - 1 : false;
+  useEffect(() => () => window.clearTimeout(closingTimer.current), []);
+  /** OK on the last card: on the hanging card, everything draws back first. */
+  const finish = (hungNow: boolean) => {
+    if (!hungNow || reduce) return close();
+    if (closing) return;
+    setClosing(true);
+    closingTimer.current = window.setTimeout(close, CLOSE_MS);
+  };
+
+  // The window resized (phone ↔ desktop layout): the controls moved, so the
+  // order is worked out again; the lantern stays on the control it is on.
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  useEffect(() => {
+    if (!open) return;
+    let timer = 0;
+    const reorder = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (tipRef.current) return;
+        const here = stepRef.current;
+        const list = inScreenOrder(TOUR_STEPS.filter(present), isRtl(langRef.current));
+        const at = here ? list.indexOf(here) : -1;
+        setSteps(list);
+        if (at >= 0) setIndex(at);
+        else setIndex((i) => Math.min(i, list.length - 1));
+      }, 350);
+    };
+    addEventListener("resize", reorder);
+    return () => {
+      window.clearTimeout(timer);
+      removeEventListener("resize", reorder);
+    };
+  }, [open]);
 
   // Follow the control: layout shifts, rotation, the keyboard, resize.
   useLayoutEffect(() => {
@@ -153,6 +616,10 @@ export function FirstVisitTour() {
       setView((v) => (v.w === innerWidth && v.h === innerHeight ? v : { w: innerWidth, h: innerHeight }));
       const el = step.target ? findTarget(step.target) : null;
       setRect(el ? rectOf(el) : null);
+      const g = step.target ? null : greetingRect();
+      setGreet((p) =>
+        !g ? null : p && p.top === g.top && p.bottom === g.bottom && p.w === g.width ? p : { top: g.top, bottom: g.bottom, w: g.width }
+      );
       const c = cardRef.current;
       if (c) setCard((p) => (p.w === c.offsetWidth && p.h === c.offsetHeight ? p : { w: c.offsetWidth, h: c.offsetHeight }));
     };
@@ -192,33 +659,100 @@ export function FirstVisitTour() {
   useEffect(() => {
     const g0 = goal.current;
     if (!open || !g0) return;
-    motion.current ??= { cur: { x: g0.x, y: g0.y - DROP_IN_PX }, vel: { x: 0, y: 0 } };
-    const { cur, vel } = motion.current;
+    motion.current ??= {
+      cur: { x: g0.x, y: g0.y - DROP_IN_PX },
+      move: { fx: g0.x, fy: g0.y - DROP_IN_PX, tx: g0.x, ty: g0.y, vx: 0, vy: 0, t0: performance.now(), dur: GLIDE_MIN_S, gain: 1 },
+      swing: { a: 0, w: 0 },
+    };
+    const { cur, move, swing } = motion.current;
     let frame = 0;
     let last = performance.now();
     const t0 = last;
-    const draw = (tilt: number) => {
-      if (lanternRef.current) lanternRef.current.style.transform = `translate(${cur.x - LANTERN_W / 2}px, ${cur.y}px) rotate(${tilt}rad)`;
+    const draw = (tilt: number, arrived = true) => {
+      const el = lanternRef.current;
+      if (!el) return;
+      el.style.transform = `translate(${cur.x - LANTERN_W / 2}px, ${cur.y}px) rotate(${tilt}rad)`;
+      // On the hanging card the hanging lamp stands in for it — on the quiet
+      // (closing) one only once it has glided onto the thread.
+      const { hung, quiet } = hangMode.current;
+      const docked = hung && (!quiet || arrived);
+      el.style.opacity = docked ? "0" : "1";
+      if (quiet && hangLampRef.current) hangLampRef.current.style.opacity = docked ? "1" : "0";
     };
     const tick = (now: number) => {
       const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
       last = now;
       const g = goal.current;
+      let ax = 0;
+      let arrived = true;
       if (g) {
-        if (reduce) {
-          cur.x = g.x;
-          cur.y = g.y;
-          vel.x = vel.y = 0;
-        } else {
-          vel.x += (SPRING_K * (g.x - cur.x) - SPRING_C * vel.x) * dt;
-          vel.y += (SPRING_K * (g.y - cur.y) - SPRING_C * vel.y) * dt;
-          cur.x += vel.x * dt;
-          cur.y += vel.y * dt;
+        // Where the glide is at time `at`: a quintic from rest-or-moving to a
+        // gentle stop (ease-in-out; with no start speed it is smootherstep).
+        // A new move starts with the speed the lantern has, so tapping Next
+        // fast never stops it dead and starts it again (owner, 2026-11-28).
+        const at = (when: number) => {
+          const u = reduce ? 1 : Math.min(1, Math.max(0, (when - move.t0) / 1000 / move.dur));
+          const T = move.dur;
+          const h5 = u * u * u * (10 - 15 * u + 6 * u * u);
+          const h5d = 30 * u * u * (1 - u) * (1 - u);
+          const h5dd = 60 * u * (1 - u) * (1 - 2 * u);
+          const h1 = u - 6 * u ** 3 + 8 * u ** 4 - 3 * u ** 5;
+          const h1d = 1 - 18 * u * u + 32 * u ** 3 - 15 * u ** 4;
+          const h1dd = -36 * u + 96 * u * u - 60 * u ** 3;
+          const dx = move.tx - move.fx;
+          const dy = move.ty - move.fy;
+          return {
+            u,
+            x: move.fx + dx * h5 + T * move.vx * h1,
+            y: move.fy + dy * h5 + T * move.vy * h1,
+            vx: u >= 1 ? 0 : (dx * h5d + T * move.vx * h1d) / T,
+            vy: u >= 1 ? 0 : (dy * h5d + T * move.vy * h1d) / T,
+            ax: u >= 1 ? 0 : (dx * h5dd + T * move.vx * h1dd) / (T * T),
+          };
+        };
+        if (g.x !== move.tx || g.y !== move.ty) {
+          // A new move, from wherever the lantern is now, at the speed it has.
+          const nowAt = at(now);
+          const dist = Math.hypot(g.x - cur.x, g.y - cur.y);
+          Object.assign(move, {
+            fx: cur.x,
+            fy: cur.y,
+            tx: g.x,
+            ty: g.y,
+            vx: reduce ? 0 : nowAt.vx,
+            vy: reduce ? 0 : nowAt.vy,
+            t0: now,
+            dur: Math.min(GLIDE_MAX_S, Math.max(GLIDE_MIN_S, 0.45 + dist * GLIDE_S_PER_PX)),
+            gain: Math.min(2.8, Math.pow(Math.max(1, SWING_REF_PX / Math.max(60, Math.abs(g.x - cur.x))), 0.75)),
+          });
+        }
+        const p = at(now);
+        arrived = p.u >= 1;
+        cur.x = p.x;
+        cur.y = p.y;
+        // Its sideways speeding up / slowing down (px/s²).
+        ax = p.ax;
+      }
+      if (!reduce) {
+        // The hook pulling right swings the lantern's foot left (CSS rotate:
+        // positive = foot to the left), and back when it slows down.
+        // Past ~13° the air holds it back harder, so quick taps never pile
+        // the swing up to the stop (which held it at one side for a moment).
+        const over = Math.max(0, Math.abs(swing.a) - SWING_SOFT);
+        const damp = SWING_DAMP + SWING_OVER_DAMP * over * over;
+        swing.w += (-SWING_W2 * swing.a - damp * swing.w + SWING_PULL * move.gain * ax) * dt;
+        swing.a += swing.w * dt;
+        if (Math.abs(swing.a) > SWING_LIMIT) {
+          swing.a = Math.sign(swing.a) * SWING_LIMIT;
+          if (swing.w * swing.a > 0) swing.w = 0;
         }
       }
-      const sway = reduce ? 0 : 0.06 * Math.sin(((now - t0) / 1000) * 2.1);
-      const tilt = reduce ? 0 : Math.max(-TILT_MAX, Math.min(TILT_MAX, vel.x * TILT_PER_SPEED)) + sway;
-      draw(tilt);
+      const rest = SWING_REST * Math.sin((2 * Math.PI * (now - t0)) / 1000 / SWING_PERIOD_S);
+      // Straight from the swing — a soft cap (tanh) flattened each turn, so it
+      // seemed to wait at either side (owner, 2026-11-28).
+      const tilt = reduce ? 0 : Math.max(-TILT_MAX, Math.min(TILT_MAX, swing.a + rest));
+      tiltNow.current = tilt;
+      draw(tilt, arrived);
       frame = requestAnimationFrame(tick);
     };
     // Drawn once now too: frames don't run in a background tab.
@@ -226,6 +760,46 @@ export function FirstVisitTour() {
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [open, reduce]);
+
+  // The hanging lantern's swing, worked out every frame so it never stops
+  // and starts again: a push as it appears, settling to a steady medium
+  // sway (≈ ±5°) — like a lamp just hung on a thread.
+  const hangKey = steps && !rect && greet ? index : -1;
+  // Begin (or Back from the last card): the lantern lets go of its thread
+  // and glides off at the angle it was swinging at; the thread draws up
+  // and the line draws back into the knot.
+  const hanging = hangKey >= 0;
+  const wasHanging = useRef(false);
+  useEffect(() => {
+    const was = wasHanging.current;
+    wasHanging.current = hanging;
+    if (!was || hanging || !hangAt.current) return;
+    if (motion.current) {
+      motion.current.swing.a = hangAngle.current;
+      motion.current.swing.w = 0;
+    }
+    setLeaving({ ...hangAt.current, n: Date.now() });
+    const t = window.setTimeout(() => setLeaving(null), 800);
+    return () => window.clearTimeout(t);
+  }, [hanging]);
+  useEffect(() => {
+    const el = pendulumRef.current;
+    if (hangKey < 0 || !el || reduce) return;
+    const t0 = performance.now() + SWING_DELAY_MS;
+    const quiet = hangKey > 0;
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.max(0, (now - t0) / 1000);
+      const amp = SWING_REST_DEG + (SWING_START_DEG - SWING_REST_DEG) * Math.exp(-t / 1.6);
+      // The closing card's lamp swings on with the glide it came in on.
+      const deg = quiet ? (tiltNow.current * 180) / Math.PI : amp * Math.sin((2 * Math.PI * t) / SWING_PERIOD_S);
+      el.style.transform = `rotate(${deg}deg)`;
+      hangAngle.current = (deg * Math.PI) / 180;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [hangKey, reduce]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
@@ -238,7 +812,87 @@ export function FirstVisitTour() {
     }
   };
 
-  if (!open || !step || typeof document === "undefined") return null;
+  if (typeof document === "undefined") return null;
+  if (!open || !step) {
+    if (!chip || chipHidden) return null;
+    const pos = chipPos;
+    const showCard = Boolean(pos && (pos.free || chipOpen));
+    const showMini = Boolean(pos?.mini && !showCard);
+    const moonArt = (
+      <>
+        <span className="huda-invite-ripple" />
+        <span className="huda-invite-halo" />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <span key={i} className={`huda-invite-spark huda-invite-spark-${i}`} />
+        ))}
+        <CrescentArt />
+      </>
+    );
+    return createPortal(
+      <div className="pointer-events-none fixed inset-0 z-[260] overflow-hidden">
+        {showMini && (
+          <button
+            type="button"
+            onClick={() => setChipOpen(true)}
+            aria-label={tourT(lang, "Take a 30-second tour?")}
+            data-tip={tourT(lang, "Take a 30-second tour?")}
+            ref={miniRef}
+            className="huda-invite-mini pointer-events-auto absolute cursor-pointer"
+            style={{ left: pos!.mini!.x, top: pos!.mini!.y }}
+          >
+            <span className="huda-invite-moon block">{moonArt}</span>
+            <span className="huda-invite-mini-label">
+              {tourT(lang, "App tour")}
+              <span aria-hidden="true" className="rtl:-scale-x-100">›</span>
+            </span>
+          </button>
+        )}
+        <div
+          ref={chipRef}
+          role="group"
+          aria-label={tourT(lang, "Take a 30-second tour?")}
+          dir={isRtl(lang) ? "rtl" : "ltr"}
+          className={`huda-invite absolute ${pos?.side ? "huda-invite-side" : "huda-invite-stacked"}${chipSettled ? " huda-invite-glide" : ""}${showCard ? "" : " huda-invite-wait"}`}
+          style={{ top: pos?.y ?? 0, left: pos?.x ?? 0 }}
+        >
+          <div className="huda-invite-moon" aria-hidden="true">
+            {moonArt}
+          </div>
+          <div className="huda-invite-card pointer-events-auto">
+            <span className="huda-invite-accent" aria-hidden="true" />
+            <MosqueArt />
+            <button
+              type="button"
+              onClick={() => setChip(false)}
+              aria-label={tourT(lang, "Not now")}
+              data-tip={tourT(lang, "Not now")}
+              className="huda-invite-close absolute end-2 top-2 flex items-center justify-center rounded-full text-sand-50/60 hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <CloseIcon className="h-3.5 w-3.5" />
+            </button>
+            <p className="huda-invite-title font-semibold text-sand-50">{tourT(lang, "Take a 30-second tour?")}</p>
+            <p className="huda-invite-text text-sand-50/70">
+              {tourT(lang, "Discover the features that make your Quran reading experience better.")}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                tourFromChipRef.current = true;
+                setChip(false);
+                start();
+              }}
+              className="huda-invite-go relative inline-flex items-center gap-1.5 rounded-full font-semibold text-[#2a1a05] cursor-pointer"
+            >
+              {tourT(lang, "Begin")}
+              <span aria-hidden="true" className="rtl:-scale-x-100">→</span>
+            </button>
+          </div>
+        </div>
+        <style>{CHIP_CSS}</style>
+      </div>,
+      document.body
+    );
+  }
 
   // Where the light, the lantern and the card go: the lantern just under a
   // control in the top half of the screen (the card under it), just over one
@@ -253,23 +907,46 @@ export function FirstVisitTour() {
   let hook: Point;
   if (rect) {
     const cx = rect.x + rect.w / 2;
-    const below = rect.y + rect.h / 2 < vh / 2;
-    const hx = Math.max(EDGE + LANTERN_W / 2, Math.min(vw - EDGE - LANTERN_W / 2, cx));
-    const hy = below ? rect.y + rect.h + NEAR : rect.y - NEAR - LANTERN_H;
+    // A control at a side edge (the feedback lantern): hung from its ring
+    // too, even if half the lantern is off screen (owner, 2026-11-28).
+    const atSide = cx < EDGE + LANTERN_W || cx > vw - EDGE - LANTERN_W;
+    const below = atSide || rect.y + rect.h / 2 < vh / 2;
+    const hx = atSide ? cx : Math.max(EDGE + LANTERN_W / 2, Math.min(vw - EDGE - LANTERN_W / 2, cx));
+    const hy = below ? rect.y + rect.h + HALO_PAD - HOOK_ON_RING : rect.y - NEAR - LANTERN_H;
     hook = { x: hx, y: hy };
     cardY = below ? hy + LANTERN_H + CARD_GAP : hy - CARD_GAP - cardH;
     cardY = Math.max(EDGE, Math.min(vh - cardH - EDGE, cardY));
     cardX = Math.max(EDGE, Math.min(vw - cardW - EDGE, cx - cardW / 2));
   } else {
-    cardY = Math.max(EDGE + LANTERN_H + CARD_GAP + 40, (vh - cardH) / 2 + 30);
-    hook = { x: vw / 2, y: cardY - CARD_GAP - LANTERN_H };
+    // Hung from a line under the greeting when it fits (the greeting, its
+    // tagline and the line in view above it); else in the middle.
+    const rail = greet ? greet.bottom + RAIL_GAP : null;
+    const hungY = rail === null ? null : rail + THREAD + LANTERN_H + CARD_GAP;
+    if (rail !== null && hungY !== null && hungY + cardH <= vh - EDGE) {
+      cardY = hungY;
+      hook = { x: vw / 2, y: rail + THREAD };
+    } else {
+      cardY = Math.max(EDGE + LANTERN_H + CARD_GAP + 40, (vh - cardH) / 2 + 30);
+      hook = { x: vw / 2, y: cardY - CARD_GAP - LANTERN_H };
+    }
   }
+  const hung = !rect && greet !== null && hook.y === greet.bottom + RAIL_GAP + THREAD;
+  railY.current = hung ? greet!.bottom + RAIL_GAP : null;
+  const quiet = hung && index > 0;
+  hangMode.current = { hung, quiet };
+  if (hung) hangAt.current = { left: vw / 2, top: greet!.bottom + RAIL_GAP, w: Math.min(cardW * 0.75, 260) };
   goal.current = hook;
   // The pool of light: on the control, else round the lantern and its card.
   const tx = rect ? rect.x + rect.w / 2 : vw / 2;
-  const ty = rect ? rect.y + rect.h / 2 : cardY + cardH / 2 - 20;
-  const rx = rect ? Math.max(rect.w * 0.95, 46) + 26 : cardW * 0.9;
-  const ry = rect ? Math.max(rect.h * 0.95, 40) + 26 : cardH * 1.25;
+  // Hung: the light takes in the greeting above as well.
+  const lightTop = hung ? greet!.top : cardY;
+  const ty = rect ? rect.y + rect.h / 2 : hung ? (lightTop + cardY + cardH) / 2 : cardY + cardH / 2 - 20;
+  const rx = rect ? Math.max(rect.w * 0.95, 46) + 26 : hung ? Math.max(cardW, greet!.w) * 0.8 : cardW * 0.9;
+  const ry = rect ? Math.max(rect.h * 0.95, 40) + 26 : hung ? (cardY + cardH - lightTop) * 0.75 : cardH * 1.25;
+  const railW = Math.min(cardW * 0.75, 260);
+  // The drop of light leaves from the lamp's centre (below the knot).
+  const dropTop = THREAD + Math.round(LANTERN_H * 0.55);
+  const dropFall = Math.max(0, cardY + cardH / 2 - (railY.current ?? 0) - dropTop);
   const total = steps!.length;
   const titleId = "huda-tour-title";
   const textId = "huda-tour-text";
@@ -283,7 +960,7 @@ export function FirstVisitTour() {
       aria-describedby={textId}
       dir={isRtl(lang) ? "rtl" : "ltr"}
       onKeyDown={onKeyDown}
-      className="huda-tour fixed inset-0 z-[300] select-none outline-none"
+      className={`huda-tour${quiet ? " huda-tour-quiet" : ""}${closing ? " huda-tour-closing" : ""} fixed inset-0 z-[300] select-none outline-none`}
       style={
         {
           "--tx": `${tx}px`,
@@ -300,11 +977,46 @@ export function FirstVisitTour() {
         <div
           className="huda-tour-halo pointer-events-none absolute"
           aria-hidden="true"
-          style={{ left: rect.x - 5, top: rect.y - 5, width: rect.w + 10, height: rect.h + 10, borderRadius: `calc(${rect.r} + 5px)` }}
+          style={{ left: rect.x - HALO_PAD, top: rect.y - HALO_PAD, width: rect.w + HALO_PAD * 2, height: rect.h + HALO_PAD * 2, borderRadius: `calc(${rect.r} + ${HALO_PAD}px)` }}
         />
       )}
 
-      {/* The lantern, placed every frame by its glide (above). */}
+      {/* Opening / closing card: a line draws out from a knot at its centre
+          under the greeting, the lantern drops on a thread tied to the knot
+          and swings to rest like a pendulum, then the card comes (owner,
+          2026-11-28, after a hanging-charm video). Order: a dot under the
+          tagline → it parts into the line both ways → the thread comes down
+          from the centre → the lantern grows at its end → a drop of light
+          falls from it a second after it has grown → the card opens out of
+          the drop. */}
+      {hung && (
+        <div key={`hang-${index}`} className="pointer-events-none absolute" style={{ left: vw / 2, top: railY.current ?? 0 }} aria-hidden="true">
+          <div className="huda-tour-rail absolute top-0 h-px" style={{ width: railW, left: -railW / 2 }} />
+          <div ref={pendulumRef} className="huda-tour-pendulum absolute top-0" style={{ left: -LANTERN_W / 2, width: LANTERN_W }}>
+            <div className="huda-tour-thread mx-auto w-px" style={{ height: THREAD }} />
+            <div ref={hangLampRef} className="huda-tour-grow" style={quiet ? { opacity: 0 } : undefined}>
+              <LanternArt glow />
+            </div>
+          </div>
+          {/* A drop of light falls from the lantern to where the card comes. */}
+          <span className="huda-tour-fall absolute" style={{ top: dropTop, "--fall": `${dropFall}px` } as React.CSSProperties} />
+          {/* Where it lands: a soft ring of light as the card opens out of it. */}
+          <span className="huda-tour-splash absolute" style={{ top: dropTop + dropFall }} />
+          <span className="huda-tour-knot absolute" />
+        </div>
+      )}
+
+      {/* Just after Begin: the thread draws up and the line back into the knot. */}
+      {!hung && leaving && (
+        <div key={`leave-${leaving.n}`} className="pointer-events-none absolute" style={{ left: leaving.left, top: leaving.top }} aria-hidden="true">
+          <div className="huda-tour-rail huda-tour-rail-out absolute top-0 h-px" style={{ width: leaving.w, left: -leaving.w / 2 }} />
+          <div className="huda-tour-thread huda-tour-thread-out absolute top-0 w-px" style={{ left: -0.5, height: THREAD }} />
+          <span className="huda-tour-knot huda-tour-knot-out absolute" />
+        </div>
+      )}
+
+      {/* The lantern, placed every frame by its glide (above); the hanging
+          one stands in for it on the opening / closing card. */}
       <div
         ref={lanternRef}
         className="pointer-events-none absolute left-0 top-0"
@@ -317,19 +1029,45 @@ export function FirstVisitTour() {
       <div
         ref={cardRef}
         className="huda-tour-card absolute"
-        style={{ width: cardW, transform: `translate3d(${cardX}px, ${cardY}px, 0)` }}
+        style={{ width: cardW, transform: `translate3d(${cardX}px, ${cardY}px, 0)`, pointerEvents: closing ? "none" : undefined }}
       >
-        <div className="relative overflow-hidden rounded-[22px] border border-amber-200/25 bg-[#0d0b08]/[0.92] px-5 pb-4 pt-4 text-sand-50 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,236,190,0.08)] backdrop-blur-xl">
-          {/* Hugeicons Lantern (Islamic set), very faint, in the corner. */}
-          <LanternIcon
-            className="pointer-events-none absolute -right-5 -top-5 h-28 w-28 text-amber-200/[0.1]"
-            strokeWidth={0.75}
-          />
+        <div className={`${hung ? (closing ? "huda-tour-card-out " : quiet ? "" : "huda-tour-card-in ") : ""}relative overflow-hidden rounded-[22px] border border-amber-200/25 bg-[#0d0b08]/[0.92] px-5 pb-4 pt-4 text-sand-50 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,236,190,0.08)] backdrop-blur-xl`}>
+          {/* A soft flower (rounded petals) peeking in from the top-right
+              corner; it stays in the corner, clear of the title and text. */}
+          <svg
+            className="pointer-events-none absolute -right-[46px] -top-[46px] h-[124px] w-[124px] text-amber-200/[0.16]"
+            viewBox="0 0 120 120"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            aria-hidden="true"
+          >
+            <ellipse key="o0" cx="60" cy="30" rx="11" ry="26" transform="rotate(0 60 60)" />
+            <ellipse key="o1" cx="60" cy="30" rx="11" ry="26" transform="rotate(45 60 60)" />
+            <ellipse key="o2" cx="60" cy="30" rx="11" ry="26" transform="rotate(90 60 60)" />
+            <ellipse key="o3" cx="60" cy="30" rx="11" ry="26" transform="rotate(135 60 60)" />
+            <ellipse key="o4" cx="60" cy="30" rx="11" ry="26" transform="rotate(180 60 60)" />
+            <ellipse key="o5" cx="60" cy="30" rx="11" ry="26" transform="rotate(225 60 60)" />
+            <ellipse key="o6" cx="60" cy="30" rx="11" ry="26" transform="rotate(270 60 60)" />
+            <ellipse key="o7" cx="60" cy="30" rx="11" ry="26" transform="rotate(315 60 60)" />
+            <ellipse key="i0" cx="60" cy="44" rx="6" ry="14" transform="rotate(22.5 60 60)" />
+            <ellipse key="i1" cx="60" cy="44" rx="6" ry="14" transform="rotate(67.5 60 60)" />
+            <ellipse key="i2" cx="60" cy="44" rx="6" ry="14" transform="rotate(112.5 60 60)" />
+            <ellipse key="i3" cx="60" cy="44" rx="6" ry="14" transform="rotate(157.5 60 60)" />
+            <ellipse key="i4" cx="60" cy="44" rx="6" ry="14" transform="rotate(202.5 60 60)" />
+            <ellipse key="i5" cx="60" cy="44" rx="6" ry="14" transform="rotate(247.5 60 60)" />
+            <ellipse key="i6" cx="60" cy="44" rx="6" ry="14" transform="rotate(292.5 60 60)" />
+            <ellipse key="i7" cx="60" cy="44" rx="6" ry="14" transform="rotate(337.5 60 60)" />
+            <circle cx="60" cy="60" r="7" />
+            <circle cx="60" cy="60" r="2.5" fill="currentColor" />
+          </svg>
 
           <div aria-live="polite" className="relative">
-            <p className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-amber-200/60">
-              {tourT(lang, "{n} of {total}", { n: index + 1, total })}
-            </p>
+            {total > 1 && (
+              <p className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-amber-200/60">
+                {tourT(lang, "{n} of {total}", { n: index + 1, total })}
+              </p>
+            )}
             <h2 id={titleId} className="text-[17px] font-semibold leading-snug text-amber-100">
               {tourT(lang, step.title)}
             </h2>
@@ -338,8 +1076,9 @@ export function FirstVisitTour() {
             </p>
           </div>
 
-          {/* Beads (a tasbih), one per step: the lit one is here. */}
-          <div className="relative mt-3.5 flex items-center gap-[5px]" aria-hidden="true">
+          {/* Beads (a tasbih), one per step: the lit one is here. A one-card
+              tip has none, nor a counter. */}
+          <div className={`relative mt-3.5 items-center gap-[5px] ${total > 1 ? "flex" : "hidden"}`} aria-hidden="true">
             {steps!.map((_, i) => (
               <span
                 key={i}
@@ -362,7 +1101,7 @@ export function FirstVisitTour() {
               </button>
             )}
             <span className="flex-1" />
-            {index > 0 && !last && (
+            {index > 0 && (
               <button
                 type="button"
                 onClick={() => go(-1)}
@@ -374,7 +1113,7 @@ export function FirstVisitTour() {
             <button
               ref={primaryRef}
               type="button"
-              onClick={() => (last ? close() : go(1))}
+              onClick={() => (last ? finish(hung) : go(1))}
               className="rounded-full bg-amber-300 px-5 py-2 text-[13px] font-semibold text-[#1a1206] shadow-[0_4px_18px_rgba(252,211,77,0.35)] transition-transform hover:bg-amber-200 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 cursor-pointer"
             >
               {tourT(lang, last ? "OK" : index === 0 ? "Begin" : "Next")}
@@ -388,6 +1127,63 @@ export function FirstVisitTour() {
 }
 
 const TOUR_CSS = `
+.huda-tour-knot { left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 9999px; background: #fcd34d;
+  box-shadow: 0 0 8px rgba(252,211,77,0.85); animation: huda-knot 0.3s ease-out both; }
+.huda-tour-rail { background: linear-gradient(90deg, transparent, rgba(252,211,77,0.75) 30%, rgba(252,211,77,0.75) 70%, transparent);
+  box-shadow: 0 0 6px rgba(252,211,77,0.35); transform-origin: center; animation: huda-rail 0.55s cubic-bezier(0.3, 0.7, 0, 1) 0.3s both; }
+.huda-tour-pendulum { transform-origin: 50% 0; }
+.huda-tour-thread { background: linear-gradient(to bottom, rgba(252,211,77,0.8), rgba(252,211,77,0.55));
+  transform-origin: top; animation: huda-thread 0.4s ease-in-out 0.9s both; }
+.huda-tour-grow { transform-origin: 50% 0; animation: huda-grow 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.3s both; }
+.huda-tour-fall { left: -2.5px; width: 5px; height: 5px; border-radius: 9999px; background: #fde68a;
+  box-shadow: 0 0 10px 2px rgba(252,211,77,0.8); animation: huda-fall 0.65s cubic-bezier(0.55, 0, 1, 0.45) 3.4s both; }
+/* The drop lands where the card's centre will be, and grows into the card. */
+.huda-tour-card-in { animation: huda-card-in 1s cubic-bezier(0.3, 0.7, 0, 1) 4.05s both; }
+.huda-tour-rail-out { animation: huda-rail-out 0.5s cubic-bezier(0.5, 0, 0.75, 0) 0.12s both; }
+.huda-tour-thread-out { animation: huda-thread-out 0.22s ease-in both; }
+.huda-tour-knot-out { animation: huda-knot-out 0.3s ease-in 0.5s both; }
+/* The closing card, reached from a step: the line and thread are just
+   there, the drop already rests where the card is — no opening again. */
+.huda-tour-quiet .huda-tour-rail, .huda-tour-quiet .huda-tour-knot, .huda-tour-quiet .huda-tour-thread,
+.huda-tour-quiet .huda-tour-grow { animation: none; }
+.huda-tour-quiet .huda-tour-fall { animation: none; transform: translateY(var(--fall, 16px)); }
+.huda-tour-quiet .huda-tour-splash { animation: none; opacity: 0; }
+/* OK on the closing card — the opening backwards: the card closes into a
+   drop (0–0.6s), the drop rises into the lantern (0.6–1.15s), the lantern
+   shrinks into the thread's end (1.2–1.9s), the thread draws up (1.9–2.3s),
+   the line draws into the knot (2.3–2.8s), the knot goes (2.8–3.1s), then
+   the night lifts. */
+.huda-tour-card-out { animation: huda-card-out 0.6s cubic-bezier(0.7, 0, 0.84, 0) both; }
+.huda-tour-closing .huda-tour-splash { animation: huda-splash-out 0.6s cubic-bezier(0.7, 0, 0.84, 0) both; }
+.huda-tour-closing .huda-tour-fall { animation: huda-rise 0.55s cubic-bezier(0.45, 0, 0.55, 1) 0.6s both; }
+.huda-tour-closing .huda-tour-grow { animation: huda-grow-out 0.7s cubic-bezier(0.64, 0, 0.78, 0) 1.2s both; }
+.huda-tour-closing .huda-tour-thread { animation: huda-thread-out 0.4s ease-in-out 1.9s both; }
+.huda-tour-closing .huda-tour-rail { animation: huda-rail-out 0.5s cubic-bezier(0.5, 0, 0.75, 0) 2.3s both; }
+.huda-tour-closing .huda-tour-knot { animation: huda-knot-out 0.3s ease-in 2.8s both; }
+.huda-tour.huda-tour-closing { animation: huda-tour-out 0.45s ease-in 3.05s both; }
+@keyframes huda-card-out { 0% { clip-path: circle(75% at 50% 50%); opacity: 1; } 96% { opacity: 1; }
+  100% { clip-path: circle(0px at 50% 50%); opacity: 0; } }
+@keyframes huda-splash-out { 0% { transform: scale(9); opacity: 0; } 85% { opacity: 1; } 100% { transform: scale(0.3); opacity: 0; } }
+@keyframes huda-rise { 0% { transform: translateY(var(--fall, 16px)); opacity: 1; } 88% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { transform: translateY(0) scale(0.6); opacity: 0; } }
+@keyframes huda-grow-out { from { transform: none; opacity: 1; } 40% { opacity: 1; } to { transform: scale(0); opacity: 0; } }
+@keyframes huda-tour-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes huda-rail-out { from { transform: scaleX(1); opacity: 1; } to { transform: scaleX(0); opacity: 0.4; } }
+@keyframes huda-thread-out { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+@keyframes huda-knot-out { from { transform: scale(1); opacity: 1; } to { transform: scale(0); opacity: 0; } }
+@keyframes huda-knot { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes huda-rail { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes huda-thread { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes huda-grow { from { transform: scale(0); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes huda-fall { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 12% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { transform: translateY(var(--fall, 16px)); opacity: 1; } }
+/* Fully hidden until the drop lands (a 3px start showed as a stray dot). */
+@keyframes huda-card-in { 0% { clip-path: circle(0px at 50% 50%); opacity: 0; } 4% { opacity: 1; }
+  100% { clip-path: circle(75% at 50% 50%); opacity: 1; } }
+.huda-tour-splash { left: -6px; width: 12px; height: 12px; margin-top: -6px; border-radius: 9999px;
+  border: 1px solid rgba(253,230,138,0.9); box-shadow: 0 0 14px 3px rgba(252,211,77,0.55);
+  animation: huda-splash 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) 4.05s both; }
+@keyframes huda-splash { 0% { transform: scale(0.3); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(9); opacity: 0; } }
 @property --tx { syntax: "<length>"; inherits: true; initial-value: 50vw; }
 @property --ty { syntax: "<length>"; inherits: true; initial-value: 40vh; }
 @property --rx { syntax: "<length>"; inherits: true; initial-value: 60vmax; }
@@ -415,5 +1211,159 @@ const TOUR_CSS = `
 @media (prefers-reduced-motion: reduce) {
   .huda-tour, .huda-tour-halo, .huda-tour-card, .huda-tour-bead { transition: none; }
   .huda-tour-halo { animation: none; }
+  .huda-tour-rail, .huda-tour-knot, .huda-tour-thread, .huda-tour-grow, .huda-tour-card-in { animation: none; }
+  .huda-tour-fall, .huda-tour-splash, .huda-tour-rail-out, .huda-tour-thread-out, .huda-tour-knot-out { display: none; }
+}
+`;
+
+/** The invite's crescent (gold, lit from the right). */
+function CrescentArt() {
+  return (
+    <svg viewBox="0 0 48 48" className="huda-invite-crescent relative block h-full w-full overflow-visible">
+      <defs>
+        <linearGradient id="huda-crescent-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fff0c2" />
+          <stop offset="55%" stopColor="#f3c869" />
+          <stop offset="100%" stopColor="#c98f2c" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M30.5 6.5A19 19 0 1 0 41.5 36 15.5 15.5 0 1 1 30.5 6.5Z"
+        fill="url(#huda-crescent-gold)"
+      />
+    </svg>
+  );
+}
+
+/** A faint mosque on the card's lower corner (decoration). */
+function MosqueArt() {
+  return (
+    <svg viewBox="0 0 72 40" aria-hidden="true" className="huda-invite-mosque pointer-events-none absolute bottom-0 end-2">
+      <defs>
+        <linearGradient id="huda-mosque-gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f0cf7a" stopOpacity="0.75" />
+          <stop offset="100%" stopColor="#f0cf7a" stopOpacity="0.05" />
+        </linearGradient>
+      </defs>
+      <g fill="url(#huda-mosque-gold)">
+        <rect x="64" y="6" width="3" height="34" rx="1" />
+        <path d="M65.5 1 L67 6 H64 Z" />
+        <rect x="6" y="18" width="2.4" height="22" rx="1" />
+        <path d="M7.2 14 L8.4 18 H6 Z" />
+        <path d="M24 40 V28 A12 12 0 0 1 48 28 V40 Z" />
+        <path d="M36 15 v-4" stroke="#f0cf7a" strokeOpacity="0.7" strokeWidth="1" />
+        <path d="M13 40 V32 A6 6 0 0 1 25 32 V40 Z" />
+        <path d="M47 40 V32 A6 6 0 0 1 59 32 V40 Z" />
+      </g>
+    </svg>
+  );
+}
+
+const CHIP_CSS = `
+.huda-invite { --moon: 56px; --card-w: 320px; display: flex; align-items: flex-start; gap: 14px; }
+/* The crescent alone, a tap target in a free corner of the sky. */
+.huda-invite-mini { display: flex; align-items: center; gap: 6px; height: ${MINI_MOON}px; border-radius: 9999px; padding: 0; background: none; border: 0;
+  animation: huda-invite-moon-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1), top 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.huda-invite-mini .huda-invite-moon { width: ${MINI_MOON}px; height: ${MINI_MOON}px; flex: none; margin: 0; animation: none; }
+/* Says it's a button: a small gold-edged tag beside the crescent. */
+.huda-invite-mini-label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; border-radius: 9999px; padding: 5px 11px;
+  font-size: 12px; font-weight: 600; color: #fbeec8; background: rgba(20, 16, 10, 0.72); border: 1px solid rgba(240, 207, 122, 0.4);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  animation: huda-invite-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both; }
+.huda-invite-mini:focus-visible { outline: 2px solid rgba(240, 207, 122, 0.8); outline-offset: 4px; }
+/* Waiting for room: out of sight, its animations held at their start. */
+.huda-invite { transition: opacity 0.6s ease, visibility 0.6s; }
+.huda-invite-wait { opacity: 0; visibility: hidden; pointer-events: none; }
+.huda-invite-wait, .huda-invite-wait * { animation-play-state: paused !important; }
+.huda-invite-glide { transition: opacity 0.6s ease, visibility 0.6s, top 0.9s cubic-bezier(0.22, 1, 0.36, 1), left 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+/* First the crescent rises into the sky, then, 1.5 s on, the card. */
+.huda-invite-moon { animation: huda-invite-moon-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.huda-invite-side { flex-direction: row; }
+/* Phone: one compact row — crescent, question, Begin, × (owner, 2026-11-28). */
+.huda-invite-stacked { --moon: 30px; display: block; width: min(400px, calc(100vw - 32px)); }
+@media (min-width: 768px) and (max-width: 1199px) { .huda-invite { --moon: 44px; --card-w: 280px; gap: 10px; } }
+@media (max-width: 767px) { .huda-invite { --card-w: 320px; } }
+
+.huda-invite-moon { position: relative; flex: none; width: var(--moon); height: var(--moon); margin-top: 6px; }
+.huda-invite-stacked .huda-invite-moon { position: absolute; top: 50%; inset-inline-start: 14px; margin: calc(var(--moon) / -2) 0 0; z-index: 1; }
+.huda-invite-crescent { filter: drop-shadow(0 0 6px rgba(245, 190, 90, 0.55)); animation: huda-invite-float 8s ease-in-out 1.2s infinite; }
+.huda-invite-halo { position: absolute; inset: -60%; border-radius: 9999px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(245, 190, 90, 0.3), rgba(245, 190, 90, 0.1) 55%, transparent 100%);
+  animation: huda-invite-breathe 6s ease-in-out infinite; }
+.huda-invite-ripple { position: absolute; inset: 0; border-radius: 9999px; pointer-events: none;
+  border: 1.5px solid rgba(240, 207, 122, 0.7); opacity: 0; animation: huda-invite-ripple 6s ease-out 0.3s infinite; }
+.huda-invite-spark { position: absolute; width: 4px; height: 4px; border-radius: 9999px; background: #ffe7a6;
+  box-shadow: 0 0 8px 1px rgba(246, 217, 138, 0.95); opacity: 0; animation: huda-invite-spark 5s ease-out 1s infinite; }
+.huda-invite-spark-0 { left: 6%; top: 72%; animation-delay: 0s; }
+.huda-invite-spark-1 { left: 86%; top: 14%; animation-delay: 0.7s; width: 3px; height: 3px; }
+.huda-invite-spark-2 { left: 64%; top: 96%; animation-delay: 1.4s; }
+.huda-invite-spark-3 { left: -18%; top: 24%; animation-delay: 2.1s; width: 3px; height: 3px; }
+.huda-invite-spark-4 { left: 108%; top: 58%; animation-delay: 0.35s; width: 3px; height: 3px; }
+.huda-invite-spark-5 { left: 36%; top: -16%; animation-delay: 1.05s; }
+.huda-invite-spark-6 { left: -8%; top: 100%; animation-delay: 1.75s; width: 3px; height: 3px; }
+.huda-invite-spark-7 { left: 96%; top: 92%; animation-delay: 2.45s; width: 3px; height: 3px; }
+
+.huda-invite-card { position: relative; overflow: hidden; width: min(var(--card-w), calc(100vw - 32px));
+  border-radius: 20px; border: 1px solid rgba(240, 207, 122, 0.28);
+  background: linear-gradient(155deg, rgba(36, 30, 20, 0.86), rgba(10, 12, 14, 0.9) 60%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 184, 74, 0.08);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  padding: 18px 40px 18px 20px;
+  transform-origin: 0 20%;
+  animation: huda-invite-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.5s both; }
+[dir=rtl] .huda-invite-card { padding: 18px 20px 18px 40px; transform-origin: 100% 20%; }
+.huda-invite-stacked .huda-invite-card { width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 54px; border-radius: 9999px; transform-origin: 10% 50%; }
+[dir=rtl].huda-invite-stacked .huda-invite-card { padding: 6px 54px 6px 6px; transform-origin: 90% 50%; }
+.huda-invite-stacked .huda-invite-title { order: 1; flex: 1; min-width: 0; font-size: 14px; line-height: 1.25; }
+.huda-invite-stacked .huda-invite-text, .huda-invite-stacked .huda-invite-mosque { display: none; }
+.huda-invite-stacked .huda-invite-go { order: 2; flex: none; margin: 0; min-height: 40px; padding: 6px 14px; font-size: 13px; }
+.huda-invite-stacked .huda-invite-close { order: 3; position: static; flex: none; width: 36px; height: 36px; }
+/* The animated accent: a 1.5px gold light running round all four edges
+   (a turning conic light, masked to the border ring). */
+.huda-invite-accent { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.huda-invite-accent::before { content: ""; position: absolute; left: 50%; top: 50%; width: 220%; aspect-ratio: 1; translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0deg 250deg, rgba(255, 228, 160, 0.15) 290deg, rgba(255, 236, 180, 0.95) 340deg, transparent 360deg);
+  animation: huda-invite-orbit 7s linear 2.6s infinite; }
+.huda-invite-mosque { width: 64px; height: 36px; opacity: 0.55; }
+.huda-invite-title { font-size: 16px; line-height: 1.3; }
+.huda-invite-text { margin-top: 6px; font-size: 13px; line-height: 1.45; position: relative; }
+.huda-invite-go { margin-top: 14px; padding: 7px 16px; font-size: 14px; min-height: 36px;
+  background: linear-gradient(180deg, #f6d98a, #e2ad4b); box-shadow: inset 0 0 0 1px rgba(255, 236, 180, 0.45), 0 2px 8px rgba(245, 184, 74, 0.25); }
+.huda-invite-go:hover { filter: brightness(1.07); }
+.huda-invite-close { width: 30px; height: 30px; }
+@media (min-width: 768px) and (max-width: 1199px) {
+  .huda-invite-card { padding: 15px 36px 15px 16px; }
+  .huda-invite-title { font-size: 15px; }
+  .huda-invite-text { font-size: 12px; }
+  .huda-invite-go { margin-top: 12px; font-size: 13px; padding: 6px 14px; min-height: 34px; }
+  .huda-invite-mosque { width: 54px; height: 30px; }
+}
+@media (max-width: 767px) {
+  .huda-invite-title { font-size: 15px; }
+  .huda-invite-text { font-size: 12.5px; margin-top: 4px; }
+  /* Touch: a full 40px tap target. */
+  .huda-invite-go { margin-top: 10px; min-height: 40px; padding: 8px 18px; }
+  .huda-invite-close { width: 36px; height: 36px; top: 4px; inset-inline-end: 4px; }
+  .huda-invite-mosque { width: 50px; height: 28px; }
+}
+/* Short screens (phone landscape): no description, tighter. */
+@media (max-height: 480px) {
+  .huda-invite { --card-w: 270px; }
+  .huda-invite-text { display: none; }
+  .huda-invite-go { margin-top: 8px; min-height: 36px; padding: 6px 14px; }
+}
+@keyframes huda-invite-in { from { opacity: 0; transform: translateY(8px) scale(0.88); } to { opacity: 1; transform: none; } }
+@keyframes huda-invite-moon-in { from { opacity: 0; transform: translateY(14px) scale(0.7); } to { opacity: 1; transform: none; } }
+@keyframes huda-invite-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+@keyframes huda-invite-breathe { 0%, 100% { opacity: 0.65; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes huda-invite-ripple { 0% { opacity: 0.85; transform: scale(0.7); } 45%, 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes huda-invite-spark { 0% { opacity: 0; transform: translateY(6px) scale(0.4); } 30% { opacity: 1; transform: translateY(0) scale(1.1); } 100% { opacity: 0; transform: translateY(-18px) scale(0.6); } }
+@keyframes huda-invite-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .huda-invite-moon, .huda-invite-crescent, .huda-invite-card, .huda-invite-accent::before, .huda-invite-halo { animation: none; }
+  .huda-invite-glide { transition: opacity 0.6s ease, visibility 0.6s; }
+  .huda-invite-ripple, .huda-invite-spark { display: none; }
 }
 `;

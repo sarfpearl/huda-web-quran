@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { afterSplash, finishStage } from "@/lib/onboarding";
+import { afterSplash, arrivedByDeepLink, finishStage, onOnboardingDone } from "@/lib/onboarding";
 import { PLACE_EVENT, type PlaceDetail } from "@/lib/data/translations";
 import { clock, currentWaqt, prayerLabel, regionDefaults, type AsrMadhab, type MethodId } from "@/lib/prayerTimes";
 import { PrayerTimesSheet, readPrayerPrefs, type PrayerPrefs } from "./PrayerTimesSheet";
@@ -37,7 +37,17 @@ interface SavedPlace {
   coords?: { lat: number; lon: number };
   denied?: boolean;
   at: number;
+  /** How the name was found; an older save is named again on the next fix. */
+  v?: number;
+  /** Google named it last time: ask Google again on this visit. */
+  g?: boolean;
 }
+// v2 (2026-11-28): a GPS fix (enableHighAccuracy) and the street-level
+// lookup, naming the nearest neighbourhood the way Google Maps does — v1 used
+// a coarse fix and named a place several km off (owner: Neelamangalam for
+// Vettrivel Nagar, Madambakkam).
+const NAME_V = 2;
+const GEO_OPTS = { enableHighAccuracy: true } as const;
 function readPlace(): SavedPlace | null {
   try {
     const p = JSON.parse(localStorage.getItem(PLACE_KEY) ?? "null") as SavedPlace | null;
@@ -66,6 +76,8 @@ export function TimeLocationWidget({
   const [timeStr, setTimeStr] = useState<string>("");
   const [now, setNow] = useState<Date | null>(null);
   const [location, setLocation] = useState<string>(defaultLocation);
+  /** Who named the place — Google is credited in the prayer sheet. */
+  const [nameBy, setNameBy] = useState<"google" | "osm" | null>(null);
   const [mounted, setMounted] = useState<boolean>(false);
   // Prayer times: where the device is, and the method / Asr madhab (the
   // region's, unless chosen in the sheet).
@@ -104,16 +116,26 @@ export function TimeLocationWidget({
     return () => clearInterval(interval);
   }, []);
 
-  // Where the device is → prayer times; its place name (OpenStreetMap) → the
-  // pill and the first-visit translation language.
+  // Where the device is → prayer times; its place name → the pill (Google's,
+  // as in Google Maps, through /api/place; else OpenStreetMap's), and the
+  // region (OpenStreetMap) → the first-visit translation language.
   const applyPosition = useCallback(async (position: GeolocationPosition) => {
     try {
       const { latitude, longitude } = position.coords;
       const here = { lat: latitude, lon: longitude };
       setCoords(here);
+      const googleName = fetch(`/api/place?lat=${latitude}&lon=${longitude}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { name?: string | null } | null) => (d?.name ? String(d.name) : null))
+        .catch(() => null);
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat=${latitude}&lon=${longitude}`,
       );
+      const google = await googleName;
+      if (google) {
+        setLocation(plain(google));
+        setNameBy("google");
+      }
       if (res.ok) {
         const data = await res.json();
         // Where they are, for the first-visit translation language
@@ -124,16 +146,28 @@ export function TimeLocationWidget({
         };
         window.dispatchEvent(new CustomEvent(PLACE_EVENT, { detail }));
         setRegion(detail);
+        // The nearest named area first (Vettrivel Nagar), then wider ones.
         const city =
+          data.address?.neighbourhood ||
+          data.address?.residential ||
+          data.address?.quarter ||
+          data.address?.hamlet ||
           data.address?.suburb ||
           data.address?.town ||
           data.address?.city ||
           data.address?.village ||
           data.address?.county;
-        if (city) {
-          setLocation(plain(city));
+        if (!google) {
+          if (city) setLocation(plain(city));
+          setNameBy("osm");
         }
-        savePlace({ city: city ? plain(city) : undefined, detail, coords: here, at: Date.now() });
+        // Google's name isn't kept (its terms): the next visit asks again and
+        // shows OpenStreetMap's meanwhile.
+        savePlace({ city: city ? plain(city) : undefined, detail, coords: here, at: Date.now(), v: NAME_V, g: Boolean(google) });
+        return true;
+      }
+      if (google) {
+        savePlace({ coords: here, at: Date.now(), v: NAME_V, g: true });
         return true;
       }
     } catch {
@@ -202,7 +236,7 @@ export function TimeLocationWidget({
         },
         // No timeout while the prompt can still be up: Safari counts it
         // against the prompt and would fail before the user answers.
-        wasAnswered ? { timeout: 5000 } : {},
+        wasAnswered ? { ...GEO_OPTS, timeout: 10000 } : GEO_OPTS,
       );
     };
     afterSplash()
@@ -225,6 +259,12 @@ export function TimeLocationWidget({
         // pill was left showing only the clock.
         if (status?.state === "granted") {
           ask(true);
+          return;
+        }
+        // Came by a deep link: the recitation first — the sheet waits for
+        // the next visit (lib/onboarding arrivedByDeepLink).
+        if (arrivedByDeepLink()) {
+          done();
           return;
         }
         // Not answered yet: first say what it's for (LocationAskSheet).
@@ -271,7 +311,12 @@ export function TimeLocationWidget({
   useEffect(() => {
     if (!("geolocation" in navigator)) return;
     let last = 0;
+    // Safari forgets the permission between loads, so this can bring up its
+    // prompt: never during the first-open steps or the tour (owner,
+    // 2026-11-28: the prompt came up over the tour's first card).
+    let ready = false;
     const refresh = () => {
+      if (!ready || document.querySelector(".huda-tour")) return;
       if (document.visibilityState !== "visible" || Date.now() - last < 10 * 60 * 1000) return;
       const had = coordsRef.current;
       if (!had) return;
@@ -280,16 +325,18 @@ export function TimeLocationWidget({
         navigator.geolocation.getCurrentPosition(
           (position) => {
             const { latitude, longitude } = position.coords;
-            if (km(had.lat, had.lon, latitude, longitude) > 2) {
+            // Moved, or named the old way: name it again.
+            const saved = readPlace();
+            if (km(had.lat, had.lon, latitude, longitude) > 0.5 || saved?.v !== NAME_V || saved?.g) {
               void applyPosition(position);
               return;
             }
             const here = { lat: latitude, lon: longitude };
             setCoords(here);
-            savePlace({ city: placeRef.current || undefined, detail: regionRef.current ?? undefined, coords: here, at: Date.now() });
+            savePlace({ city: placeRef.current || undefined, detail: regionRef.current ?? undefined, coords: here, at: Date.now(), v: NAME_V });
           },
           () => {},
-          { timeout: 15000, maximumAge: 5 * 60 * 1000 },
+          { ...GEO_OPTS, timeout: 15000, maximumAge: 5 * 60 * 1000 },
         );
       if (!navigator.permissions) {
         look();
@@ -300,11 +347,17 @@ export function TimeLocationWidget({
         .then((s) => s.state !== "denied" && look())
         .catch(look);
     };
-    // The saved place shows first; this follows.
-    const t = setTimeout(refresh, 1500);
+    // The saved place shows first; this follows, once the first-open steps
+    // (location, install guide, tour) are through.
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const stop = onOnboardingDone(() => {
+      ready = true;
+      t = setTimeout(refresh, 1500);
+    });
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("focus", refresh);
     return () => {
+      stop();
       clearTimeout(t);
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("focus", refresh);
@@ -321,7 +374,7 @@ export function TimeLocationWidget({
         void applyPosition(position).then((ok) => setLocating(ok ? "done" : "unnamed"));
       },
       () => setLocating("failed"),
-      { timeout: 15000, maximumAge: 0 },
+      { ...GEO_OPTS, timeout: 15000, maximumAge: 0 },
     );
   };
 
@@ -338,6 +391,7 @@ export function TimeLocationWidget({
         askAnswer.current = allowFromPill;
         setAskOpen(true);
       },
+      GEO_OPTS,
     );
   };
   // Sent to Settings by the « turned off » sheet: on coming back, try again
@@ -354,7 +408,7 @@ export function TimeLocationWidget({
           void applyPosition(position);
         },
         () => {},
-        { timeout: 10000 },
+        { ...GEO_OPTS, timeout: 10000 },
       );
     };
     document.addEventListener("visibilitychange", onShow);
@@ -504,6 +558,7 @@ export function TimeLocationWidget({
         )}
       </button>
       <PrayerTimesSheet
+        placeBy={nameBy}
         open={sheetOpen}
         onClose={() => {
           setSheetOpen(false);
