@@ -47,7 +47,7 @@ const findVerse = (surah: number, ayah: number, script: "uthmani" | "indopak") =
  * scripts/generation/build-tajweed-svg.py → public/data/tajweed-svg/<s>-<a>.json.
  * Ayat not built there keep the plain Uthmani fallback.
  */
-type SvgWord = [number, number, [number, string][]];
+type SvgWord = [number, number, [number, string][], number, number];
 type SvgAyah = { u: number; w: SvgWord[]; e: SvgWord | null };
 const svgCache = new Map<string, Promise<SvgAyah | null>>();
 function fetchTajweedSvg(surah: number, ayah: number): Promise<SvgAyah | null> {
@@ -64,16 +64,26 @@ function fetchTajweedSvg(surah: number, ayah: number): Promise<SvgAyah | null> {
 /** The font's dark Tajweed palette (CPAL 1), as loadPageFont sets it up: entry 0
  *  (the letters) is the ink; 13 the ornament's white outline; 10–12 and 14 clear. */
 const TJ_DARK = ["", "#9d9999", "#999999", "#e30000", "#ff8e3b", "#ffc1e0", "#26b55d", "#3c84d5", "#00deff", "#ff5e8e", null, null, null, "#ffffff", null, "#919999"];
-function SvgGlyph({ w, u, ink, style }: { w: SvgWord; u: number; ink: string; style?: React.CSSProperties }) {
-  const [x0, x1, layers] = w;
-  // A 1em box (0.7em above the baseline, 0.3em below) so the line keeps its
-  // height; the ink spills over it like a font glyph's does.
+function SvgGlyph({ w, u, ink }: { w: SvgWord; u: number; ink: string }) {
+  const [x0, x1, layers, y0, y1] = w;
+  // The box holds all the ink (Safari clips an inline <svg> to its box, even
+  // with overflow: visible — the harakat were cut off on the iPad). Negative
+  // margins keep the line as tall as a 1em word would make it (0.7em above the
+  // baseline, 0.3em below), so the layout does not change.
+  const top = Math.max(y1, 0.7 * u);
+  const bottom = Math.min(y0, -0.3 * u);
   return (
     <svg
       aria-hidden="true"
-      viewBox={`${x0} ${-0.7 * u} ${x1 - x0} ${u}`}
-      overflow="visible"
-      style={{ display: "inline-block", width: `${(x1 - x0) / u}em`, height: "1em", verticalAlign: "-0.3em", overflow: "visible", ...style }}
+      viewBox={`${x0} ${-top} ${x1 - x0} ${top - bottom}`}
+      style={{
+        display: "inline-block",
+        width: `${(x1 - x0) / u}em`,
+        height: `${(top - bottom) / u}em`,
+        verticalAlign: `${bottom / u}em`,
+        marginTop: `${-(top / u - 0.7)}em`,
+        marginBottom: `${-(-bottom / u - 0.3)}em`,
+      }}
     >
       <g transform="scale(1,-1)">
         {layers.map(([c, d], i) => {

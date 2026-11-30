@@ -451,36 +451,72 @@ function SurahSlider({ reads, t, lang }: { reads: any[]; t: { soundOn: string; s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cur, reads]);
 
-  // Touch: the card in view plays (once each) while the section is on screen.
+  // Touch (phone, iPad): the cards wholly on screen recite in turn, left to
+  // right. Owner 2026-11-30: the last card never played on the iPad — whole
+  // visibility is now measured directly on every scroll (inside the slider
+  // and on screen, below the sticky header), not from observer ratios. A card
+  // that leaves the view may play again when it comes back.
   useEffect(() => {
     fine.current = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const root = list.current;
-    if (fine.current || !root || typeof IntersectionObserver === "undefined") return () => stop();
-    // Owner 2026-11-28: on an iPad several cards are in view and only the last one
-    // played. Now every card in view plays in turn, left to right, once each; a card
-    // scrolled into view joins the queue, and leaving the section starts afresh.
-    const shown = new Set<number>(); // any part on screen
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        const i = Number((e.target as HTMLElement).dataset.i);
-        if (e.isIntersecting && e.intersectionRatio >= 0.98) inView.current.add(i); // the whole card: its words can be read (owner 2026-11-30)
-        else inView.current.delete(i);
-        if (e.isIntersecting) shown.add(i);
-        else shown.delete(i);
+    if (fine.current || !root) return () => stop();
+    const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-i]"));
+    let lastLeft = root.scrollLeft;
+    let before = new Set<number>();
+    const check = () => {
+      const box = root.getBoundingClientRect();
+      const top = Math.max(box.top, parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-nav-h")) || 0);
+      const bottom = Math.min(box.bottom, window.innerHeight);
+      const left = Math.max(box.left, 0);
+      const right = Math.min(box.right, window.innerWidth);
+      inView.current.clear();
+      let any = false;
+      cards.forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight && r.right > left && r.left < right) any = true;
+        if (r.left >= left - 2 && r.right <= right + 2 && r.top >= top - 2 && r.bottom <= bottom + 2) inView.current.add(i);
+        else played.current.delete(i); // out of view: may play again on its return
       });
       const c = curRef.current;
-      if (shown.size === 0) played.current.clear(); // the section left the screen
-      if (inView.current.size === 0) {
-        if (c >= 0) stop();
+      if (!any) played.current.clear();
+      // A swipe along the slider: the card it just brought wholly into view
+      // plays at once (the rightmost one when swiping on, the leftmost when back).
+      const dir = Math.sign(root.scrollLeft - lastLeft);
+      lastLeft = root.scrollLeft;
+      const fresh = Array.from(inView.current).filter((i) => !before.has(i));
+      before = new Set(inView.current);
+      if (dir !== 0 && fresh.length) {
+        const n = dir > 0 ? Math.max(...fresh) : Math.min(...fresh);
+        if (n !== c) {
+          if (c >= 0) stop();
+          start(n);
+        }
         return;
       }
       if (c >= 0 && inView.current.has(c)) return; // let the playing card finish
       if (c >= 0) stop();
       const n = nextInView();
       if (n >= 0) start(n);
-    }, { threshold: [0, 0.98, 1] });
-    root.querySelectorAll<HTMLElement>("[data-i]").forEach((el) => io.observe(el));
-    return () => { io.disconnect(); stop(); };
+    };
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        check();
+      });
+    };
+    root.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+    return () => {
+      root.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+      stop();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
