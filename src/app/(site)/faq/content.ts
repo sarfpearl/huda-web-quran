@@ -1,4 +1,8 @@
 /* Copy from the approved design (en/ta dictionaries, verbatim). */
+
+/** Optional sign-in is live (NEXT_PUBLIC_LOGIN=on): the account answer says so. */
+const LOGIN_ON = process.env.NEXT_PUBLIC_LOGIN === "on";
+
 export const FAQ = {
   "en": {
     "t": {
@@ -34,7 +38,9 @@ export const FAQ = {
           },
           {
             "q": "Do I need an account?",
-            "a": "No. You can read and listen without signing up. Your bookmarks and settings are kept in your own browser."
+            "a": LOGIN_ON
+              ? "No. You can read and listen without signing up, and your bookmarks and settings stay in your own browser. If you like, sign in with Google or your email to keep your last read, bookmarks and settings on every device — listen to half a Surah on your phone and carry on from the same ayah on your computer."
+              : "No. You can read and listen without signing up. Your bookmarks and settings are kept in your own browser."
           }
         ]
       },
@@ -150,7 +156,9 @@ export const FAQ = {
           },
           {
             "q": "கணக்கு தேவையா?",
-            "a": "தேவையில்லை. பதிவு செய்யாமலேயே படிக்கலாம், கேட்கலாம். உங்கள் புத்தகக்குறிகளும் அமைப்புகளும் உங்கள் browser-இலேயே சேமிக்கப்படும்."
+            "a": LOGIN_ON
+              ? "தேவையில்லை. பதிவு செய்யாமலேயே படிக்கலாம், கேட்கலாம்; புத்தகக்குறிகளும் அமைப்புகளும் உங்கள் browser-இலேயே இருக்கும். விரும்பினால் Google அல்லது உங்கள் மின்னஞ்சல் மூலம் உள்நுழைந்து, கடைசியாகப் படித்த இடம், புத்தகக்குறிகள், அமைப்புகள் எல்லாவற்றையும் எல்லா சாதனங்களிலும் பெறலாம் — போனில் ஒரு சூராவின் பாதியைக் கேட்டு, மீதியைக் கணினியில் அதே ஆயத்திலிருந்து தொடரலாம்."
+              : "தேவையில்லை. பதிவு செய்யாமலேயே படிக்கலாம், கேட்கலாம். உங்கள் புத்தகக்குறிகளும் அமைப்புகளும் உங்கள் browser-இலேயே சேமிக்கப்படும்."
           }
         ]
       },
