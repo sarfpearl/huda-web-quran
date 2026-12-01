@@ -1176,8 +1176,10 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   useEffect(() => {
     setMeaningOnly(meaningOnlyActive);
   }, [setMeaningOnly, meaningOnlyActive]);
-  // A Surah opens with the Bismillah recited, then its meaning (1:1's clip).
-  const bismillahUrl = meaningOnlyActive ? meaningAudioUrl(meaningPrefs.voice, translationLang, 1, 1) : null;
+  // A Surah opens with the Bismillah recited, then its meaning (1:1's clip) —
+  // with meaning audio on at all (Ayah + meaning too, the owner's wish), not
+  // only with meaning only.
+  const bismillahUrl = meaningOn ? meaningAudioUrl(meaningPrefs.voice, translationLang, 1, 1) : null;
   useEffect(() => {
     setBismillahMeaning(bismillahUrl ? { url: bismillahUrl, key: "bismillah" } : null);
   }, [setBismillahMeaning, bismillahUrl]);
