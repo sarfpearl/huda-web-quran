@@ -40,7 +40,7 @@ import { compactCount } from "./QuranEngagement";
 import { juzQuarters, type AyahRef } from "@/lib/data/juzQuarters";
 import { getSupabaseRpcClient } from "@/lib/supabase/rpc";
 import { getSessionId } from "@/lib/audio/session";
-import { SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_TAB } from "@/components/ui/selection";
+import { SELECTED, SELECTED_BADGE, SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_EDGE, UNSELECTED_TAB } from "@/components/ui/selection";
 import { UI_LANGS, surahNameIn, t, uiLocale, useSetUiLang, useUiLang, word } from "@/lib/uiLang";
 
 type ModalTab = "surah" | "quran";
@@ -1361,7 +1361,7 @@ function AboutView() {
   const copyLabel = t(lang, "Copy");
   const copiedLabel = t(lang, "Copied");
   return (
-    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 space-y-4 text-sand-100">
+    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 text-sand-100">
       {/* Logo left, name right — the pair centred over the intro */}
       <div className="flex items-center justify-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1528,26 +1528,36 @@ function LanguageView() {
   const lang = useUiLang();
   const setUiLang = useSetUiLang();
   return (
-    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 space-y-4 text-sand-100">
+    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 text-sand-100">
       <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
         <p className="text-[11px] text-sand-200/70">
           {t(lang, "Ayah meanings are chosen separately, from the translation button.")}
         </p>
-        <div role="radiogroup" aria-label={t(lang, "App language")} className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-          {UI_LANGS.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              role="radio"
-              aria-checked={lang === l.id}
-              lang={l.id}
-              dir={l.id === "ur" ? "rtl" : undefined}
-              onClick={() => setUiLang(l.id)}
-              className={cn(TAB, "leading-5", lang === l.id ? SELECTED_TAB : "border-white/10 text-white hover:bg-white/5")}
-            >
-              {l.label}
-            </button>
-          ))}
+        {/* One language per line (owner, 2026-12-01: a list, not pills). */}
+        <div role="radiogroup" aria-label={t(lang, "App language")} className="-mx-1 mt-2 flex flex-col">
+          {UI_LANGS.map((l) => {
+            const on = lang === l.id;
+            return (
+              <button
+                key={l.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setUiLang(l.id)}
+                className={cn(
+                  "flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors cursor-pointer",
+                  on ? cn(SELECTED, "font-semibold") : cn(UNSELECTED_EDGE, "text-white hover:bg-white/5"),
+                )}
+              >
+                <span lang={l.id} dir={l.id === "ur" ? "rtl" : undefined}>{l.label}</span>
+                {on && (
+                  <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full", SELECTED_BADGE)}>
+                    <CheckIcon className="h-3.5 w-3.5" />
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

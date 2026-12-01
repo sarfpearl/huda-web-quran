@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { AtIcon, CloudSavedIcon, GoogleIcon, LogoutIcon, MailIcon, TrashIcon, UserCircleIcon } from "@/components/ui/Icon";
+import { AtIcon, GoogleIcon, LogoutIcon, MailIcon, SyncIcon, TrashIcon, UserCircleIcon } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
 import { t, uiLocale, useUiLang } from "@/lib/uiLang";
 import {
@@ -27,7 +27,7 @@ import { flushBeforeSignOut, forgetThisDevice, startSync, useSyncState } from "@
  */
 
 const GROUP = "rounded-2xl border border-white/10 bg-white/5 px-4 py-3";
-const SCROLL = "no-scrollbar flex-1 overflow-y-auto pt-4 pr-1 space-y-2.5 text-sand-100";
+const SCROLL = "no-scrollbar flex-1 overflow-y-auto pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-2.5 text-sand-100";
 /** The Profile menu's round sign-in buttons (Google's "G", the @): white, 40px, like Google's own round button. */
 const ROUND_BTN =
   "tap-44 grid h-10 w-10 place-items-center rounded-full border border-[#dadce0] bg-white text-slate-800 transition-colors hover:bg-sand-50 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-default";
@@ -62,7 +62,7 @@ const EMAIL_ERROR: Partial<Record<EmailLinkResult, string>> = {
   unconfigured: "Something went wrong. Check your connection and try again.",
 };
 
-function SignedOut({ wrap }: { wrap: string }) {
+function SignedOut({ wrap, middle }: { wrap: string; middle?: ReactNode }) {
   const lang = useUiLang();
   const [ways, setWays] = useState<AuthWays | null | undefined>(undefined);
   const [email, setEmail] = useState("");
@@ -234,11 +234,34 @@ function SignedOut({ wrap }: { wrap: string }) {
           {t(lang, "Privacy policy")}
         </Link>
       </p>
+      {middle}
     </div>
   );
 }
 
-function SignedIn({ account, wrap }: { account: Account; wrap: string }) {
+/** The account's own picture (Google's), or the plain person icon. */
+function Avatar({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  if (url && !failed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- Google's picture, any size host
+      <img
+        src={url}
+        alt=""
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="h-11 w-11 shrink-0 rounded-full border border-emerald-300/30 object-cover"
+      />
+    );
+  }
+  return (
+    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-emerald-300/30 bg-emerald-300/10 text-2xl text-emerald-200">
+      <UserCircleIcon />
+    </span>
+  );
+}
+
+function SignedIn({ account, wrap, middle }: { account: Account; wrap: string; middle?: ReactNode }) {
   const lang = useUiLang();
   const [confirming, setConfirming] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -266,20 +289,21 @@ function SignedIn({ account, wrap }: { account: Account; wrap: string }) {
   return (
     <div className={wrap}>
       <div className={cn(GROUP, "flex items-center gap-3 py-4")}>
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-emerald-300/30 bg-emerald-300/10 text-2xl text-emerald-200">
-          <UserCircleIcon />
-        </span>
+        <Avatar url={account.avatarUrl} />
         <div className="min-w-0">
           {account.name && <p className="truncate text-sm font-semibold text-white">{account.name}</p>}
           <p className={cn("truncate", account.name ? "text-xs text-sand-200/80" : "text-sm font-semibold text-white")}>{account.email}</p>
-          <p className="mt-0.5 text-[11px] text-emerald-200/80">
-            {t(lang, account.provider === "google" ? "Signed in with Google" : "Signed in with email")}
-          </p>
         </div>
       </div>
 
       <div className={cn(GROUP, "flex gap-3 py-3.5")}>
-        <CloudSavedIcon className={cn("mt-0.5 shrink-0 text-lg", sync === "synced" ? "text-emerald-300" : "text-sand-200/70")} />
+        <SyncIcon
+          className={cn(
+            "mt-0.5 shrink-0 text-lg",
+            sync === "synced" ? "text-emerald-300" : "text-sand-200/70",
+            sync !== "synced" && sync !== "offline" && "animate-spin motion-reduce:animate-none",
+          )}
+        />
         <div className="min-w-0" aria-live="polite">
           <p className="text-sm font-semibold text-white">
             {t(lang, sync === "offline" ? "Not synced yet — will try again." : sync === "synced" ? "Synced" : "Syncing…")}
@@ -289,6 +313,8 @@ function SignedIn({ account, wrap }: { account: Account; wrap: string }) {
           </p>
         </div>
       </div>
+
+      {middle}
 
       {leaving ? (
         <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-4">
@@ -380,11 +406,12 @@ function SignedIn({ account, wrap }: { account: Account; wrap: string }) {
 
 /** Settings › Account. */
 /** `embedded`: inside the Profile menu's scroll, not a page of its own. */
-export function AccountPage({ embedded = false }: { embedded?: boolean }) {
+/** `middle`: rows shown between the account and Sign out / Delete (owner, 2026-12-01: those two go last). */
+export function AccountPage({ embedded = false, middle }: { embedded?: boolean; middle?: ReactNode }) {
   const account = useAccount();
   // Signing in here (Google's pop-up) starts the sync without a page load.
   useEffect(() => startSync(), []);
   const wrap = embedded ? "space-y-2.5" : SCROLL;
-  if (account === undefined) return <div className={wrap} />;
-  return account ? <SignedIn account={account} wrap={wrap} /> : <SignedOut wrap={wrap} />;
+  if (account === undefined) return <div className={wrap}>{middle}</div>;
+  return account ? <SignedIn account={account} wrap={wrap} middle={middle} /> : <SignedOut wrap={wrap} middle={middle} />;
 }
