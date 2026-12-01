@@ -9,11 +9,9 @@ import {
   authWays,
   deleteAccount,
   getAccount,
-  googleRedirectOnly,
   onAccountChange,
   renderGoogleButton,
   sendEmailLink,
-  signInWithGoogle,
   signOut,
   type Account,
   type AuthWays,
@@ -82,17 +80,6 @@ function SignedOut({ wrap }: { wrap: string }) {
     void authWays().then(setWays);
   }, []);
 
-  const google = async () => {
-    setError("");
-    setBusy("google");
-    const r = await signInWithGoogle();
-    // On success the browser is already on its way to Google.
-    if (r !== "redirecting") {
-      setBusy(null);
-      setError(TRY_AGAIN);
-    }
-  };
-
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -106,15 +93,14 @@ function SignedOut({ wrap }: { wrap: string }) {
   // Unknown (offline / settings unreadable): offer both and let the call report.
   const googleOn = ways === undefined || ways === null || ways.google;
 
-  // Google's own button (this site's name on Google's screen); the redirect
-  // button where it can't work: Home-Screen app on iPhone, script blocked.
+  // Google's own button (this site's name on Google's screen), everywhere —
+  // on the iPhone Home-Screen app it goes to Google and back instead of a
+  // pop-up (lib/auth/account). Google's script blocked: email only.
   const gisRef = useRef<HTMLDivElement>(null);
-  const [redirect, setRedirect] = useState(false);
   const [gisFailed, setGisFailed] = useState(false);
-  useEffect(() => setRedirect(googleRedirectOnly()), []);
   useEffect(() => {
     const el = gisRef.current;
-    if (!el || !googleOn || redirect || sentTo) return;
+    if (!el || !googleOn || sentTo) return;
     let live = true;
     void renderGoogleButton(el, {
       locale: uiLocale(lang),
@@ -130,7 +116,7 @@ function SignedOut({ wrap }: { wrap: string }) {
     return () => {
       live = false;
     };
-  }, [googleOn, redirect, sentTo, lang]);
+  }, [googleOn, sentTo, lang]);
 
   return (
     <div className={wrap}>
@@ -171,19 +157,18 @@ function SignedOut({ wrap }: { wrap: string }) {
               read as a sign-in): a title above, each circle named below. */}
           <p className="text-center text-sm font-semibold text-white">{t(lang, "Sign in with")}</p>
           <div className="flex items-start justify-center gap-8">
-            <div className="flex flex-col items-center gap-1.5">
-              {googleOn && !redirect && (
+            <div className={cn("flex flex-col items-center gap-1.5", gisFailed && "hidden")}>
+              {googleOn && (
                 <div
                   ref={gisRef}
                   aria-busy={busy === "google"}
-                  className={cn("grid h-10 w-10 place-items-center [color-scheme:light] [&_*]:[box-sizing:content-box]", gisFailed && "hidden", busy === "google" && "pointer-events-none opacity-50")}
+                  className={cn("grid h-10 w-10 place-items-center [color-scheme:light] [&_*]:[box-sizing:content-box]", busy === "google" && "pointer-events-none opacity-50")}
                 />
               )}
-              {(!googleOn || redirect || gisFailed) && (
+              {!googleOn && (
                 <button
                   type="button"
-                  onClick={google}
-                  disabled={!googleOn || busy !== null}
+                  disabled
                   aria-label={t(lang, "Continue with Google")}
                   data-tooltip={t(lang, "Continue with Google")}
                   className={ROUND_BTN}
@@ -207,7 +192,7 @@ function SignedOut({ wrap }: { wrap: string }) {
               <span aria-hidden="true" className="text-[11px] text-sand-200/75">{t(lang, "Email")}</span>
             </div>
           </div>
-          {busy === "google" && !redirect && !gisFailed && (
+          {busy === "google" && !gisFailed && (
             <p role="status" className="text-center text-xs text-sand-200/80">
               {t(lang, "Signing you in…")}
             </p>

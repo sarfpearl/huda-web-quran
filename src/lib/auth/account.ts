@@ -123,18 +123,6 @@ export function takeReturnPath(): string {
 
 const callbackUrl = () => `${window.location.origin}${AUTH_CALLBACK_PATH}`;
 
-/** Sends the browser to Google ("redirecting"), or says why it couldn't. */
-export async function signInWithGoogle(): Promise<"redirecting" | "unconfigured" | "failed"> {
-  const supabase = await client();
-  if (!supabase) return "unconfigured";
-  rememberReturn();
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: callbackUrl(), queryParams: { prompt: "select_account" } },
-  });
-  return error ? "failed" : "redirecting";
-}
-
 /**
  * Google's own sign-in (Google Identity Services) on this site: its button
  * opens Google's window for www.hudaguidance.com itself and hands back an ID
@@ -181,10 +169,18 @@ async function sha256Hex(text: string): Promise<string> {
 
 /**
  * Installed on an iPhone's Home Screen, Google's pop-up can't hand back to the
- * app: use the redirect sign-in there (it shows the Supabase address).
+ * app: there Google's button goes to Google and back instead (redirect mode),
+ * still on this site's own address — Google posts the sign-in to
+ * GIS_RETURN_PATH (app/auth/google/route.ts), which hands it to
+ * /auth/callback. No supabase.co anywhere, so Google can verify the brand
+ * (owner, 2026-12-01: Google login on the iPhone app too).
  */
 export const googleRedirectOnly = () =>
   typeof navigator !== "undefined" && (navigator as Navigator & { standalone?: boolean }).standalone === true;
+/** Where Google posts the redirect-mode sign-in (an Authorised redirect URI of the OAuth client). */
+export const GIS_RETURN_PATH = "/auth/google";
+/** The nonce's plain value for the redirect-mode round trip (Google gets its hash). */
+const GIS_NONCE_KEY = "huda:gis-nonce";
 
 /**
  * Draws Google's "Continue with Google" button into `el`. Resolves false when
@@ -198,21 +194,38 @@ export async function renderGoogleButton(
   if (!id || !el.isConnected) return false;
   const raw = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const nonce = await sha256Hex(raw);
-  id.initialize({
-    client_id: GOOGLE_CLIENT_ID,
-    nonce,
-    ux_mode: "popup",
-    context: "signin",
-    itp_support: true,
-    use_fedcm_for_button: true,
-    callback: async ({ credential }: { credential?: string }) => {
-      if (!credential) return o.onDone(false);
-      o.onStart();
-      const supabase = await client();
-      const r = await supabase?.auth.signInWithIdToken({ provider: "google", token: credential, nonce: raw });
-      o.onDone(Boolean(r && !r.error));
-    },
-  });
+  if (googleRedirectOnly()) {
+    // To Google and back to this site (the page goes away, so the nonce and
+    // the page to return to are kept for /auth/callback).
+    try {
+      localStorage.setItem(GIS_NONCE_KEY, raw);
+    } catch {}
+    rememberReturn();
+    id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      nonce,
+      ux_mode: "redirect",
+      login_uri: `${window.location.origin}${GIS_RETURN_PATH}`,
+      context: "signin",
+      itp_support: true,
+    });
+  } else {
+    id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      nonce,
+      ux_mode: "popup",
+      context: "signin",
+      itp_support: true,
+      use_fedcm_for_button: true,
+      callback: async ({ credential }: { credential?: string }) => {
+        if (!credential) return o.onDone(false);
+        o.onStart();
+        const supabase = await client();
+        const r = await supabase?.auth.signInWithIdToken({ provider: "google", token: credential, nonce: raw });
+        o.onDone(Boolean(r && !r.error));
+      },
+    });
+  }
   // `round`: Google's own round "G" (the Profile menu's pair of circles).
   if (o.round) {
     id.renderButton(el, { type: "icon", theme: "outline", size: "large", shape: "circle", locale: o.locale });
@@ -264,6 +277,21 @@ export async function finishSignIn(): Promise<"ok" | "expired" | "other-browser"
   const hash = new URLSearchParams(window.location.hash.slice(1));
   const err = params.get("error_code") ?? hash.get("error_code") ?? params.get("error") ?? hash.get("error");
   if (err) return /expired|otp/i.test(err) ? "expired" : "failed";
+  // Back from Google's redirect-mode sign-in (iPhone Home-Screen app): the ID
+  // token rides in the fragment (never sent to a server), checked by Supabase
+  // against the nonce kept before leaving.
+  const gid = hash.get("g_id");
+  if (gid) {
+    let raw = "";
+    try {
+      raw = localStorage.getItem(GIS_NONCE_KEY) ?? "";
+      localStorage.removeItem(GIS_NONCE_KEY);
+    } catch {}
+    history.replaceState(null, "", window.location.pathname);
+    if (!raw) return "other-browser";
+    const r = await supabase.auth.signInWithIdToken({ provider: "google", token: gid, nonce: raw });
+    return r.data.session ? "ok" : "failed";
+  }
   const { data, error } = await supabase.auth.getSession();
   if (data.session) return "ok";
   if (error && /code verifier|code_verifier/i.test(error.message)) return "other-browser";
