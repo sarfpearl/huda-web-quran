@@ -7,7 +7,7 @@ import Image from "next/image";
 import type { BayanWithRelations } from "@/types/bayan";
 import { useAudioPlayer, END_MODES } from "@/contexts/AudioPlayerContext";
 import { CoverArt } from "@/components/ui/CoverArt";
-import { DotLoader } from "@/components/ui/DotLoader";
+import { HudaLoader } from "@/components/ui/HudaLoader";
 import { PlayIcon, PauseIcon, NextIcon, PrevIcon, PlaylistAddIcon, ShareIcon, ShuffleIcon, RepeatOneIcon, PlayNextIcon, EqualizerIcon, ChevronDownIcon, VolumeIcon, MuteIcon, BookmarkIcon, BookmarkAddIcon, ArrowLeftDoubleIcon, ArrowRightDoubleIcon } from "@/components/ui/Icon";
 import { formatClock } from "@/lib/utils";
 import {
@@ -797,7 +797,7 @@ export function CompactBayanPlayer({
             )}
             <span className="absolute inset-0 grid place-items-center rounded-full bg-black/20 text-emerald-400 [&>*]:[filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.9))]">
               {isLoading ? (
-                <DotLoader className="text-base" />
+                <HudaLoader bold className="text-[30px]" />
               ) : isPlaying ? (
                 <PauseIcon className="text-2xl" fill="currentColor" />
               ) : (
@@ -1124,7 +1124,7 @@ export function CompactBayanPlayer({
             )}
             <span className="absolute inset-0 grid place-items-center rounded-full bg-black/20 text-emerald-400 [&>*]:[filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.9))]">
               {isLoading ? (
-                <DotLoader className="text-base" />
+                <HudaLoader bold className="text-[30px]" />
               ) : isPlaying ? (
                 <PauseIcon className="text-2xl" fill="currentColor" />
               ) : (

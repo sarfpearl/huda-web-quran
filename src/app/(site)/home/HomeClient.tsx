@@ -24,7 +24,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { useSiteLang } from "@/lib/site/lang";
 import { css, M, usePageFonts } from "@/lib/site/dcRuntime";
 
-const PAGE_CSS = "@layer base {\n[lang=\"ta\"] [style*=\"--font-site-accent\"]{font-family:var(--font-site-tamil-accent),var(--font-site-tamil),sans-serif!important;font-style:normal!important}\n.gl{display:inline-block;margin-inline-end:.3em;white-space:nowrap;font-feature-settings:normal;line-height:1.9}\n.gl-dark{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.gl-on{text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.gl-next{opacity:.6}\na{color:#1a5140}a:hover{color:#0f2e25}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.ar{font-family:'Uthmanic Hafs',serif!important;font-feature-settings:normal;font-weight:400}\n[data-script=\"indopak\"] .ar{font-family:'IndoPak','Uthmanic Hafs',serif!important}\n.ar-shadow{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.w-on{color:#fcd34d;text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.w-past{color:rgba(255,255,255,.95)}\n.w-next{color:rgba(255,255,255,.6)}\n.eyebrow{margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}\n[lang=\"ta\"] .eyebrow{letter-spacing:.4px;font-size:13px}\n.h2{margin:10px 0 0;font-size:clamp(28px,4.2vw,44px);line-height:1.15;font-weight:600;color:#0f2e25}\n.fan{position:relative;transition:transform .3s ease,box-shadow .3s ease}\n.fan:nth-child(1){z-index:1}.fan:nth-child(2){z-index:2}.fan:nth-child(3){z-index:3}.fan:nth-child(4){z-index:2}.fan:nth-child(5){z-index:1}\n.fan:hover,.fan:focus-visible{z-index:10!important;transform:translateY(-22px) rotate(0deg) scale(1.05)!important;box-shadow:0 30px 60px rgba(15,46,37,.25)!important}\n.slidecard img{transition:transform .5s ease}\n.slidecard:hover img{transform:scale(1.04)}\n.slidecard.is-on{outline:2px solid #d9b871;outline-offset:-2px}\n.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}\n.preview-row{display:flex;align-items:center;justify-content:center;gap:28px}\n.chipcol{list-style:none;margin:0;padding:0;flex:none;display:flex;flex-direction:column;gap:16px}\n.two-col{display:flex;gap:24px}\n.webcard{container-type:inline-size}\n.appcard{container-type:inline-size}\n@container (min-width:440px) and (max-width:679.98px){.webprev{aspect-ratio:16/10!important}}\n@media (max-width:900px){.webprev{max-height:72vh}}\n@media (min-width:901px){.apps-row > .webcard{display:flex;flex-direction:column}.apps-row .webcard-in{flex:1 1 auto}.apps-row .webprev{flex:1 1 auto;aspect-ratio:auto!important;min-height:280px}}\n@container (min-width:640px){.app-body{max-width:none!important}.app-points{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}\n@container (min-width:420px){.app-form button{flex:0 0 auto!important;min-width:200px;max-width:240px}}\n.webcard-in{display:flex;flex-direction:column}\n.webprev{margin-top:28px}\n@container (min-width:680px){.webcard-in{flex-direction:row;align-items:center;gap:36px}.webcard-in > .webtext{flex:1 1 0;min-width:0}.webprev{flex:0 0 min(46%,360px);margin-top:0}}\n.wp-eq i{display:inline-block;width:3px;border-radius:2px;background:#d9b871;margin-inline-end:2px;animation:wpeq 1s ease-in-out infinite alternate}\n.wp-eq i:nth-child(2){animation-delay:-.3s}.wp-eq i:nth-child(3){animation-delay:-.6s}.wp-eq i:nth-child(4){animation-delay:-.15s}\n.wp-eq.off i{animation-play-state:paused;height:6px}\n@keyframes wpeq{from{height:4px}to{height:14px}}\n.webprev:hover .wp-img{transform:scale(1.04)}\n.wp-img{transition:transform .6s ease}\n@media (prefers-reduced-motion:reduce){.wp-eq i{animation:none;height:9px}}\n.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}\n.fanrow{display:flex;justify-content:center;align-items:center;gap:0}\n.swipe-hint{display:none}\n.ftile{transition:border-color .2s,transform .2s}\n.factcell{transition:background .2s}\n.factcell:hover{background:#f5f1e8!important}\n.factcell:active{background:#eef6f1!important}\n.factcell .factchev{opacity:.55;transition:transform .2s,opacity .2s}\n.factcell:hover .factchev{opacity:1;transform:translateX(2px)}\n.factcell:focus-visible{outline:2px solid #1a5140;outline-offset:-2px}\n.ftile:hover{border-color:#aed7c1;transform:translateY(-3px)}\n.slider{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}\n.slider > *{scroll-snap-align:start}\n@media (max-width:1180px){\n .preview-row{flex-wrap:wrap}\n .preview-row .frame{order:1;flex-basis:100%!important}\n .preview-row .chipcol{order:2;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:14px}\n .preview-row .chipcol li{margin:0!important}\n .facts{grid-template-columns:repeat(6,minmax(0,1fr))}\n .facts > *{grid-column:span 2}\n .facts > :nth-child(4),.facts > :nth-child(5){grid-column:span 3}\n}\n@media (max-width:1024px){\n .wrap{padding:0 24px}\n .fanrow{margin-top:0!important}\n .fanwrap{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 -24px;padding:40px 40px 72px;scroll-padding-inline:40px;scrollbar-width:none}\n .fanwrap::-webkit-scrollbar{display:none}\n .fanrow{flex-wrap:nowrap;justify-content:flex-start;width:max-content;padding-right:24px}\n .fan{flex:none;scroll-snap-align:center}\n .swipe-hint{display:flex!important;margin-top:-40px!important}\n .fan h3{font-size:17px!important}\n}\n@media (max-width:640px){\n .fanwrap{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 -24px;padding:48px 40px 72px;scroll-padding-inline:40px;scrollbar-width:none;-webkit-overflow-scrolling:touch}\n .fanwrap::-webkit-scrollbar{display:none}\n .fanrow{flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:0;width:max-content;margin-top:0!important}\n .fan{flex:none;width:min(62vw,250px)!important;height:280px!important;margin:0 -8px!important;scroll-snap-align:center;box-shadow:0 14px 28px rgba(15,46,37,.14)!important}\n .fanrow{padding-right:24px}\n .swipe-hint{margin-top:-40px!important}\n .fan:nth-child(5n+1){transform:rotate(-4deg) translateY(8px)!important}\n .fan:nth-child(5n+2){transform:rotate(3deg) translateY(-6px)!important}\n .fan:nth-child(5n+3){transform:rotate(-2deg) translateY(10px)!important}\n .fan:nth-child(5n+4){transform:rotate(4deg) translateY(-4px)!important}\n .fan:nth-child(5n+5){transform:rotate(-3deg) translateY(6px)!important}\n .fan:hover{transform:none!important}\n .swipe-hint{display:flex!important}\n}\n@media (max-width:900px){\n .faq-left{flex:none!important}\n .faq-art{flex:none!important;min-height:clamp(240px,46vw,340px)}\n .two-col{flex-direction:column}\n .g3{grid-template-columns:minmax(0,1fr)}\n}\n@media (max-width:640px){\n .wrap{padding:0 16px}\n .facts{grid-template-columns:repeat(2,minmax(0,1fr))}\n .facts > *{grid-column:span 1!important}\n .facts > :nth-child(5){grid-column:span 2!important}\n .fanwrap{margin:0 -16px;padding:44px 32px 64px;scroll-padding-inline:32px}\n .fan{height:240px!important}\n .preview-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}\n .preview-row .frame{grid-column:1/-1;margin-bottom:10px}\n .preview-row .chipcol{display:contents}\n .preview-row .chipcol li{width:auto!important;order:2}\n .preview-row .chipcol li:nth-child(n){transform:rotate(-2deg)!important}\n .preview-row .chipcol li:nth-child(2n){transform:rotate(2deg)!important}\n .deck-back{display:none!important}\n .frame-stage{height:352px!important}\n .frame-ar{font-size:34px!important}\n .card-pad{padding:26px 22px!important}\n .roadmap{padding:30px 22px!important}\n}\n}";
+const PAGE_CSS = "@layer base {\n[lang=\"ta\"] [style*=\"--font-site-accent\"]{font-family:var(--font-site-tamil-accent),var(--font-site-tamil),sans-serif!important;font-style:normal!important}\n.gl{display:inline-block;margin-inline-end:.3em;white-space:nowrap;font-feature-settings:normal;line-height:1.9}\n.gl-dark{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.gl-on{text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.gl-next{opacity:.6}\na{color:#1a5140}a:hover{color:#0f2e25}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.ar{font-family:'Uthmanic Hafs',serif!important;font-feature-settings:normal;font-weight:400}\n[data-script=\"indopak\"] .ar{font-family:'IndoPak','Uthmanic Hafs',serif!important}\n.ar-shadow{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.w-on{color:#fcd34d;text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.w-past{color:rgba(255,255,255,.95)}\n.w-next{color:rgba(255,255,255,.6)}\n.eyebrow{margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}\n[lang=\"ta\"] .eyebrow{letter-spacing:.4px;font-size:13px}\n.h2{margin:10px 0 0;font-size:clamp(28px,4.2vw,44px);line-height:1.15;font-weight:600;color:#0f2e25}\n.fan{position:relative;transition:transform .3s ease,box-shadow .3s ease}\n.fan:nth-child(1){z-index:1}.fan:nth-child(2){z-index:2}.fan:nth-child(3){z-index:3}.fan:nth-child(4){z-index:2}.fan:nth-child(5){z-index:1}\n.fan:hover,.fan:focus-visible{z-index:10!important;transform:translateY(-22px) rotate(0deg) scale(1.05)!important;box-shadow:0 30px 60px rgba(15,46,37,.25)!important}\n.slidecard img{transition:transform .5s ease}\n.slidecard:hover img{transform:scale(1.04)}\n.slidecard.is-on{outline:2px solid #d9b871;outline-offset:-2px}\n.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}\n.preview-row{display:flex;align-items:center;justify-content:center;gap:28px}\n.chipcol{list-style:none;margin:0;padding:0;flex:none;display:flex;flex-direction:column;gap:16px}\n.two-col{display:flex;gap:24px}\n.webcard{container-type:inline-size}\n.appcard{container-type:inline-size}\n@container (min-width:440px) and (max-width:679.98px){.webprev{aspect-ratio:16/10!important}}\n@media (max-width:900px){.webprev{max-height:72vh}}\n@media (min-width:901px){.apps-row > .webcard{display:flex;flex-direction:column}.apps-row .webcard-in{flex:1 1 auto}.apps-row .webprev{flex:1 1 auto;aspect-ratio:auto!important;min-height:280px}}\n@container (min-width:640px){.app-body{max-width:none!important}.app-points{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}\n@container (min-width:420px){.app-form button{flex:0 0 auto!important;min-width:200px;max-width:240px}}\n.webcard-in{display:flex;flex-direction:column}\n.webprev{margin-top:28px}\n@container (min-width:680px){.webcard-in{flex-direction:row;align-items:center;gap:36px}.webcard-in > .webtext{flex:1 1 0;min-width:0}.webprev{flex:0 0 min(46%,360px);margin-top:0}}\n.wp-eq i{display:inline-block;width:3px;border-radius:2px;background:#d9b871;margin-inline-end:2px;animation:wpeq 1s ease-in-out infinite alternate}\n.wp-eq i:nth-child(2){animation-delay:-.3s}.wp-eq i:nth-child(3){animation-delay:-.6s}.wp-eq i:nth-child(4){animation-delay:-.15s}\n.wp-eq.off i{animation-play-state:paused;height:6px}\n@keyframes wpeq{from{height:4px}to{height:14px}}\n.webprev:hover .wp-img{transform:scale(1.04)}\n.wp-img{transition:transform .6s ease}\n@media (prefers-reduced-motion:reduce){.wp-eq i{animation:none;height:9px}}\n.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}\n.fanrow{display:flex;justify-content:center;align-items:center;gap:0}\n.swipe-hint{display:none}\n.ftile{transition:border-color .2s,transform .2s}\n.factcell{transition:background .2s}\n.factcell:hover{background:#f5f1e8!important}\n.factcell:active{background:#eef6f1!important}\n.factcell .factchev{opacity:.55;transition:transform .2s,opacity .2s}\n.factcell:hover .factchev{opacity:1;transform:translateX(2px)}\n.factcell:focus-visible{outline:2px solid #1a5140;outline-offset:-2px}\n.ftile:hover{border-color:#aed7c1;transform:translateY(-3px)}\n.slider{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}\n.slider > *{scroll-snap-align:start}\n@media (max-width:1180px){\n .preview-row{flex-wrap:wrap}\n .preview-row .frame{order:1;flex-basis:100%!important}\n .preview-row .chipcol{order:2;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:14px}\n .preview-row .chipcol li{margin:0!important}\n .facts{grid-template-columns:repeat(6,minmax(0,1fr))}\n .facts > *{grid-column:span 2}\n .facts > :nth-child(4),.facts > :nth-child(5){grid-column:span 3}\n}\n@media (max-width:1024px){\n .wrap{padding:0 24px}\n .fanrow{margin-top:0!important}\n .fanwrap{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 -24px;padding:40px 40px 72px;scroll-padding-inline:40px;scrollbar-width:none}\n .fanwrap::-webkit-scrollbar{display:none}\n .fanrow{flex-wrap:nowrap;justify-content:flex-start;width:max-content;padding-right:24px}\n .fan{flex:none;scroll-snap-align:center}\n .swipe-hint{display:flex!important;margin-top:-40px!important}\n .fan h3{font-size:17px!important}\n}\n@media (max-width:640px){\n .fanwrap{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 -24px;padding:48px 40px 72px;scroll-padding-inline:40px;scrollbar-width:none;-webkit-overflow-scrolling:touch}\n .fanwrap::-webkit-scrollbar{display:none}\n .fanrow{flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:0;width:max-content;margin-top:0!important}\n .fan{flex:none;width:min(62vw,250px)!important;height:280px!important;margin:0 -8px!important;scroll-snap-align:center;box-shadow:0 14px 28px rgba(15,46,37,.14)!important}\n .fanrow{padding-right:24px}\n .swipe-hint{margin-top:-40px!important}\n .fan:nth-child(5n+1){transform:rotate(-4deg) translateY(8px)!important}\n .fan:nth-child(5n+2){transform:rotate(3deg) translateY(-6px)!important}\n .fan:nth-child(5n+3){transform:rotate(-2deg) translateY(10px)!important}\n .fan:nth-child(5n+4){transform:rotate(4deg) translateY(-4px)!important}\n .fan:nth-child(5n+5){transform:rotate(-3deg) translateY(6px)!important}\n .fan:hover{transform:none!important}\n .swipe-hint{display:flex!important}\n}\n@media (max-width:900px){\n .faq-left{flex:none!important}\n .faq-art{flex:none!important;min-height:clamp(240px,46vw,340px)}\n .two-col{flex-direction:column}\n .g3{grid-template-columns:minmax(0,1fr)}\n}\n@media (max-width:640px){\n .wrap{padding:0 16px}\n .facts{grid-template-columns:repeat(2,minmax(0,1fr))}\n .facts > *{grid-column:span 1!important}\n .facts > :nth-child(5){grid-column:span 2!important}\n .fanwrap{margin:0 -16px;padding:44px 32px 64px;scroll-padding-inline:32px}\n .fan{height:240px!important}\n .preview-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}\n .preview-row .frame{grid-column:1/-1;margin-bottom:10px}\n .preview-row .chipcol{display:contents}\n .preview-row .chipcol li{width:auto!important;order:2}\n .preview-row .chipcol li:nth-child(n){transform:rotate(-2deg)!important}\n .preview-row .chipcol li:nth-child(2n){transform:rotate(2deg)!important}\n .deck-back{display:none!important}\n .frame-stage{height:352px!important}\n .frame-ar{font-size:34px!important}\n .card-pad{padding:26px 22px!important}\n .roadmap{padding:30px 22px!important}\n}\n/* Hero language cards fan out from behind the player on load, then drift apart as the hero scrolls away (--sp 0..1). */\n.chip-par{display:block;position:relative;height:100%;transform:translate3d(calc(var(--sp,0) * var(--px,0px)),calc(var(--sp,0) * var(--py,0px)),0) rotate(calc(var(--sp,0) * var(--pr,0deg)));will-change:transform}\n.chip-in{display:block;position:relative;height:100%;animation:chipIn 1s cubic-bezier(.2,.9,.25,1.12) both;animation-delay:var(--d,0s)}\n@keyframes chipIn{from{opacity:0;transform:translate(var(--fx,0px),var(--fy,0px)) rotate(var(--fr,0deg)) scale(.8)}}\n.chip-in .deck-back{animation:deckFan .8s cubic-bezier(.2,.9,.25,1.25) both;animation-delay:calc(var(--d,0s) + .55s)}\n@keyframes deckFan{from{transform:none}}\n.preview-row > .frame{z-index:3}.preview-row > .chipcol{position:relative;z-index:1}\n.preview-row.fan-wait .chip-in,.preview-row.fan-wait .chip-in .deck-back{animation-play-state:paused}\n.chip-face{transition:transform .3s ease,box-shadow .3s ease}\n.chipcol li:hover .chip-face{transform:translateY(-5px) scale(1.04);box-shadow:0 22px 44px rgba(0,0,0,.34)!important}\n@media (max-width:1180px){.chip-in{--fx:0px!important;--fy:-60px!important;--fr:0deg!important}.chip-par{transform:none}}\n@media (prefers-reduced-motion:reduce){.chip-in,.chip-in .deck-back{animation:none}.chip-par{transform:none}.chip-face{transition:none}}\n/* Features: the five cards are dealt out from a stack in the middle, the tiles under them rise in turn, once scrolled into view (data-deal; .deal-wait holds them until then). */\n[data-deal] > *{animation:deal .9s cubic-bezier(.2,.9,.25,1.1) both}\n[data-deal] > :nth-child(2){animation-delay:.08s}[data-deal] > :nth-child(3){animation-delay:.16s}[data-deal] > :nth-child(4){animation-delay:.24s}[data-deal] > :nth-child(5){animation-delay:.32s}[data-deal] > :nth-child(6){animation-delay:.4s}\n@keyframes deal{from{opacity:0;translate:var(--dx,0px) 40px;rotate:calc(-1 * var(--r,0deg))}}\n[data-deal=\"rise\"] > *{animation-name:rise;animation-duration:.7s}\n@keyframes rise{from{opacity:0;translate:0 28px}}\n.deal-wait > *{animation-play-state:paused!important}\n@media (max-width:1024px){[data-deal] > *{animation-name:rise}}\n@media (prefers-reduced-motion:reduce){[data-deal] > *{animation:none}}\n}";
 
 function initialState() {
   const o: any = {};
@@ -606,6 +606,57 @@ export default function HomeClient() {
   const { lang, setLang } = useSiteLang();
   const [st, setSt] = useState<any>(initialState);
   usePageFonts([1]);
+  // Features: deal the cards out from the middle (--dx = way to the row's
+  // centre) and hold each [data-deal] group until it scrolls into view.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const ios: IntersectionObserver[] = [];
+    document.querySelectorAll<HTMLElement>("[data-deal]").forEach((row) => {
+      const rc = row.getBoundingClientRect();
+      const cx = rc.left + rc.width / 2;
+      Array.from(row.children).forEach((el) => {
+        const r = (el as HTMLElement).getBoundingClientRect();
+        (el as HTMLElement).style.setProperty("--dx", Math.round(cx - (r.left + r.width / 2)) + "px");
+      });
+      if (rc.top < window.innerHeight * 0.85) return;
+      row.classList.add("deal-wait");
+      row.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = 0; });
+      const io = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { row.classList.remove("deal-wait"); io.disconnect(); }
+      }, { threshold: 0.25 });
+      io.observe(row);
+      ios.push(io);
+    });
+    return () => ios.forEach((io) => io.disconnect());
+  }, []);
+  // Hero fan-out: --sp goes 0 -> 1 as the player row scrolls up out of view.
+  useEffect(() => {
+    const row = document.querySelector(".preview-row") as HTMLElement | null;
+    if (!row || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const r = row.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const p = Math.min(1, Math.max(0, (vh * 0.75 - r.top) / (r.height + vh * 0.25)));
+      row.style.setProperty("--sp", p.toFixed(3));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    tick();
+    // Below the fold (phones): hold the fan-out until the cards scroll into view.
+    let io: IntersectionObserver | null = null;
+    if (row.getBoundingClientRect().top > window.innerHeight * 0.85 && "IntersectionObserver" in window) {
+      row.classList.add("fan-wait");
+      row.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = 0; });
+      io = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { row.classList.remove("fan-wait"); io?.disconnect(); }
+      }, { threshold: 0.3 });
+      row.querySelectorAll(".chipcol > li").forEach((c) => io!.observe(c)); // li, not ul: on phones the ul is display:contents
+    }
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); io?.disconnect(); if (raf) cancelAnimationFrame(raf); };
+  }, []);
   const self: any = {
     props: {},
     state: { ...st, lang },
@@ -711,7 +762,7 @@ export default function HomeClient() {
       { href: '/features/reading-mode', en: ['Reading mode', 'The whole Surah as a Mushaf page, the recited ayah lit.'], ta: ['வாசிப்பு முறை', 'முழு சூராவும் முஸ்ஹஃப் பக்கமாக, ஓதப்படும் ஆயத் ஒளிரும்.'], icon: I.book, tint: '#e9e2d3', rot: 3, dy: 6 }
     ].map(function (c) {
       var x = c[lang];
-      return { href: c.href, title: x[0], body: x[1], icon: c.icon, style: base + 'text-decoration:none;background:' + c.tint + ';transform:rotate(' + c.rot + 'deg) translateY(' + c.dy + 'px);margin:0 -6px;' };
+      return { href: c.href, title: x[0], body: x[1], icon: c.icon, style: base + 'text-decoration:none;background:' + c.tint + ';transform:rotate(' + c.rot + 'deg) translateY(' + c.dy + 'px);margin:0 -6px;--r:' + c.rot + 'deg;' };
     });
     // Each opens its own page (owner 2026-11-28), not the Features overview.
     var more = [
@@ -778,6 +829,10 @@ export default function HomeClient() {
           : 'flex:none;font-size:10px;font-weight:600;letter-spacing:.3px;padding:2px 7px;border-radius:999px;border:1px solid #c69749;color:#a97c33')
         : 'display:none';
       c.en = ta ? c.subTa : c.subEn;
+      var dir = side === 'left' ? 1 : -1;
+      c.vars = '--fx:' + (dir * (150 + i * 24)) + 'px;--fy:' + ((1 - i) * 78) + 'px;--fr:' + (-tilt[side][i]) + 'deg;'
+        + '--d:' + (0.35 + i * 0.13 + (side === 'right' ? 0.06 : 0)).toFixed(2) + 's;'
+        + '--px:' + (-dir * (16 + i * 12)) + 'px;--py:' + ((i - 1) * 34 - 24) + 'px;--pr:' + (-dir * 4) + 'deg';
       c.enStyle = 'font-size:11px;letter-spacing:.4px;color:' + (dark ? '#0f2e25' : '#5a625e');
       return c;
     };
@@ -907,16 +962,18 @@ export default function HomeClient() {
    <div className="preview-row">
     <ul className="chipcol" aria-label={v.t.langsAria} style={css("align-items:flex-end")}>
       {(v.chipsLeft || []).map((c: any, $index: number) => (<Fragment key={$index}>
-        <li style={css(c.box)}>
+        <li style={css(c.box + c.vars)}>
+         <span className="chip-par"><span className="chip-in">
           <span className="deck-back" aria-hidden="true" style={css(c.back2)}>{c.peek2}</span>
           <span className="deck-back" aria-hidden="true" style={css(c.back1)}>{c.peek1}</span>
-          <span style={css(c.face)}>
+          <span className="chip-face" style={css(c.face)}>
             <span style={css("display:flex;align-items:center;justify-content:space-between;gap:8px")}>
               <span lang={c.lang} style={css(c.nativeStyle)}>{c.native}</span>
               <span style={css(c.badgeStyle)}>{c.badge}</span>
             </span>
             <span style={css(c.enStyle)}>{c.en}</span>
           </span>
+         </span></span>
         </li>
       </Fragment>))}
     </ul>
@@ -933,17 +990,18 @@ export default function HomeClient() {
 
     <ul className="chipcol" aria-label={v.t.moreLangsAria} style={css("align-items:flex-start")}>
       {(v.chipsRight || []).map((c: any, $index: number) => (<Fragment key={$index}>
-        <li style={css(c.box)}>
+        <li style={css(c.box + c.vars)}>
+         <span className="chip-par"><span className="chip-in">
           <span className="deck-back" aria-hidden="true" style={css(c.back2)}>{c.peek2}</span>
           <span className="deck-back" aria-hidden="true" style={css(c.back1)}>{c.peek1}</span>
           {/* "+42 more" opens the full language list (owner 2026-11-28). */}
           {c.kind === 'more' ? (
-            <a href="/languages" aria-label={c.native + ' ' + c.en} style={css(c.face + "text-decoration:none;cursor:pointer")}>
+            <a className="chip-face" href="/languages" aria-label={c.native + ' ' + c.en} style={css(c.face + "text-decoration:none;cursor:pointer")}>
               <span lang={c.lang} style={css(c.nativeStyle)}>{c.native}</span>
               <span style={css(c.enStyle)}>{c.en}</span>
             </a>
           ) : (
-            <span style={css(c.face)}>
+            <span className="chip-face" style={css(c.face)}>
               <span style={css("display:flex;align-items:center;justify-content:space-between;gap:8px")}>
                 <span lang={c.lang} style={css(c.nativeStyle)}>{c.native}</span>
                 <span style={css(c.badgeStyle)}>{c.badge}</span>
@@ -951,6 +1009,7 @@ export default function HomeClient() {
               <span style={css(c.enStyle)}>{c.en}</span>
             </span>
           )}
+         </span></span>
         </li>
       </Fragment>))}
     </ul>
@@ -1023,7 +1082,7 @@ export default function HomeClient() {
     <p className="eyebrow" style={css("color:#1f664c;text-align:center")}>{v.t.featEyebrow}</p>
     <h2 className="h2" style={css("margin-left:auto;margin-right:auto;max-width:720px;text-align:center")}>{v.t.featH2a} <span style={css(v.accentGreen)}>{v.t.featH2b}</span></h2>
     <div className="fanwrap" style={css("margin-top:44px")}>
-    <div className="fanrow">
+    <div className="fanrow" data-deal="fan">
       {(v.fan || []).map((c: any, $index: number) => (<Fragment key={$index}>
         <a className="fan" href={c.href} style={css(c.style)}>
           <span style={css("display:flex;align-items:center;justify-content:space-between;gap:12px")}>
@@ -1041,7 +1100,7 @@ export default function HomeClient() {
     </div>
     </div>
     <p className="swipe-hint" aria-hidden="true" style={css("margin:-20px 0 0;justify-content:center;align-items:center;gap:8px;font-size:12px;color:#5a625e")}>{v.t.swipe} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18.5 12L4.99997 12 M13 18C13 18 19 13.5811 19 12C19 10.4188 13 6 13 6"></path></svg></p>
-    <div className="g3" style={css("gap:14px;margin-top:clamp(56px,7vw,96px)")}>
+    <div className="g3" data-deal="rise" style={css("gap:14px;margin-top:clamp(56px,7vw,96px)")}>
       {(v.more || []).map((m: any, $index: number) => (<Fragment key={$index}>
         <a className="ftile" href={m.href} style={css("text-decoration:none;display:flex;gap:14px;align-items:center;background:#ffffff;border:1px solid #e9e2d3;border-radius:18px;padding:18px")}>
           <span style={css("flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#eef6f1;color:#1f664c")}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={m.icon}></path></svg></span>
