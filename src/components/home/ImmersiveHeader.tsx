@@ -1,5 +1,6 @@
 "use client";
 
+import { setCornerOrigin, useLingering } from "@/lib/useLingering";
 import { useState, useEffect, useRef, isValidElement, cloneElement, type ReactElement } from "react";
 import Image from "next/image";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
@@ -127,6 +128,8 @@ export function ImmersiveHeader({
     return () => window.clearTimeout(timer);
   }, [activePopover, tajweedHeld, showTajweed]);
   const isReciterSelectorOpen = activePopover === "reciter";
+  // Tajweed popover: opens out of / folds back into its top-right corner.
+  const tajweedPop = useLingering(activePopover === "tajweed");
   // Settings › Reciter opens the same picker.
   useEffect(() => {
     const open = () => setActivePopover("reciter");
@@ -396,13 +399,14 @@ export function ImmersiveHeader({
                 {t(language, "Tajweed")}
               </span>
             </button>
-            {activePopover === "tajweed" && (
+            {tajweedPop.shown && (
               <div
+                ref={(el) => setCornerOrigin(el, '[data-tour="tajweed"]')}
                 role="dialog"
                 aria-label={t(language, "Tajweed colours")}
                 // Capped to the screen. IndoPak: the script tabs and the waqf
                 // chips stay put, only the signs scroll; otherwise all scrolls.
-                className={`pointer-events-auto absolute right-2 sm:right-8 top-[calc(100%-0.5rem)] z-50 w-[min(18rem,calc(100vw-1rem))] max-h-[calc(100dvh-max(env(safe-area-inset-top),var(--vv-top,0px))-5.5rem)] ${script === "indopak" ? "flex flex-col" : "overflow-y-auto overscroll-contain no-scrollbar"} rounded-2xl bg-black/70 backdrop-blur-xl border border-white/15 shadow-2xl p-3 text-sand-50 animate-in fade-in duration-150`}
+                className={`pointer-events-auto absolute right-2 sm:right-8 top-[calc(100%-0.5rem)] z-50 w-[min(18rem,calc(100vw-1rem))] max-h-[calc(100dvh-max(env(safe-area-inset-top),var(--vv-top,0px))-5.5rem)] ${script === "indopak" ? "flex flex-col" : "overflow-y-auto overscroll-contain no-scrollbar"} rounded-2xl bg-black/70 backdrop-blur-xl border border-white/15 shadow-2xl p-3 text-sand-50 ${tajweedPop.closing ? "huda-corner-out" : "huda-corner-in"}`}
               >
                 {/* Mushaf script: Uthmani (Madani) or IndoPak */}
                 {onChooseScript && (
