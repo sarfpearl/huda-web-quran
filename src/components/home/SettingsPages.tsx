@@ -117,7 +117,9 @@ export function ProfileList({ onSettings, onAbout }: { onSettings: () => void; o
     <div className={SCROLL}>
       {/* Optional login (lib/auth/account): previews now, production once
           switched on — shown right here, not a page behind a row. */}
-      {loginEnabled() ? <AccountPage embedded middle={rows} /> : rows}
+      {/* Settings and About are icons in the header (owner, 2026-12-02);
+          rows only while login is off and the menu would be empty. */}
+      {loginEnabled() ? <AccountPage embedded /> : rows}
     </div>
   );
 }

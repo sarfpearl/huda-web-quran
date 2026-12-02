@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AtIcon, GoogleIcon, LogoutIcon, MailIcon, SyncIcon, TrashIcon, UserCircleIcon } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,7 @@ const EMAIL_ERROR: Partial<Record<EmailLinkResult, string>> = {
   unconfigured: "Something went wrong. Check your connection and try again.",
 };
 
-function SignedOut({ wrap, middle }: { wrap: string; middle?: ReactNode }) {
+function SignedOut({ wrap }: { wrap: string }) {
   const lang = useUiLang();
   const [ways, setWays] = useState<AuthWays | null | undefined>(undefined);
   const [email, setEmail] = useState("");
@@ -129,10 +129,10 @@ function SignedOut({ wrap, middle }: { wrap: string; middle?: ReactNode }) {
           {t(lang, "Listen to half a Surah on your phone, then carry on from the same ayah on your computer — everything stays in step.")}
         </p>
         <p className="mt-1.5 text-xs leading-relaxed text-emerald-200/80">{t(lang, "Optional — HuDa works fully without an account.")}</p>
-      </div>
 
+      {/* One card (owner, 2026-12-02): the why and the way in together. */}
       {sentTo ? (
-        <div className={cn(GROUP, "py-4")} role="status">
+        <div className="mt-4 border-t border-white/10 pt-4" role="status">
           <div className="flex items-center gap-2 text-white">
             <MailIcon className="text-lg text-emerald-300" />
             <p className="text-sm font-semibold">{t(lang, "Check your email")}</p>
@@ -149,7 +149,7 @@ function SignedOut({ wrap, middle }: { wrap: string; middle?: ReactNode }) {
           </button>
         </div>
       ) : (
-        <div className={cn(GROUP, "space-y-3 py-4")}>
+        <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
           {/* Two round buttons: Google's "G" and an @ that opens the email form.
               (Google's round button is sized for content-box, not this app's
               border-box everywhere — its G sank and shrank to nothing.) */}
@@ -227,6 +227,7 @@ function SignedOut({ wrap, middle }: { wrap: string; middle?: ReactNode }) {
           )}
         </div>
       )}
+      </div>
 
       <p className="px-2 pb-2 text-center text-[11px] leading-relaxed text-sand-200/60">
         {t(lang, "We save only your last read, bookmarks and settings. No ads, nothing sold.")}{" "}
@@ -234,7 +235,6 @@ function SignedOut({ wrap, middle }: { wrap: string; middle?: ReactNode }) {
           {t(lang, "Privacy policy")}
         </Link>
       </p>
-      {middle}
     </div>
   );
 }
@@ -261,7 +261,7 @@ function Avatar({ url }: { url: string }) {
   );
 }
 
-function SignedIn({ account, wrap, middle }: { account: Account; wrap: string; middle?: ReactNode }) {
+function SignedIn({ account, wrap }: { account: Account; wrap: string }) {
   const lang = useUiLang();
   const [confirming, setConfirming] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -313,8 +313,6 @@ function SignedIn({ account, wrap, middle }: { account: Account; wrap: string; m
           </p>
         </div>
       </div>
-
-      {middle}
 
       {leaving ? (
         <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-4">
@@ -406,12 +404,11 @@ function SignedIn({ account, wrap, middle }: { account: Account; wrap: string; m
 
 /** Settings › Account. */
 /** `embedded`: inside the Profile menu's scroll, not a page of its own. */
-/** `middle`: rows shown between the account and Sign out / Delete (owner, 2026-12-01: those two go last). */
-export function AccountPage({ embedded = false, middle }: { embedded?: boolean; middle?: ReactNode }) {
+export function AccountPage({ embedded = false }: { embedded?: boolean }) {
   const account = useAccount();
   // Signing in here (Google's pop-up) starts the sync without a page load.
   useEffect(() => startSync(), []);
   const wrap = embedded ? "space-y-2.5" : SCROLL;
-  if (account === undefined) return <div className={wrap}>{middle}</div>;
-  return account ? <SignedIn account={account} wrap={wrap} middle={middle} /> : <SignedOut wrap={wrap} middle={middle} />;
+  if (account === undefined) return <div className={wrap} />;
+  return account ? <SignedIn account={account} wrap={wrap} /> : <SignedOut wrap={wrap} />;
 }
