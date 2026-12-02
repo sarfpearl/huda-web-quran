@@ -209,6 +209,10 @@ export function TopicPickerModal({
   // A ring (MORPH_RING) traces the shape's edge, as the glass alone barely
   // shows; the clip comes off once open so the panel's shadow isn't cut.
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // Opened from the header profile picture: the panel grows out of that
+  // picture (and sits under it), not out of 🔍 (owner, 2026-12-02).
+  const originRef = useRef<HTMLElement | null>(null);
+  const origin = () => originRef.current ?? triggerRef.current;
   const searchInputRef = useRef<HTMLInputElement>(null);
   const isMobile = useIsMobile();
   // Phones, browse list: the whole panel scrolls (header, tabs, topics, list),
@@ -267,7 +271,7 @@ export function TopicPickerModal({
     let settle: ReturnType<typeof setTimeout> | undefined;
     const pin = () => {
       const el = panelRef.current;
-      const btn = triggerRef.current;
+      const btn = origin();
       if (el && btn) pinToTrigger(el, btn.getBoundingClientRect());
     };
     // Again once the header buttons' size transition has settled.
@@ -284,18 +288,32 @@ export function TopicPickerModal({
   }, [isOpen, isFavourites]);
   // Stable, so it runs when the panel mounts — not on every re-render (the
   // player's clock re-renders this), which would put the clip back once open.
+  const morphSizeRo = useRef<ResizeObserver | null>(null);
   const setPanelRef = useCallback((el: HTMLDivElement | null) => {
     panelRef.current = el;
-    const btn = triggerRef.current;
+    morphSizeRo.current?.disconnect();
+    morphSizeRo.current = null;
+    const btn = origin();
     if (!el || !btn || isMobile) return;
     el.style.clipPath = MORPH_CLIP;
     const r = btn.getBoundingClientRect();
     if (!isFavourites) pinToTrigger(el, r);
     const inset = (v: number) => `${Math.max(0, v)}px`;
-    el.style.setProperty("--it", inset(r.top - el.offsetTop));
-    el.style.setProperty("--ir", inset(el.offsetLeft + el.offsetWidth - r.right));
-    el.style.setProperty("--ib", inset(el.offsetTop + el.offsetHeight - r.bottom));
-    el.style.setProperty("--il", inset(r.left - el.offsetLeft));
+    // The insets from the button to the panel's edges. Kept up to date as the
+    // panel takes its size (the Profile panel fits its content, which comes in
+    // after the first frame — measured then, the shape opened as a tall strip
+    // sweeping right to left instead of out of the button's corner).
+    const measure = () => {
+      el.style.setProperty("--it", inset(r.top - el.offsetTop));
+      el.style.setProperty("--ir", inset(el.offsetLeft + el.offsetWidth - r.right));
+      el.style.setProperty("--ib", inset(el.offsetTop + el.offsetHeight - r.bottom));
+      el.style.setProperty("--il", inset(r.left - el.offsetLeft));
+    };
+    measure();
+    if (typeof ResizeObserver !== "undefined") {
+      morphSizeRo.current = new ResizeObserver(measure);
+      morphSizeRo.current.observe(el);
+    }
     el.style.setProperty("--r0", `${r.width / 2}px`);
     el.style.setProperty("--r1", getComputedStyle(el).borderTopLeftRadius);
   }, [isFavourites, isMobile]);
@@ -314,6 +332,9 @@ export function TopicPickerModal({
     if (isFavourites) return;
     const open = () => {
       startViewRef.current = "profile";
+      // The visible picture (the header has one per layout).
+      originRef.current =
+        [...document.querySelectorAll<HTMLElement>('[data-tour="account"]')].find((b) => b.offsetParent !== null) ?? null;
       setView("profile");
       setIsOpen(true);
     };
@@ -800,7 +821,10 @@ export function TopicPickerModal({
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          originRef.current = null;
+          setIsOpen(true);
+        }}
         data-tour={isFavourites ? "favourites" : "browse"}
         className={
           triggerClassName ??

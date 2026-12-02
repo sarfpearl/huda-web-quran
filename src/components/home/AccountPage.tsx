@@ -162,7 +162,10 @@ function SignedOut({ wrap }: { wrap: string }) {
                 <div
                   ref={gisRef}
                   aria-busy={busy === "google"}
-                  className={cn("grid h-10 w-10 place-items-center [color-scheme:light] [&_*]:[box-sizing:content-box]", busy === "google" && "pointer-events-none opacity-50")}
+                  // Google's personalised button (signed in to Google) is an
+                  // iframe drawn after the plain G: laid over it, not under it,
+                  // or the two showed one above the other for a moment.
+                  className={cn("relative grid h-10 w-10 place-items-center [color-scheme:light] [&_*]:[box-sizing:content-box] [&_iframe]:!absolute [&_iframe]:!left-0 [&_iframe]:!top-0", busy === "google" && "pointer-events-none opacity-50")}
                 />
               )}
               {!googleOn && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLingering } from "@/lib/useLingering";
 import { landscapeQuery } from "@/lib/landscape";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
@@ -50,6 +51,8 @@ export function ReciterPickerModal({
   // Phones get a bottom action sheet; larger screens keep the dropdown panel.
   const isMobile = useIsMobile();
   // Desktop popover; on phones the ActionSheet manages focus itself.
+  // Opens out of / folds back into the top-right corner (its button's).
+  const pop = useLingering(isOpen);
   useDialogFocus(isOpen && !isMobile, panelRef);
   useBackToClose(isOpen && !isMobile, onClose);
   useOnlyOneSheet(isOpen && !isMobile, onClose);
@@ -354,7 +357,7 @@ export function ReciterPickerModal({
     );
   }
 
-  if (!isOpen) return null;
+  if (!pop.shown) return null;
 
   return (
     <div
@@ -362,7 +365,7 @@ export function ReciterPickerModal({
       role="dialog"
       aria-modal="true"
       aria-label={t(lang, "Quran Reciter Selection")}
-      className={`absolute top-14 right-0 w-96 z-50 overflow-hidden rounded-3xl outline-none ${PLAYER_GLASS} p-5 pb-0 pointer-events-auto select-none animate-in fade-in zoom-in-95 duration-200`}
+      className={`absolute top-14 right-0 w-96 z-50 overflow-hidden rounded-3xl outline-none ${PLAYER_GLASS} p-5 pb-0 pointer-events-auto select-none ${pop.closing ? "huda-corner-out" : "huda-corner-in"}`}
     >
       {body}
     </div>
