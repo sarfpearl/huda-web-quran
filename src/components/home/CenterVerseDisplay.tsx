@@ -302,8 +302,8 @@ const qpcCache = new Map<string, GlyphVerse>();
 
 /** Fired on window when the visible area (and so the player dock) moves. */
 export const VISIBLE_AREA_EVENT = "huda:visible-area";
-/** After the tour: when the greeting may move again (the player opens at 2s). */
-const TOUR_RELEASE_MS = 2900;
+/** After the tour: when the greeting may move again (the player opens at 1s). */
+const TOUR_RELEASE_MS = 1900;
 
 export function CenterVerseDisplay({
   currentVerse,
@@ -408,7 +408,7 @@ export function CenterVerseDisplay({
         hold = true;
         return;
       }
-      // The player opens again 2s after the tour (CompactBayanPlayer); let go
+      // The player opens again 1s after the tour (CompactBayanPlayer); let go
       // just after that.
       release = window.setTimeout(() => {
         hold = false;

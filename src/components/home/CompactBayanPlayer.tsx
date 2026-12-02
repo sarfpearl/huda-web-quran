@@ -309,11 +309,12 @@ export function CompactBayanPlayer({
         toggleRef.current(true, false);
         tourCollapsedRef.current = true;
       } else if (tourCollapsedRef.current) {
-        // 2s after the tour has gone, the big player comes back.
+        // 1s after the tour has gone, the big player comes back (owner,
+        // 2026-12-02: 2s felt slow).
         reopen = window.setTimeout(() => {
           tourCollapsedRef.current = false;
           if (collapsedRef.current) toggleRef.current(false, false);
-        }, 2000);
+        }, 1000);
       }
     };
     window.addEventListener(TOUR_STATE_EVENT, onTour);
