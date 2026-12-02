@@ -1,0 +1,77 @@
+{{ $l := "en" }}{{ if eq .RedirectTo "https://www.hudaguidance.com/auth/callback?lang=ta" }}{{ $l = "ta" }}{{ end }}{{ if eq .RedirectTo "https://www.hudaguidance.com/auth/callback?lang=ur" }}{{ $l = "ur" }}{{ end }}{{ if eq .RedirectTo "https://www.hudaguidance.com/auth/callback?lang=ml" }}{{ $l = "ml" }}{{ end }}{{ if eq .RedirectTo "https://www.hudaguidance.com/auth/callback?lang=hi" }}{{ $l = "hi" }}{{ end }}{{ if eq .RedirectTo "https://www.hudaguidance.com/auth/callback?lang=id" }}{{ $l = "id" }}{{ end }}{{ if eq .RedirectTo "https://www.hudaguidance.com/auth/callback?lang=bn" }}{{ $l = "bn" }}{{ end }}{{ if eq .RedirectTo "https://www.hudaguidance.com/auth/callback?lang=tr" }}{{ $l = "tr" }}{{ end }}{{ if eq .RedirectTo "https://www.hudaguidance.com/auth/callback?lang=fr" }}{{ $l = "fr" }}{{ end }}{{ if eq .RedirectTo "https://www.hudaguidance.com/auth/callback?lang=ms" }}{{ $l = "ms" }}{{ end }}
+<!doctype html>
+<html dir="{{ if eq $l "ur" }}rtl{{ else }}ltr{{ end }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>{{ if eq $l "ta" }}HuDa-வில் உள்நுழையுங்கள்{{ else if eq $l "ur" }}HuDa میں سائن اِن کریں{{ else if eq $l "ml" }}HuDa-യിൽ സൈൻ ഇൻ ചെയ്യുക{{ else if eq $l "hi" }}HuDa में साइन इन करें{{ else if eq $l "id" }}Masuk ke HuDa{{ else if eq $l "bn" }}HuDa-তে সাইন ইন করুন{{ else if eq $l "tr" }}HuDa'ya giriş yapın{{ else if eq $l "fr" }}Connexion à HuDa{{ else if eq $l "ms" }}Log masuk ke HuDa{{ else }}Sign in to HuDa{{ end }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;background:#f3efe6;" dir="{{ if eq $l "ur" }}rtl{{ else }}ltr{{ end }}">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f3efe6;">{{ if eq $l "ta" }}உள்நுழைய பொத்தானை அழுத்துங்கள் — கடைசியாகப் படித்த இடம், புத்தகக்குறிகள், அமைப்புகள் உங்களுடன் வரும்.{{ else if eq $l "ur" }}سائن اِن کے لیے بٹن دبائیں — آپ کی آخری تلاوت، بک مارکس اور سیٹنگز آپ کے ساتھ رہیں گی۔{{ else if eq $l "ml" }}സൈൻ ഇൻ ചെയ്യാൻ ബട്ടൺ അമർത്തുക — അവസാനം വായിച്ച ഇടം, ബുക്ക്മാർക്കുകൾ, സെറ്റിംഗ്സ് നിങ്ങളോടൊപ്പം വരും.{{ else if eq $l "hi" }}साइन इन करने के लिए बटन दबाएँ — आपका आख़िरी पढ़ा हुआ, बुकमार्क और सेटिंग्स आपके साथ रहेंगे।{{ else if eq $l "id" }}Ketuk tombol untuk masuk — bacaan terakhir, penanda, dan pengaturan Anda ikut bersama Anda.{{ else if eq $l "bn" }}সাইন ইন করতে বোতামে চাপুন — আপনার শেষ পড়া, বুকমার্ক ও সেটিংস আপনার সঙ্গে থাকবে।{{ else if eq $l "tr" }}Giriş yapmak için düğmeye dokunun — son okumanız, yer imleriniz ve ayarlarınız sizinle gelir.{{ else if eq $l "fr" }}Touchez le bouton pour vous connecter — votre dernière lecture, vos signets et vos réglages vous suivent.{{ else if eq $l "ms" }}Ketik butang untuk log masuk — bacaan terakhir, penanda dan tetapan anda ikut bersama.{{ else }}Tap the button to sign in — your last read, bookmarks and settings come with you.{{ end }}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3efe6;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;background:#ffffff;border-radius:20px;border:1px solid #e6dfcf;">
+          <tr>
+            <td align="center" style="padding:36px 32px 8px 32px;">
+              <img src="https://www.hudaguidance.com/icon-192.png" width="84" height="84" alt="HuDa" style="display:block;width:84px;height:84px;border:0;">
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:14px 32px 2px 32px;">
+              <img src="https://www.hudaguidance.com/email/salam.png" width="172" height="75" alt="سَلَٰمٌ عَلَيْكُمْ" style="display:block;width:172px;height:75px;border:0;">
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 32px 20px 32px;font-family:'Poppins','Noto Sans Tamil','Noto Sans Malayalam','Noto Sans Devanagari','Noto Sans Bengali','Noto Nastaliq Urdu',Helvetica,Arial,sans-serif;font-size:13px;color:#8a7f69;letter-spacing:0.3px;">
+              Salāmun ʿalaykum · {{ if eq $l "ta" }}உங்கள் மீது சாந்தி உண்டாகட்டும்{{ else if eq $l "ur" }}آپ پر سلامتی ہو{{ else if eq $l "ml" }}നിങ്ങൾക്ക് സമാധാനം ഉണ്ടാകട്ടെ{{ else if eq $l "hi" }}आप पर सलामती हो{{ else if eq $l "id" }}Semoga keselamatan atasmu{{ else if eq $l "bn" }}আপনার উপর শান্তি বর্ষিত হোক{{ else if eq $l "tr" }}Selam üzerinize olsun{{ else if eq $l "fr" }}Que la paix soit sur vous{{ else if eq $l "ms" }}Semoga kesejahteraan ke atasmu{{ else }}Peace be upon you{{ end }}
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 32px 8px 32px;font-family:'Poppins','Noto Sans Tamil','Noto Sans Malayalam','Noto Sans Devanagari','Noto Sans Bengali','Noto Nastaliq Urdu',Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;color:#1d2a24;">
+              {{ if eq $l "ta" }}HuDa-வில் உள்நுழையுங்கள்{{ else if eq $l "ur" }}HuDa میں سائن اِن کریں{{ else if eq $l "ml" }}HuDa-യിൽ സൈൻ ഇൻ ചെയ്യുക{{ else if eq $l "hi" }}HuDa में साइन इन करें{{ else if eq $l "id" }}Masuk ke HuDa{{ else if eq $l "bn" }}HuDa-তে সাইন ইন করুন{{ else if eq $l "tr" }}HuDa'ya giriş yapın{{ else if eq $l "fr" }}Connexion à HuDa{{ else if eq $l "ms" }}Log masuk ke HuDa{{ else }}Sign in to HuDa{{ end }}
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 32px 24px 32px;font-family:'Poppins','Noto Sans Tamil','Noto Sans Malayalam','Noto Sans Devanagari','Noto Sans Bengali','Noto Nastaliq Urdu',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#4a524d;">
+              {{ if eq $l "ta" }}உள்நுழைய கீழே உள்ள பொத்தானை அழுத்துங்கள். கடைசியாகப் படித்த இடம், புத்தகக்குறிகள், அமைப்புகள் இந்தச் சாதனத்துக்கும் வரும்.{{ else if eq $l "ur" }}سائن اِن کے لیے نیچے دیا گیا بٹن دبائیں۔ آپ کی آخری تلاوت، بک مارکس اور سیٹنگز اس ڈیوائس پر بھی آ جائیں گی۔{{ else if eq $l "ml" }}സൈൻ ഇൻ ചെയ്യാൻ താഴെയുള്ള ബട്ടൺ അമർത്തുക. അവസാനം വായിച്ച ഇടം, ബുക്ക്മാർക്കുകൾ, സെറ്റിംഗ്സ് ഈ ഉപകരണത്തിലും ലഭിക്കും.{{ else if eq $l "hi" }}साइन इन करने के लिए नीचे दिया बटन दबाएँ। आपका आख़िरी पढ़ा हुआ, बुकमार्क और सेटिंग्स इस डिवाइस पर भी आ जाएँगे।{{ else if eq $l "id" }}Ketuk tombol di bawah untuk masuk. Bacaan terakhir, penanda, dan pengaturan Anda akan ikut ke perangkat ini.{{ else if eq $l "bn" }}সাইন ইন করতে নিচের বোতামে চাপুন। আপনার শেষ পড়া, বুকমার্ক ও সেটিংস এই ডিভাইসেও চলে আসবে।{{ else if eq $l "tr" }}Giriş yapmak için aşağıdaki düğmeye dokunun. Son okumanız, yer imleriniz ve ayarlarınız bu cihaza da gelir.{{ else if eq $l "fr" }}Touchez le bouton ci-dessous pour vous connecter. Votre dernière lecture, vos signets et vos réglages vous suivront sur cet appareil.{{ else if eq $l "ms" }}Ketik butang di bawah untuk log masuk. Bacaan terakhir, penanda dan tetapan anda akan ikut ke peranti ini.{{ else }}Tap the button below to sign in. Your last read, bookmarks and settings will follow you to this device.{{ end }}
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 32px 28px 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" bgcolor="#0f6e4f" style="border-radius:999px;">
+                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 36px;font-family:'Poppins','Noto Sans Tamil','Noto Sans Malayalam','Noto Sans Devanagari','Noto Sans Bengali','Noto Nastaliq Urdu',Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px;">{{ if eq $l "ta" }}HuDa-வில் உள்நுழை{{ else if eq $l "ur" }}HuDa میں سائن اِن کریں{{ else if eq $l "ml" }}HuDa-യിൽ സൈൻ ഇൻ ചെയ്യുക{{ else if eq $l "hi" }}HuDa में साइन इन करें{{ else if eq $l "id" }}Masuk ke HuDa{{ else if eq $l "bn" }}HuDa-তে সাইন ইন করুন{{ else if eq $l "tr" }}HuDa'ya giriş yap{{ else if eq $l "fr" }}Se connecter à HuDa{{ else if eq $l "ms" }}Log masuk ke HuDa{{ else }}Sign in to HuDa{{ end }}</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 32px;">
+              <div style="height:1px;background:#eee7d8;line-height:1px;font-size:0;">&nbsp;</div>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:18px 32px 30px 32px;font-family:'Poppins','Noto Sans Tamil','Noto Sans Malayalam','Noto Sans Devanagari','Noto Sans Bengali','Noto Nastaliq Urdu',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#8a8475;">
+              {{ if eq $l "ta" }}இந்த இணைப்பு ஒரு முறை மட்டுமே வேலை செய்யும்; ஒரு மணி நேரத்துக்குள் காலாவதியாகும்.{{ else if eq $l "ur" }}یہ لنک صرف ایک بار کام کرتا ہے اور ایک گھنٹے کے اندر ختم ہو جاتا ہے۔{{ else if eq $l "ml" }}ഈ ലിങ്ക് ഒരിക്കൽ മാത്രം പ്രവർത്തിക്കും; ഒരു മണിക്കൂറിനുള്ളിൽ കാലഹരണപ്പെടും.{{ else if eq $l "hi" }}यह लिंक सिर्फ़ एक बार काम करता है और एक घंटे के अंदर समाप्त हो जाता है।{{ else if eq $l "id" }}Tautan ini hanya berlaku sekali dan kedaluwarsa dalam satu jam.{{ else if eq $l "bn" }}এই লিঙ্কটি একবারই কাজ করে এবং এক ঘণ্টার মধ্যে মেয়াদ শেষ হয়।{{ else if eq $l "tr" }}Bu bağlantı yalnızca bir kez çalışır ve bir saat içinde geçersiz olur.{{ else if eq $l "fr" }}Ce lien ne fonctionne qu’une fois et expire dans l’heure.{{ else if eq $l "ms" }}Pautan ini hanya berfungsi sekali dan tamat tempoh dalam masa sejam.{{ else }}This link works once and expires within an hour.{{ end }}<br>
+              {{ if eq $l "ta" }}நீங்கள் கேட்கவில்லையா? இந்த மின்னஞ்சலைப் புறக்கணிக்கலாம்.{{ else if eq $l "ur" }}آپ نے سائن اِن کی درخواست نہیں کی؟ اس ای میل کو نظر انداز کر دیں۔{{ else if eq $l "ml" }}നിങ്ങൾ ആവശ്യപ്പെട്ടില്ലേ? ഈ ഇമെയിൽ അവഗണിക്കാം.{{ else if eq $l "hi" }}आपने साइन इन नहीं माँगा? इस ईमेल को अनदेखा करें।{{ else if eq $l "id" }}Tidak meminta untuk masuk? Abaikan saja email ini.{{ else if eq $l "bn" }}আপনি সাইন ইন চাননি? এই ইমেলটি উপেক্ষা করুন।{{ else if eq $l "tr" }}Giriş istemediniz mi? Bu e-postayı görmezden gelebilirsiniz.{{ else if eq $l "fr" }}Vous n’avez rien demandé ? Ignorez simplement cet e-mail.{{ else if eq $l "ms" }}Tidak meminta untuk log masuk? Abaikan sahaja e-mel ini.{{ else }}Didn't ask to sign in? You can safely ignore this email.{{ end }}
+            </td>
+          </tr>
+        </table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+          <tr>
+            <td align="center" style="padding:18px 16px 0 16px;font-family:'Poppins','Noto Sans Tamil','Noto Sans Malayalam','Noto Sans Devanagari','Noto Sans Bengali','Noto Nastaliq Urdu',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#8a8475;">
+              <strong style="color:#4a524d;">HuDa Guidance</strong> · {{ if eq $l "ta" }}படியுங்கள். கேளுங்கள். சிந்தியுங்கள்.{{ else if eq $l "ur" }}پڑھیں۔ سنیں۔ غور کریں۔{{ else if eq $l "ml" }}വായിക്കുക. കേൾക്കുക. ചിന്തിക്കുക.{{ else if eq $l "hi" }}पढ़ें। सुनें। सोचें।{{ else if eq $l "id" }}Baca. Dengar. Renungkan.{{ else if eq $l "bn" }}পড়ুন। শুনুন। ভাবুন।{{ else if eq $l "tr" }}Oku. Dinle. Düşün.{{ else if eq $l "fr" }}Lire. Écouter. Méditer.{{ else if eq $l "ms" }}Baca. Dengar. Renung.{{ else }}Read. Listen. Reflect.{{ end }}<br>
+              <a href="https://www.hudaguidance.com" style="color:#0f6e4f;text-decoration:none;">hudaguidance.com</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
