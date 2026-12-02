@@ -9,8 +9,9 @@ import { hudaLoaderEngine } from "@/lib/loaders/hudaLoaders";
  * node, so React hydration still matches; client navigations keep the class,
  * so the splash only shows on a full open of the app. The script also starts
  * the loading mark: the loader engine is inlined here so it draws with the
- * server HTML, before React. The splash always shows the 3-dot gold "trio"
- * look, start to finish (owner's choice); ?loader=<name> pins another.
+ * server HTML, before React. Each open shows ONE look from start to finish
+ * (owner: the loader that starts must be the one that ends), the next of a
+ * shuffled deck, so the next open shows a different one; ?loader=<name> pins one.
  */
 const MIN_MS = 1700;
 const MAX_MS = 8000;
@@ -20,7 +21,7 @@ var d=document.documentElement,t0=Date.now(),done=false;
 function hide(){if(done)return;done=true;setTimeout(function(){d.classList.add("huda-ready");setTimeout(stop,700)},Math.max(0,${MIN_MS}-(Date.now()-t0)))}
 var stop=function(){};
 try{var H=(${hudaLoaderEngine.toString()})(window),q=/[?&]loader=([a-z]+)/.exec(location.search),cv=document.getElementById("huda-splash-loader");
-if(cv&&!d.classList.contains("huda-ready"))stop=H.mount(cv,{name:(q&&q[1])||"trio"});}catch(e){}
+if(cv&&!d.classList.contains("huda-ready"))stop=H.mount(cv,{name:q&&q[1]});}catch(e){}
 if(document.readyState==="complete")hide();else window.addEventListener("load",hide);
 setTimeout(hide,${MAX_MS});
 })();`;
