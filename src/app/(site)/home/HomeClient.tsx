@@ -17,6 +17,7 @@ import { useAyahMeaning, useMeaningLang, isSpokenMeaning } from "@/lib/site/mean
 import { useRecitation, readSound, saveSound, SOUND_EVENT, soundBlocked, noteRefused, noteAllowed } from "@/components/site/useRecitation";
 import { MuteIcon, VolumeIcon } from "@/components/ui/Icon";
 import { GlyphAyah, noteWebkitPage } from "@/components/site/GlyphAyah";
+import { mediaTime, rewindMedia } from "@/lib/site/mediaClock";
 import { submitLaunchNotify } from "@/lib/site/notify";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CANONICAL_ISTIADHAH } from "@/lib/data/quranVerses";
@@ -380,7 +381,7 @@ function SurahSlider({ reads, t, lang }: { reads: any[]; t: { soundOn: string; s
     setMword(-1);
     const src = reads[i].au;
     if (!a.src.endsWith(src)) a.src = src;
-    a.currentTime = 0;
+    else rewindMedia(a);
     if (soundRef.current) window.dispatchEvent(new Event("huda-site-solo"));
     curRef.current = i;
     setCur(i);
@@ -431,15 +432,17 @@ function SurahSlider({ reads, t, lang }: { reads: any[]; t: { soundOn: string; s
       const ma = maudio.current;
       if (phaseRef.current === "ayah" && a && !a.paused) {
         let w = -1;
-        for (const [t0, k] of st) if (a.currentTime >= t0 - 0.04) w = k;
+        const at = mediaTime(a);
+        for (const [t0, k] of st) if (at >= t0 - 0.04) w = k;
         setWord(w);
       } else if (phaseRef.current === "meaning" && ma && !ma.paused) {
         const m = meaningsRef.current[cur];
         if (m) {
-          if (ma.currentTime >= m.end) { ma.pause(); finished(cur); }
+          const mt = mediaTime(ma);
+          if (mt >= m.end) { ma.pause(); finished(cur); }
           else {
             let w = -1;
-            m.words.forEach((x, k) => { if (ma.currentTime >= x[1] - 0.04) w = k; });
+            m.words.forEach((x, k) => { if (mt >= x[1] - 0.04) w = k; });
             setMword(w);
           }
         }

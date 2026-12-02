@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { istiadhahMeaningUrl, meaningAudioUrl, type MeaningVoice } from "@/lib/data/meaningAudio";
 import { loadMeaningTimings, type MeaningWordTuple } from "@/lib/data/meaningTimings";
+import { mediaTime, rewindMedia } from "@/lib/site/mediaClock";
 
 /*
  * One short recited ayah on the site (home hero, HuDa Web preview, FAQ card),
@@ -238,7 +239,7 @@ export function useRecitation(starts: WordStart[], meaning?: MeaningSpec, mode: 
         phaseRef.current = "meaning";
         setPhase("meaning");
         setMword(-1);
-        m.currentTime = 0;
+        rewindMedia(m);
       }
       start(m);
       return;
@@ -254,7 +255,7 @@ export function useRecitation(starts: WordStart[], meaning?: MeaningSpec, mode: 
         return;
       }
     }
-    if (fromStart || a.ended || a.currentTime >= (a.duration || Infinity) - 0.05) a.currentTime = 0;
+    if (fromStart || a.ended || a.currentTime >= (a.duration || Infinity) - 0.05) rewindMedia(a);
     start(a);
   }, [start]);
 
@@ -277,7 +278,7 @@ export function useRecitation(starts: WordStart[], meaning?: MeaningSpec, mode: 
     } else {
       pending.current = false;
       pauseAll();
-      if (audio.current) audio.current.currentTime = 0;
+      if (audio.current) rewindMedia(audio.current);
       phaseRef.current = "ayah";
       setPhase("ayah");
       setWord(-1);
@@ -414,7 +415,7 @@ export function useRecitation(starts: WordStart[], meaning?: MeaningSpec, mode: 
   const again = useCallback(() => {
     window.clearTimeout(loopTimer.current);
     done.current = true;
-    if (audio.current) audio.current.currentTime = 0;
+    if (audio.current) rewindMedia(audio.current);
     setPos(0);
     onDoneRef.current?.();
   }, []);
@@ -426,7 +427,7 @@ export function useRecitation(starts: WordStart[], meaning?: MeaningSpec, mode: 
     if (modeRef.current !== "ayah" && hasMeaningRef.current && m && onScreen.current && !userPaused.current) {
       phaseRef.current = "meaning";
       setPhase("meaning");
-      m.currentTime = 0;
+      rewindMedia(m);
       start(m);
       return;
     }
@@ -455,18 +456,20 @@ export function useRecitation(starts: WordStart[], meaning?: MeaningSpec, mode: 
         const ad = a.duration || 0;
         const md = hasMeaningRef.current && m ? m.duration || 0 : 0;
         if (phaseRef.current === "meaning" && m) {
-          if (ad + md) setPos((ad + m.currentTime) / (ad + md));
+          const mt = mediaTime(m);
+          if (ad + md) setPos((ad + mt) / (ad + md));
           let w = -1;
           (mwords ?? []).forEach((x, i) => {
-            if (m.currentTime >= x[1] - 0.04) w = i;
+            if (mt >= x[1] - 0.04) w = i;
           });
           setMword(w);
         } else {
-          if (ad) setPos(md ? a.currentTime / (ad + md) : a.currentTime / ad);
+          const at = mediaTime(a);
+          if (ad) setPos(md ? at / (ad + md) : at / ad);
           let w = -1;
           for (const st of starts) {
             const [t0, idx] = typeof st === "number" ? [st, starts.indexOf(st)] : st;
-            if (a.currentTime >= t0 - 0.04) w = idx;
+            if (at >= t0 - 0.04) w = idx;
           }
           setWord(w);
         }
