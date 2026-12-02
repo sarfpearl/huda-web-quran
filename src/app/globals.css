@@ -543,8 +543,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh; /* iPad / mobile Safari: the visible height */
   padding: 0 16px;
-  background: #0f2e25; /* Deep Forest, as the Press page "On dark" logo */
+  overflow: hidden;
+  isolation: isolate;
+  /* Deep emerald: brighter at the logo, fading to near-black green at the edges */
+  --huda-splash-focus: 50% 40%;
+  background-color: #072119;
+  background-image: radial-gradient(ellipse 85% 75% at var(--huda-splash-focus), #104536 0%, #0d3b2e 32%, #0a2c22 62%, #072119 100%);
   color: #e9e2d3;
   transition: opacity 0.5s ease, visibility 0s linear 0.5s;
 }
@@ -557,6 +564,41 @@ html:has([data-reading-page]) #huda-splash {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+/* Gold arabesque rosettes: corners (quarter showing) + faint one behind the logo,
+   each radially masked so it fades into the green */
+.huda-splash-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.huda-splash-rosette {
+  position: absolute;
+  color: #d9b871;
+  opacity: 0.07;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 22%, rgba(0, 0, 0, 0.5) 45%, transparent 70%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 22%, rgba(0, 0, 0, 0.5) 45%, transparent 70%);
+}
+.huda-splash-rosette.is-tl,
+.huda-splash-rosette.is-tr,
+.huda-splash-rosette.is-bl,
+.huda-splash-rosette.is-br {
+  width: max(62vmin, 300px);
+  height: max(62vmin, 300px);
+}
+.huda-splash-rosette.is-tl { top: 0; left: 0; transform: translate(-50%, -50%); }
+.huda-splash-rosette.is-tr { top: 0; right: 0; transform: translate(50%, -50%); }
+.huda-splash-rosette.is-bl { bottom: 0; left: 0; transform: translate(-50%, 50%); }
+.huda-splash-rosette.is-br { bottom: 0; right: 0; transform: translate(50%, 50%); }
+.huda-splash-rosette.is-logo {
+  top: 50%;
+  left: 50%;
+  z-index: -2;
+  width: 230%;
+  height: 230%;
+  opacity: 0.05;
+  transform: translate(-50%, -50%);
 }
 .huda-splash-logo {
   width: min(42vw, 176px);
@@ -573,9 +615,11 @@ html:has([data-reading-page]) #huda-splash {
 .huda-splash-glow::before {
   content: "";
   position: absolute;
-  inset: -25%;
+  inset: -45%;
   z-index: -1;
-  background: radial-gradient(circle at 50% 48%, rgba(217, 184, 113, 0.34) 0%, rgba(217, 184, 113, 0.12) 38%, rgba(15, 46, 37, 0) 68%);
+  /* Warm golden ambient glow */
+  background: radial-gradient(circle at 50% 48%, rgba(245, 200, 110, 0.36) 0%, rgba(232, 184, 96, 0.17) 26%, rgba(200, 155, 60, 0.06) 46%, rgba(13, 59, 46, 0) 66%);
+  filter: blur(6px);
 }
 .huda-splash-name {
   margin-top: 18px;
@@ -583,7 +627,14 @@ html:has([data-reading-page]) #huda-splash {
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: #fcd34d;
+  line-height: 1.15;
+  color: #e9c46a; /* fallback without background-clip: text */
+  /* Metallic gold */
+  background: linear-gradient(180deg, #f5d77f 0%, #ecc566 45%, #c89b3c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 10px rgba(200, 155, 60, 0.22));
 }
 .huda-splash-tagline {
   margin-top: 4px;
@@ -593,6 +644,15 @@ html:has([data-reading-page]) #huda-splash {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgba(233, 226, 211, 0.7);
+}
+.huda-splash-pillars {
+  margin-top: 10px;
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(217, 184, 113, 0.62);
 }
 .huda-splash-mark {
   margin-top: 26px;
@@ -657,6 +717,7 @@ html:has([data-reading-page]) #huda-splash {
   .huda-splash-logo { width: 240px; }
   .huda-splash-name { margin-top: 24px; font-size: 3rem; }
   .huda-splash-tagline { font-size: 0.85rem; }
+  .huda-splash-pillars { margin-top: 12px; font-size: 0.7rem; }
   .huda-splash-mark { margin-top: 34px; font-size: 56px; }
 }
 @media (min-width: 1280px) {
@@ -673,6 +734,7 @@ html:has([data-reading-page]) #huda-splash {
 @media (orientation: landscape) and (max-height: 500px),
   (orientation: landscape) and (pointer: coarse) and (max-width: 1400px),
   (orientation: landscape) and (max-width: 1400px) and (max-aspect-ratio: 155/100) {
+  #huda-splash { --huda-splash-focus: 62% 50%; }
   .huda-splash-row {
     display: flex;
     flex-direction: row-reverse;
@@ -690,8 +752,30 @@ html:has([data-reading-page]) #huda-splash {
   .huda-splash-mark { margin-top: 16px; font-size: 36px; }
 }
 
+/* Tablet / iPad portrait: the same side by side — text stack + loader left,
+   glowing logo right — sized for the taller screen */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 1100px) and (min-height: 900px) {
+  #huda-splash { --huda-splash-focus: 66% 50%; }
+  .huda-splash-row {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: clamp(40px, 7vw, 72px);
+  }
+  .huda-splash-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .huda-splash-logo { width: min(30vw, 240px); }
+  .huda-splash-name { margin-top: 0; font-size: 3.25rem; }
+  .huda-splash-mark { margin-top: 28px; font-size: 48px; }
+}
+
 /* Same for a device that says it is a tablet (lib/landscape TABLET_INIT_SCRIPT) */
 @media (orientation: landscape) and (max-width: 1400px) {
+  html.huda-tablet #huda-splash { --huda-splash-focus: 62% 50%; }
   html.huda-tablet .huda-splash-row {
     display: flex;
     flex-direction: row-reverse;
