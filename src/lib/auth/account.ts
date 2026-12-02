@@ -248,8 +248,13 @@ export type EmailLinkResult = "sent" | "invalid" | "rate" | "closed" | "failed" 
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Emails a one-tap sign-in link (makes the account on first use). */
-export async function sendEmailLink(email: string): Promise<EmailLinkResult> {
+/**
+ * Emails a one-tap sign-in link (makes the account on first use). `lang`: the
+ * app language on screen — it rides on the return address (?lang=), which the
+ * Supabase email template reads to write the email in that language
+ * (branding/email-templates; English otherwise).
+ */
+export async function sendEmailLink(email: string, lang?: string): Promise<EmailLinkResult> {
   const address = email.trim();
   if (!EMAIL_RE.test(address) || address.length > 254) return "invalid";
   const supabase = await client();
@@ -257,7 +262,7 @@ export async function sendEmailLink(email: string): Promise<EmailLinkResult> {
   rememberReturn();
   const { error } = await supabase.auth.signInWithOtp({
     email: address,
-    options: { shouldCreateUser: true, emailRedirectTo: callbackUrl() },
+    options: { shouldCreateUser: true, emailRedirectTo: lang ? `${callbackUrl()}?lang=${encodeURIComponent(lang)}` : callbackUrl() },
   });
   if (!error) return "sent";
   if (error.status === 429) return "rate";

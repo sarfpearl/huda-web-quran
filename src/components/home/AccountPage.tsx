@@ -84,7 +84,7 @@ function SignedOut({ wrap }: { wrap: string }) {
     e.preventDefault();
     setError("");
     setBusy("email");
-    const r = await sendEmailLink(email);
+    const r = await sendEmailLink(email, lang);
     setBusy(null);
     if (r === "sent") setSentTo(email.trim());
     else setError(EMAIL_ERROR[r] ?? TRY_AGAIN);
