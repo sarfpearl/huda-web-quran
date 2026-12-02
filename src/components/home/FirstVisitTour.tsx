@@ -1203,7 +1203,9 @@ const TOUR_CSS = `
     width 0.75s cubic-bezier(0.32, 0.72, 0, 1), height 0.75s cubic-bezier(0.32, 0.72, 0, 1);
   animation: huda-tour-breathe 2.8s ease-in-out infinite;
 }
-.huda-tour-card { left: 0; top: 0; transition: transform 0.75s cubic-bezier(0.32, 0.72, 0, 1); }
+/* The lantern leads, the card follows (owner, 2026-12-02): the card waits a
+   moment, then eases in and out like the lantern's glide, landing just after it. */
+.huda-tour-card { left: 0; top: 0; transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1) 0.25s; }
 .huda-tour-bead { transition: width 0.4s ease, background-color 0.4s ease; }
 @keyframes huda-tour-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes huda-tour-breathe { 0%, 100% { box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.5), 0 0 18px 3px rgba(251, 191, 36, 0.26); }

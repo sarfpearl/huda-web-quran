@@ -80,8 +80,6 @@ const strings: Strings = {
     ms: "Kami hanya menyimpan bacaan terakhir, penanda dan tetapan anda. Tiada iklan, tiada apa dijual.",
   },
   "Privacy policy": { ta: "தனியுரிமைக் கொள்கை", ur: "رازداری کی پالیسی", ml: "സ്വകാര്യതാ നയം", hi: "निजता नीति", id: "Kebijakan privasi", bn: "গোপনীয়তা নীতি", tr: "Gizlilik politikası", fr: "Politique de confidentialité", ms: "Dasar privasi" },
-  "Signed in with Google": { ta: "Google மூலம் உள்நுழைந்துள்ளீர்கள்", ur: "Google سے سائن اِن", ml: "Google ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്തു", hi: "Google से साइन इन", id: "Masuk dengan Google", bn: "Google দিয়ে সাইন ইন", tr: "Google ile giriş yapıldı", fr: "Connecté avec Google", ms: "Log masuk dengan Google" },
-  "Signed in with email": { ta: "Email மூலம் உள்நுழைந்துள்ளீர்கள்", ur: "ای میل سے سائن اِن", ml: "ഇമെയിൽ ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്തു", hi: "ईमेल से साइन इन", id: "Masuk dengan email", bn: "ইমেইল দিয়ে সাইন ইন", tr: "E-posta ile giriş yapıldı", fr: "Connecté par e-mail", ms: "Log masuk dengan e-mel" },
   "Sign out": { ta: "வெளியேறு", ur: "سائن آؤٹ", ml: "സൈൻ ഔട്ട്", hi: "साइन आउट", id: "Keluar", bn: "সাইন আউট", tr: "Çıkış yap", fr: "Se déconnecter", ms: "Log keluar" },
   "Delete account": { ta: "கணக்கை நீக்கு", ur: "اکاؤنٹ حذف کریں", ml: "അക്കൗണ്ട് ഇല്ലാതാക്കുക", hi: "अकाउंट हटाएँ", id: "Hapus akun", bn: "অ্যাকাউন্ট মুছুন", tr: "Hesabı sil", fr: "Supprimer le compte", ms: "Padam akaun" },
   "This deletes your account and everything saved with it. What is on this device stays. This can't be undone.": {
