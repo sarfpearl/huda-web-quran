@@ -1,6 +1,6 @@
 "use client";
 
-import { useLingering } from "@/lib/useLingering";
+import { setCornerOrigin, useLingering } from "@/lib/useLingering";
 import { landscapeQuery } from "@/lib/landscape";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
@@ -361,7 +361,10 @@ export function ReciterPickerModal({
 
   return (
     <div
-      ref={panelRef}
+      ref={(el) => {
+        panelRef.current = el;
+        setCornerOrigin(el, '[data-tour="reciter"]');
+      }}
       role="dialog"
       aria-modal="true"
       aria-label={t(lang, "Quran Reciter Selection")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLingering } from "@/lib/useLingering";
+import { setCornerOrigin, useLingering } from "@/lib/useLingering";
 import { useState, useEffect, useRef, isValidElement, cloneElement, type ReactElement } from "react";
 import Image from "next/image";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
@@ -401,6 +401,7 @@ export function ImmersiveHeader({
             </button>
             {tajweedPop.shown && (
               <div
+                ref={(el) => setCornerOrigin(el, '[data-tour="tajweed"]')}
                 role="dialog"
                 aria-label={t(language, "Tajweed colours")}
                 // Capped to the screen. IndoPak: the script tabs and the waqf

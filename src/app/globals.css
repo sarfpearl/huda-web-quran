@@ -924,16 +924,17 @@ html:has([data-site-page]) :lang(ta):is([class*="tracking-"], [style*="letter-sp
 }
 
 /* Header popovers (Reciter, Tajweed): open out of the top-right corner — where
- * their button is — toward the bottom-left, and fold back into it on close
+ * their button is — toward the bottom-left, starting from the button's own
+ * width (setCornerOrigin sets --co-l/--co-r), and fold back into it on close
  * (owner, 2026-12-02). The content browser / Profile panel does the same with
  * its own morph (TopicPickerModal). */
 @keyframes huda-corner-in {
-  from { clip-path: inset(0 0 calc(100% - 44px) calc(100% - 44px) round 22px); opacity: 0.4; }
+  from { clip-path: inset(0 var(--co-r, 0px) calc(100% - 44px) var(--co-l, calc(100% - 44px)) round 22px); opacity: 0.4; }
   to { clip-path: inset(0 0 0 0 round 24px); opacity: 1; }
 }
 @keyframes huda-corner-out {
   from { clip-path: inset(0 0 0 0 round 24px); opacity: 1; }
-  to { clip-path: inset(0 0 calc(100% - 44px) calc(100% - 44px) round 22px); opacity: 0; }
+  to { clip-path: inset(0 var(--co-r, 0px) calc(100% - 44px) var(--co-l, calc(100% - 44px)) round 22px); opacity: 0; }
 }
 .huda-corner-in { animation: huda-corner-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both; }
 .huda-corner-out { animation: huda-corner-out 260ms cubic-bezier(0.4, 0, 1, 1) both; pointer-events: none; }
