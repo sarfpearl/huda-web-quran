@@ -25,7 +25,11 @@
 //
 //  Flags:
 //    --surah=N | N-M      Surahs (default 1-114)
-//    --voice=cruz|lora|all, --lang=en|ta|all   (default all)
+//    --voice=cruz|lora|all, --lang=en|ta|all   (default all; all = en,ta)
+//    --lang=hi,id,ur,bn   the app's translation text for those languages
+//                         (quran-translations/<lang>/, cleaned — see
+//                         cleanText); male only, so with --voice=cruz
+//    --clean-report       print every ayah text cleanText changes; no API calls
 //    --concurrency=N      requests at once (default 4)
 //    --max-usd=N          stop starting new clips once this run has spent $N
 //                         (default 2 — raise it for a big run; see --estimate)
@@ -83,7 +87,65 @@ const LANGS = {
   // Measured on the Surah 1 and 108 clips (both voices): ~12.7 and ~12.2.
   en: { field: "textEnglish", name: "English", charsPerSecond: 12.7 },
   ta: { field: "textTamil", name: "Tamil", charsPerSecond: 12.2 },
+  // Newer languages: the text the app shows for that translation
+  // (public/data/quran-translations/<lang>/<surah>.json, one string per ayah),
+  // cleaned of footnote junk (cleanText). Male voice (Cruz) only — owner
+  // 2026-12-11. Not part of --lang=all (which stays en + ta) nor of --manifest
+  // until the app plays them: name them, e.g. --lang=hi,ur --voice=cruz.
+  hi: { translation: true, maleOnly: true, name: "Hindi", charsPerSecond: 12.5 },
+  id: { translation: true, maleOnly: true, name: "Indonesian", charsPerSecond: 14 },
+  ur: { translation: true, maleOnly: true, name: "Urdu", charsPerSecond: 12 },
+  bn: { translation: true, maleOnly: true, name: "Bengali", charsPerSecond: 12 },
 };
+const ORIGINAL_LANGS = ["en", "ta"];
+
+/**
+ * The Isti'adhah's meaning for the translation languages (CANONICAL_ISTIADHAH
+ * in quranVerses.ts has English + Tamil only). Worded like each translation's
+ * own 16:98 ("…seek refuge in Allah from Satan, the accursed").
+ */
+const ISTIADHAH_MEANING = {
+  hi: "मैं धिक्कारे हुए शैतान से अल्लाह की शरण माँगता हूँ।",
+  id: "Aku berlindung kepada Allah dari syaitan yang terkutuk.",
+  ur: "میں شیطان مردود سے اللہ کی پناہ مانگتا ہوں۔",
+  bn: "আমি বিতাড়িত শয়তান থেকে আল্লাহর কাছে আশ্রয় চাই।",
+};
+
+/**
+ * Footnote markers and encoding junk in the translation texts, which TTS
+ * would read aloud (scan of all 6,236 ayahs, 2026-12-11).
+ */
+function cleanText(lang, text) {
+  let t = text
+    // hi 2:210 "लौटाए[129[", 16:57 "वह[2!]", 26:61 "जाने[12)", 52:2 "पुस्तक{2]"
+    .replace(/[[{]\d+[!\])[}]{0,2}/g, "")
+    .replace(/ /g, " "); // ur 9:52
+  if (lang === "hi") {
+    t = t
+      .replace(/(?<=[ऀ-ॿ])l(?=\s|$)/g, "।") // 6:162 "हैl" — a Latin l for the danda
+      .replace(/\|/g, "।") // 24:62
+      .replace(/َ/g, ""); // 37:178, 56:18 — a stray Arabic fatha
+  }
+  if (lang === "id") {
+    t = t
+      .replace(/(?<=[a-z])\](?=[a-z])/g, "l") // "ma]aikat", "berha]a", "ja]an"
+      .replace(/(?<=[a-z])0(?=[a-z])/g, "-") // 5:73 "orang0orang"
+      .replace(/(\([^()]*)\}/g, "$1)") // 10:64, 12:58 "(ke Mesir}"
+      .replace(/[\]}]/g, ""); // 3:130 "ganda]" … — no "[" opens them
+  }
+  if (lang === "bn") {
+    // Broken HTML entities: "কতৃꦣ2453;", "চিহিߦ#2468;", "সামর্থ?476;ান" — the
+    // number is the Bengali letter (its leading "2" sometimes lost).
+    t = t
+      .replace(/[^\sঀ-৿]{0,2}#?(\d{3,4});/g, (_, d) => {
+        const n = d.length === 3 ? 2000 + Number(d) : Number(d);
+        return (n >= 0x980 && n <= 0x9ff) || n === 0x964 || n === 0x965 ? String.fromCodePoint(n) : "";
+      })
+      // whatever else isn't Bengali, punctuation or a joiner (U+0360, U+07E0 …)
+      .replace(/[^\sঀ-৿।॥‌‍!-~‘’“”]/gu, "");
+  }
+  return t.replace(/\s+/g, " ").trim();
+}
 
 // Gemini 3.8 Flash TTS list prices (USD per 1M tokens) as of 2026-10 —
 // recheck on Google's pricing page; they double on 2027-01-01.
@@ -99,11 +161,14 @@ const args = Object.fromEntries(
     return [k, v ?? true];
   })
 );
-const pick = (value, all) => (!value || value === "all" ? Object.keys(all) : String(value).split(","));
-const voices = pick(args.voice, VOICES);
-const langs = pick(args.lang, LANGS);
+const pick = (value, all) => (!value || value === "all" ? all : String(value).split(","));
+const voices = pick(args.voice, Object.keys(VOICES));
+const langs = pick(args.lang, ORIGINAL_LANGS);
 for (const v of voices) if (!VOICES[v]) fail(`Unknown voice "${v}" (cruz, lora, all).`);
-for (const l of langs) if (!LANGS[l]) fail(`Unknown language "${l}" (en, ta, all).`);
+for (const l of langs) if (!LANGS[l]) fail(`Unknown language "${l}" (${Object.keys(LANGS).join(", ")}, all = en,ta).`);
+const maleOnly = langs.filter((l) => LANGS[l].maleOnly);
+if (maleOnly.length && voices.some((v) => v !== "cruz"))
+  fail(`${maleOnly.join(", ")}: male voice only — use --voice=cruz.`);
 const [fromSurah, toSurah] = String(args.istiadhah ? 1 : args.surah ?? "1-114").split("-").map(Number);
 const surahs = range(fromSurah, Number.isFinite(toSurah) ? toSurah : fromSurah);
 if (!surahs.length || surahs[0] < 1 || surahs.at(-1) > 114) fail(`Bad --surah "${args.surah}".`);
@@ -148,7 +213,27 @@ function istiadhah() {
   const field = (name) => /"(.*)"/.exec(new RegExp(`${name}:.*`).exec(block)?.[0] ?? "")?.[1];
   const v = { ayahNumber: 0, textEnglish: field("textEnglish"), textTamil: field("textTamil") };
   if (!v.textEnglish || !v.textTamil) fail("CANONICAL_ISTIADHAH not found in quranVerses.ts.");
+  for (const [lang, text] of Object.entries(ISTIADHAH_MEANING)) v[`meaning_${lang}`] = text;
   return v;
+}
+
+const translationCache = new Map();
+/** A translation language's ayah texts for a Surah (one string per ayah), cleaned. */
+function translation(lang, surah) {
+  const key = `${lang}/${surah}`;
+  if (!translationCache.has(key)) {
+    const list = JSON.parse(readFileSync(path.join(ROOT, "public/data/quran-translations", lang, `${surah}.json`), "utf8"));
+    translationCache.set(key, list.map((t) => cleanText(lang, String(t ?? ""))));
+  }
+  return translationCache.get(key);
+}
+
+/** The text a clip reads: the verse's own field (en, ta) or the cleaned translation. */
+function textOf(v, lang, surah) {
+  const L = LANGS[lang];
+  if (!L.translation) return v[L.field] ?? "";
+  if (v.ayahNumber === 0) return v[`meaning_${lang}`] ?? "";
+  return translation(lang, surah)[v.ayahNumber - 1] ?? "";
 }
 
 function verses(surah) {
@@ -156,12 +241,25 @@ function verses(surah) {
   return JSON.parse(readFileSync(path.join(ROOT, "public/data/quran-verses", `${surah}.json`), "utf8"));
 }
 
+// --clean-report: what cleanText changes in the translation languages (no API calls).
+if (args["clean-report"]) {
+  for (const lang of Object.keys(LANGS).filter((l) => LANGS[l].translation))
+    for (const s of range(1, 114)) {
+      const raw = JSON.parse(readFileSync(path.join(ROOT, "public/data/quran-translations", lang, `${s}.json`), "utf8"));
+      raw.forEach((t, i) => {
+        const c = translation(lang, s)[i];
+        if (c !== String(t).replace(/\s+/g, " ").trim()) console.log(`${lang} ${s}:${i + 1}\n  - ${t}\n  + ${c}`);
+      });
+    }
+  process.exit(0);
+}
+
 // ── --estimate ─────────────────────────────────────────────────────────────
 if (args.estimate) {
   let usd = 0;
   console.log(`\nSurahs ${surahs[0]}–${surahs.at(-1)} · voices ${voices.join(", ")}${args.batch ? " · Batch API (half price)" : ""}\n`);
   for (const lang of langs) {
-    const chars = surahs.reduce((n, s) => n + verses(s).reduce((m, v) => m + (v[LANGS[lang].field] ?? "").length, 0), 0);
+    const chars = surahs.reduce((n, s) => n + verses(s).reduce((m, v) => m + textOf(v, lang, s).length, 0), 0);
     const seconds = chars / LANGS[lang].charsPerSecond;
     const perVoice =
       ((seconds * AUDIO_TOKENS_PER_SECOND * PRICE.audio + chars * PRICE.input) / 1e6) * (args.batch ? BATCH_DISCOUNT : 1);
@@ -180,7 +278,7 @@ if (args.manifest) {
   const out = { version: VERSION, surahs: {}, istiadhah: undefined };
   for (const voice of Object.keys(VOICES)) {
     out.surahs[voice] = {};
-    for (const lang of Object.keys(LANGS)) {
+    for (const lang of ORIGINAL_LANGS) {
       const dir = path.join(OUT_ROOT, voice, lang);
       const have = new Set(existsSync(dir) ? await readdir(dir) : []);
       out.surahs[voice][lang] = range(1, 114).filter((s) =>
@@ -292,7 +390,7 @@ const keyOf = (job) => `${job.voice}/${job.lang}/${job.s}:${job.a}${job.whole ? 
  * text) the pieces not yet on disk — each `{ ...piece, whole: clip, part: i }`.
  */
 function jobsFor(voice, lang, s, v) {
-  const text = (v[LANGS[lang].field] ?? "").trim();
+  const text = textOf(v, lang, s).trim();
   const clip = { voice, lang, s, a: v.ayahNumber, text, file: clipPath(voice, lang, s, v.ayahNumber) };
   if (!splitAt || text.length <= splitAt) return [clip];
   clip.parts = splitText(text, splitAt);
@@ -480,9 +578,11 @@ async function runBatches() {
   // Every clip this run could need, by key (texts / files for the responses).
   const byKey = new Map();
   for (const voice of Object.keys(VOICES))
-    for (const lang of Object.keys(LANGS))
+    for (const lang of Object.keys(LANGS)) {
+      if (LANGS[lang].maleOnly && voice !== "cruz") continue;
       for (const s of new Set([...pending.flatMap((b) => b.keys), ...todo.map(keyOf)].map((k) => Number(k.split("/")[2].split(":")[0]))))
         for (const v of verses(s)) for (const j of jobsFor(voice, lang, s, v)) byKey.set(keyOf(j), j);
+    }
 
   const DONE = new Set(["JOB_STATE_SUCCEEDED", "JOB_STATE_FAILED", "JOB_STATE_CANCELLED", "JOB_STATE_EXPIRED", "JOB_STATE_PARTIALLY_SUCCEEDED"]);
   while (pending.length || (next < todo.length && !stopped)) {
