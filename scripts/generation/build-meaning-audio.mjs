@@ -87,15 +87,16 @@ const LANGS = {
   // Measured on the Surah 1 and 108 clips (both voices): ~12.7 and ~12.2.
   en: { field: "textEnglish", name: "English", charsPerSecond: 12.7 },
   ta: { field: "textTamil", name: "Tamil", charsPerSecond: 12.2 },
+  // hi/id/ur/bn speeds measured on the Cruz pilot (Surah 1 + 108 + Isti'adhah, 2026-12-11).
   // Newer languages: the text the app shows for that translation
   // (public/data/quran-translations/<lang>/<surah>.json, one string per ayah),
   // cleaned of footnote junk (cleanText). Male voice (Cruz) only — owner
   // 2026-12-11. Not part of --lang=all (which stays en + ta) nor of --manifest
   // until the app plays them: name them, e.g. --lang=hi,ur --voice=cruz.
-  hi: { translation: true, maleOnly: true, name: "Hindi", charsPerSecond: 12.5 },
-  id: { translation: true, maleOnly: true, name: "Indonesian", charsPerSecond: 14 },
-  ur: { translation: true, maleOnly: true, name: "Urdu", charsPerSecond: 12 },
-  bn: { translation: true, maleOnly: true, name: "Bengali", charsPerSecond: 12 },
+  hi: { translation: true, maleOnly: true, name: "Hindi", charsPerSecond: 13.9 },
+  id: { translation: true, maleOnly: true, name: "Indonesian", charsPerSecond: 14.4 },
+  ur: { translation: true, maleOnly: true, name: "Urdu", charsPerSecond: 11.9 },
+  bn: { translation: true, maleOnly: true, name: "Bengali", charsPerSecond: 13 },
 };
 const ORIGINAL_LANGS = ["en", "ta"];
 
