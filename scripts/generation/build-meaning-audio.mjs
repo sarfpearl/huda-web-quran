@@ -27,9 +27,13 @@
 //    --surah=N | N-M      Surahs (default 1-114)
 //    --voice=cruz|lora|all, --lang=en|ta|all   (default all; all = en,ta)
 //    --lang=hi,id,ur,bn   the app's translation text for those languages
-//                         (quran-translations/<lang>/, cleaned — see
-//                         cleanText); male only, so with --voice=cruz
-//    --clean-report       print every ayah text cleanText changes; no API calls
+//                         (quran-translations/<lang>/) as spoken — honorifics
+//                         read in full, see spokenText in
+//                         scripts/lib/meaning-text.mjs; male only, so with
+//                         --voice=cruz
+//    --clean-report       print every ayah text cleanText still changes (0 now
+//                         the shown text is fixed) and the honorifics read in
+//                         full, per language; no API calls
 //    --concurrency=N      requests at once (default 4)
 //    --max-usd=N          stop starting new clips once this run has spent $N
 //                         (default 2 — raise it for a big run; see --estimate)
@@ -69,6 +73,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { appendFile, mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { HONORIFICS, cleanText, spokenText } from "../lib/meaning-text.mjs";
 import { mediaPath } from "../lib/paths.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
@@ -90,7 +95,7 @@ const LANGS = {
   // hi/id/ur/bn speeds measured on the Cruz pilot (Surah 1 + 108 + Isti'adhah, 2026-12-11).
   // Newer languages: the text the app shows for that translation
   // (public/data/quran-translations/<lang>/<surah>.json, one string per ayah),
-  // cleaned of footnote junk (cleanText). Male voice (Cruz) only — owner
+  // as spoken (spokenText: honorifics in full). Male voice (Cruz) only — owner
   // 2026-12-11. Not part of --lang=all (which stays en + ta) nor of --manifest
   // until the app plays them: name them, e.g. --lang=hi,ur --voice=cruz.
   hi: { translation: true, maleOnly: true, name: "Hindi", charsPerSecond: 13.9 },
@@ -112,48 +117,13 @@ const ISTIADHAH_MEANING = {
   bn: "আমি বিতাড়িত শয়তান থেকে আল্লাহর কাছে আশ্রয় চাই।",
 };
 
-/**
- * Footnote markers and encoding junk in the translation texts, which TTS
- * would read aloud (scan of all 6,236 ayahs, 2026-12-11).
- */
-function cleanText(lang, text) {
-  let t = text
-    // hi 2:210 "लौटाए[129[", 16:57 "वह[2!]", 26:61 "जाने[12)", 52:2 "पुस्तक{2]"
-    .replace(/[[{]\d+[!\])[}]{0,2}/g, "")
-    .replace(/ /g, " "); // ur 9:52
-  if (lang === "hi") {
-    t = t
-      .replace(/(?<=[ऀ-ॿ])l(?=\s|$)/g, "।") // 6:162 "हैl" — a Latin l for the danda
-      .replace(/\|/g, "।") // 24:62
-      .replace(/َ/g, ""); // 37:178, 56:18 — a stray Arabic fatha
-  }
-  if (lang === "id") {
-    t = t
-      .replace(/(?<=[a-z])\](?=[a-z])/g, "l") // "ma]aikat", "berha]a", "ja]an"
-      .replace(/(?<=[a-z])0(?=[a-z])/g, "-") // 5:73 "orang0orang"
-      .replace(/(\([^()]*)\}/g, "$1)") // 10:64, 12:58 "(ke Mesir}"
-      .replace(/[\]}]/g, ""); // 3:130 "ganda]" … — no "[" opens them
-  }
-  if (lang === "bn") {
-    // Broken HTML entities: "কতৃꦣ2453;", "চিহিߦ#2468;", "সামর্থ?476;ান" — the
-    // number is the Bengali letter (its leading "2" sometimes lost).
-    t = t
-      .replace(/[^\sঀ-৿]{0,2}#?(\d{3,4});/g, (_, d) => {
-        const n = d.length === 3 ? 2000 + Number(d) : Number(d);
-        return (n >= 0x980 && n <= 0x9ff) || n === 0x964 || n === 0x965 ? String.fromCodePoint(n) : "";
-      })
-      // whatever else isn't Bengali, punctuation or a joiner (U+0360, U+07E0 …)
-      .replace(/[^\sঀ-৿।॥‌‍!-~‘’“”]/gu, "");
-  }
-  return t.replace(/\s+/g, " ").trim();
-}
-
 // Gemini 3.8 Flash TTS list prices (USD per 1M tokens) as of 2026-10 —
 // recheck on Google's pricing page; they double on 2027-01-01.
 const PRICE = { input: 0.5, audio: 9 };
 const BATCH_DISCOUNT = 0.5; // the Batch API's price, of the above
 const AUDIO_TOKENS_PER_SECOND = 25;
-const USD_TO_INR = 85;
+const USD_TO_INR = 97;
+const GST = 1.18; // 18% GST on top of Google's bill
 
 // ── args ───────────────────────────────────────────────────────────────────
 const args = Object.fromEntries(
@@ -219,22 +189,23 @@ function istiadhah() {
 }
 
 const translationCache = new Map();
-/** A translation language's ayah texts for a Surah (one string per ayah), cleaned. */
+/** A translation language's ayah texts for a Surah as shown (one string per ayah). */
 function translation(lang, surah) {
   const key = `${lang}/${surah}`;
-  if (!translationCache.has(key)) {
-    const list = JSON.parse(readFileSync(path.join(ROOT, "public/data/quran-translations", lang, `${surah}.json`), "utf8"));
-    translationCache.set(key, list.map((t) => cleanText(lang, String(t ?? ""))));
-  }
+  if (!translationCache.has(key))
+    translationCache.set(key, JSON.parse(readFileSync(path.join(ROOT, "public/data/quran-translations", lang, `${surah}.json`), "utf8")));
   return translationCache.get(key);
 }
 
-/** The text a clip reads: the verse's own field (en, ta) or the cleaned translation. */
+/**
+ * The text a clip reads: the verse's own field (en, ta: word for word) or the
+ * translation as spoken (spokenText: cleaned, honorifics in full).
+ */
 function textOf(v, lang, surah) {
   const L = LANGS[lang];
   if (!L.translation) return v[L.field] ?? "";
   if (v.ayahNumber === 0) return v[`meaning_${lang}`] ?? "";
-  return translation(lang, surah)[v.ayahNumber - 1] ?? "";
+  return spokenText(lang, translation(lang, surah)[v.ayahNumber - 1] ?? "", `${surah}:${v.ayahNumber}`).text;
 }
 
 function verses(surah) {
@@ -242,16 +213,37 @@ function verses(surah) {
   return JSON.parse(readFileSync(path.join(ROOT, "public/data/quran-verses", `${surah}.json`), "utf8"));
 }
 
-// --clean-report: what cleanText changes in the translation languages (no API calls).
+// --clean-report: what cleanText still changes in the translation languages,
+// and the honorifics read in full (no API calls).
 if (args["clean-report"]) {
-  for (const lang of Object.keys(LANGS).filter((l) => LANGS[l].translation))
-    for (const s of range(1, 114)) {
-      const raw = JSON.parse(readFileSync(path.join(ROOT, "public/data/quran-translations", lang, `${s}.json`), "utf8"));
-      raw.forEach((t, i) => {
-        const c = translation(lang, s)[i];
-        if (c !== String(t).replace(/\s+/g, " ").trim()) console.log(`${lang} ${s}:${i + 1}\n  - ${t}\n  + ${c}`);
+  const report = {};
+  for (const lang of Object.keys(LANGS).filter((l) => LANGS[l].translation)) {
+    const r = (report[lang] = { cleaned: 0, honorifics: {}, ayahs: 0, shownChars: 0, spokenChars: 0 });
+    for (const s of range(1, 114))
+      translation(lang, s).forEach((t, i) => {
+        const c = cleanText(lang, t);
+        if (c !== String(t).replace(/\s+/g, " ").trim()) {
+          r.cleaned++;
+          console.log(`${lang} ${s}:${i + 1}\n  - ${t}\n  + ${c}`);
+        }
+        // Rule by rule, as spokenText applies them (so "مریمؑ" counts once).
+        const forms = [];
+        let x = String(t);
+        for (const [re, to] of HONORIFICS[lang]) {
+          for (const m of x.matchAll(re)) forms.push(m[0].trim());
+          x = x.replace(re, to(`${s}:${i + 1}`));
+        }
+        for (const f of forms) r.honorifics[f] = (r.honorifics[f] ?? 0) + 1;
+        if (forms.length) r.ayahs++;
+        r.shownChars += String(t).length;
+        r.spokenChars += spokenText(lang, t, `${s}:${i + 1}`).text.length;
       });
-    }
+  }
+  for (const [lang, r] of Object.entries(report))
+    console.log(
+      `${LANGS[lang].name.padEnd(10)} cleanText changes ${r.cleaned} · honorifics in ${r.ayahs} ayahs ` +
+        `${JSON.stringify(r.honorifics)} · ${r.shownChars.toLocaleString()} chars shown → ${r.spokenChars.toLocaleString()} spoken`
+    );
   process.exit(0);
 }
 
@@ -267,10 +259,12 @@ if (args.estimate) {
     usd += perVoice * voices.length;
     console.log(
       `  ${LANGS[lang].name.padEnd(8)} ${chars.toLocaleString()} chars ≈ ${(seconds / 3600).toFixed(1)} h of audio` +
-        ` → $${perVoice.toFixed(2)} per voice`
+        ` → $${perVoice.toFixed(2)} (₹${Math.round(perVoice * USD_TO_INR * GST).toLocaleString()}) per voice`
     );
   }
-  console.log(`\n  Total ≈ $${usd.toFixed(2)} (≈ ₹${Math.round(usd * USD_TO_INR).toLocaleString()}), + ~10% for re-takes.\n`);
+  console.log(
+    `\n  Total ≈ $${usd.toFixed(2)} (≈ ₹${Math.round(usd * USD_TO_INR * GST).toLocaleString()} with GST), + ~10% for re-takes.\n`
+  );
   process.exit(0);
 }
 
