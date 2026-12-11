@@ -173,7 +173,7 @@ function PreviewAyah({ q, siteMeaning, active, initialDone, onDone, onCtl }: { q
   const m = useAyahMeaning(55, q.ayah, siteMeaning);
   const r = useRecitation(
     q.starts,
-    m.spoken ? { surah: 55, ayah: q.ayah, lang: m.spoken, voice: "lora" } : undefined, // female meaning voice (owner 2026-11-23)
+    m.spoken ? { surah: 55, ayah: q.ayah, lang: m.spoken, voice: "cruz" } : undefined, // the one meaning voice (REQ-005)
     "both",
     { active, initialDone, onDone: active ? onDone : undefined },
   );

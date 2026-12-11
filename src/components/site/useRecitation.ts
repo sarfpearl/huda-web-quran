@@ -114,7 +114,7 @@ export interface MeaningSpec {
   surah: number;
   ayah: number;
   lang: "en" | "ta";
-  /** Meaning voice: "cruz" (male, default) or "lora" (female). */
+  /** Meaning voice; only Cruz plays (REQ-005), whatever is passed. */
   voice?: MeaningVoice;
 }
 

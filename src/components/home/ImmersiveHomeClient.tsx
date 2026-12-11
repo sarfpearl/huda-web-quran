@@ -35,7 +35,7 @@ import {
   meaningStopsFor,
   useMeaningAudioPrefs,
   useMeaningStopsReady,
-  type MeaningVoice,
+  effectiveMeaningVoice,
 } from "@/lib/data/meaningAudio";
 import { getNextMeaningBoundary, useMeaningTimings } from "@/lib/data/meaningTimings";
 import { ShareMenu } from "@/components/record/ShareMenu";
@@ -999,8 +999,10 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
 
   // ── Meaning audio ───────────────────────────────────────────────────────
   // After each ayah, its meaning (the translation shown) is read aloud in the
-  // listener's voice, then the recitation goes on. English and Tamil only.
+  // one voice (Cruz, REQ-005), then the recitation goes on. English and Tamil only.
   const [meaningPrefs, setMeaningPrefs] = useMeaningAudioPrefs();
+  // The voice that plays in this language — every clip, timing and share uses it.
+  const meaningVoice = effectiveMeaningVoice(meaningPrefs.voice, translationLang);
   const meaningKey = player.meaningClip?.key;
   const [meaningSurah, meaningAyah] = useMemo(() => {
     if (!meaningKey) return [undefined, undefined];
@@ -1011,7 +1013,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     return [s, a];
   }, [meaningKey]);
   const { words: activeMeaningWords } = useMeaningTimings(
-    meaningPrefs.voice,
+    meaningVoice,
     translationLang,
     meaningSurah,
     meaningAyah,
@@ -1057,19 +1059,14 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   const meaningOn = MEANING_AUDIO_PUBLISHED && showTranslation && meaningPrefs.on && isMeaningLang(translationLang) && !readingMode;
   // meaningStops.json is a lazy chunk: re-run the cues below once it arrives.
   const meaningStopsReady = useMeaningStopsReady(meaningOn);
-  // Its switch and voice: in Settings › Translation and the header's sheet.
+  // Its switch and mode: in Settings › Translation and the header's sheet.
   const meaningAudioSettings = MEANING_AUDIO_PUBLISHED
     ? {
         on: meaningPrefs.on,
-        voice: meaningPrefs.voice,
         only: meaningPrefs.only,
         onToggle: () => {
           if (!meaningPrefs.on) player.unlockMeaning();
           setMeaningPrefs({ on: !meaningPrefs.on });
-        },
-        onChooseVoice: (voice: MeaningVoice) => {
-          player.unlockMeaning();
-          setMeaningPrefs({ voice });
         },
         onChooseOnly: (only: boolean) => {
           player.unlockMeaning();
@@ -1078,7 +1075,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       }
     : undefined;
   const meaningFor = (surah: number, ayah: number) => {
-    const url = meaningOn ? meaningAudioUrl(meaningPrefs.voice, translationLang, surah, ayah) : null;
+    const url = meaningOn ? meaningAudioUrl(meaningVoice, translationLang, surah, ayah) : null;
     return url ? { url, key: `${surah}:${ayah}` } : null;
   };
   // Whole-Surah track: the player stops the recitation between each ayah's
@@ -1116,7 +1113,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     return cues;
     // meaningFor reads meaningOn, the voice and the language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cueSurah, segments, selectedReciter.id, meaningPrefs.voice, translationLang, meaningStopsReady]);
+  }, [cueSurah, segments, selectedReciter.id, meaningVoice, translationLang, meaningStopsReady]);
   // (Meaning only skips the recitation: nothing to hold the screen over.)
   meaningHoldRef.current = meaningPrefs.only ? null : meaningCues;
   useEffect(() => {
@@ -1166,11 +1163,11 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     meaningOnlyWanted &&
     (isJuz
       ? Boolean(activeJuz && player.ayahSequence) &&
-        getJuzAyahPairs(activeJuz!.id).every(([s]) => hasMeaningAudio(meaningPrefs.voice, translationLang, s))
+        getJuzAyahPairs(activeJuz!.id).every(([s]) => hasMeaningAudio(meaningVoice, translationLang, s))
       : Boolean(
           activeSurah &&
             reciterHasWordTimingFor(selectedReciter, activeSurah.number) &&
-            hasMeaningAudio(meaningPrefs.voice, translationLang, activeSurah.number)
+            hasMeaningAudio(meaningVoice, translationLang, activeSurah.number)
         ));
   const { setMeaningOnly, setBismillahMeaning } = player;
   useEffect(() => {
@@ -1179,14 +1176,14 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   // A Surah opens with the Bismillah recited, then its meaning (1:1's clip) —
   // with meaning audio on at all (Ayah + meaning too, the owner's wish), not
   // only with meaning only.
-  const bismillahUrl = meaningOn ? meaningAudioUrl(meaningPrefs.voice, translationLang, 1, 1) : null;
+  const bismillahUrl = meaningOn ? meaningAudioUrl(meaningVoice, translationLang, 1, 1) : null;
   useEffect(() => {
     setBismillahMeaning(bismillahUrl ? { url: bismillahUrl, key: "bismillah" } : null);
   }, [setBismillahMeaning, bismillahUrl]);
   useEffect(() => () => setMeaningOnly(false), [setMeaningOnly]);
   // Al-Fatihah opens with the Isti'adhah: its meaning too, before the Bismillah.
   const { setIstiadhahMeaning } = player;
-  const istiadhahUrl = meaningOn ? istiadhahMeaningUrl(meaningPrefs.voice, translationLang) : null;
+  const istiadhahUrl = meaningOn ? istiadhahMeaningUrl(meaningVoice, translationLang) : null;
   useEffect(() => {
     setIstiadhahMeaning(istiadhahUrl ? { url: istiadhahUrl, key: "istiadhah" } : null);
   }, [setIstiadhahMeaning, istiadhahUrl]);
@@ -1206,7 +1203,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
 
   // A Surah without word timings in this voice: say once why it stays silent.
   const meaningGapKey =
-    meaningOn && !isJuz && activeSurah && !surahWordSync && hasMeaningAudio(meaningPrefs.voice, translationLang, activeSurah.number)
+    meaningOn && !isJuz && activeSurah && !surahWordSync && hasMeaningAudio(meaningVoice, translationLang, activeSurah.number)
       ? `${selectedReciter.id}:${activeSurah.number}`
       : null;
   const lastMeaningGapRef = useRef<string | null>(null);
@@ -2173,7 +2170,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
         tajweed={tajweedShown}
         script={quranScript}
         meaningSpeaking={Boolean(player.meaningClip)}
-        meaningVoice={meaningPrefs.voice}
+        meaningVoice={meaningVoice}
         meaningCurrentTime={player.meaningCurrentTime}
       />
       </div>
@@ -2504,7 +2501,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
                         ayahSeconds: recordAyahSeconds,
                         meaning:
                           MEANING_AUDIO_PUBLISHED && showTranslation && meaningPrefs.on && isMeaningLang(translationLang)
-                            ? { voice: meaningPrefs.voice, lang: translationLang }
+                            ? { voice: meaningVoice, lang: translationLang }
                             : null,
                         startAt: (ayah) => {
                           setReadingMode(false);

@@ -39,7 +39,7 @@ export default function AboutClient({ ayahTexts }: { ayahTexts: string[] }) {
             { ayah: 5, text: ayahTexts[2], src: "/home/audio/about-31-5.mp3", starts: [[0.06, 0], [2.6, 1], [3.12, 2], [4.4, 3], [4.74, 4], [6.08, 5], [8.7, 6], [9.14, 7]] },
           ]}
           lang={lang === "ta" ? "ta" : "en"}
-          voice="lora"
+          voice="cruz"
           meaning=""
           controls="none"
           head={

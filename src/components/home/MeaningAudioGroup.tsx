@@ -3,19 +3,16 @@
 import { cn } from "@/lib/utils";
 import { t, useUiLang } from "@/lib/uiLang";
 import { SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_TAB } from "@/components/ui/selection";
-import { MEANING_VOICES, type MeaningVoice } from "@/lib/data/meaningAudio";
 
 /*
- * "Read the meaning aloud" + Ayah + meaning / Meaning only + Male / Female: in Settings › Translation and in
- * the header's translation sheet (the same preferences).
+ * "Read the meaning aloud" + Ayah + meaning / Meaning only: in Settings › Translation and in the header's
+ * translation sheet (the same preferences). One meaning voice (Cruz) since REQ-005, so no voice choice.
  */
 
 export interface MeaningAudioSettings {
   on: boolean;
-  voice: MeaningVoice;
   only: boolean;
   onToggle: () => void;
-  onChooseVoice: (v: MeaningVoice) => void;
   onChooseOnly: (only: boolean) => void;
 }
 
@@ -42,13 +39,11 @@ export function Switch({ on, label, sub, onToggle, disabled }: { on: boolean; la
   );
 }
 
-/** Meaning audio: on / off, and a male or female voice. */
+/** Meaning audio: on / off, and Ayah + meaning or Meaning only. */
 export function MeaningAudioGroup({
   on,
-  voice,
   only,
   onToggle,
-  onChooseVoice,
   onChooseOnly,
   supported,
   disabled = false,
@@ -63,7 +58,7 @@ export function MeaningAudioGroup({
       <Switch
         on={on && supported}
         label={t(lang, "Read the meaning aloud")}
-        sub={t(lang, !supported ? "English and Tamil only, for now." : on && only ? "One ayah's meaning after another, without the recitation." : "After each ayah, in the voice you choose.")}
+        sub={t(lang, !supported ? "English and Tamil only, for now." : on && only ? "One ayah's meaning after another, without the recitation." : "After each ayah.")}
         onToggle={onToggle}
         disabled={disabled || !supported}
       />
@@ -79,22 +74,6 @@ export function MeaningAudioGroup({
               className={cn(TAB, only === o ? SELECTED_TAB : UNSELECTED_TAB)}
             >
               {t(lang, o ? "Meaning only" : "Ayah + meaning")}
-            </button>
-          ))}
-        </div>
-      )}
-      {supported && (
-        <div role="radiogroup" aria-label={t(lang, "Voice")} className={choices}>
-          {MEANING_VOICES.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              role="radio"
-              aria-checked={voice === v.id}
-              onClick={() => voice !== v.id && onChooseVoice(v.id)}
-              className={cn(TAB, voice === v.id ? SELECTED_TAB : UNSELECTED_TAB)}
-            >
-              {t(lang, v.label)}
             </button>
           ))}
         </div>

@@ -80,8 +80,8 @@ export default function FeaturesClient() {
     }[lang];
     var G = [
       { id: 'listen', en: 'Listen', ta: 'கேளுங்கள்', dot: '#2f8060', tint: '#d6ebe0', icon: I.ear,
-        leadEn: 'A recitation you can follow word by word, with a voice you choose.',
-        leadTa: 'வார்த்தைக்கு வார்த்தை பின்தொடரக்கூடிய ஓதுதல், நீங்கள் தேர்ந்தெடுக்கும் குரலில்.',
+        leadEn: 'A recitation you can follow word by word, by the reciter you choose.',
+        leadTa: 'வார்த்தைக்கு வார்த்தை பின்தொடரக்கூடிய ஓதுதல், நீங்கள் தேர்ந்தெடுக்கும் காரியின் குரலில்.',
         items: [
           { href: '/reciters', icon: I.people, en: ['51 reciters', 'Mishary Alafasy, Abdur-Rahman As-Sudais and many more. Switch any time; your choice is remembered.'], ta: ['51 காரிகள்', 'மிஷாரி அல்-அஃபாஸி, அப்துர்-ரஹ்மான் அஸ்-ஸுதைஸ் மற்றும் பலர். எப்போதும் மாற்றலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.'] },
           { href: '/features/word-by-word', icon: I.word, en: ['Word-by-word highlight', 'Each word glows gold the moment it is recited, so your eyes never lose the place.'], ta: ['வார்த்தைக்கு வார்த்தை ஒளிர்வு', 'ஓதப்படும் கணத்தில் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்; இடம் தவறாது.'] },

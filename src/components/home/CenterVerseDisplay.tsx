@@ -59,7 +59,7 @@ interface CenterVerseDisplayProps {
   script?: QuranScript;
   /** The meaning is being read aloud: it lights up in gold. */
   meaningSpeaking?: boolean;
-  /** Active meaning voice (Cruz / Lora). */
+  /** Active meaning voice (always Cruz since REQ-005). */
   meaningVoice?: MeaningVoice;
   /** Audio clock for the meaning clip (seconds). */
   meaningCurrentTime?: number;
