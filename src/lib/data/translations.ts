@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import istiadhahMeanings from "./istiadhahMeanings.json";
 
 /*
  * The ayah-meaning languages. English and Tamil ship inside the verse files
@@ -200,35 +201,11 @@ export interface PlaceDetail {
 }
 
 // Isti'adhah is not an ayah, so no edition has it: the common rendering in
-// each language. (The Bismillah prelude uses each edition's own 1:1.)
-const ISTIADHAH: Partial<Record<TranslationLang, string>> = {
-  ur: "میں اللہ کی پناہ مانگتا ہوں شیطان مردود سے۔",
-  ml: "ശപിക്കപ്പെട്ട പിശാചിൽ നിന്ന് ഞാൻ അല്ലാഹുവിനോട് കാവൽ തേടുന്നു.",
-  hi: "मैं धुत्कारे हुए शैतान से अल्लाह की पनाह माँगता हूँ।",
-  id: "Aku berlindung kepada Allah dari godaan setan yang terkutuk.",
-  bn: "আমি বিতাড়িত শয়তান থেকে আল্লাহর আশ্রয় প্রার্থনা করছি।",
-  tr: "Kovulmuş şeytandan Allah'a sığınırım.",
-  fr: "Je cherche refuge auprès d'Allah contre Satan le lapidé.",
-  ms: "Aku berlindung kepada Allah daripada syaitan yang direjam.",
-  // Languages not listed here show the English line.
-  mr: "मी धिक्कारलेल्या सैतानापासून अल्लाहचा आश्रय मागतो.",
-  ne: "म धिक्कारिएको शैतानबाट अल्लाहको शरण माग्छु।",
-  es: "Me refugio en Allah de Satanás, el maldito.",
-  pt: "Refugio-me em Allah contra Satã, o maldito.",
-  de: "Ich suche Zuflucht bei Allah vor dem verfluchten Satan.",
-  it: "Mi rifugio in Allah contro Satana il lapidato.",
-  nl: "Ik zoek mijn toevlucht bij Allah tegen de vervloekte satan.",
-  ru: "Прибегаю к защите Аллаха от проклятого сатаны.",
-  fa: "به خدا پناه می‌برم از شیطان رانده‌شده.",
-  zh: "我求真主保护我，免遭被驱逐的恶魔的伤害。",
-  sw: "Najikinga kwa Allah kutokana na Shetani aliyelaaniwa.",
-  bs: "Utječem se Allahu od prokletog šejtana.",
-  sq: "Mbështetem te Allahu nga shejtani i mallkuar.",
-  az: "Qovulmuş şeytandan Allaha sığınıram.",
-  uz: "Quvilgan shaytondan Allohning panohiga qochaman.",
-  vi: "Tôi cầu xin Allah che chở tránh khỏi Shaytan bị trục xuất.",
-  tl: "Nagpapakupkop ako kay Allah laban sa isinumpang si Satanas.",
-};
+// each language (the Bismillah prelude uses each edition's own 1:1). One file
+// for the screen, the meaning-audio generator and the word aligners, so the
+// line shown is the line read aloud (hi/id/ur/bn). Languages not listed there
+// show the English line.
+const ISTIADHAH = istiadhahMeanings as Partial<Record<TranslationLang, string>>;
 
 // One request per language × Surah, shared by every caller.
 const cache = new Map<string, Promise<string[] | null>>();

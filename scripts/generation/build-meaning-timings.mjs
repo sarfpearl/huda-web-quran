@@ -4,6 +4,7 @@
 //
 //  For every ayah that HAS meaning audio per src/lib/data/meaningAudioManifest.json,
 //  aligns the clip to its exact translation text from public/data/quran-verses/<surah>.json
+//  (en/ta) or public/data/quran-translations/<lang>/<surah>.json (hi/id/ur/bn)
 //  and emits per-word timings [word, begin, end] in compact per-surah JSON files:
 //
 //    public/data/meaning-timings/<voice>/<lang>/<surah>.json
@@ -14,12 +15,31 @@
 //    node scripts/generation/build-meaning-timings.mjs --surah=1,112,114 --voice=cruz --lang=en,ta   # pilot
 //    node scripts/generation/build-meaning-timings.mjs --surah=1,67-114 --voice=all --lang=all       # all manifest surahs
 //    node scripts/generation/build-meaning-timings.mjs --force                                        # overwrite existing
+//    node scripts/generation/build-meaning-timings.mjs --surah=1,108 --lang=hi,id,ur,bn --force       # new-language pilot
+//  then: node scripts/qa/meaning-timings-check.mjs --surah=1,108 --lang=hi,id,ur,bn
+//
+//  hi/id/ur/bn (male voice Cruz only): the clip reads spokenText(lang, shown)
+//  (scripts/lib/meaning-text.mjs — honorifics in full, so it can have MORE
+//  words than the screen). The clip is aligned against spoken.text, then
+//  foldTimings() gives one [word, begin, end] per SHOWN word, the same shape
+//  as en/ta. A word-count mismatch stops the run (never written silently).
+//  Their Surahs are aligned when listed in the manifest OR when every clip
+//  of the Surah is on disk locally (the pilot is timed before it is listed).
 //
 //  Flags:
 //    --surah=N | N-M | N,M   Surahs to process (default: all manifest surahs)
 //    --voice=cruz|lora|all   Voices (default: all)
-//    --lang=en|ta|all        Languages (default: all)
-//    --concurrency=N         Parallel aligner workers (default: 4)
+//    --lang=en,ta,hi,id,ur,bn|all  Languages (default all = en, ta + every new
+//                            language the manifest lists)
+//    --engine=aeneas|whisper Aligner (default per language: ENGINE below).
+//                            aeneas = docs/meaning-word-sync-spike/aligner.py
+//                            (espeak for en/ta, espeak-ng for hi/id/ur/bn);
+//                            whisper = scripts/generation/align-meaning-whisper.py
+//                            (mlx-whisper large-v3; $MLX_PYTHON or
+//                            ../pilot-voicestudio/.venv-mlx/bin/python)
+//    --out=DIR               Write timings under DIR instead of public/data/meaning-timings
+//                            (engine comparisons)
+//    --concurrency=N         Parallel aligner workers (default: 8 aeneas, 1 whisper)
 //    --force                 Overwrite existing timings (default: resume / skip done)
 //    --estimate              Print counts and estimated time without running
 // ─────────────────────────────────────────────────────────────────────────
@@ -30,14 +50,16 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import readline from "node:readline";
-import { mediaPath } from "../lib/paths.mjs";
+import { foldTimings, spokenText } from "../lib/meaning-text.mjs";
+import { MEDIA_ROOT, mediaPath } from "../lib/paths.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const MANIFEST_PATH = path.join(ROOT, "src/lib/data/meaningAudioManifest.json");
 const VERSES_DIR = path.join(ROOT, "public/data/quran-verses");
-const OUT_DIR = path.join(ROOT, "public/data/meaning-timings");
+const TRANSLATIONS_DIR = path.join(ROOT, "public/data/quran-translations");
 const LOCAL_AUDIO_DIR = mediaPath("assets/audio/meaning/v1");
 const ALIGNER_PY = path.join(ROOT, "docs/meaning-word-sync-spike/aligner.py");
+const WHISPER_PY = path.join(ROOT, "scripts/generation/align-meaning-whisper.py");
 const R2_BASE = "https://media.hudaguidance.com";
 
 const PYTHON_BIN =
@@ -45,6 +67,7 @@ const PYTHON_BIN =
   (existsSync(path.join(ROOT, ".venv/bin/python"))
     ? path.join(ROOT, ".venv/bin/python")
     : "python3");
+const MLX_PYTHON = process.env.MLX_PYTHON || path.resolve(MEDIA_ROOT, "../pilot-voicestudio/.venv-mlx/bin/python");
 
 // ── CLI Args ──────────────────────────────────────────────────────────────
 const args = Object.fromEntries(
@@ -56,9 +79,34 @@ const args = Object.fromEntries(
 
 const manifest = JSON.parse(readFileSync(MANIFEST_PATH, "utf8"));
 
+const OUT_DIR = args.out ? path.resolve(String(args.out)) : path.join(ROOT, "public/data/meaning-timings");
 const VOICES = args.voice === "cruz" ? ["cruz"] : args.voice === "lora" ? ["lora"] : ["cruz", "lora"];
-const LANGS = args.lang === "en" ? ["en"] : args.lang === "ta" ? ["ta"] : ["en", "ta"];
-const CONCURRENCY = Number(args.concurrency) || 8;
+const ORIGINAL_LANGS = ["en", "ta"];
+// The translation languages: the app's shown text, read as spokenText; Cruz only.
+const NEW_LANGS = ["hi", "id", "ur", "bn"];
+const MALE_ONLY = new Set(NEW_LANGS);
+// Aligner per language — chosen on the 44-clip pilot (Surah 1 + 108 + Isti'adhah,
+// 2026-12-11; numbers in the PR): aeneas where its timings pass
+// meaning-timings-check.mjs (collapse <= 3%), else Whisper. aeneas (espeak-ng)
+// collapsed 4.6% (hi), 16.7% (ur), 2.3% (bn), 0% (id) of words and ran
+// 0.14-0.19 s past every clip's end; Whisper: 0% everywhere, ends on the voice.
+const ENGINE = { en: "aeneas", ta: "aeneas", hi: "whisper", id: "whisper", ur: "whisper", bn: "whisper" };
+const listedNew = NEW_LANGS.filter((l) => Object.values(manifest.surahs).some((v) => v[l]?.length));
+const LANGS =
+  !args.lang || args.lang === "all" || args.lang === true
+    ? [...ORIGINAL_LANGS, ...listedNew]
+    : String(args.lang).split(",");
+for (const l of LANGS)
+  if (![...ORIGINAL_LANGS, ...NEW_LANGS].includes(l)) {
+    console.error(`Unknown language "${l}" (${[...ORIGINAL_LANGS, ...NEW_LANGS].join(", ")}, all).`);
+    process.exit(1);
+  }
+if (args.engine && !["aeneas", "whisper"].includes(String(args.engine))) {
+  console.error(`Unknown --engine "${args.engine}" (aeneas, whisper).`);
+  process.exit(1);
+}
+const engineFor = (lang) => (args.engine ? String(args.engine) : ENGINE[lang]);
+const voicesFor = (lang) => (MALE_ONLY.has(lang) ? VOICES.filter((v) => v === "cruz") : VOICES);
 const FORCE = Boolean(args.force);
 
 function parseSurahList() {
@@ -105,8 +153,8 @@ if (args.estimate) {
     const verses = loadSurahVerses(surah);
     if (!verses) continue;
     totalAyahs += verses.length;
-    for (const voice of VOICES) {
-      for (const lang of LANGS) {
+    for (const lang of LANGS) {
+      for (const voice of voicesFor(lang)) {
         if (manifest.surahs[voice]?.[lang]?.includes(surah)) {
           totalClips += verses.length;
         }
@@ -122,8 +170,10 @@ if (args.estimate) {
 
 // ── Worker Pool for Aligner ───────────────────────────────────────────────
 class AlignerPool {
-  constructor(size) {
+  constructor(size, python = PYTHON_BIN, script = ALIGNER_PY) {
     this.size = size;
+    this.python = python;
+    this.script = script;
     this.workers = [];
     this.freeWorkers = [];
     this.queue = [];
@@ -133,7 +183,7 @@ class AlignerPool {
 
   start() {
     for (let i = 0; i < this.size; i++) {
-      const proc = spawn(PYTHON_BIN, [ALIGNER_PY, "--worker"], {
+      const proc = spawn(this.python, [this.script, "--worker"], {
         stdio: ["pipe", "pipe", "inherit"],
       });
       const worker = { id: i, proc };
@@ -223,15 +273,62 @@ async function ensureLocalAudio(voice, lang, surah, ayah) {
 }
 
 // ── Main Processing Loop ──────────────────────────────────────────────────
+function loadTranslation(lang, surah) {
+  const p = path.join(TRANSLATIONS_DIR, lang, `${surah}.json`);
+  return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;
+}
+
+/** Every clip of the Surah is in the local media folder (new languages, before they are listed). */
+function allLocal(voice, lang, surah, count) {
+  for (let a = 1; a <= count; a++)
+    if (!existsSync(path.join(LOCAL_AUDIO_DIR, voice, lang, `${pad3(surah)}${pad3(a)}.mp3`))) return false;
+  return true;
+}
+
+const ms = (x) => Math.round(x * 1000) / 1000;
+
+/**
+ * hi/id/ur/bn only (en/ta stay as aligned): nothing past the clip's end
+ * (aeneas runs ~0.16 s over), and a word ends where the next begins when the
+ * aligner's minimum word length made them overlap — so begins and ends never
+ * go back (meaning-timings-check.mjs).
+ */
+function tidy(words, dur) {
+  const out = words.map(([w, b, e]) => [w, b, e]);
+  if (dur > 0)
+    for (const x of out) {
+      x[2] = Math.min(x[2], dur);
+      x[1] = Math.min(x[1], x[2]);
+    }
+  for (let i = 1; i < out.length; i++) {
+    if (out[i][1] < out[i - 1][1]) out[i][1] = out[i - 1][1];
+    if (out[i][2] < out[i][1]) out[i][2] = out[i][1];
+    if (out[i - 1][2] > out[i][1]) out[i - 1][2] = Math.max(out[i - 1][1], out[i][1]);
+  }
+  return out.map(([w, b, e]) => [w, ms(b), ms(e)]);
+}
+
 async function main() {
   console.log(`Starting meaning audio alignment...`);
-  console.log(`Python binary: ${PYTHON_BIN}`);
   console.log(`Voices: ${VOICES.join(", ")}`);
-  console.log(`Languages: ${LANGS.join(", ")}`);
+  console.log(`Languages: ${LANGS.map((l) => `${l} (${engineFor(l)})`).join(", ")}`);
   console.log(`Surahs: ${targetSurahs.length}`);
+  if (OUT_DIR !== path.join(ROOT, "public/data/meaning-timings")) console.log(`Writing to: ${OUT_DIR}`);
 
-  const pool = new AlignerPool(CONCURRENCY);
-  pool.start();
+  // One pool per engine, started only if some language uses it.
+  const pools = {};
+  const poolFor = (engine) => {
+    if (!pools[engine]) {
+      if (engine === "whisper" && !existsSync(MLX_PYTHON)) throw new Error(`No mlx-whisper Python at ${MLX_PYTHON} — set MLX_PYTHON.`);
+      pools[engine] =
+        engine === "whisper"
+          ? new AlignerPool(Number(args.concurrency) || 1, MLX_PYTHON, WHISPER_PY)
+          : new AlignerPool(Number(args.concurrency) || 8, PYTHON_BIN, ALIGNER_PY);
+      console.log(`${engine}: ${engine === "whisper" ? MLX_PYTHON : PYTHON_BIN}`);
+      pools[engine].start();
+    }
+    return pools[engine];
+  };
 
   let completedSurahs = 0;
   let totalWordsAligned = 0;
@@ -239,19 +336,23 @@ async function main() {
   try {
     for (const voice of VOICES) {
       for (const lang of LANGS) {
+        if (!voicesFor(lang).includes(voice)) continue; // hi/id/ur/bn: Cruz only
+        const isNew = NEW_LANGS.includes(lang);
         const outVoiceLangDir = path.join(OUT_DIR, voice, lang);
         await mkdir(outVoiceLangDir, { recursive: true });
 
         const manifestSurahs = new Set(manifest.surahs[voice]?.[lang] ?? []);
 
         for (const surah of targetSurahs) {
-          if (!manifestSurahs.has(surah)) {
-            continue; // Not in manifest for this voice/lang
+          const verses = loadSurahVerses(surah);
+          if (!verses || verses.length === 0) continue;
+          const shownTexts = isNew ? loadTranslation(lang, surah) : null;
+          if (isNew && !shownTexts) continue;
+          if (!manifestSurahs.has(surah) && !(isNew && allLocal(voice, lang, surah, shownTexts.length))) {
+            continue; // Not in manifest for this voice/lang (nor, new languages, all on disk)
           }
 
           const outFile = path.join(outVoiceLangDir, `${surah}.json`);
-          const verses = loadSurahVerses(surah);
-          if (!verses || verses.length === 0) continue;
 
           // Check resume
           if (!FORCE && existsSync(outFile)) {
@@ -267,40 +368,51 @@ async function main() {
 
           process.stdout.write(`Aligning Surah ${surah} (${voice}/${lang}, ${verses.length} ayahs)... `);
           const t0 = performance.now();
+          const pool = poolFor(engineFor(lang));
 
           const surahTimings = {};
 
           const results = await Promise.all(
             verses.map(async (v) => {
               const ayah = v.ayahNumber ?? v.verseNumber;
-              const text = lang === "ta" ? v.textTamil : v.textEnglish;
+              const text = isNew ? shownTexts[ayah - 1] : lang === "ta" ? v.textTamil : v.textEnglish;
               if (!text || !text.trim()) return null;
 
               const mp3Path = await ensureLocalAudio(voice, lang, surah, ayah);
-              const aligned = await pool.align(mp3Path, lang, text);
-
-              const words = (aligned.words || []).map(([w, b, e]) => [
-                w,
-                Math.round(b * 1000) / 1000,
-                Math.round(e * 1000) / 1000,
-              ]);
+              if (!isNew) {
+                const aligned = await pool.align(mp3Path, lang, text);
+                const words = (aligned.words || []).map(([w, b, e]) => [w, ms(b), ms(e)]);
+                return { ayah: String(ayah), words };
+              }
+              // New languages: align what the clip reads, fold back onto the shown words.
+              const spoken = spokenText(lang, text, `${surah}:${ayah}`);
+              const aligned = await pool.align(mp3Path, lang, spoken.text);
+              const got = aligned.words || [];
+              // Whisper: share of the text's letters it heard; low = listen to that clip.
+              if (typeof aligned.match === "number" && aligned.match < 0.8)
+                console.warn(`\n  ⚠ ${voice}/${lang} ${surah}:${ayah}: Whisper matched only ${Math.round(aligned.match * 100)}% of the text — listen.`);
+              if (got.length !== spoken.words.length)
+                throw new Error(
+                  `${voice}/${lang} ${surah}:${ayah}: the aligner returned ${got.length} words for ${spoken.words.length} spoken words — not written.`
+                );
+              const words = foldTimings(text, spoken, tidy(got, Number(aligned.dur) || 0));
               return { ayah: String(ayah), words };
             })
           );
 
-          for (const item of results) {
-            if (item) {
-              surahTimings[item.ayah] = item.words;
-              totalWordsAligned += item.words.length;
-            }
-          }
-
           // Keep Al-Fatihah's Isti'adhah ("0", align-istiadhah-meaning.py): not an ayah, so not aligned here.
+          // (Run that script after this one: it rewrites the file, so its bytes are Python's.)
           if (existsSync(outFile)) {
             try {
               const kept = JSON.parse(readFileSync(outFile, "utf8"))["0"];
               if (kept) surahTimings["0"] = kept;
             } catch {}
+          }
+          for (const item of results) {
+            if (item) {
+              surahTimings[item.ayah] = item.words;
+              totalWordsAligned += item.words.length;
+            }
           }
           writeFileSync(outFile, JSON.stringify(surahTimings), "utf8");
           const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
@@ -313,7 +425,7 @@ async function main() {
     console.log(`Surahs processed/updated: ${completedSurahs}`);
     console.log(`Total words timed: ${totalWordsAligned}`);
   } finally {
-    pool.stop();
+    for (const p of Object.values(pools)) p.stop();
   }
 }
 
