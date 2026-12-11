@@ -145,6 +145,7 @@ const surahs = range(fromSurah, Number.isFinite(toSurah) ? toSurah : fromSurah);
 if (!surahs.length || surahs[0] < 1 || surahs.at(-1) > 114) fail(`Bad --surah "${args.surah}".`);
 const concurrency = Math.max(1, Number(args.concurrency ?? 4));
 const maxUsd = Number(args["max-usd"] ?? 2);
+if (!Number.isFinite(maxUsd) || maxUsd <= 0) fail(`Bad --max-usd "${args["max-usd"]}" — give a number of dollars above 0.`);
 
 function fail(msg) {
   console.error(`\n❌ ${msg}\n`);
@@ -538,8 +539,12 @@ async function runBatches() {
     while (next < todo.length && !stopped) {
       const chunk = todo.slice(next, next + size);
       const cost = chunk.reduce((n, j) => n + estimateUsd(j), 0);
-      if (committed + cost > maxUsd) {
-        console.warn(`  ⛔ $${maxUsd} budget: ${todo.length - next} clips not sent (≈ $${committed.toFixed(2)} sent) — raise --max-usd to go on.`);
+      // What results already back really cost (their tokens, as in the
+      // ledger) plus the estimate of jobs still running: if clips come out
+      // longer than estimated, this stops new submissions.
+      const actual = spentUsd() + pending.flatMap((b) => b.keys).reduce((n, k) => n + (jobByKey.has(k) ? estimateUsd(jobByKey.get(k)) : 0), 0);
+      if (Math.max(committed, actual) + cost > maxUsd) {
+        console.warn(`  ⛔ $${maxUsd} budget: ${todo.length - next} clips not sent (≈ $${committed.toFixed(2)} sent, $${spentUsd().toFixed(2)} billed) — raise --max-usd to go on.`);
         stopped = true;
         break;
       }

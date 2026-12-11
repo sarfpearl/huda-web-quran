@@ -1,10 +1,12 @@
 {
   "_note": "Hand fixes to the translation text, applied by build-quran-translations.mjs after cleaning and allowed by scripts/qa/translations.cjs. Each pair is [broken, fixed]; the build stops if the broken text is no longer there (upstream changed). bn: broken HTML entities in alquran.cloud/Tanzil bn.bengali (no clean copy exists); hi: footnote marks, Latin l / | for the danda, stray fatha; id: ] for l, } for ), stray footnote ]; ur: no-break spaces. 2026-12-11.",
   "bn": {
+    "2:138": [["পারে?আমরা", "পারে? আমরা"]],
     "2:230": [["কতৃꦣ2453;", "কর্তৃক"]],
     "3:33": [["(আঃ)͠ও", "(আঃ) ও"]],
     "3:97": [["সামর্থ?2480;য়েছে", "সামর্থ্য রয়েছে"]],
     "3:125": [["চিহিߦ#2468;", "চিহ্নিত"]],
+    "4:11": [["দু?জন", "দু’জন"]],
     "5:9": [["তা˦#2503;দরকে", "তাদেরকে"]],
     "5:64": [["প্রজ্জ?482;িত", "প্রজ্জ্বলিত"]],
     "6:83": [["সম্প্রަ#2470;ায়ের", "সম্প্রদায়ের"]],

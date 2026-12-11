@@ -27,7 +27,7 @@ export function cleanText(lang, text) {
   let t = String(text ?? "")
     // hi 2:210 "लौटाए[129[", 16:57 "वह[2!]", 26:61 "जाने[12)", 52:2 "पुस्तक{2]"
     .replace(/[[{]\d+[!\])[}]{0,2}/g, "")
-    .replace(/ /g, " "); // ur 9:52, 27:7
+    .replace(/\u00a0/g, " "); // ur 9:52, 27:7
   if (lang === "hi") {
     t = t
       .replace(/(?<=[ऀ-ॿ])l(?=\s|$)/g, "।") // 6:162 "हैl" — a Latin l for the danda
