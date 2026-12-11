@@ -6,7 +6,7 @@
 //  For every clip on disk (meaning/v1/<voice>/<lang>/<SSS><AAA>.mp3) this
 //  builds the text the clip was made to read — spokenText(lang, shown,
 //  "s:a").text, as build-meaning-audio.mjs sends it; for 001000 the
-//  Isti'adhah meaning (ISTIADHAH_MEANING in that script) — and hands the list
+//  Isti'adhah meaning (src/lib/data/istiadhahMeanings.json) — and hands the list
 //  to meaning-clip-check.py: Whisper large-v3 (mlx-whisper, Mac GPU) hears
 //  the clip in its language and it is compared word for word; long pauses and
 //  a length far off the text's are flagged too. Rules and thresholds: the
@@ -62,16 +62,16 @@ const python =
 if (!existsSync(python)) fail(`No mlx-whisper Python at ${python} — set MLX_PYTHON.`);
 
 // The generator's own numbers, read from its source (importing it would run it):
-// each language's measured chars/second and the Isti'adhah meanings.
+// each language's measured chars/second. The Isti'adhah meanings: the shared
+// src/lib/data/istiadhahMeanings.json (screen, generator and aligners).
 const gen = readFileSync(GENERATOR, "utf8");
 const charsPerSecond = Object.fromEntries(
   LANGS.map((l) => [l, Number(new RegExp(`\\n\\s*${l}: \\{[^}]*charsPerSecond: ([\\d.]+)`).exec(gen)?.[1])])
 );
-const istBlock = /const ISTIADHAH_MEANING = \{([\s\S]*?)\n\};/.exec(gen)?.[1] ?? "";
-const istiadhah = Object.fromEntries(LANGS.map((l) => [l, new RegExp(`\\n\\s*${l}: "(.*)"`).exec(istBlock)?.[1]]));
+const istiadhah = JSON.parse(readFileSync(path.join(REPO_ROOT, "src/lib/data/istiadhahMeanings.json"), "utf8"));
 for (const l of langs) {
   if (!charsPerSecond[l]) fail(`charsPerSecond for ${l} not found in build-meaning-audio.mjs.`);
-  if (!istiadhah[l]) fail(`ISTIADHAH_MEANING.${l} not found in build-meaning-audio.mjs.`);
+  if (!istiadhah[l]) fail(`No Isti'adhah meaning for ${l} in src/lib/data/istiadhahMeanings.json.`);
 }
 
 const pad3 = (n) => String(n).padStart(3, "0");
