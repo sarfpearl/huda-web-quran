@@ -514,6 +514,29 @@ export function CenterVerseDisplay({
       // larger) — used to hand the emphasis to the language being read aloud.
       const fitGroup = (texts: HTMLElement[], fits: () => boolean, maxOverride?: number, capScale = 1) => {
         if (texts.length === 0) return;
+        // Ease the size change between the reciting / meaning emphasis states (and
+        // on resize), so the step up/down glides instead of snapping — the snap is
+        // what read as a "zoom" at the end of an ayah. But NOT on a fresh mount
+        // (no prior inline size): the new ayah must appear at its fitted size and
+        // only fade in, never grow in. settle() restores the previous size, forces
+        // a reflow, then transitions to the target so the change animates.
+        const prev = texts.map((t) => t.style.fontSize);
+        const hadFit = prev.every(Boolean);
+        const EASE = "font-size 350ms ease, opacity 350ms ease";
+        const settle = (px: number[]) => {
+          if (hadFit) {
+            texts.forEach((t, j) => (t.style.fontSize = prev[j]));
+            void content.offsetHeight; // reflow so the transition runs from prev
+            texts.forEach((t) => (t.style.transition = EASE));
+            texts.forEach((t, j) => (t.style.fontSize = `${px[j]}px`));
+          } else {
+            texts.forEach((t, j) => (t.style.fontSize = `${px[j]}px`));
+            requestAnimationFrame(() => texts.forEach((t) => (t.style.transition = EASE)));
+          }
+        };
+        // Measure and binary-search with no transition, so the search steps are
+        // instant; settle() turns easing back on for the final size.
+        texts.forEach((t) => (t.style.transition = "none"));
         texts.forEach((t) => (t.style.fontSize = ""));
         const bases = texts.map((t) => parseFloat(getComputedStyle(t).fontSize));
         // The readable floor holds even when the length class starts smaller
@@ -533,7 +556,7 @@ export function CenterVerseDisplay({
         const k = Math.min(1.7, Math.max(1, window.innerHeight / 400));
         const tabletLand = land && k > 1 && texts.every((t) => t.dataset.fitLand);
         if (land && !tabletLand && texts.every((t) => t.dataset.fitLand)) {
-          texts.forEach((t) => (t.style.fontSize = `${Math.round(Number(t.dataset.fitLand) * capScale)}px`));
+          settle(texts.map((t) => Math.round(Number(t.dataset.fitLand) * capScale)));
           return;
         }
         // The readable floor moves with the emphasis too: a long ayah sits at
@@ -575,7 +598,7 @@ export function CenterVerseDisplay({
           if (fits()) lo = mid;
           else hi = mid;
         }
-        apply(lo);
+        settle(texts.map((t, j) => Math.min(maxs[j], Math.max(mins[j], bases[j] * lo))));
       };
       // Fit by real layout height (offsetHeight of each text block), not
       // scrollHeight — glyph ink, the ayah ornament and the scaled active word
@@ -967,7 +990,7 @@ export function CenterVerseDisplay({
             maskImage: "linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%)",
             WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%)",
           }}
-          className={`flex flex-col w-full h-full min-h-0 justify-center text-center px-2 animate-in fade-in duration-200 ${
+          className={`flex flex-col w-full h-full min-h-0 justify-center text-center px-2 animate-in fade-in duration-300 ${
             showTranslation
               ? "items-stretch gap-3 sm:gap-4 md:flex-row-reverse md:items-center md:gap-8 lg:gap-12"
               : "items-center"
@@ -975,7 +998,12 @@ export function CenterVerseDisplay({
         >
           <div
             ref={arabicPaneRef}
-            className={`flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar ${
+            // Emphasis: while the meaning is being read aloud the Arabic steps
+            // back — it dims here, and shrinks to its smaller fitted size (the
+            // fit hands the size to the spoken language). It returns when the
+            // recitation resumes. Only in the split (meaning-shown) view.
+            style={{ opacity: showTranslation && meaningSpeaking ? 0.5 : 1 }}
+            className={`transition-opacity duration-300 flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar ${
               // Stacked (mobile): Arabic keeps its fitted height (≤ 68%) and never
               // shrinks — the meaning pane below takes the rest and scrolls.
               // Padding equals the stage's fade strips (20px top / 20px bottom), so
@@ -1080,7 +1108,10 @@ export function CenterVerseDisplay({
           {showTranslation && (
             <div
               ref={meaningPaneRef}
-              className="flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:border-r md:border-white/15 md:pr-6 lg:pr-10"
+              // Emphasis: dim while the Arabic is being recited; full strength
+              // (and the larger fitted size) when it is the one read aloud.
+              style={{ opacity: showTranslation && !meaningSpeaking ? 0.6 : 1 }}
+              className="transition-opacity duration-300 flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:border-r md:border-white/15 md:pr-6 lg:pr-10"
             >
             <p
               data-fit-text
