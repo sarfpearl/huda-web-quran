@@ -1190,6 +1190,23 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   useEffect(() => {
     setIstiadhahMeaning(istiadhahUrl ? { url: istiadhahUrl, key: "istiadhah" } : null);
   }, [setIstiadhahMeaning, istiadhahUrl]);
+  // The voice or the language changed while a meaning is heard: that meaning
+  // again in the new one (its words light by its own timings) — or, in a
+  // language without a voice, the recitation goes on. Before, the old clip
+  // went on under the new words: Tamil heard while English words lit.
+  const { replaceMeaning } = player;
+  const meaningUrlNow = !meaningKey
+    ? null
+    : meaningKey === "bismillah"
+      ? bismillahUrl
+      : meaningKey === "istiadhah"
+        ? istiadhahUrl
+        : meaningSurah && meaningAyah !== undefined
+          ? meaningFor(meaningSurah, meaningAyah)?.url ?? null
+          : null;
+  useEffect(() => {
+    if (meaningKey) replaceMeaning(meaningKey, meaningUrlNow);
+  }, [replaceMeaning, meaningKey, meaningUrlNow]);
   // Wanted where it can't be: say once that the recitation plays instead
   // (no Word Sync in this voice has its own notice, below).
   const meaningOnlyGapKey =
