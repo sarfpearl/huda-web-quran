@@ -91,7 +91,7 @@ const strings: Strings = {
   "Recitation you have heard is kept on this device, so replaying uses no data.": { ta: "கேட்ட ஓதல் இந்தச் சாதனத்திலேயே சேமிக்கப்படும்; மீண்டும் கேட்க டேட்டா தேவையில்லை." },
   "This browser cannot tell Wi-Fi from mobile data, so a still picture shows. Tap Play video on the picture, or choose Always.": { ta: "இந்த உலாவி Wi-Fi-யையும் மொபைல் டேட்டாவையும் பிரித்தறிய முடியாது; அதனால் நிலைப் படம் தெரியும். படத்தில் “வீடியோவை ஓட்டு” அழுத்தவும், அல்லது “எப்போதும்” தேர்வு செய்யவும்." },
   "Play video": { ta: "வீடியோவை ஓட்டு" },
-  "Loading video": { ta: "வீடியோ ஏறுகிறது" },
+  "Loading video": { ta: "வீடியோ ஏற்றப்படுகிறது" },
   "Video could not load. Try again.": { ta: "வீடியோ ஏற்றப்படவில்லை. மீண்டும் முயலுங்கள்." },
   "Video paused to save mobile data.": { ta: "மொபைல் டேட்டாவைச் சேமிக்க வீடியோ நிறுத்தப்பட்டது." },
   "Choose Quran Reciter (Current: {name})": { ta: "காரியைத் தேர்ந்தெடு (தற்போது: {name})", ur: "قاری چنیں (موجودہ: {name})", ml: "ഖാരിയെ തിരഞ്ഞെടുക്കുക (ഇപ്പോൾ: {name})", hi: "क़ारी चुनें (अभी: {name})", id: "Pilih qari (saat ini: {name})", bn: "ক্বারী বেছে নিন (বর্তমান: {name})", tr: "Kârî seçin (şu an: {name})", fr: "Choisir le récitateur (actuel : {name})", ms: "Pilih qari (semasa: {name})" },

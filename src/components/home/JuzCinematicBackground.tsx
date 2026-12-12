@@ -11,6 +11,8 @@ interface JuzCinematicBackgroundProps {
   onFirstFrame?: () => void;
   /** The clip failed to load (the Juz artwork behind stays). */
   onVideoError?: () => void;
+  /** "Play video" tapped: load fully even while paused; first frame = ready. */
+  eager?: boolean;
 }
 
 export function JuzCinematicBackground({
@@ -18,7 +20,12 @@ export function JuzCinematicBackground({
   isPlaying = false,
   onFirstFrame,
   onVideoError,
+  eager = false,
 }: JuzCinematicBackgroundProps) {
+  const markLoaded = () => {
+    if (!videoLoaded) onFirstFrame?.();
+    setVideoLoaded(true);
+  };
   const rawVideo = getJuzVideoPath(juzNumber);
   const videoSrc = rawVideo ? mediaUrl(rawVideo) : null;
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -62,11 +69,9 @@ export function JuzCinematicBackground({
         disablePictureInPicture
         disableRemotePlayback
         // Paused: just the first frame's worth; fully once playing (as Surah clips).
-        preload={isPlaying ? "auto" : "metadata"}
-        onCanPlay={() => {
-          if (!videoLoaded) onFirstFrame?.();
-          setVideoLoaded(true);
-        }}
+        preload={isPlaying || eager ? "auto" : "metadata"}
+        onCanPlay={markLoaded}
+        onLoadedData={() => eager && markLoaded()}
         onError={() => {
           setHasError(true);
           onVideoError?.();

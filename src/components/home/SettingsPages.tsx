@@ -5,7 +5,7 @@ import { CheckIcon, ChevronRightIcon, MessageIcon, VideoCameraIcon } from "@/com
 import { SELECTED, SELECTED_BADGE, SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_TAB } from "@/components/ui/selection";
 import { cn } from "@/lib/utils";
 import { UI_LANGS, isRtl, t, useUiLang } from "@/lib/uiLang";
-import { BG_VIDEO_PREFS, hasConnectionApi, useBgVideoPref, type BgVideoPref } from "@/lib/dataSaver";
+import { BG_VIDEO_PREFS, connectionClass, useBgVideoPref, type BgVideoPref } from "@/lib/dataSaver";
 import { TRANSLATIONS, matchesTranslation, translationInfo, type TranslationLang } from "@/lib/data/translations";
 import type { QuranScript } from "@/lib/data/quranGlyphs";
 import { isMeaningLang } from "@/lib/data/meaningAudio";
@@ -104,9 +104,10 @@ function BackgroundVideoGroup() {
   const lang = useUiLang();
   const [pref, setPref] = useBgVideoPref();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  // Read after mount: the server has no navigator.
+  // Read after mount: the server has no navigator. Unknown = no API
+  // (iPhone, Safari, Firefox) or an API without a type (desktop Chrome).
   const [noDetect, setNoDetect] = useState(false);
-  useEffect(() => setNoDetect(!hasConnectionApi()), []);
+  useEffect(() => setNoDetect(connectionClass() === "unknown"), []);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;

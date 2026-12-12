@@ -27,6 +27,8 @@ interface ImmersiveBackgroundProps {
   onFirstFrame?: () => void;
   /** The Surah / Juz clip failed to load. */
   onVideoError?: () => void;
+  /** "Play video" tapped on this page: load the clip now, even while paused. */
+  eagerVideo?: boolean;
 }
 
 /**
@@ -66,6 +68,7 @@ export function ImmersiveBackground({
   visualMode = "video",
   onFirstFrame,
   onVideoError,
+  eagerVideo = false,
 }: ImmersiveBackgroundProps) {
   const [mounted, setMounted] = useState(false);
   // Video → image on the same page (the connection turned metered): fade.
@@ -103,6 +106,7 @@ export function ImmersiveBackground({
           isPlaying={isPlaying}
           onFirstFrame={onFirstFrame}
           onVideoError={onVideoError}
+          eager={eagerVideo}
         />
       </div>
     );
@@ -159,6 +163,7 @@ export function ImmersiveBackground({
           isPlaying={isPlaying}
           onFirstFrame={onFirstFrame}
           onVideoError={onVideoError}
+          eager={eagerVideo}
         />
       </div>
     );
@@ -188,6 +193,7 @@ export function ImmersiveBackground({
             isPlaying={isPlaying}
             onFirstFrame={onFirstFrame}
             onVideoError={onVideoError}
+            eager={eagerVideo}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/45 pointer-events-none" />
         </div>

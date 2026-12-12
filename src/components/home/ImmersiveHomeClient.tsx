@@ -2201,6 +2201,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
         // The user's choice, or the still when video is not allowed now.
         visualMode={sceneMode}
         onFirstFrame={() => setVideoLoading(false)}
+        eagerVideo={videoOverrideOn}
         onVideoError={() => {
           if (videoOverrideOn) failVideo();
         }}

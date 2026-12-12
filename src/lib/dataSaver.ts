@@ -33,10 +33,13 @@ export function parseBgVideoPref(v: unknown): BgVideoPref {
   return v === "always" || v === "wifi" || v === "off" ? v : "wifi";
 }
 
-// Storage blocked (private mode, policy): the choice still works for the session.
+// Storage blocked (private mode, policy) or full (Safari quota: reads work,
+// writes throw): the last choice still works for the session.
 let memoryPref: BgVideoPref | null = null;
+let writeFailed = false;
 
 export function readBgVideoPref(): BgVideoPref {
+  if (writeFailed && memoryPref) return memoryPref;
   try {
     return parseBgVideoPref(window.localStorage.getItem(BG_VIDEO_KEY));
   } catch {
@@ -48,8 +51,9 @@ export function writeBgVideoPref(p: BgVideoPref): void {
   memoryPref = p;
   try {
     window.localStorage.setItem(BG_VIDEO_KEY, p);
+    writeFailed = false;
   } catch {
-    /* in-memory only for this session */
+    writeFailed = true; // in-memory only for this session
   }
   try {
     window.dispatchEvent(new Event(BG_VIDEO_EVENT));

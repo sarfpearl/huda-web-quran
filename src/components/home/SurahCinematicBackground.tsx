@@ -21,6 +21,10 @@ interface SurahCinematicBackgroundProps {
   onFirstFrame?: () => void;
   /** A clip failed to load (the Surah artwork stays). */
   onVideoError?: () => void;
+  /** "Play video" tapped: load the clip fully even while paused, and count
+   *  the first decoded frame (loadeddata) as ready — WebKit stops at
+   *  metadata when paused, so canplay may never come. */
+  eager?: boolean;
 }
 
 /**
@@ -62,6 +66,7 @@ export function SurahCinematicBackground({
   isPlaying = false,
   onFirstFrame,
   onVideoError,
+  eager = false,
 }: SurahCinematicBackgroundProps) {
   const firstFrameSent = useRef(false);
   // 1. Resolve active video source (see resolveSurahClip)
@@ -245,8 +250,9 @@ export function SurahCinematicBackground({
           disableRemotePlayback
           // Paused (the open screen): buffer just enough for the first frame
           // (~3 MB of Al-Fatihah's 20 MB clip, not ~15) — fully once playing.
-          preload={isPlaying ? "auto" : "metadata"}
+          preload={isPlaying || eager ? "auto" : "metadata"}
           onCanPlay={() => handleSlotCanPlay(0)}
+          onLoadedData={() => eager && handleSlotCanPlay(0)}
           onError={() => onVideoError?.()}
           onPause={() => resumeIfActive(0)}
           className={`absolute inset-0 h-full w-full object-cover object-center ${
@@ -271,8 +277,9 @@ export function SurahCinematicBackground({
           playsInline
           disablePictureInPicture
           disableRemotePlayback
-          preload={isPlaying ? "auto" : "metadata"}
+          preload={isPlaying || eager ? "auto" : "metadata"}
           onCanPlay={() => handleSlotCanPlay(1)}
+          onLoadedData={() => eager && handleSlotCanPlay(1)}
           onError={() => onVideoError?.()}
           onPause={() => resumeIfActive(1)}
           className={`absolute inset-0 h-full w-full object-cover object-center ${

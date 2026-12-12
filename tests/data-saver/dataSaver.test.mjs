@@ -116,6 +116,16 @@ test("read / write: persists, announces, survives blocked storage", () => {
     blocked = true;
     assert.doesNotThrow(() => writeBgVideoPref("off"));
     assert.equal(readBgVideoPref(), "off", "in-memory for the session");
+    // Safari quota: reads work, writes throw — the new choice must not be lost.
+    blocked = false;
+    writeBgVideoPref("wifi");
+    store.set("huda:bg-video", "wifi");
+    window.localStorage.setItem = () => {
+      throw new Error("QuotaExceededError");
+    };
+    writeBgVideoPref("always");
+    assert.equal(store.get("huda:bg-video"), "wifi", "write failed");
+    assert.equal(readBgVideoPref(), "always", "memory wins after a failed write");
   } finally {
     delete globalThis.window;
   }
