@@ -678,8 +678,23 @@ export function CenterVerseDisplay({
     // meaning; a new ayah crossfades instead (below), a resize snaps.
     const last = lastFitRef.current;
     const handOver = last.key === fitKey && last.speaking !== meaningSpeaking;
+    // Owner, 2026-12-13: when the meaning finishes the ayah is about to change.
+    // Don't grow the Arabic back up on the outgoing ayah — that re-grow read as
+    // a "zoom in" right before the swap. Hold the meaning-state sizes so it just
+    // fades out as-is in the crossfade, and the next ayah mounts at full size.
+    // Only grow back if the ayah does NOT change shortly (a genuine stop at the
+    // end): the timer is cleared by this effect's cleanup when the next ayah
+    // mounts, so a normal change never shows the grow.
+    const leavingMeaning = last.key === fitKey && last.speaking && !meaningSpeaking;
     lastFitRef.current = { key: fitKey, speaking: meaningSpeaking };
-    fit(handOver);
+    let growTimer = 0;
+    if (leavingMeaning) {
+      growTimer = window.setTimeout(() => {
+        if (!cancelled) fit(true);
+      }, SIZE_GLIDE_MS);
+    } else {
+      fit(handOver);
+    }
     // Re-fit when the stage resizes or the text changes late (word timings,
     // web fonts). A settled fit yields the same sizes, so this doesn't loop.
     const ro = new ResizeObserver(() => {
@@ -697,6 +712,7 @@ export function CenterVerseDisplay({
     return () => {
       cancelled = true;
       window.clearTimeout(settleTimer);
+      window.clearTimeout(growTimer);
       ro.disconnect();
     };
     // showGreeting: the first item (e.g. the Isti'adhah) can arrive while the
@@ -1064,7 +1080,11 @@ export function CenterVerseDisplay({
           <div
             ref={arabicPaneRef}
             data-pane
-            className={`flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar ${
+            // Owner, 2026-12-13 — "shrink + dim": while the meaning is read aloud
+            // the Arabic steps back in size (the fit) AND dims here; it returns
+            // when the recitation resumes. Only in the split (meaning-shown) view.
+            style={{ opacity: showTranslation && meaningSpeaking ? 0.45 : 1 }}
+            className={`transition-opacity duration-500 flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar ${
               // Stacked (mobile): Arabic keeps its fitted height (≤ 68%) and never
               // shrinks — the meaning pane below takes the rest and scrolls.
               // Padding equals the stage's fade strips (20px top / 20px bottom), so
@@ -1170,7 +1190,10 @@ export function CenterVerseDisplay({
             <div
               ref={meaningPaneRef}
               data-pane
-              className="flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:border-r md:border-white/15 md:pr-6 lg:pr-10"
+              // Dim while the Arabic is recited; full strength (and the larger
+              // fitted size) when the meaning itself is read aloud.
+              style={{ opacity: meaningSpeaking ? 1 : 0.6 }}
+              className="transition-opacity duration-500 flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:border-r md:border-white/15 md:pr-6 lg:pr-10"
             >
             <p
               data-fit-text
