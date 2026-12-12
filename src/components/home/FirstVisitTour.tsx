@@ -131,6 +131,25 @@ function countChipOffer() {
 
 type Rect = { x: number; y: number; w: number; h: number; r: string };
 type Point = { x: number; y: number };
+/** The ring round the control, relative to the lantern's hook (ox, oy), its
+ *  size, its corner radius, how much of the gold line it still is (line:
+ *  1 = the opening card's line, 0 = the ring) and its opacity. */
+type RingState = { ox: number; oy: number; w: number; h: number; rad: number; line: number; op: number };
+const ringLerp = (a: RingState, b: RingState, s: number): RingState => ({
+  ox: a.ox + (b.ox - a.ox) * s,
+  oy: a.oy + (b.oy - a.oy) * s,
+  w: a.w + (b.w - a.w) * s,
+  h: a.h + (b.h - a.h) * s,
+  rad: a.rad + (b.rad - a.rad) * s,
+  line: a.line + (b.line - a.line) * s,
+  op: a.op + (b.op - a.op) * s,
+});
+/** A control's corner radius (px) for its ring: a px value, else round. */
+function ringRadius(r: string, w: number, h: number, pad: number): number {
+  const v = parseFloat(r);
+  const round = Math.min(w, h) / 2;
+  return (r.trim().endsWith("px") && Number.isFinite(v) ? Math.min(v, round) : round) + pad;
+}
 
 function isDone() {
   try {
@@ -331,6 +350,20 @@ export function FirstVisitTour({
   const dialogRef = useRef<HTMLDivElement>(null);
   const primaryRef = useRef<HTMLButtonElement>(null);
   const lanternRef = useRef<HTMLDivElement>(null);
+  /** The ring round the control and the thread from it down to the lantern:
+   *  both placed by the lantern's frame loop, so they move as one piece with
+   *  it (owner, 2026-12-13: no ring first and lantern after). */
+  const haloRef = useRef<HTMLDivElement>(null);
+  const ringThreadRef = useRef<HTMLDivElement>(null);
+  /** The opening / closing card's line, thread and knot. */
+  const hangGroupRef = useRef<HTMLDivElement>(null);
+  /** Where the ring is going this step, relative to the hook (render → loop). */
+  const ringGoal = useRef<RingState | null>(null);
+  /** The pool of light (centre, radii): goes with the ring, same move. */
+  const lightGoal = useRef<{ tx: number; ty: number; rx: number; ry: number } | null>(null);
+  const lightNow = useRef<{ cur: number[]; from: number[]; key: string; t0: number; dur: number } | null>(null);
+  /** The ring now, and the move it is in. */
+  const ringNow = useRef<{ cur: RingState; from: RingState; to: RingState; key: string; t0: number; dur: number } | null>(null);
   /** Where the lantern's hook is going (this step) — read by the frame loop. */
   const goal = useRef<Point | null>(null);
   /** The lantern's hook now, and its speed (px/s). */
@@ -1008,6 +1041,79 @@ export function FirstVisitTour({
       const docked = hung && (!quiet || arrived);
       el.style.opacity = docked ? "0" : "1";
       if (quiet && hangLampRef.current) hangLampRef.current.style.opacity = docked ? "1" : "0";
+      // The closing card's line and thread: once the ring has become them.
+      if (quiet && hangGroupRef.current) hangGroupRef.current.style.opacity = arrived ? "1" : "0";
+      drawRing();
+    };
+    // The ring hangs on the hook: placed from the lantern's own position, so
+    // the two never part (and the thread between them stays tied).
+    const drawRing = () => {
+      const r = ringNow.current?.cur;
+      const halo = haloRef.current;
+      const thread = ringThreadRef.current;
+      if (!r || !halo) return;
+      const x = cur.x + r.ox;
+      const y = cur.y + r.oy;
+      Object.assign(halo.style, {
+        left: `${x}px`,
+        top: `${y}px`,
+        width: `${r.w}px`,
+        height: `${Math.max(1, r.h)}px`,
+        borderRadius: `${r.rad}px`,
+        opacity: `${r.op}`,
+        backgroundColor: `rgba(252, 211, 77, ${(0.75 * r.line ** 3).toFixed(3)})`,
+      });
+      if (!thread) return;
+      // The hook under the ring (and within it): a thread up to its edge.
+      const gap = cur.y - (y + r.h);
+      const under = cur.x >= x - 1 && cur.x <= x + r.w + 1;
+      const show = r.op > 0.02 && under && gap > 0.5;
+      thread.style.opacity = show ? `${r.op}` : "0";
+      if (show) {
+        thread.style.transform = `translate(${cur.x - 0.5}px, ${y + r.h}px)`;
+        thread.style.height = `${gap}px`;
+      }
+    };
+    // The ring's move: the lantern's own (same start, length and easing).
+    const stepRing = (now: number, moveStarted: boolean) => {
+      const goalNow = ringGoal.current;
+      if (!goalNow) return;
+      const key = JSON.stringify(goalNow);
+      let st = ringNow.current;
+      if (!st) {
+        // First appearance: it comes in with the lantern (from no ring).
+        const start = { ...goalNow, op: 0 };
+        st = ringNow.current = { cur: start, from: start, to: goalNow, key, t0: move.t0, dur: move.dur };
+      } else if (key !== st.key) {
+        // From the opening card's line: the ring starts as that very line.
+        const from = st.to.line >= 1 && st.cur.line >= 1 ? { ...st.cur, op: 1 } : { ...st.cur };
+        Object.assign(st, { from, to: goalNow, key, t0: moveStarted ? move.t0 : now, dur: moveStarted ? move.dur : GLIDE_MIN_S });
+      }
+      const u = reduce ? 1 : Math.min(1, Math.max(0, (now - st.t0) / 1000 / st.dur));
+      const s5 = u * u * u * (10 - 15 * u + 6 * u * u);
+      st.cur = ringLerp(st.from, st.to, s5);
+      // Turned into the closing card's line: the card's own line takes over.
+      if (u >= 1 && st.to.line >= 1) st.cur = { ...st.cur, op: 0 };
+    };
+    // The light: from where it is to this step's, on the lantern's move.
+    const stepLight = (now: number, moveStarted: boolean) => {
+      const lg = lightGoal.current;
+      const root = dialogRef.current;
+      if (!lg || !root) return;
+      const to = [lg.tx, lg.ty, lg.rx, lg.ry];
+      const key = to.join(",");
+      let st = lightNow.current;
+      if (!st) st = lightNow.current = { cur: to, from: to, key, t0: now, dur: GLIDE_MIN_S };
+      else if (key !== st.key) Object.assign(st, { from: st.cur, key, t0: moveStarted ? move.t0 : now, dur: moveStarted ? move.dur : GLIDE_MIN_S });
+      const u = reduce ? 1 : Math.min(1, Math.max(0, (now - st.t0) / 1000 / st.dur));
+      const s5 = u * u * u * (10 - 15 * u + 6 * u * u);
+      const from = st.from;
+      st.cur = to.map((v, i) => from[i] + (v - from[i]) * s5);
+      const [tx, ty, rx, ry] = st.cur;
+      root.style.setProperty("--tx", `${tx}px`);
+      root.style.setProperty("--ty", `${ty}px`);
+      root.style.setProperty("--rx", `${rx}px`);
+      root.style.setProperty("--ry", `${ry}px`);
     };
     const tick = (now: number) => {
       const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
@@ -1015,6 +1121,7 @@ export function FirstVisitTour({
       const g = goal.current;
       let ax = 0;
       let arrived = true;
+      let moveStarted = false;
       if (g) {
         // Where the glide is at time `at`: a quintic from rest-or-moving to a
         // gentle stop (ease-in-out; with no start speed it is smootherstep).
@@ -1040,7 +1147,8 @@ export function FirstVisitTour({
             ax: u >= 1 ? 0 : (dx * h5dd + T * move.vx * h1dd) / (T * T),
           };
         };
-        if (g.x !== move.tx || g.y !== move.ty) {
+        moveStarted = g.x !== move.tx || g.y !== move.ty;
+        if (moveStarted) {
           // A new move, from wherever the lantern is now, at the speed it has.
           const nowAt = at(now);
           const dist = Math.hypot(g.x - cur.x, g.y - cur.y);
@@ -1063,6 +1171,8 @@ export function FirstVisitTour({
         // Its sideways speeding up / slowing down (px/s²).
         ax = p.ax;
       }
+      stepRing(now, moveStarted);
+      stepLight(now, moveStarted);
       if (!reduce) {
         // The hook pulling right swings the lantern's foot left (CSS rotate:
         // positive = foot to the left), and back when it slows down.
@@ -1283,6 +1393,24 @@ export function FirstVisitTour({
   hangMode.current = { hung, quiet };
   if (hung) hangAt.current = { left: vw / 2, top: greet!.bottom + RAIL_GAP, w: Math.min(cardW * 0.75, 260) };
   goal.current = hook;
+  // The ring: round the control; on the opening / closing card, the line the
+  // lantern hangs from (the ring grows out of it, and back into it).
+  {
+    const railWNow = Math.min(cardW * 0.75, 260);
+    ringGoal.current = rect
+      ? {
+          ox: rect.x - HALO_PAD - hook.x,
+          oy: rect.y - HALO_PAD - hook.y,
+          w: rect.w + HALO_PAD * 2,
+          h: rect.h + HALO_PAD * 2,
+          rad: ringRadius(rect.r, rect.w, rect.h, HALO_PAD),
+          line: 0,
+          op: 1,
+        }
+      : hung
+        ? { ox: -railWNow / 2, oy: -THREAD, w: railWNow, h: 1, rad: 0, line: 1, op: quiet ? 1 : 0 }
+        : { ...(ringGoal.current ?? { ox: 0, oy: 0, w: 0, h: 0, rad: 0, line: 0 }), op: 0 };
+  }
   // The pool of light: on the control, else round the lantern and its card.
   const tx = rect ? rect.x + rect.w / 2 : vw / 2;
   // Hung: the light takes in the greeting above as well.
@@ -1290,6 +1418,7 @@ export function FirstVisitTour({
   const ty = rect ? rect.y + rect.h / 2 : hung ? (lightTop + cardY + cardH) / 2 : cardY + cardH / 2 - 20;
   const rx = rect ? Math.max(rect.w * 0.95, 46) + 26 : hung ? Math.max(cardW, greet!.w) * 0.8 : cardW * 0.9;
   const ry = rect ? Math.max(rect.h * 0.95, 40) + 26 : hung ? (cardY + cardH - lightTop) * 0.75 : cardH * 1.25;
+  lightGoal.current = { tx, ty, rx, ry };
   const railW = Math.min(cardW * 0.75, 260);
   // The drop of light leaves from the lamp's centre (below the knot).
   const dropTop = THREAD + Math.round(LANTERN_H * 0.55);
@@ -1326,14 +1455,7 @@ export function FirstVisitTour({
       dir={isRtl(lang) ? "rtl" : "ltr"}
       onKeyDown={onKeyDown}
       className={`huda-tour${quiet ? " huda-tour-quiet" : ""}${closing ? " huda-tour-closing" : ""} fixed inset-0 z-[300] select-none outline-none`}
-      style={
-        {
-          "--tx": `${tx}px`,
-          "--ty": `${ty}px`,
-          "--rx": `${rx}px`,
-          "--ry": `${ry}px`,
-        } as React.CSSProperties
-      }
+      // The light (--tx, --ty, --rx, --ry) is set by the lantern's frame loop.
     >
       <style>{TOUR_CSS}</style>
       {/* A sheet opened in the tour leaves room above it for the docked card
@@ -1346,13 +1468,14 @@ export function FirstVisitTour({
       {blockers.map((b, i) => (
         <div key={i} className="huda-tour-block absolute" aria-hidden="true" style={{ left: b.x, top: b.y, width: b.w, height: b.h }} />
       ))}
-      {rect && (
-        <div
-          className={`huda-tour-halo pointer-events-none absolute${pointAt ? " huda-tour-halo-try" : ""}`}
-          aria-hidden="true"
-          style={{ left: rect.x - HALO_PAD, top: rect.y - HALO_PAD, width: rect.w + HALO_PAD * 2, height: rect.h + HALO_PAD * 2, borderRadius: `calc(${rect.r} + ${HALO_PAD}px)` }}
-        />
-      )}
+      {/* The ring and its thread to the lantern: placed every frame with it. */}
+      <div
+        ref={haloRef}
+        className={`huda-tour-halo pointer-events-none absolute${pointAt ? " huda-tour-halo-try" : ""}`}
+        aria-hidden="true"
+        style={{ opacity: 0 }}
+      />
+      <div ref={ringThreadRef} className="huda-tour-ring-thread pointer-events-none absolute left-0 top-0 w-px" aria-hidden="true" style={{ opacity: 0 }} />
       {/* Where to tap: a small tapping hand on the control's corner. */}
       {pointAt && (
         <div
@@ -1378,7 +1501,7 @@ export function FirstVisitTour({
           falls from it a second after it has grown → the card opens out of
           the drop. */}
       {hung && (
-        <div key={`hang-${index}`} className="pointer-events-none absolute" style={{ left: vw / 2, top: railY.current ?? 0 }} aria-hidden="true">
+        <div key={`hang-${index}`} ref={hangGroupRef} className="pointer-events-none absolute" style={{ left: vw / 2, top: railY.current ?? 0 }} aria-hidden="true">
           <div className="huda-tour-rail absolute top-0 h-px" style={{ width: railW, left: -railW / 2 }} />
           <div ref={pendulumRef} className="huda-tour-pendulum absolute top-0" style={{ left: -LANTERN_W / 2, width: LANTERN_W }}>
             <div className="huda-tour-thread mx-auto w-px" style={{ height: THREAD }} />
@@ -1395,7 +1518,8 @@ export function FirstVisitTour({
       )}
 
       {/* Just after Begin: the thread draws up and the line back into the knot. */}
-      {!hung && leaving && (
+      {/* (To a control, the line itself becomes its ring — no drawing back.) */}
+      {!hung && !rect && leaving && (
         <div key={`leave-${leaving.n}`} className="pointer-events-none absolute" style={{ left: leaving.left, top: leaving.top }} aria-hidden="true">
           <div className="huda-tour-rail huda-tour-rail-out absolute top-0 h-px" style={{ width: leaving.w, left: -leaving.w / 2 }} />
           <div className="huda-tour-thread huda-tour-thread-out absolute top-0 w-px" style={{ left: -0.5, height: THREAD }} />
@@ -1610,8 +1734,6 @@ const TOUR_CSS = `
 @property --rx { syntax: "<length>"; inherits: true; initial-value: 60vmax; }
 @property --ry { syntax: "<length>"; inherits: true; initial-value: 60vmax; }
 .huda-tour {
-  transition: --tx 0.75s cubic-bezier(0.32, 0.72, 0, 1), --ty 0.75s cubic-bezier(0.32, 0.72, 0, 1),
-    --rx 0.75s cubic-bezier(0.32, 0.72, 0, 1), --ry 0.75s cubic-bezier(0.32, 0.72, 0, 1);
   animation: huda-tour-in 0.6s ease-out both;
 }
 .huda-tour-veil {
@@ -1620,9 +1742,8 @@ const TOUR_CSS = `
 }
 .huda-tour-halo {
   box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.55), 0 0 22px 4px rgba(251, 191, 36, 0.32);
-  transition: left 0.75s cubic-bezier(0.32, 0.72, 0, 1), top 0.75s cubic-bezier(0.32, 0.72, 0, 1),
-    width 0.75s cubic-bezier(0.32, 0.72, 0, 1), height 0.75s cubic-bezier(0.32, 0.72, 0, 1);
 }
+.huda-tour-ring-thread { background: linear-gradient(to bottom, rgba(252,211,77,0.8), rgba(252,211,77,0.55)); }
 /* A TRY step's control pulses softly; a read-only one's ring stays still. */
 .huda-tour-halo-try { animation: huda-tour-breathe 1.6s ease-in-out infinite; }
 .huda-tour-point { width: 28px; height: 28px; color: #1a1206; background: #fcd34d;
