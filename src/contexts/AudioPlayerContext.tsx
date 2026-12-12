@@ -177,6 +177,10 @@ interface AudioPlayerApi extends AudioPlayerState {
   /** The meaning clip read after ayah `index` of a per-ayah sequence — or,
    *  with null, after a whole-Surah track's last ayah — if any. */
   setAyahMeaning: (fn: ((index: number | null) => { url: string; key: string } | null) | null) => void;
+  /** The meaning `key` now sounding is read from `url` (the voice or the
+   *  language changed mid-clip): heard again from its start in the new one —
+   *  or, with null (a language without a voice), the recitation goes on. */
+  replaceMeaning: (key: string, url: string | null) => void;
   /** Call inside a tap that turns meaning audio on (iOS: lets it start later). */
   unlockMeaning: () => void;
   /** Inside a website tap that opens the app to play (« Listen »): start every
@@ -998,6 +1002,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             } catch {
               /* ignore */
             }
+          }
+          // A link's ayah: the meanings before it count as passed (2:3 opened
+          // with 2:2's meaning, its stop lying just inside 2:3's start).
+          if (hasForcedStart) {
+            meaningCueReadRef.current = null;
+            meaningSeekFloorRef.current = Math.max(0, el.currentTime - trimOffset);
           }
           forcedSeekPendingRef.current = false;
           setDuration(
@@ -2760,6 +2770,28 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   startMeaningRef.current = startMeaning;
   finishMeaningRef.current = finishMeaning;
 
+  // The voice or the language changed while a meaning sounded: the old clip
+  // went on under the new text and its word timings (Tamil heard while the
+  // English words lit, or the other voice's pace), so it is swapped.
+  const replaceMeaning = useCallback(
+    (key: string, url: string | null) => {
+      const m = meaningRef.current;
+      const mel = meaningAudioRef.current;
+      if (!m || m.key !== key || !mel) return;
+      if (!url) return finishMeaning();
+      if (mel.getAttribute("src") === url) return;
+      alog(`meaning: voice or language changed, ${key} again from its start`);
+      const sounding = !mel.paused;
+      meaningRetryRef.current = 0;
+      meaningStartAtRef.current = null;
+      mel.src = url;
+      mel.load();
+      setMeaningCurrentTime(0);
+      if (sounding) mel.play().catch(() => { if (meaningRef.current === m) finishMeaningRef.current(); });
+    },
+    [finishMeaning]
+  );
+
   checkMeaningCueRef.current = (t) => {
     if (ayahSeqRef.current || isPreludeRef.current || meaningRef.current) return false;
     // Meaning only: no recitation to wait through — the ayah's meaning now.
@@ -2981,6 +3013,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       seekTimeline: seekTimelineCb,
       setRecitationSnap,
       setAyahMeaning,
+      replaceMeaning,
       unlockMeaning,
       primeFromTap,
       playRefused,
@@ -3040,6 +3073,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       seekTimelineCb,
       setRecitationSnap,
       setAyahMeaning,
+      replaceMeaning,
       unlockMeaning,
       primeFromTap,
       playRefused,
