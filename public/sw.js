@@ -115,6 +115,12 @@ const WHOLE_MAX = 8 * 1024 * 1024; // a file this small may be stored in one pie
 const SEG = 1024 * 1024; // one network piece of a long file
 const AUDIO_KEEP_RECENT = 3; // the newest files asked for are never removed (now playing)
 const AUDIO_INDEX_SAVE_MS = 2000;
+// Hosts that send CORS but hide Content-Range from the worker: a ranged piece
+// cannot be placed in the file, so these are fetched once whole (no Range),
+// stored whole (<= WHOLE_MAX) and every range is sliced from that copy.
+// A host seen doing this at run time is added too (audioNoRangeHosts).
+const NO_CONTENT_RANGE_HOSTS = ["everyayah.com", "www.everyayah.com"];
+const audioNoRangeHosts = new Set(NO_CONTENT_RANGE_HOSTS);
 
 // Keys. A whole file is stored under its own URL. A piece gets its own
 // same-origin fake URL (never fetched): a "#fragment" would NOT do, the Cache
@@ -357,9 +363,11 @@ async function audioFromCache(url, range) {
 // `stored` settles once the bytes are in the cache (or were not kept).
 async function audioFromNetwork(event, url, range) {
   const passThrough = () => fetch(event.request);
+  const host = new URL(url).hostname;
+  const wholeOnly = audioNoRangeHosts.has(host);
   let res;
   try {
-    const headers = range.ranged ? { Range: `bytes=${range.a}-${range.a + SEG - 1}` } : {};
+    const headers = range.ranged && !wholeOnly ? { Range: `bytes=${range.a}-${range.a + SEG - 1}` } : {};
     res = await fetch(new Request(url, { mode: "cors", credentials: "omit", headers }));
   } catch {
     return { response: passThrough(), stored: null }; // no CORS, offline, …
@@ -391,8 +399,10 @@ async function audioFromNetwork(event, url, range) {
     discard();
     return { response: passThrough(), stored: null };
   }
-  const cr = parseContentRange(res.headers.get("content-range"));
-  if (cr && cr.s !== range.a) {
+  const crHeader = res.headers.get("content-range");
+  const cr = parseContentRange(crHeader);
+  // Unreadable, "/*" total, or not starting where asked: do not guess.
+  if (crHeader !== null && (!cr || cr.total === null || cr.s !== range.a)) {
     discard();
     return { response: passThrough(), stored: null };
   }
@@ -428,7 +438,12 @@ async function audioFromNetwork(event, url, range) {
   // range starts at the asked byte; a piece shorter than asked ends the file.
   const buf = await res.arrayBuffer();
   const n = buf.byteLength;
-  if (!n || n >= SEG || (length !== null && length !== n)) return { response: passThrough(), stored: null };
+  audioNoRangeHosts.add(host); // next time: one whole fetch, no ranged pieces
+  if (n >= SEG) {
+    // Cannot tell where the file ends: fetch it whole once (as for listed hosts).
+    return audioFromNetwork(event, url, range);
+  }
+  if (!n || (length !== null && length !== n)) return { response: passThrough(), stored: null };
   const total = range.a + n;
   const stored = storeAudio(url, range.a, total, buf, type);
   return { response: buildAudioResponse(new Blob([buf], { type }), range.a, total, range, type), stored };
@@ -442,26 +457,44 @@ async function serveAudio(event) {
   try {
     const hit = await audioFromCache(url, range);
     if (hit) return hit;
-    // Same piece already on its way (the player often asks twice): wait for it.
-    const pending = audioInflight.get(`${url}|${range.a}`);
-    if (pending) {
-      await pending.catch(() => {});
-      const again = await audioFromCache(url, range);
-      if (again) return again;
-    }
   } catch {
     /* cache unreadable: network */
   }
-  const flightKey = `${url}|${range.a}`;
-  const { response, stored } = await audioFromNetwork(event, url, range);
-  if (stored) {
-    const done = Promise.resolve(stored)
-      .catch(() => {})
-      .finally(() => audioInflight.get(flightKey) === done && audioInflight.delete(flightKey));
-    audioInflight.set(flightKey, done);
-    event.waitUntil(done);
+  // Same piece already on its way (the player often asks twice, at once):
+  // wait for it instead of downloading it again. Whole-only hosts: one per file.
+  const flightKey = audioNoRangeHosts.has(new URL(url).hostname) ? `${url}|*` : `${url}|${range.a}`;
+  const pending = audioInflight.get(flightKey);
+  if (pending) {
+    await pending;
+    try {
+      const again = await audioFromCache(url, range);
+      if (again) return again;
+    } catch {
+      /* network */
+    }
   }
-  return response;
+  // Claim the piece before the fetch starts (a second request sees it at once).
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  audioInflight.set(flightKey, gate);
+  const finish = () => {
+    release();
+    if (audioInflight.get(flightKey) === gate) audioInflight.delete(flightKey);
+  };
+  let out;
+  try {
+    out = await audioFromNetwork(event, url, range);
+  } catch (err) {
+    finish();
+    throw err;
+  }
+  if (out.stored) {
+    const done = Promise.resolve(out.stored).catch(() => {}).finally(finish);
+    event.waitUntil(done);
+  } else {
+    finish();
+  }
+  return out.response;
 }
 
 // For tests (tests/sw/audio-cache.test.mjs); harmless in the browser.
@@ -473,6 +506,7 @@ self.__hudaAudio = {
   pickSegment,
   lruVictims,
   audioSegKey,
+  noRangeHosts: audioNoRangeHosts,
   consts: { AUDIO, AUDIO_MAX_BYTES, WHOLE_MAX, SEG, AUDIO_KEEP_RECENT, AUDIO_CACHE, R2_CORS },
   flush: () => saveAudioIndex(),
   reset: () => {
@@ -481,6 +515,8 @@ self.__hudaAudio = {
     audioStoreOff = false;
     audioRecent.length = 0;
     audioInflight.clear();
+    audioNoRangeHosts.clear();
+    for (const h of NO_CONTENT_RANGE_HOSTS) audioNoRangeHosts.add(h);
   },
 };
 

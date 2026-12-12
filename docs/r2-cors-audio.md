@@ -21,7 +21,7 @@ Cloudflare dashboard → R2 → the media bucket (served at `media.hudaguidance.
 ```
 
 - No write methods, no wildcard origin. Add the exact Vercel preview origin only for a QA run, then remove it.
-- `Content-Range` must be exposed: without it the service worker cannot tell which bytes it got (everyayah.com has this gap; the code copes only for files under 1 MiB).
+- `Content-Range` must be exposed: without it the service worker cannot tell which bytes it got (everyayah.com has this gap, so the worker fetches its files whole once, without Range, and slices every range from that copy; R2 would otherwise need the same, slower path).
 - Free; undone by deleting the rule.
 
 ## Verify (after applying)
