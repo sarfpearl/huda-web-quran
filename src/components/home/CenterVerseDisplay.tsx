@@ -306,9 +306,9 @@ export const VISIBLE_AREA_EVENT = "huda:visible-area";
 const TOUR_RELEASE_MS = 1900;
 // Arabic ⇄ meaning size hand-over, and the outgoing ayah's fade (ms).
 const SIZE_GLIDE_MS = 520;
-// The outgoing ayah slides up and away while the incoming one rises in from
-// below (its CSS animation), for a vertical-scroll change rather than a fade.
-const AYAH_FADE_MS = 440;
+// The outgoing ayah scrolls all the way up while the incoming one rides up
+// behind it from below (its CSS .huda-ayah-in uses the same 760ms + easing).
+const AYAH_FADE_MS = 760;
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -735,18 +735,28 @@ export function CenterVerseDisplay({
     old.style.position = "absolute";
     old.style.inset = "0";
     old.style.pointerEvents = "none";
-    old.style.animation = `huda-ayah-out ${AYAH_FADE_MS}ms cubic-bezier(0.4, 0, 1, 1) forwards`;
+    const SCROLL_EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+    old.style.animation = `huda-ayah-out ${AYAH_FADE_MS}ms ${SCROLL_EASE} forwards`;
+    // The new ayah rides up right behind it, same timing, as one strip.
+    const incoming = contentRef.current;
+    if (incoming) incoming.style.animation = `huda-ayah-in ${AYAH_FADE_MS}ms ${SCROLL_EASE} backwards`;
+    // Clip the stage while the two ayahs scroll past its edges, so neither
+    // paints over the header or the player; restored when the ghost is gone.
+    wrap.style.overflow = "hidden";
     // After the new stage, so anything reading "the" stage (the video
     // recorder's readStage) finds the new ayah first.
     wrap.append(old);
     old.querySelectorAll<HTMLElement>("[data-pane]").forEach((pn, i) => (pn.scrollTop = scrolls[i] ?? 0));
     // Gone once its fade has played out (a busy first frame can start it late).
-    const drop = () => old.remove();
+    const drop = () => {
+      old.remove();
+      wrap.style.overflow = "";
+    };
     old.addEventListener("animationend", (e) => e.target === old && drop());
     const done = window.setTimeout(drop, AYAH_FADE_MS + 600);
     return () => {
       window.clearTimeout(done);
-      old.remove();
+      drop();
     };
   }, [fitKey]);
   // Remember the stage on screen (and how far its panes are scrolled) for the
