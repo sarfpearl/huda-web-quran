@@ -8,7 +8,8 @@ import { mediaUrl } from "@/lib/media";
  */
 const VIDEO_VERSIONS: Readonly<Record<string, number>> = {
   // 2026-10-07: blue placeholders → the rendered scenes.
-  "/videos/surah/036-ya-sin.mp4": 2,
+  // 2026-12-12: Ya-Sin star scene → desert sunset with crescent moon.
+  "/videos/surah/036-ya-sin.mp4": 3,
   "/videos/surah/055-ar-rahman.mp4": 2,
   "/videos/surah/067-al-mulk.mp4": 2,
   "/videos/surah/085-al-buruj.mp4": 2,
