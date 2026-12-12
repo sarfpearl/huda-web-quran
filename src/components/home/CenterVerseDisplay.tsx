@@ -306,7 +306,9 @@ export const VISIBLE_AREA_EVENT = "huda:visible-area";
 const TOUR_RELEASE_MS = 1900;
 // Arabic ⇄ meaning size hand-over, and the outgoing ayah's fade (ms).
 const SIZE_GLIDE_MS = 520;
-const AYAH_FADE_MS = 420;
+// The outgoing ayah's plain fade-out; the incoming one waits (its CSS
+// animation delay) until this has nearly finished, for a calm cross-dissolve.
+const AYAH_FADE_MS = 260;
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -733,7 +735,7 @@ export function CenterVerseDisplay({
     old.style.position = "absolute";
     old.style.inset = "0";
     old.style.pointerEvents = "none";
-    old.style.animation = `huda-ayah-out ${AYAH_FADE_MS}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`;
+    old.style.animation = `huda-ayah-out ${AYAH_FADE_MS}ms ease forwards`;
     // After the new stage, so anything reading "the" stage (the video
     // recorder's readStage) finds the new ayah first.
     wrap.append(old);

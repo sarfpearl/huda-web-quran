@@ -1026,16 +1026,18 @@ html:has([data-site-page]) :lang(ta):is([class*="tracking-"], [style*="letter-sp
   .huda-corner-in, .huda-corner-out { animation-duration: 1ms; }
 }
 
-/* Ayah to ayah (owner, 2026-12-12): the new ayah rises in a moment after the
-   old one starts fading up and away (CenterVerseDisplay's ghost), so they
-   overlap softly instead of cutting. */
+/* Ayah to ayah (owner, 2026-12-13): a plain, calm cross-dissolve. The old ayah
+   just fades out (no blur, no slide, no scale), and the new one fades in only
+   after it has nearly cleared — so the two different layouts (meaning-emphasis
+   on the way out, recitation-emphasis on the way in) don't fight mid-air, which
+   read as a busy, jerky transition. */
 @keyframes huda-ayah-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(3px); }
+  from { opacity: 0; }
 }
 @keyframes huda-ayah-out {
-  to { opacity: 0; transform: translateY(-14px) scale(0.985); filter: blur(3px); }
+  to { opacity: 0; }
 }
-.huda-ayah-in { animation: huda-ayah-in 560ms cubic-bezier(0.2, 0.7, 0.2, 1) 140ms backwards; }
+.huda-ayah-in { animation: huda-ayah-in 420ms ease 200ms backwards; }
 @media (prefers-reduced-motion: reduce) {
   .huda-ayah-in { animation: huda-fade-in-only 200ms ease backwards; }
 }
