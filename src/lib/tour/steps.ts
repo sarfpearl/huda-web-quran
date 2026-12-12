@@ -32,6 +32,15 @@ export interface TourStep {
  * pending (2026-12-13): this line is the one place to change it.
  */
 export const TRANSLATION_DONE = "That's it - turn on the meaning and pick its language here.";
+/** Text only, tried: everything is hidden but ⤡ (the lantern points at it);
+ *  then, once the user brought them back. */
+export const TEXT_ONLY_HIDDEN = "Everything is hidden now - tap here to bring them back. Or tap Next.";
+export const TEXT_ONLY_BACK = "That's it - the buttons are back. Tap Next to go on.";
+/** A control that can't be tried in the tour (`data-tour-no-try="<why>"`):
+ *  the line said instead of the "Tap it" chip. */
+export const NO_TRY_LINES: Record<string, string> = {
+  location: "After the tour, tap here to share your location and see today's prayer times.",
+};
 /** Under the opening card. */
 export const TOUR_INTRO_NOTE = "You'll tap the real buttons. Nothing you try is kept.";
 /** The "Tap it" chip, and what a screen reader hears for it. */
@@ -44,7 +53,7 @@ export const TOUR_STEPS: TourStep[] = [
   { target: "translation", title: "Translation", text: "Show the meaning under each ayah, in the language you choose.", try: "sheet", done: TRANSLATION_DONE },
   { target: "tajweed", title: "Tajweed & script", text: "Colour the letters by their tajweed rules, or change the Quran script.", try: "expanded", done: "That's it - pick tajweed or the script here." },
   { target: "reciter", title: "Reciter", text: "Choose whose voice recites the Quran for you.", try: "expanded", done: "That's it - choose any voice here. Nothing is changed for now." },
-  { target: "text-only", title: "Text only", text: "Hide every button and keep only the ayah on the screen. Tap it again to bring them back.", try: "text-only", done: "That's it - the buttons are hidden. Tap Next and they come back." },
+  { target: "text-only", title: "Text only", text: "Hide every button and keep only the ayah on the screen. Tap it again to bring them back.", try: "text-only", done: TEXT_ONLY_HIDDEN },
   { target: "reading", title: "Reading mode", text: "Read the whole Surah page by page, with the recited ayah lit." },
   { target: "browse", title: "Surahs, Juz & search", text: "Find any Surah, Juz or ayah — search by words, topic or voice. Settings are here too.", try: "sheet", done: "That's it - find any Surah, Juz or ayah here." },
   { target: "account", title: "Settings & About", text: "Your settings and About HuDa are here. Sign-in for every device will come here too.", try: "sheet", done: "That's it - your settings live here." },

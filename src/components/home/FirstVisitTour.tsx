@@ -17,6 +17,9 @@ import {
   TOUR_TIP_EVENT,
   TRY_PROMPT,
   TRY_PROMPT_LABEL,
+  NO_TRY_LINES,
+  TEXT_ONLY_BACK,
+  TEXT_ONLY_HIDDEN,
   type TourStep,
 } from "@/lib/tour/steps";
 import { beginTourSession, endTourSession, endTourStep, isTourActive } from "@/lib/tour/session";
@@ -258,6 +261,16 @@ function tryWorked(step: TourStep, playing: boolean, root: HTMLElement | null): 
   }
 }
 
+/** Any bottom sheet on screen (outside the tour). */
+function anySheet(root: HTMLElement | null): HTMLElement | null {
+  for (const el of document.querySelectorAll<HTMLElement>("[data-action-sheet]")) {
+    if (root?.contains(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 4 && r.height > 4) return el;
+  }
+  return null;
+}
+
 /** The tapped element is (inside) the step's control. */
 function onTarget(step: TourStep, node: EventTarget | null): boolean {
   if (!step.target || !(node instanceof Node)) return false;
@@ -351,6 +364,8 @@ export function FirstVisitTour({
   const [panel, setPanel] = useState<(Box & { dock: boolean }) | null>(null);
   /** Text only: the show-controls button, the second hole. */
   const [showCtl, setShowCtl] = useState<Rect | null>(null);
+  /** The control can't be tried in the tour (`data-tour-no-try`): why. */
+  const [noTry, setNoTry] = useState<string | null>(null);
   /** The control's last rect: text only hides it, the lantern stays put. */
   const lastRectRef = useRef<Rect | null>(null);
   const inertRef = useRef<HTMLElement[]>([]);
@@ -369,6 +384,7 @@ export function FirstVisitTour({
     setTried(false);
     setPanel(null);
     setShowCtl(null);
+    setNoTry(null);
   }, []);
 
   // Read when the tour starts (a language change mustn't restart it).
@@ -764,6 +780,9 @@ export function FirstVisitTour({
         const here = stepRef.current;
         const list = inScreenOrder(TOUR_STEPS.filter(present), isRtl(langRef.current));
         const at = here ? list.indexOf(here) : -1;
+        // Its control is hidden for now (text only tried, the address bar
+        // folding on a phone): the tour stays on this step.
+        if (here && at < 0) return;
         setSteps(list);
         if (at >= 0) setIndex(at);
         else setIndex((i) => Math.min(i, list.length - 1));
@@ -817,16 +836,22 @@ export function FirstVisitTour({
       setView((v) => (v.w === innerWidth && v.h === innerHeight ? v : { w: innerWidth, h: innerHeight }));
       const el = step.target ? findTarget(step.target) : null;
       let r = el ? rectOf(el) : null;
-      // Text only hid the control it was tried on: the lantern stays there.
+      const sc = step.try === "text-only" ? findTarget("show-controls") : null;
+      const scr = sc ? rectOf(sc) : null;
+      // Text only tried: everything is hidden but ⤡ — the lantern points at it.
+      if (triedRef.current && scr) r = scr;
+      // Else a hidden control keeps the lantern where it was.
       if (!r && triedRef.current && lastRectRef.current) r = lastRectRef.current;
       if (r) lastRectRef.current = r;
       setRect(r);
       if (step.try) {
-        const sc = step.try === "text-only" ? findTarget("show-controls") : null;
-        const scr = sc ? rectOf(sc) : null;
         setShowCtl((p) => (p && scr && p.x === scr.x && p.y === scr.y && p.w === scr.w && p.h === scr.h ? p : scr));
-        // The sheet / panel it opened: look-only (inert), focus back on the card.
-        const opened = openedPanel(step, dialogRef.current);
+        // No location yet: tapping prayer would ask for it — not in the tour.
+        const why = (el?.closest("[data-tour-no-try]") ?? el?.querySelector("[data-tour-no-try]"))?.getAttribute("data-tour-no-try") ?? null;
+        setNoTry((p) => (p === why ? p : why));
+        // The sheet / panel it opened (or any sheet that came up with it):
+        // look-only (inert), focus back on the card, the card docked above it.
+        const opened = openedPanel(step, dialogRef.current) ?? anySheet(dialogRef.current);
         if (opened) {
           const b = opened.getBoundingClientRect();
           const dock = Boolean(opened.closest("[data-action-sheet]")) || b.height > innerHeight * 0.5;
@@ -1270,14 +1295,21 @@ export function FirstVisitTour({
   const titleId = "huda-tour-title";
   // The holes: the control on a TRY step (and, text only, the show-controls
   // button); everything else outside the card swallows taps.
+  // A step that can't be tried now (no location yet) reads like a read-only one.
+  const canTry = Boolean(step.try) && !noTry;
+  const hiddenNow = step.try === "text-only" && tried && Boolean(showCtl);
   const holes: Box[] = [];
-  if (step.try && rect && !closing) {
+  if (canTry && rect && !closing) {
     holes.push(rect);
     if (showCtl) holes.push(showCtl);
   }
   const blockers = blockerRects({ w: vw, h: vh }, holes, 4);
   const isIntro = step === TOUR_STEPS[0];
-  const showDone = tried && Boolean(step.done);
+  const showDone = canTry && tried && Boolean(step.done);
+  // Text only: while hidden, "tap here to bring them back"; once back, "back".
+  const doneText = step.try === "text-only" ? (hiddenNow ? TEXT_ONLY_HIDDEN : TEXT_ONLY_BACK) : step.done;
+  /** The pointing hand on the control: where to tap now. */
+  const pointAt = rect && !closing && canTry && (!tried || hiddenNow) ? rect : null;
   const textId = "huda-tour-text";
 
   return createPortal(
@@ -1285,7 +1317,7 @@ export function FirstVisitTour({
       ref={dialogRef}
       role="dialog"
       // A modal would hide the real control from screen readers on a TRY step.
-      aria-modal={step.try ? undefined : "true"}
+      aria-modal={canTry ? undefined : "true"}
       aria-labelledby={titleId}
       aria-describedby={textId}
       dir={isRtl(lang) ? "rtl" : "ltr"}
@@ -1311,10 +1343,23 @@ export function FirstVisitTour({
       ))}
       {rect && (
         <div
-          className={`huda-tour-halo pointer-events-none absolute${step.try && !tried ? " huda-tour-halo-try" : ""}`}
+          className={`huda-tour-halo pointer-events-none absolute${pointAt ? " huda-tour-halo-try" : ""}`}
           aria-hidden="true"
           style={{ left: rect.x - HALO_PAD, top: rect.y - HALO_PAD, width: rect.w + HALO_PAD * 2, height: rect.h + HALO_PAD * 2, borderRadius: `calc(${rect.r} + ${HALO_PAD}px)` }}
         />
+      )}
+      {/* Where to tap: a small tapping hand on the control's corner. */}
+      {pointAt && (
+        <div
+          className="huda-tour-point pointer-events-none absolute grid place-items-center rounded-full"
+          aria-hidden="true"
+          style={{
+            left: Math.max(4, Math.min(vw - 32, pointAt.x + pointAt.w - 14)),
+            top: Math.max(4, Math.min(vh - 32, pointAt.y + pointAt.h - 12)),
+          }}
+        >
+          <TouchInteractionIcon className="h-[18px] w-[18px]" />
+        </div>
       )}
 
       {/* Opening / closing card: a line draws out from a knot at its centre
@@ -1415,14 +1460,17 @@ export function FirstVisitTour({
             {showDone ? (
               <p key="done" id={textId} className="huda-tour-swap mt-1.5 flex min-h-[44px] items-start gap-1.5 text-[13.5px] leading-relaxed text-sand-50">
                 <CheckIcon className="mt-[3px] h-3.5 w-3.5 shrink-0 text-amber-300" />
-                <span>{tourT(lang, step.done!)}</span>
+                <span>{tourT(lang, doneText!)}</span>
               </p>
             ) : (
-              <div key="text" className={step.try ? "min-h-[44px]" : undefined}>
+              <div key="text" className={canTry ? "min-h-[44px]" : undefined}>
                 <p id={textId} className="mt-1.5 text-[13.5px] leading-relaxed text-sand-100/85">
                   {tourT(lang, step.text)}
                 </p>
-                {step.try && (
+                {noTry && NO_TRY_LINES[noTry] && (
+                  <p className="mt-2 text-[12.5px] leading-snug text-sand-200/80">{tourT(lang, NO_TRY_LINES[noTry])}</p>
+                )}
+                {canTry && (
                   <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-1 text-[12.5px] font-semibold text-amber-200">
                     <TouchInteractionIcon className="h-3.5 w-3.5 shrink-0" />
                     <span aria-hidden="true">{tourT(lang, TRY_PROMPT)}</span>
@@ -1572,6 +1620,9 @@ const TOUR_CSS = `
 }
 /* A TRY step's control pulses softly; a read-only one's ring stays still. */
 .huda-tour-halo-try { animation: huda-tour-breathe 1.6s ease-in-out infinite; }
+.huda-tour-point { width: 28px; height: 28px; color: #1a1206; background: #fcd34d;
+  box-shadow: 0 0 0 2px rgba(13,11,8,0.85), 0 4px 14px rgba(252,211,77,0.55); animation: huda-tour-tap 1.6s ease-in-out infinite; }
+@keyframes huda-tour-tap { 0%, 60%, 100% { transform: scale(1); } 30% { transform: scale(0.8); } }
 /* The lantern leads, the card follows (owner, 2026-12-02): the card waits a
    moment, then eases in and out like the lantern's glide, landing just after it. */
 .huda-tour-card { left: 0; top: 0; transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1) 0.25s; }
@@ -1581,7 +1632,7 @@ const TOUR_CSS = `
   50% { box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.75), 0 0 28px 7px rgba(251, 191, 36, 0.4); } }
 @media (prefers-reduced-motion: reduce) {
   .huda-tour, .huda-tour-halo, .huda-tour-card, .huda-tour-bead { transition: none; }
-  .huda-tour-halo, .huda-tour-swap { animation: none; }
+  .huda-tour-halo, .huda-tour-swap, .huda-tour-point { animation: none; }
   .huda-tour-rail, .huda-tour-knot, .huda-tour-thread, .huda-tour-grow, .huda-tour-card-in { animation: none; }
   .huda-tour-fall, .huda-tour-splash, .huda-tour-rail-out, .huda-tour-thread-out, .huda-tour-knot-out { display: none; }
 }
