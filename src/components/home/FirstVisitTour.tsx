@@ -1092,6 +1092,8 @@ export function FirstVisitTour({
       const u = reduce ? 1 : Math.min(1, Math.max(0, (now - st.t0) / 1000 / st.dur));
       const s5 = u * u * u * (10 - 15 * u + 6 * u * u);
       st.cur = ringLerp(st.from, st.to, s5);
+      // The tap hand and the ring's pulse wait until the ring has arrived.
+      dialogRef.current?.toggleAttribute("data-ring-moving", u < 1);
       // Turned into the closing card's line: the card's own line takes over.
       if (u >= 1 && st.to.line >= 1) st.cur = { ...st.cur, op: 0 };
     };
@@ -1746,8 +1748,11 @@ const TOUR_CSS = `
 .huda-tour-ring-thread { background: linear-gradient(to bottom, rgba(252,211,77,0.8), rgba(252,211,77,0.55)); }
 /* A TRY step's control pulses softly; a read-only one's ring stays still. */
 .huda-tour-halo-try { animation: huda-tour-breathe 1.6s ease-in-out infinite; }
+.huda-tour[data-ring-moving] .huda-tour-halo-try { animation: none; }
+.huda-tour[data-ring-moving] .huda-tour-point { opacity: 0; animation: none; transition: none; }
 .huda-tour-point { width: 28px; height: 28px; color: #1a1206; background: #fcd34d;
-  box-shadow: 0 0 0 2px rgba(13,11,8,0.85), 0 4px 14px rgba(252,211,77,0.55); animation: huda-tour-tap 1.6s ease-in-out infinite; }
+  box-shadow: 0 0 0 2px rgba(13,11,8,0.85), 0 4px 14px rgba(252,211,77,0.55); animation: huda-tour-tap 1.6s ease-in-out infinite;
+  transition: opacity 0.2s ease-out; }
 @keyframes huda-tour-tap { 0%, 60%, 100% { transform: scale(1); } 30% { transform: scale(0.8); } }
 /* The lantern leads, the card follows (owner, 2026-12-02): the card waits a
    moment, then eases in and out like the lantern's glide, landing just after it. */
