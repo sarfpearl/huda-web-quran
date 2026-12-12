@@ -1,6 +1,6 @@
-# R2 CORS rule for saved audio (REQ-006, D1): proposed, NOT applied
+# R2 CORS rule for saved audio (REQ-006, D1): APPLIED 2026-12-13
 
-Status: waiting for owner OK. Nothing was changed in Cloudflare/R2. Until this is applied and verified, `R2_CORS = false` in `public/sw.js`: meaning audio, preludes and CBR streams on `media.hudaguidance.com` keep streaming from the network exactly as today (not saved on the device). everyayah.com and mp3quran.net recitation is saved already.
+Status: **applied 2026-12-13** by the owner in the Cloudflare dashboard and verified with curl (www origin: 206 + `access-control-allow-origin` + `Content-Range` exposed; example.com: no allow-origin). `R2_CORS = true` in `public/sw.js`, so meaning audio, preludes and CBR streams on `media.hudaguidance.com` are now saved on the device like everyayah.com and mp3quran.net recitation. If the rule is ever removed, set `R2_CORS = false` first (R2 audio then streams from the network as before).
 
 ## The rule (read-only, narrow)
 Cloudflare dashboard → R2 → the media bucket (served at `media.hudaguidance.com`) → Settings → CORS Policy → Add/Edit, paste:
@@ -33,5 +33,5 @@ Expect `206`, `access-control-allow-origin: https://www.hudaguidance.com`, `acce
 A disallowed origin (`-H "Origin: https://example.com"`) must get no `access-control-allow-origin`.
 Cloudflare's edge may still hold an older copy without the header: purge one test file (or wait) before judging.
 
-## Then (a one-line change)
-Set `const R2_CORS = true;` in `public/sw.js`, flip the `R2_CORS === false` assertions in `tests/sw/audio-cache.test.mjs`, and QA re-runs the iPhone lock-screen Juz check (Juz prelude clips then load as blobs, like everyayah).
+## Done (2026-12-13)
+`R2_CORS = true` in `public/sw.js`; tests in `tests/sw/audio-cache.test.mjs` updated. QA still re-runs the iPhone lock-screen Juz check (Juz prelude clips now load as blobs, like everyayah).

@@ -135,15 +135,16 @@ test("parseRange: open, closed, none; suffix / several ranges / reversed → not
   assert.equal(api.parseRange("items=0-1"), null);
 });
 
-test("isAudioUrl: allow-listed .mp3 hosts only; R2 off until its CORS rule exists; never /media-cors/ or video", () => {
+test("isAudioUrl: allow-listed .mp3 hosts only (R2 included: its CORS rule is live); never /media-cors/ or video", () => {
   const { api } = loadSW(makeHost({}));
   const ok = (u) => api.isAudioUrl(new URL(u));
   assert.equal(ok(EA), true);
   assert.equal(ok(MQ), true);
   assert.equal(ok("https://server8.mp3quran.net/afs/001.mp3"), true);
   assert.equal(ok("https://download.quranicaudio.com/quran/x/001.mp3"), true);
-  assert.equal(api.consts.R2_CORS, false);
-  assert.equal(ok(R2), false, "R2 stays uncached while R2_CORS is false");
+  assert.equal(api.consts.R2_CORS, true);
+  assert.equal(ok(R2), true, "R2 meaning audio is saved (CORS rule live)");
+  assert.equal(ok("https://media.hudaguidance.com/videos/s1.mp4"), false, "R2 video never");
   assert.equal(ok(`${ORIGIN}/media-cors/meanings/a.mp3`), false);
   assert.equal(ok("https://everyayah.com/data/x.mp4"), false);
   assert.equal(ok("http://everyayah.com/data/x.mp3"), false);
@@ -324,11 +325,10 @@ test("host ignores Range (200): small file stored whole and the range answered",
   assert.ok(sw.audioStore().has(MQ));
 });
 
-test("untouched: video, R2 audio (until its CORS rule), other sites, suffix ranges", async () => {
+test("untouched: video, other sites, suffix ranges", async () => {
   const host = makeHost({ [EA]: 5000 });
   const sw = loadSW(host);
   assert.equal((await sw.request("https://media.hudaguidance.com/videos/s1.mp4", { destination: "video", range: "bytes=0-" })).handled, false);
-  assert.equal((await sw.request(R2, { range: "bytes=0-" })).handled, false);
   assert.equal((await sw.request("https://example.com/a.mp3", { range: "bytes=0-" })).handled, false);
   // Suffix range: handled by passing the browser's own request through, never stored.
   const sfx = await sw.request(EA, { range: "bytes=-100" });
@@ -401,6 +401,18 @@ test("two requests for the same piece at once: one network download", async () =
   assert.equal(host.calls.length, 1);
   assert.equal(x.res.headers.get("content-range"), y.res.headers.get("content-range"));
   assert.equal(y.body.length, MiB);
+});
+
+test("R2 meaning clip (CORS rule live, Content-Range exposed): saved on first play, replay offline", async () => {
+  const host = makeHost({ [R2]: 90000 });
+  const sw = loadSW(host);
+  const r = await sw.request(R2, { range: "bytes=0-" });
+  assert.equal(r.res.status, 206);
+  assert.equal(r.res.headers.get("content-range"), "bytes 0-89999/90000");
+  assert.equal(host.calls[0].mode, "cors");
+  assert.ok(sw.audioStore().has(R2), "stored whole under its ?v= URL");
+  await sw.request(R2, { range: "bytes=0-1" });
+  assert.equal(host.calls.length, 1, "replay from the device");
 });
 
 test("AUDIO_CACHE kill switch: false leaves every audio request to the browser", async () => {

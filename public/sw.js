@@ -105,11 +105,11 @@ async function offlinePage(request) {
 // ── Audio kept on the device (REQ-006, docs/adr/0001) ───────────────────────
 // Kill switch: false = exactly the old behaviour (all audio left to the browser).
 const AUDIO_CACHE = true;
-// R2 (media.hudaguidance.com: meaning audio, preludes, CBR streams) sends no
-// CORS header yet, so its bytes cannot be read here. Set true only after the
-// read-only CORS rule in docs/r2-cors-audio.md is applied and
-// verified; until then R2 audio streams from the network as before.
-const R2_CORS = false;
+// R2 (media.hudaguidance.com: meaning audio, preludes, CBR streams): its
+// read-only CORS rule (docs/r2-cors-audio.md) is live since 2026-12-13, so its
+// audio is saved too. false = R2 audio streams from the network, not saved
+// (use it if that rule is ever removed).
+const R2_CORS = true;
 const AUDIO_MAX_BYTES = 150 * 1024 * 1024; // whole audio cache
 const WHOLE_MAX = 8 * 1024 * 1024; // a file this small may be stored in one piece
 const SEG = 1024 * 1024; // one network piece of a long file
