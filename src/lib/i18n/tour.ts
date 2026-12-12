@@ -18,6 +18,19 @@ const strings: Strings = {
   "Discover the features that make your Quran reading experience better.": { ta: "குர்ஆன் ஓதலை இன்னும் இனிமையாக்கும் வசதிகளைக் கண்டறியுங்கள்.", ur: "وہ خصوصیات دیکھیں جو آپ کے قرآن پڑھنے کے تجربے کو بہتر بناتی ہیں۔", ml: "നിങ്ങളുടെ ഖുർആൻ പാരായണം കൂടുതൽ മികച്ചതാക്കുന്ന സൗകര്യങ്ങൾ കണ്ടെത്തുക.", hi: "वे सुविधाएँ देखें जो आपके क़ुरआन पढ़ने के अनुभव को बेहतर बनाती हैं।", id: "Temukan fitur yang membuat pengalaman membaca Al-Qur'an Anda lebih baik.", bn: "যে সুবিধাগুলো আপনার কুরআন পড়াকে আরও সুন্দর করে, সেগুলো জেনে নিন।", tr: "Kur'an okuma deneyiminizi güzelleştiren özellikleri keşfedin.", fr: "Découvrez les fonctions qui rendent votre lecture du Coran plus agréable.", ms: "Terokai ciri yang menjadikan pengalaman membaca al-Quran anda lebih baik." },
   "Not now": { ta: "இப்போது வேண்டாம்", ur: "ابھی نہیں", ml: "ഇപ്പോൾ വേണ്ട", hi: "अभी नहीं", id: "Nanti saja", bn: "এখন নয়", tr: "Şimdi değil", fr: "Pas maintenant", ms: "Bukan sekarang" },
 
+  // ── Tap-to-try (REQ-007): Tamil only; other languages fall back to English ──
+  "Tap it": { ta: "தட்டிப் பாருங்கள்" },
+  "Tap the highlighted button to try it": { ta: "ஒளிரும் பட்டனைத் தட்டிப் பாருங்கள்" },
+  "You'll tap the real buttons. Nothing you try is kept.": { ta: "நீங்கள் உண்மையான பட்டன்களைத் தட்டிப் பார்ப்பீர்கள். நீங்கள் முயல்வது எதுவும் சேமிக்கப்படாது." },
+  "That's it - here are today's prayer times.": { ta: "அவ்வளவுதான் - இன்றைய தொழுகை நேரங்கள் இதோ." },
+  "That's it - turn on the meaning and pick its language here.": { ta: "அவ்வளவுதான் - பொருளை இயக்கி, அதன் மொழியை இங்கே தேர்ந்தெடுக்கலாம்." },
+  "That's it - pick tajweed or the script here.": { ta: "அவ்வளவுதான் - தஜ்வீத் அல்லது எழுத்து வடிவத்தை இங்கே தேர்ந்தெடுக்கலாம்." },
+  "That's it - choose any voice here. Nothing is changed for now.": { ta: "அவ்வளவுதான் - விரும்பிய குரலை இங்கே தேர்ந்தெடுக்கலாம். இப்போது எதுவும் மாறாது." },
+  "That's it - the buttons are hidden. Tap Next and they come back.": { ta: "அவ்வளவுதான் - பட்டன்கள் மறைந்துவிட்டன. அடுத்து தட்டினால் திரும்ப வரும்." },
+  "That's it - find any Surah, Juz or ayah here.": { ta: "அவ்வளவுதான் - எந்த சூரா, ஜுஸ், ஆயத்தையும் இங்கே தேடலாம்." },
+  "That's it - your settings live here.": { ta: "அவ்வளவுதான் - உங்கள் அமைப்புகள் இங்கே இருக்கின்றன." },
+  "That's it - the recitation is playing. Next will pause it.": { ta: "அவ்வளவுதான் - ஓதல் தொடங்கிவிட்டது. அடுத்து தட்டினால் நிறுத்தப்படும்." },
+
   // ── Steps ──
   "A quick look around": { ta: "ஒரு சிறு சுற்றுப் பார்வை", ur: "ایک مختصر جائزہ", ml: "ഒരു ചെറിയ ചുറ്റിക്കാണൽ", hi: "एक छोटी-सी झलक", id: "Melihat-lihat sebentar", bn: "এক নজরে ঘুরে দেখা", tr: "Kısa bir tur", fr: "Petit tour d'horizon", ms: "Tinjauan ringkas" },
   "A little lantern will show you what each button does. It takes half a minute.": { ta: "ஒவ்வொரு பொத்தானும் என்ன செய்கிறது என்பதை ஒரு சிறு விளக்கு காட்டும். அரை நிமிடம் போதும்.", ur: "ایک چھوٹی سی قندیل آپ کو دکھائے گی کہ ہر بٹن کیا کرتا ہے۔ آدھا منٹ لگے گا۔", ml: "ഓരോ ബട്ടണും എന്തു ചെയ്യുന്നു എന്ന് ഒരു ചെറിയ വിളക്ക് കാണിച്ചുതരും. അര മിനിറ്റ് മതി.", hi: "एक छोटी-सी लालटेन आपको दिखाएगी कि हर बटन क्या करता है। बस आधा मिनट।", id: "Sebuah lentera kecil akan menunjukkan fungsi setiap tombol. Hanya setengah menit.", bn: "একটি ছোট লণ্ঠন দেখাবে প্রতিটি বোতাম কী করে। আধা মিনিট লাগবে।", tr: "Küçük bir fener her düğmenin ne işe yaradığını gösterecek. Yarım dakika sürer.", fr: "Une petite lanterne va vous montrer à quoi sert chaque bouton. Une demi-minute suffit.", ms: "Sebuah tanglung kecil akan menunjukkan fungsi setiap butang. Hanya setengah minit." },

@@ -226,6 +226,7 @@ export function ActionSheet({
   noAutoClose = false,
   scrollAll = false,
   header,
+  tourSheet,
 }: {
   open: boolean;
   onClose: () => void;
@@ -244,6 +245,8 @@ export function ActionSheet({
   scrollAll?: boolean;
   /** Stays above the scrolling part (title and close button never scroll away). */
   header?: ReactNode;
+  /** The tap-to-try tour's marker (`data-tour-sheet`): the tour sees this sheet opened. */
+  tourSheet?: string;
 }) {
   const drag = useDragControls();
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -300,6 +303,7 @@ export function ActionSheet({
             key="sheet"
             ref={sheetRef}
             data-action-sheet=""
+            data-tour-sheet={tourSheet}
             role="dialog"
             aria-modal="true"
             aria-labelledby={labelledBy}

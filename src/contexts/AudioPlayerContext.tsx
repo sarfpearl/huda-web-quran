@@ -30,6 +30,7 @@ import type { MeaningVoice } from "@/lib/data/meaningAudio";
 import type { TranslationLang } from "@/lib/data/translations";
 import AudioDebugPanel from "@/components/player/AudioDebugPanel";
 import { READING_SYNCED_EVENT } from "@/lib/lastRead";
+import { shouldPersistPlayback } from "@/lib/tour/session";
 
 /*
  * ─────────────────────────────────────────────────────────────────────────
@@ -258,6 +259,8 @@ function readPositions(): Record<string, number> {
 
 function writePosition(bayanId: string, seconds: number) {
   if (typeof window === "undefined") return;
+  // A Play tried in the app tour isn't kept (unless it was playing before).
+  if (!shouldPersistPlayback()) return;
   try {
     const map = readPositions();
     map[bayanId] = Math.floor(seconds);
@@ -721,6 +724,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
   const persistLast = useCallback(
     (bayan: BayanWithRelations, position: number) => {
+      // A Play tried in the app tour isn't kept (unless it was playing before).
+      if (!shouldPersistPlayback()) return;
       try {
         localStorage.setItem(
           LAST_KEY,

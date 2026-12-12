@@ -6,31 +6,55 @@
  * `data-tour="<name>"` and add a step here, with its strings in i18n/tour.ts.
  */
 
+/**
+ * Tap-to-try (REQ-007): how the tour sees that the tap worked.
+ * sheet: a `[data-tour-sheet~="<target>"]` sheet / panel opened;
+ * expanded: the control's `aria-expanded` is true; text-only: the
+ * show-controls button appeared; play: the recitation is playing.
+ */
+export type TryKind = "sheet" | "expanded" | "text-only" | "play";
+
 export interface TourStep {
   /** `data-tour` of the control; none: a card in the middle of the screen. */
   target?: string;
   /** English text — the i18n key (i18n/tour.ts). */
   title: string;
   text: string;
+  /** Tap-to-try: the real control can be tapped. Absent = read-only step. */
+  try?: TryKind;
+  /** The confirmation once it worked (English, the i18n key). Required with `try`. */
+  done?: string;
 }
+
+/**
+ * The translation step: the tap opens the translation sheet (look-only in
+ * the tour), so its line says where to turn the meaning on. Owner's choice
+ * pending (2026-12-13): this line is the one place to change it.
+ */
+export const TRANSLATION_DONE = "That's it - turn on the meaning and pick its language here.";
+/** Under the opening card. */
+export const TOUR_INTRO_NOTE = "You'll tap the real buttons. Nothing you try is kept.";
+/** The "Tap it" chip, and what a screen reader hears for it. */
+export const TRY_PROMPT = "Tap it";
+export const TRY_PROMPT_LABEL = "Tap the highlighted button to try it";
 
 export const TOUR_STEPS: TourStep[] = [
   { title: "A quick look around", text: "A little lantern will show you what each button does. It takes half a minute." },
-  { target: "prayer", title: "Prayer times", text: "The prayer of the hour where you are. Tap it for the whole day's times." },
-  { target: "translation", title: "Translation", text: "Show the meaning under each ayah, in the language you choose." },
-  { target: "tajweed", title: "Tajweed & script", text: "Colour the letters by their tajweed rules, or change the Quran script." },
-  { target: "reciter", title: "Reciter", text: "Choose whose voice recites the Quran for you." },
-  { target: "text-only", title: "Text only", text: "Hide every button and keep only the ayah on the screen. Tap it again to bring them back." },
+  { target: "prayer", title: "Prayer times", text: "The prayer of the hour where you are. Tap it for the whole day's times.", try: "sheet", done: "That's it - here are today's prayer times." },
+  { target: "translation", title: "Translation", text: "Show the meaning under each ayah, in the language you choose.", try: "sheet", done: TRANSLATION_DONE },
+  { target: "tajweed", title: "Tajweed & script", text: "Colour the letters by their tajweed rules, or change the Quran script.", try: "expanded", done: "That's it - pick tajweed or the script here." },
+  { target: "reciter", title: "Reciter", text: "Choose whose voice recites the Quran for you.", try: "expanded", done: "That's it - choose any voice here. Nothing is changed for now." },
+  { target: "text-only", title: "Text only", text: "Hide every button and keep only the ayah on the screen. Tap it again to bring them back.", try: "text-only", done: "That's it - the buttons are hidden. Tap Next and they come back." },
   { target: "reading", title: "Reading mode", text: "Read the whole Surah page by page, with the recited ayah lit." },
-  { target: "browse", title: "Surahs, Juz & search", text: "Find any Surah, Juz or ayah — search by words, topic or voice. Settings are here too." },
-  { target: "account", title: "Settings & About", text: "Your settings and About HuDa are here. Sign-in for every device will come here too." },
+  { target: "browse", title: "Surahs, Juz & search", text: "Find any Surah, Juz or ayah — search by words, topic or voice. Settings are here too.", try: "sheet", done: "That's it - find any Surah, Juz or ayah here." },
+  { target: "account", title: "Settings & About", text: "Your settings and About HuDa are here. Sign-in for every device will come here too.", try: "sheet", done: "That's it - your settings live here." },
   { target: "feedback", title: "Feedback", text: "Found a problem or have an idea? Tap the little lantern at the edge and tell us." },
   { target: "install", title: "Add to Home Screen", text: "Keep HuDa on your Home Screen and open it like an app." },
   { target: "favourites", title: "Favourites", text: "The Surahs and Juz you've liked, kept on this device." },
   { target: "bookmark", title: "Bookmark", text: "Mark the ayah you're on and come back to it later." },
   { target: "share", title: "Share", text: "Send a link to this Surah or ayah, or record it as a video to share." },
   { target: "community", title: "Listening together", text: "How many are listening now, how many have listened, and their comments." },
-  { target: "play", title: "Play", text: "Start the recitation. Arrows step ayah by ayah; tap the Surah's name to pick another." },
+  { target: "play", title: "Play", text: "Start the recitation. Arrows step ayah by ayah; tap the Surah's name to pick another.", try: "play", done: "That's it - the recitation is playing. Next will pause it." },
   { title: "You're ready", text: "You can take this tour again any time from Settings." },
 ];
 

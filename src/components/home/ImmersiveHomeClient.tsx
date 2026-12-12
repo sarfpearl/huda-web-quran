@@ -23,6 +23,8 @@ import { afterSplash, afterStage, onOnboardingDone } from "@/lib/onboarding";
 import { FeedbackLantern } from "@/components/feedback/FeedbackLantern";
 import { FirstVisitTour } from "./FirstVisitTour";
 import { showTourTip } from "@/lib/tour/steps";
+import { isTourActive } from "@/lib/tour/session";
+import { useTourRestore } from "@/lib/tour/useTourRestore";
 import type { QuranScript } from "@/lib/data/quranGlyphs";
 import { isQuranScript, PAGES_NOTE, SCRIPT_STORAGE_KEY } from "@/lib/data/quranScript";
 import { STANDALONE_SILENT, useAudioPlayer, type EndMode, type MeaningCue } from "@/contexts/AudioPlayerContext";
@@ -198,7 +200,11 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   };
   // Greet the visitor on open; the ayah takes over once playback first starts.
   const [hasPlayed, setHasPlayed] = useState(false);
+  // A Play tried in the app tour doesn't count (useTourRestore put the greeting back).
+  const tourKeepsGreetingRef = useRef(false);
   useEffect(() => {
+    if (player.isPlaying) tourKeepsGreetingRef.current = false;
+    if (tourKeepsGreetingRef.current) return;
     if (player.isPlaying || player.isLoading || Boolean(player.current)) setHasPlayed(true);
   }, [player.isPlaying, player.isLoading, player.current]);
   const [selectedReciter, setSelectedReciter] = useState<QuranReciter>(getDefaultReciter);
@@ -1324,7 +1330,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   };
   const handleToggleTajweed = () => {
     setShowTajweed((prev) => {
-      try {
+      // Tried in the app tour: not kept.
+      if (!isTourActive()) try {
         localStorage.setItem("huda:tajweed2", prev ? "0" : "1");
       } catch {
         /* storage unavailable */
@@ -2026,7 +2033,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   }, [setShowTranslation]);
   const handleToggleMeaning = () => {
     setShowTranslation((prev) => {
-      try {
+      // Tried in the app tour: not kept.
+      if (!isTourActive()) try {
         localStorage.setItem(SHOW_MEANING_KEY, prev ? "0" : "1");
       } catch {
         /* storage unavailable */
@@ -2034,6 +2042,12 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       return !prev;
     });
   };
+  // The app tour puts all of this back after each tried step (REQ-007).
+  useTourRestore({
+    player, showTranslation, setShowTranslation, showTajweed, setShowTajweed,
+    landFocus, setLandFocus, readerFocus, setReaderFocus, hasPlayed, setHasPlayed,
+    keepGreeting: tourKeepsGreetingRef,
+  });
 
   // Record: each ayah's recitation length in this reciter's file (start to the
   // next ayah's start, so pauses count), for the 10-minute estimate.

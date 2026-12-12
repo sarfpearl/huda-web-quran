@@ -1,0 +1,166 @@
+/**
+ * HuDa Web Quran — tap-to-try tour (REQ-007): the tour's geometry
+ * (src/lib/tour/holes.ts) and its session (src/lib/tour/session.ts).
+ *
+ *   node --test tests/tour/tour.test.mjs
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const require = createRequire(import.meta.url);
+require(path.join(ROOT, "scripts/qa/lib/load.cjs"));
+// The session talks through window events.
+const bus = new EventTarget();
+globalThis.window = Object.assign(globalThis.window ?? {}, {
+  addEventListener: bus.addEventListener.bind(bus),
+  removeEventListener: bus.removeEventListener.bind(bus),
+  dispatchEvent: bus.dispatchEvent.bind(bus),
+});
+const { blockerRects, placeCard, intersects } = require(path.join(ROOT, "src/lib/tour/holes.ts"));
+const session = require(path.join(ROOT, "src/lib/tour/session.ts"));
+
+const VIEW = { w: 360, h: 640 };
+const area = (rs) => rs.reduce((n, r) => n + r.w * r.h, 0);
+const overlap = (a, b) =>
+  Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+const pad = (b, p) => ({ x: b.x - p, y: b.y - p, w: b.w + 2 * p, h: b.h + 2 * p });
+
+// ── T1 blockerRects ──
+test("T1 no holes: one blocker, the whole view", () => {
+  assert.deepEqual(blockerRects(VIEW, []), [{ x: 0, y: 0, w: 360, h: 640 }]);
+});
+
+test("T1 one hole: blockers + hole cover the view, no overlap, hole uncovered", () => {
+  const hole = { x: 100, y: 20, w: 44, h: 44 };
+  const rs = blockerRects(VIEW, [hole], 4);
+  const padded = pad(hole, 4);
+  assert.equal(area(rs) + padded.w * padded.h, 360 * 640);
+  for (const r of rs) assert.equal(overlap(r, padded), 0);
+  for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) assert.equal(overlap(rs[i], rs[j]), 0);
+});
+
+test("T1 two holes (text only): both uncovered", () => {
+  const a = { x: 20, y: 20, w: 40, h: 40 };
+  const b = { x: 290, y: 580, w: 44, h: 44 };
+  const rs = blockerRects(VIEW, [a, b], 4);
+  for (const r of rs) {
+    assert.equal(overlap(r, pad(a, 4)), 0);
+    assert.equal(overlap(r, pad(b, 4)), 0);
+  }
+  assert.equal(area(rs) + 48 * 48 + 52 * 52, 360 * 640);
+  assert.ok(rs.length <= 9);
+});
+
+test("T1 a hole partly off screen is clamped to the view", () => {
+  const rs = blockerRects(VIEW, [{ x: -20, y: 300, w: 40, h: 40 }], 4);
+  const visible = { x: 0, y: 296, w: 24, h: 48 };
+  assert.equal(area(rs) + visible.w * visible.h, 360 * 640);
+  for (const r of rs) assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= 360 && r.y + r.h <= 640);
+});
+
+// ── T2 placeCard ──
+const base = { view: VIEW, cardW: 328, cardH: 196 };
+const cardBox = (p, h = 196) => ({ x: p.card.x, y: p.card.y, w: 328, h });
+
+test("T2 a control at the top: the card goes below it", () => {
+  const control = { x: 300, y: 16, w: 44, h: 44 };
+  const p = placeCard({ ...base, control });
+  assert.equal(p.below, true);
+  assert.ok(p.card.y > control.y + control.h);
+  assert.equal(intersects(cardBox(p), control), false);
+});
+
+test("T2 a control at the bottom: the card goes above it", () => {
+  const control = { x: 158, y: 580, w: 44, h: 44 };
+  const p = placeCard({ ...base, control });
+  assert.equal(p.below, false);
+  assert.ok(p.card.y + 196 < control.y);
+  assert.equal(p.compact, false);
+});
+
+test("T2 a card that would cover the control after clamping flips side", () => {
+  // Just above the middle: below would run off the bottom and be clamped onto it.
+  const control = { x: 158, y: 300, w: 44, h: 44 };
+  const p = placeCard({ ...base, control, cardH: 230 });
+  assert.equal(intersects(cardBox(p, 230), { x: 150, y: 292, w: 60, h: 60 }), false);
+  assert.equal(p.below, false);
+});
+
+test("T2 no side fits (568 px): compact, never over the control", () => {
+  const view = { w: 320, h: 568 };
+  const control = { x: 138, y: 250, w: 44, h: 44 };
+  const p = placeCard({ view, control, cardW: 288, cardH: 260 });
+  assert.equal(p.compact, true);
+  const ring = { x: 130, y: 242, w: 60, h: 60 };
+  // The compact card (title and beads hidden) is ~120 px high.
+  assert.equal(intersects({ x: p.card.x, y: p.card.y, w: 288, h: 120 }, ring), false);
+});
+
+test("T2 an opened popover is avoided too", () => {
+  const control = { x: 300, y: 16, w: 44, h: 44 };
+  const panel = { x: 60, y: 60, w: 288, h: 200 };
+  const p = placeCard({ ...base, control, panel });
+  assert.equal(intersects(cardBox(p), panel), false);
+});
+
+test("T2 dock mode: compact card at the top", () => {
+  const p = placeCard({ ...base, control: { x: 300, y: 16, w: 44, h: 44 }, dock: true, safeTop: 20 });
+  assert.equal(p.dock, true);
+  assert.equal(p.compact, true);
+  assert.ok(p.card.y < 80);
+});
+
+// ── T3 session ──
+test("T3 begin / step-end / end are dispatched synchronously; end is idempotent", () => {
+  const seen = [];
+  const on = (e) => seen.push([e.detail.phase, e.detail.step, session.isTourActive()]);
+  window.addEventListener(session.TOUR_SESSION_EVENT, on);
+  try {
+    session.beginTourSession(false);
+    assert.deepEqual(seen.at(-1), ["begin", null, true]);
+    session.endTourStep("play");
+    assert.deepEqual(seen.at(-1), ["step-end", "play", true]);
+    session.endTourSession();
+    assert.deepEqual(seen.at(-1), ["end", null, true]);
+    assert.equal(session.isTourActive(), false);
+    const n = seen.length;
+    session.endTourSession();
+    session.endTourStep("x");
+    assert.equal(seen.length, n, "nothing after the end");
+  } finally {
+    window.removeEventListener(session.TOUR_SESSION_EVENT, on);
+  }
+});
+
+test("T3 playback is stored only outside the tour, or when it was playing before", () => {
+  assert.equal(session.shouldPersistPlayback(), true);
+  session.beginTourSession(false);
+  assert.equal(session.shouldPersistPlayback(), false);
+  session.endTourSession();
+  assert.equal(session.shouldPersistPlayback(), true);
+  session.beginTourSession(true);
+  assert.equal(session.shouldPersistPlayback(), true);
+  session.endTourSession();
+});
+
+// ── T4 order: the restore (pause) runs before the stage ends ──
+test("T4 after endTourSession the tour is over and the restore has run", () => {
+  const log = [];
+  const home = (e) => e.detail.phase === "end" && log.push("pause");
+  window.addEventListener(session.TOUR_SESSION_EVENT, home);
+  // What an onboarding-done listener (e.g. a deep link's autoplay) sees.
+  const onDone = () => log.push(session.isTourActive() ? "done-while-active" : "done");
+  try {
+    session.beginTourSession(false);
+    // endTour(): endTourSession() first, then finishStage("tour").
+    session.endTourSession();
+    onDone();
+    assert.deepEqual(log, ["pause", "done"]);
+  } finally {
+    window.removeEventListener(session.TOUR_SESSION_EVENT, home);
+  }
+});

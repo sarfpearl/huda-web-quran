@@ -7,10 +7,24 @@ import { useUiLang, isRtl } from "@/lib/uiLang";
 import { tourT } from "@/lib/i18n/tour";
 import { afterSplash, afterStage, endTourInvite, finishStage } from "@/lib/onboarding";
 import { useDialogFocus } from "@/lib/useDialogFocus";
-import { OPEN_TOUR_EVENT, TIP_STEPS, TOUR_STATE_EVENT, TOUR_DONE_KEY, TOUR_STEPS, TOUR_TIP_EVENT, type TourStep } from "@/lib/tour/steps";
+import {
+  OPEN_TOUR_EVENT,
+  TIP_STEPS,
+  TOUR_INTRO_NOTE,
+  TOUR_STATE_EVENT,
+  TOUR_DONE_KEY,
+  TOUR_STEPS,
+  TOUR_TIP_EVENT,
+  TRY_PROMPT,
+  TRY_PROMPT_LABEL,
+  type TourStep,
+} from "@/lib/tour/steps";
+import { beginTourSession, endTourSession, endTourStep, isTourActive } from "@/lib/tour/session";
+import { blockerRects, placeCard, type Box } from "@/lib/tour/holes";
+import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
-import { useOnlyOneSheet } from "@/lib/useOnlyOneSheet";
-import { CloseIcon } from "@/components/ui/Icon";
+import { closeAllSheets, useOnlyOneSheet } from "@/lib/useOnlyOneSheet";
+import { CheckIcon, CloseIcon, TouchInteractionIcon } from "@/components/ui/Icon";
 
 /*
  * First-visit tour: once per browser, right after the onboarding prompts
@@ -206,6 +220,61 @@ function greetingRect(): DOMRect | null {
   return r;
 }
 
+// ── Tap-to-try (REQ-007) ──
+// A TRY step cuts a hole in the tour's tap-blocking layer over the real
+// control: the user's own tap does the real thing (a real gesture, so
+// iPhone lets Play make sound). The tour only watches for the result and
+// shows its confirmation; nothing is clicked for the user.
+
+/** The sheet / panel a TRY step opened (it carries `data-tour-sheet`). */
+function openedPanel(step: TourStep | undefined, root: HTMLElement | null): HTMLElement | null {
+  if (!step?.try || !step.target) return null;
+  for (const el of document.querySelectorAll<HTMLElement>(`[data-tour-sheet~="${step.target}"]`)) {
+    if (root?.contains(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 4 && r.height > 4) return el;
+  }
+  return null;
+}
+
+/** The step's tap worked: its sheet opened, its control expanded, the
+ *  controls hid, or the recitation plays. */
+function tryWorked(step: TourStep, playing: boolean, root: HTMLElement | null): boolean {
+  switch (step.try) {
+    case "sheet":
+      return Boolean(openedPanel(step, root));
+    case "expanded": {
+      for (const el of document.querySelectorAll<HTMLElement>(`[data-tour="${step.target}"]`)) {
+        if (el.getAttribute("aria-expanded") === "true" || el.querySelector('[aria-expanded="true"]')) return true;
+      }
+      return false;
+    }
+    case "text-only":
+      return Boolean(findTarget("show-controls"));
+    case "play":
+      return playing;
+    default:
+      return false;
+  }
+}
+
+/** The tapped element is (inside) the step's control. */
+function onTarget(step: TourStep, node: EventTarget | null): boolean {
+  if (!step.target || !(node instanceof Node)) return false;
+  for (const el of document.querySelectorAll(`[data-tour="${step.target}"]`)) if (el.contains(node)) return true;
+  return false;
+}
+
+/** env(safe-area-inset-top), px. */
+function safeTop(): number {
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none";
+  document.body.appendChild(probe);
+  const h = probe.getBoundingClientRect().height;
+  probe.remove();
+  return h || 0;
+}
+
 export function FirstVisitTour({
   arrivedByLink = false,
   offerChip = false,
@@ -266,11 +335,50 @@ export function FirstVisitTour({
   // browser…): its opening closes them; it ignores the others' own opening.
   useOnlyOneSheet(open, noop);
 
+  // Tap-to-try: the player (Play's step is tried when it plays), the step's
+  // tried state (sticky for this visit of the step), the panel it opened,
+  // and the sheets made look-only (inert) meanwhile.
+  const player = useAudioPlayer();
+  const playingNow = player.isPlaying && !player.isLoading && !player.error;
+  const playingRef = useRef(playingNow);
+  playingRef.current = playingNow;
+  const wasPlayingRef = useRef(player.isPlaying);
+  wasPlayingRef.current = player.isPlaying;
+  const [tried, setTried] = useState(false);
+  const triedRef = useRef(false);
+  /** The step's own control was tapped (its result counts only after that). */
+  const clickedRef = useRef(false);
+  const [panel, setPanel] = useState<(Box & { dock: boolean }) | null>(null);
+  /** Text only: the show-controls button, the second hole. */
+  const [showCtl, setShowCtl] = useState<Rect | null>(null);
+  /** The control's last rect: text only hides it, the lantern stays put. */
+  const lastRectRef = useRef<Rect | null>(null);
+  const inertRef = useRef<HTMLElement[]>([]);
+  /** Next / Back waits for a sheet to leave (or the controls to come back). */
+  const pendingGo = useRef(0);
+  const endingRef = useRef(false);
+  const safeTopRef = useRef(0);
+  const compactRef = useRef(false);
+  const clearInert = useCallback(() => {
+    for (const el of inertRef.current) el.removeAttribute("inert");
+    inertRef.current = [];
+  }, []);
+  const resetTry = useCallback(() => {
+    triedRef.current = false;
+    clickedRef.current = false;
+    setTried(false);
+    setPanel(null);
+    setShowCtl(null);
+  }, []);
+
   // Read when the tour starts (a language change mustn't restart it).
   const langRef = useRef(lang);
   langRef.current = lang;
   const start = useCallback(() => {
     tipRef.current = false;
+    endingRef.current = false;
+    // Home screen: a snapshot now, everything put back after each step.
+    if (!isTourActive()) beginTourSession(wasPlayingRef.current);
     const list = inScreenOrder(TOUR_STEPS.filter(present), isRtl(langRef.current));
     setIndex(0);
     setSteps(list);
@@ -509,13 +617,17 @@ export function FirstVisitTour({
     const onTip = (e: Event) => {
       const name = (e as CustomEvent<string>).detail;
       const tip = TIP_STEPS[name];
-      if (!tip || tipSeen(name)) return;
+      // Never over or right after the tour (its text-only step hides the
+      // controls itself and brings them back).
+      if (!tip || tipSeen(name) || isTourActive()) return;
       window.setTimeout(() => {
+        if (isTourActive()) return;
         if (tip.target && !findTarget(tip.target)) return;
         setSteps((cur) => {
           if (cur) return cur;
           markTipSeen(name);
           tipRef.current = true;
+          endingRef.current = false;
           setIndex(0);
           return [tip];
         });
@@ -555,38 +667,86 @@ export function FirstVisitTour({
     return () => window.removeEventListener(OPEN_TOUR_EVENT, start);
   }, [start]);
 
-  const close = useCallback(() => {
-    const wasTip = tipRef.current;
+  /** The tour leaves the screen (after its closing animation, if any). */
+  const unmountTour = useCallback(() => {
     tipRef.current = false;
     window.clearTimeout(closingTimer.current);
+    window.clearTimeout(pendingGo.current);
+    pendingGo.current = 0;
     setClosing(false);
-    if (!wasTip) markDone();
     setSteps(null);
     setRect(null);
     goal.current = null;
     motion.current = null;
-    if (!wasTip) finishStage("tour");
-    if (tourFromChipRef.current) {
-      tourFromChipRef.current = false;
-      endTourInvite();
-    }
-  }, []);
+    lastRectRef.current = null;
+    resetTry();
+  }, [resetTry]);
 
   const step = steps?.[index];
   const last = steps ? index === steps.length - 1 : false;
+  const stepRef = useRef(step);
+  stepRef.current = step;
+
+  /**
+   * Skip / OK / Escape: all of it inside the tap, in this order — the step's
+   * sheets close, the home screen is put back (audio paused), then the
+   * stage ends (finishStage may start a deep link's audio: after the pause,
+   * still inside the gesture). Then the closing animation, or gone at once.
+   */
+  const endTour = useCallback(
+    (animate = false) => {
+      if (endingRef.current) return;
+      endingRef.current = true;
+      window.clearTimeout(pendingGo.current);
+      pendingGo.current = 0;
+      const wasTip = tipRef.current;
+      if (!wasTip) {
+        endTourStep(stepRef.current?.target ?? null);
+        closeAllSheets();
+      }
+      clearInert();
+      if (!wasTip) {
+        endTourSession();
+        markDone();
+        finishStage("tour");
+        if (tourFromChipRef.current) {
+          tourFromChipRef.current = false;
+          endTourInvite();
+        }
+      }
+      if (animate) {
+        setClosing(true);
+        closingTimer.current = window.setTimeout(unmountTour, CLOSE_MS);
+      } else unmountTour();
+    },
+    [clearInert, unmountTour]
+  );
   useEffect(() => () => window.clearTimeout(closingTimer.current), []);
   /** OK on the last card: on the hanging card, everything draws back first. */
   const finish = (hungNow: boolean) => {
-    if (!hungNow || reduce) return close();
     if (closing) return;
-    setClosing(true);
-    closingTimer.current = window.setTimeout(close, CLOSE_MS);
+    endTour(hungNow && !reduce);
   };
+
+  // Left mid-tour (another page, the tab closed, a reload): put back, but
+  // not marked done — it is offered again (S11.3).
+  useEffect(() => {
+    const bail = () => {
+      if (!isTourActive()) return;
+      endTourStep(null);
+      closeAllSheets();
+      clearInert();
+      endTourSession();
+    };
+    addEventListener("pagehide", bail);
+    return () => {
+      removeEventListener("pagehide", bail);
+      bail();
+    };
+  }, [clearInert]);
 
   // The window resized (phone ↔ desktop layout): the controls moved, so the
   // order is worked out again; the lantern stays on the control it is on.
-  const stepRef = useRef(step);
-  stepRef.current = step;
   useEffect(() => {
     if (!open) return;
     let timer = 0;
@@ -609,13 +769,76 @@ export function FirstVisitTour({
     };
   }, [open]);
 
+  // A new step starts untried (Back to a tried step shows its prompt again).
+  useLayoutEffect(() => {
+    lastRectRef.current = null;
+    compactRef.current = false;
+    resetTry();
+    if (step) safeTopRef.current = safeTop();
+  }, [step, resetTry]);
+
+  /** The tap worked: the confirmation replaces the prompt (once per visit). */
+  const check = useCallback(() => {
+    const s = stepRef.current;
+    if (!s?.try || triedRef.current || !clickedRef.current) return;
+    if (!tryWorked(s, playingRef.current, dialogRef.current)) return;
+    triedRef.current = true;
+    setTried(true);
+  }, []);
+  useEffect(() => {
+    if (playingNow) check();
+  }, [playingNow, check]);
+  // The user's own tap on the control (window, capture: before the control's
+  // own handler runs); its result is looked for once it has run.
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      const s = stepRef.current;
+      if (!s?.try || !onTarget(s, e.target)) return;
+      clickedRef.current = true;
+      requestAnimationFrame(check);
+      window.setTimeout(check, 250);
+    };
+    addEventListener("click", onClick, true);
+    return () => removeEventListener("click", onClick, true);
+  }, [open, check]);
+
   // Follow the control: layout shifts, rotation, the keyboard, resize.
   useLayoutEffect(() => {
     if (!step) return;
     const measure = () => {
       setView((v) => (v.w === innerWidth && v.h === innerHeight ? v : { w: innerWidth, h: innerHeight }));
       const el = step.target ? findTarget(step.target) : null;
-      setRect(el ? rectOf(el) : null);
+      let r = el ? rectOf(el) : null;
+      // Text only hid the control it was tried on: the lantern stays there.
+      if (!r && triedRef.current && lastRectRef.current) r = lastRectRef.current;
+      if (r) lastRectRef.current = r;
+      setRect(r);
+      if (step.try) {
+        const sc = step.try === "text-only" ? findTarget("show-controls") : null;
+        const scr = sc ? rectOf(sc) : null;
+        setShowCtl((p) => (p && scr && p.x === scr.x && p.y === scr.y && p.w === scr.w && p.h === scr.h ? p : scr));
+        // The sheet / panel it opened: look-only (inert), focus back on the card.
+        const opened = openedPanel(step, dialogRef.current);
+        if (opened) {
+          const b = opened.getBoundingClientRect();
+          const dock = Boolean(opened.closest("[data-action-sheet]")) || b.height > innerHeight * 0.5;
+          setPanel((p) =>
+            p && p.x === b.left && p.y === b.top && p.w === b.width && p.h === b.height && p.dock === dock
+              ? p
+              : { x: b.left, y: b.top, w: b.width, h: b.height, dock }
+          );
+          let added = false;
+          for (const node of document.querySelectorAll<HTMLElement>('[role="dialog"], [data-action-sheet], [data-tour-sheet]')) {
+            if (dialogRef.current?.contains(node) || node.hasAttribute("inert")) continue;
+            node.setAttribute("inert", "");
+            inertRef.current.push(node);
+            added = true;
+          }
+          if (added && !dialogRef.current?.contains(document.activeElement)) primaryRef.current?.focus({ preventScroll: true });
+        } else setPanel((p) => (p ? null : p));
+        check();
+      }
       const g = step.target ? null : greetingRect();
       setGreet((p) =>
         !g ? null : p && p.top === g.top && p.bottom === g.bottom && p.w === g.width ? p : { top: g.top, bottom: g.bottom, w: g.width }
@@ -632,7 +855,7 @@ export function FirstVisitTour({
       removeEventListener("resize", measure);
       visualViewport?.removeEventListener("resize", measure);
     };
-  }, [step, lang]);
+  }, [step, lang, check]);
 
   // A control that has gone since the tour began is stepped over.
   const go = useCallback(
@@ -641,11 +864,83 @@ export function FirstVisitTour({
       let i = index + dir;
       while (i > 0 && i < steps.length - 1 && !present(steps[i])) i += dir;
       if (i < 0) return;
-      if (i >= steps.length) return close();
+      if (i >= steps.length) return endTour();
       setIndex(i);
     },
-    [steps, index, close]
+    [steps, index, endTour]
   );
+  const goRef = useRef(go);
+  goRef.current = go;
+  /**
+   * Next / Back, inside the tap: the home screen is put back and the step's
+   * sheets close first; the lantern glides on once they're gone (it needs
+   * the header back to find the next control).
+   */
+  const advance = (dir: 1 | -1) => {
+    if (pendingGo.current || !step || endingRef.current) return;
+    const hidden = step.try === "text-only" && triedRef.current;
+    const hadPanel = Boolean(openedPanel(step, dialogRef.current)) || (step.try === "expanded" && triedRef.current);
+    if (!tipRef.current) {
+      endTourStep(step.target ?? null);
+      closeAllSheets();
+    }
+    clearInert();
+    resetTry();
+    const wait = hidden ? 160 : hadPanel ? 220 : 0;
+    if (!wait) return go(dir);
+    // Text only: the controls fade back in; until they're seen, the next
+    // steps' controls would count as gone and be stepped over. So wait for
+    // this step's own control to be back (≤ 1.5 s), then a moment more.
+    const own = step.target;
+    let waited = 0;
+    const later = () => {
+      waited += wait;
+      if (hidden && own && !findTarget(own) && waited < 1500) {
+        pendingGo.current = window.setTimeout(later, 100);
+        return;
+      }
+      pendingGo.current = window.setTimeout(
+        () => {
+          pendingGo.current = 0;
+          goRef.current(dir);
+        },
+        hidden ? 200 : 0
+      );
+    };
+    pendingGo.current = window.setTimeout(later, wait);
+  };
+
+  // Tap-to-try, keyboard: the real control is reachable with Tab from the
+  // card's buttons and back (the tour isn't a modal on these steps); Escape
+  // skips wherever focus is.
+  useEffect(() => {
+    if (!open || !step?.try) return;
+    const onKey = (e: KeyboardEvent) => {
+      const root = dialogRef.current;
+      if (!root) return;
+      const active = document.activeElement as HTMLElement | null;
+      if (e.key === "Escape" && !root.contains(active)) {
+        e.preventDefault();
+        endTour();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const control = step.target ? findTarget(step.target) : null;
+      const focusable = control?.matches("button, a[href], [tabindex]")
+        ? control
+        : control?.querySelector<HTMLElement>("button, a[href], [tabindex]:not([tabindex='-1'])") ?? null;
+      const buttons = Array.from(cardRef.current?.querySelectorAll<HTMLElement>("button") ?? []);
+      const list = focusable ? [...buttons, focusable] : buttons;
+      if (!list.length) return;
+      const at = list.findIndex((el) => el === active || el.contains(active));
+      const next = at < 0 ? list[0] : list[(at + (e.shiftKey ? -1 : 1) + list.length) % list.length];
+      e.preventDefault();
+      e.stopPropagation();
+      next.focus();
+    };
+    addEventListener("keydown", onKey, true);
+    return () => removeEventListener("keydown", onKey, true);
+  }, [open, step, endTour]);
 
   useEffect(() => {
     if (!open) return;
@@ -804,11 +1099,11 @@ export function FirstVisitTour({
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
       e.preventDefault();
-      close();
+      endTour();
     } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       e.preventDefault();
       const forward = (e.key === "ArrowRight") !== isRtl(lang);
-      go(forward ? 1 : -1);
+      advance(forward ? 1 : -1);
     }
   };
 
@@ -905,18 +1200,35 @@ export function FirstVisitTour({
   let cardX = (vw - cardW) / 2;
   let cardY: number;
   let hook: Point;
+  /** No room either side, or docked over an open sheet: title and beads hidden. */
+  let compact = false;
+  const dock = Boolean(panel?.dock);
   if (rect) {
-    const cx = rect.x + rect.w / 2;
-    // A control at a side edge (the feedback lantern): hung from its ring
-    // too, even if half the lantern is off screen (owner, 2026-11-28).
-    const atSide = cx < EDGE + LANTERN_W || cx > vw - EDGE - LANTERN_W;
-    const below = atSide || rect.y + rect.h / 2 < vh / 2;
-    const hx = atSide ? cx : Math.max(EDGE + LANTERN_W / 2, Math.min(vw - EDGE - LANTERN_W / 2, cx));
-    const hy = below ? rect.y + rect.h + HALO_PAD - HOOK_ON_RING : rect.y - NEAR - LANTERN_H;
-    hook = { x: hx, y: hy };
-    cardY = below ? hy + LANTERN_H + CARD_GAP : hy - CARD_GAP - cardH;
-    cardY = Math.max(EDGE, Math.min(vh - cardH - EDGE, cardY));
-    cardX = Math.max(EDGE, Math.min(vw - cardW - EDGE, cx - cardW / 2));
+    // Under a control in the top half, over one in the bottom half; never
+    // over the control or a panel it opened (lib/tour/holes).
+    const p = placeCard({
+      view: { w: vw, h: vh },
+      control: rect,
+      cardW,
+      cardH,
+      panel: panel && !panel.dock ? panel : null,
+      dock,
+      safeTop: safeTopRef.current,
+      edge: EDGE,
+      lanternW: LANTERN_W,
+      lanternH: LANTERN_H,
+      haloPad: HALO_PAD,
+      hookOnRing: HOOK_ON_RING,
+      near: NEAR,
+      gap: CARD_GAP,
+    });
+    hook = p.hook;
+    cardX = p.card.x;
+    cardY = p.card.y;
+    // Once compact for lack of room, it stays so on this step (its smaller
+    // size would fit, then not, and flicker).
+    if (p.compact && !p.dock) compactRef.current = true;
+    compact = p.dock || compactRef.current;
   } else {
     // Hung from a line under the greeting when it fits (the greeting, its
     // tagline and the line in view above it); else in the middle.
@@ -949,13 +1261,24 @@ export function FirstVisitTour({
   const dropFall = Math.max(0, cardY + cardH / 2 - (railY.current ?? 0) - dropTop);
   const total = steps!.length;
   const titleId = "huda-tour-title";
+  // The holes: the control on a TRY step (and, text only, the show-controls
+  // button); everything else outside the card swallows taps.
+  const holes: Box[] = [];
+  if (step.try && rect && !closing) {
+    holes.push(rect);
+    if (showCtl) holes.push(showCtl);
+  }
+  const blockers = blockerRects({ w: vw, h: vh }, holes, 4);
+  const isIntro = step === TOUR_STEPS[0];
+  const showDone = tried && Boolean(step.done);
   const textId = "huda-tour-text";
 
   return createPortal(
     <div
       ref={dialogRef}
       role="dialog"
-      aria-modal="true"
+      // A modal would hide the real control from screen readers on a TRY step.
+      aria-modal={step.try ? undefined : "true"}
       aria-labelledby={titleId}
       aria-describedby={textId}
       dir={isRtl(lang) ? "rtl" : "ltr"}
@@ -972,10 +1295,13 @@ export function FirstVisitTour({
     >
       <style>{TOUR_CSS}</style>
       {/* The night around the lantern's light; taps on it do nothing. */}
-      <div className="huda-tour-veil absolute inset-0" aria-hidden="true" />
+      <div className={`huda-tour-veil absolute inset-0${dock ? " huda-tour-veil-lit" : ""}`} aria-hidden="true" />
+      {blockers.map((b, i) => (
+        <div key={i} className="huda-tour-block absolute" aria-hidden="true" style={{ left: b.x, top: b.y, width: b.w, height: b.h }} />
+      ))}
       {rect && (
         <div
-          className="huda-tour-halo pointer-events-none absolute"
+          className={`huda-tour-halo pointer-events-none absolute${step.try && !tried ? " huda-tour-halo-try" : ""}`}
           aria-hidden="true"
           style={{ left: rect.x - HALO_PAD, top: rect.y - HALO_PAD, width: rect.w + HALO_PAD * 2, height: rect.h + HALO_PAD * 2, borderRadius: `calc(${rect.r} + ${HALO_PAD}px)` }}
         />
@@ -1029,9 +1355,13 @@ export function FirstVisitTour({
       <div
         ref={cardRef}
         className="huda-tour-card absolute"
-        style={{ width: cardW, transform: `translate3d(${cardX}px, ${cardY}px, 0)`, pointerEvents: closing ? "none" : undefined }}
+        style={{ width: cardW, transform: `translate3d(${cardX}px, ${cardY}px, 0)`, pointerEvents: closing ? "none" : "auto" }}
       >
-        <div className={`${hung ? (closing ? "huda-tour-card-out " : quiet ? "" : "huda-tour-card-in ") : ""}relative overflow-hidden rounded-[22px] border border-amber-200/25 bg-[#0d0b08]/[0.92] px-5 pb-4 pt-4 text-sand-50 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,236,190,0.08)] backdrop-blur-xl`}>
+        <div className={`${hung ? (closing ? "huda-tour-card-out " : quiet ? "" : "huda-tour-card-in ") : ""}relative overflow-hidden rounded-[22px] border border-amber-200/25 bg-[#0d0b08]/[0.92] px-5 pb-4 pt-4 text-sand-50 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,236,190,0.08)] backdrop-blur-xl flex max-h-[70dvh] flex-col`}
+          // clip, not hidden: focus moving into the card can't scroll the
+          // corner flower's overflow into view (hidden where clip is unknown).
+          style={{ overflow: "clip" }}
+        >
           {/* A soft flower (rounded petals) peeking in from the top-right
               corner; it stays in the corner, clear of the title and text. */}
           <svg
@@ -1062,23 +1392,41 @@ export function FirstVisitTour({
             <circle cx="60" cy="60" r="2.5" fill="currentColor" />
           </svg>
 
-          <div aria-live="polite" className="relative">
-            {total > 1 && (
+          <div aria-live="polite" className="relative min-h-0 overflow-y-auto">
+            {total > 1 && !compact && (
               <p className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-amber-200/60">
                 {tourT(lang, "{n} of {total}", { n: index + 1, total })}
               </p>
             )}
-            <h2 id={titleId} className="text-[17px] font-semibold leading-snug text-amber-100">
+            {/* Compact (docked over a sheet, or no room): the title is still read out. */}
+            <h2 id={titleId} className={compact ? "sr-only" : "text-[17px] font-semibold leading-snug text-amber-100"}>
               {tourT(lang, step.title)}
             </h2>
-            <p id={textId} className="mt-1.5 text-[13.5px] leading-relaxed text-sand-100/85">
-              {tourT(lang, step.text)}
-            </p>
+            {showDone ? (
+              <p key="done" id={textId} className="huda-tour-swap mt-1.5 flex min-h-[44px] items-start gap-1.5 text-[13.5px] leading-relaxed text-sand-50">
+                <CheckIcon className="mt-[3px] h-3.5 w-3.5 shrink-0 text-amber-300" />
+                <span>{tourT(lang, step.done!)}</span>
+              </p>
+            ) : (
+              <div key="text" className={step.try ? "min-h-[44px]" : undefined}>
+                <p id={textId} className="mt-1.5 text-[13.5px] leading-relaxed text-sand-100/85">
+                  {tourT(lang, step.text)}
+                </p>
+                {step.try && (
+                  <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-1 text-[12.5px] font-semibold text-amber-200">
+                    <TouchInteractionIcon className="h-3.5 w-3.5 shrink-0" />
+                    <span aria-hidden="true">{tourT(lang, TRY_PROMPT)}</span>
+                    <span className="sr-only">{tourT(lang, TRY_PROMPT_LABEL)}</span>
+                  </p>
+                )}
+                {isIntro && <p className="mt-2 text-[12.5px] leading-snug text-sand-200/80">{tourT(lang, TOUR_INTRO_NOTE)}</p>}
+              </div>
+            )}
           </div>
 
           {/* Beads (a tasbih), one per step: the lit one is here. A one-card
               tip has none, nor a counter. */}
-          <div className={`relative mt-3.5 items-center gap-[5px] ${total > 1 ? "flex" : "hidden"}`} aria-hidden="true">
+          <div className={`relative mt-3.5 shrink-0 items-center gap-[5px] ${total > 1 && !compact ? "flex" : "hidden"}`} aria-hidden="true">
             {steps!.map((_, i) => (
               <span
                 key={i}
@@ -1089,13 +1437,13 @@ export function FirstVisitTour({
             ))}
           </div>
 
-          <div className="relative mt-3.5 flex items-center gap-2">
-            {!last && (
+          <div className="relative mt-3.5 flex shrink-0 items-center gap-2">
+            {total > 1 && (
               <button
                 type="button"
-                onClick={close}
+                onClick={() => endTour()}
                 aria-label={tourT(lang, "Skip the tour")}
-                className="-ms-2 rounded-full px-2.5 py-2 text-[13px] font-medium text-sand-200/70 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
+                className="-ms-2 min-h-11 min-w-11 rounded-full px-2.5 py-2 text-[13px] font-medium text-sand-200/70 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
               >
                 {tourT(lang, "Skip")}
               </button>
@@ -1104,8 +1452,8 @@ export function FirstVisitTour({
             {index > 0 && (
               <button
                 type="button"
-                onClick={() => go(-1)}
-                className="rounded-full border border-white/15 px-3.5 py-2 text-[13px] font-medium text-sand-100 transition-colors hover:border-white/30 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
+                onClick={() => advance(-1)}
+                className="min-h-11 rounded-full border border-white/15 px-3.5 py-2.5 text-[13px] font-medium text-sand-100 transition-colors hover:border-white/30 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
               >
                 {tourT(lang, "Back")}
               </button>
@@ -1113,8 +1461,8 @@ export function FirstVisitTour({
             <button
               ref={primaryRef}
               type="button"
-              onClick={() => (last ? finish(hung) : go(1))}
-              className="rounded-full bg-amber-300 px-5 py-2 text-[13px] font-semibold text-[#1a1206] shadow-[0_4px_18px_rgba(252,211,77,0.35)] transition-transform hover:bg-amber-200 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 cursor-pointer"
+              onClick={() => (last ? finish(hung) : advance(1))}
+              className="min-h-11 rounded-full bg-amber-300 px-5 py-2.5 text-[13px] font-semibold text-[#1a1206] shadow-[0_4px_18px_rgba(252,211,77,0.35)] transition-transform hover:bg-amber-200 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 cursor-pointer"
             >
               {tourT(lang, last ? "OK" : index === 0 ? "Begin" : "Next")}
             </button>
@@ -1184,6 +1532,16 @@ const TOUR_CSS = `
   border: 1px solid rgba(253,230,138,0.9); box-shadow: 0 0 14px 3px rgba(252,211,77,0.55);
   animation: huda-splash 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) 4.05s both; }
 @keyframes huda-splash { 0% { transform: scale(0.3); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(9); opacity: 0; } }
+/* Tap-to-try (REQ-007): only the blockers (and the card) take taps; the
+   holes over the real controls let the user's own tap through. */
+.huda-tour { pointer-events: none; }
+.huda-tour-block { pointer-events: auto; touch-action: none; }
+/* A sheet opened in the tour leaves room above it for the docked card. */
+[data-action-sheet] { max-height: calc(100dvh - 180px - env(safe-area-inset-top)) !important; }
+.huda-tour-veil { transition: opacity 0.2s ease; }
+.huda-tour-veil-lit { opacity: 0.35; }
+.huda-tour-swap { animation: huda-tour-swap 0.15s ease-out both; }
+@keyframes huda-tour-swap { from { opacity: 0; } to { opacity: 1; } }
 @property --tx { syntax: "<length>"; inherits: true; initial-value: 50vw; }
 @property --ty { syntax: "<length>"; inherits: true; initial-value: 40vh; }
 @property --rx { syntax: "<length>"; inherits: true; initial-value: 60vmax; }
@@ -1201,8 +1559,9 @@ const TOUR_CSS = `
   box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.55), 0 0 22px 4px rgba(251, 191, 36, 0.32);
   transition: left 0.75s cubic-bezier(0.32, 0.72, 0, 1), top 0.75s cubic-bezier(0.32, 0.72, 0, 1),
     width 0.75s cubic-bezier(0.32, 0.72, 0, 1), height 0.75s cubic-bezier(0.32, 0.72, 0, 1);
-  animation: huda-tour-breathe 2.8s ease-in-out infinite;
 }
+/* A TRY step's control pulses softly; a read-only one's ring stays still. */
+.huda-tour-halo-try { animation: huda-tour-breathe 1.6s ease-in-out infinite; }
 /* The lantern leads, the card follows (owner, 2026-12-02): the card waits a
    moment, then eases in and out like the lantern's glide, landing just after it. */
 .huda-tour-card { left: 0; top: 0; transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1) 0.25s; }
@@ -1212,7 +1571,7 @@ const TOUR_CSS = `
   50% { box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.75), 0 0 28px 7px rgba(251, 191, 36, 0.4); } }
 @media (prefers-reduced-motion: reduce) {
   .huda-tour, .huda-tour-halo, .huda-tour-card, .huda-tour-bead { transition: none; }
-  .huda-tour-halo { animation: none; }
+  .huda-tour-halo, .huda-tour-swap { animation: none; }
   .huda-tour-rail, .huda-tour-knot, .huda-tour-thread, .huda-tour-grow, .huda-tour-card-in { animation: none; }
   .huda-tour-fall, .huda-tour-splash, .huda-tour-rail-out, .huda-tour-thread-out, .huda-tour-knot-out { display: none; }
 }
