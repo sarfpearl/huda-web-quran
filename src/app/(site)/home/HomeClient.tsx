@@ -241,9 +241,8 @@ const RECITER_NAMES: Record<string, [string, string]> = {
 /** "Read the Quran" cards. Each shows a well-known ayah of that Surah in the
  *  app's Tajweed glyphs, its meaning, and the Surah's name in Arabic. Resting
  *  the mouse on a card recites it (each card its own reciter), every word
- *  turning gold, then the meaning is read in the site language (male and
- *  female voices taking turns card by card)
- *  with its words lit too, and round again while the mouse stays. On touch
+ *  turning gold, then the meaning is read in the site language (one voice,
+ *  Cruz) with its words lit too, and round again while the mouse stays. On touch
  *  screens the card in view plays once. Silent unless the visitor turned the
  *  sound on (the same speaker choice as every other player). */
 function SurahSlider({ reads, t, lang }: { reads: any[]; t: { soundOn: string; soundOff: string }; lang: "en" | "ta" }) {
@@ -267,8 +266,8 @@ function SurahSlider({ reads, t, lang }: { reads: any[]; t: { soundOn: string; s
   const loopTimer = useRef<number | undefined>(undefined);
   const fine = useRef(true);
 
-  // Meaning voices take turns card by card: male (cruz), female (lora), ...
-  const voiceOf = (i: number) => (i % 2 ? "lora" : "cruz") as "cruz" | "lora";
+  // One meaning voice (Cruz) on every card, as in the app (REQ-005).
+  const voiceOf = (_i: number) => "cruz" as const;
   // The meaning follows the visitor's meaning language (header). Spoken where
   // the app reads it aloud (en / ta); otherwise shown as text only.
   const [mlang] = useMeaningLang();

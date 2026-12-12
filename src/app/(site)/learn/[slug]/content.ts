@@ -251,7 +251,7 @@ const EN: ArticleCopy = {
         {
           n: "3",
           title: "Pick how you listen",
-          body: "\"Ayah + meaning\" plays the recitation, then its meaning. \"Meaning only\" plays just the meanings. Choose the voice you like.",
+          body: "\"Ayah + meaning\" plays the recitation, then its meaning. \"Meaning only\" plays just the meanings.",
           shot: "listening options",
           ui: "Ayah + meaning · Meaning only",
         },
@@ -657,7 +657,7 @@ const TA: ArticleCopy = {
         {
           n: "3",
           title: "எப்படிக் கேட்பது எனத் தேர்ந்தெடுங்கள்",
-          body: "\"ஆயத் + பொருள்\" ஓதலையும் பின் அதன் பொருளையும் ஒலிக்கும். \"பொருள் மட்டும்\" பொருள்களை மட்டும் ஒலிக்கும். உங்களுக்குப் பிடித்த குரலையும் தேர்ந்தெடுங்கள்.",
+          body: "\"ஆயத் + பொருள்\" ஓதலையும் பின் அதன் பொருளையும் ஒலிக்கும். \"பொருள் மட்டும்\" பொருள்களை மட்டும் ஒலிக்கும்.",
           shot: "கேட்கும் தேர்வுகள்",
           ui: "ஆயத் + பொருள் · பொருள் மட்டும்",
         },

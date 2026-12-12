@@ -12,6 +12,9 @@ type Item = [Tag, string, string, string, string]; // tag, en title, en body, ta
 
 /** Built from the real merged pull requests (sarfpearl/huda-web-quran), newest first. */
 const DAYS: { date: string; items: Item[] }[] = [
+  { date: "11 Dec", items: [
+    ["Improved", "Meaning read aloud in one voice", "The meaning is now always read by one male voice, in English and Tamil alike.", "பொருள் ஒரே குரலில்", "பொருள் இனி ஆங்கிலத்திலும் தமிழிலும் ஒரே ஆண் குரலில் வாசிக்கப்படும்."],
+  ] },
   { date: "25 Nov", items: [
     ["Improved", "The language being read is the larger one", "While the meaning is spoken, its text grows and the Arabic steps back; when the recitation resumes, both return to normal.", "ஓதப்படும் மொழி பெரிதாக", "பொருள் ஒலிக்கும்போது அதன் உரை பெரிதாகி அரபி சிறிதாகும்; ஓதல் தொடர்ந்ததும் இரண்டும் வழக்கமான அளவுக்குத் திரும்பும்."],
   ] },

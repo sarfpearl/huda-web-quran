@@ -15,15 +15,32 @@ import manifest from "./meaningAudioManifest.json";
  * script updates it. Nothing listed → the option stays hidden.
  */
 
+/** Voices the clips were made in. Lora's files stay on R2 but are no longer played (owner, 2026-12-11). */
 export type MeaningVoice = "cruz" | "lora";
 export type MeaningLang = Extract<TranslationLang, "en" | "ta">;
 
-export const MEANING_VOICES: { id: MeaningVoice; label: string }[] = [
-  { id: "cruz", label: "Male" },
-  { id: "lora", label: "Female" },
-];
-
 export const isMeaningLang = (lang: TranslationLang): lang is MeaningLang => lang === "en" || lang === "ta";
+
+/**
+ * The voices a listener can hear in a language. One male voice (Cruz) for
+ * every language since 2026-12-11 (REQ-005), so there is no voice choice. A
+ * language that gets a second voice later lists it here.
+ */
+export function meaningVoicesFor(_lang?: TranslationLang): readonly MeaningVoice[] {
+  return PLAYED_VOICES;
+}
+const PLAYED_VOICES: readonly MeaningVoice[] = ["cruz"];
+
+/**
+ * The voice that really plays for a saved preference in a language: the saved
+ * one when that language offers it, else its first voice. Every URL, "has" and
+ * timing helper goes through it, so no caller can request an unplayed voice
+ * (a saved "lora" is heard as Cruz).
+ */
+export function effectiveMeaningVoice(pref: unknown, lang?: TranslationLang): MeaningVoice {
+  const voices = meaningVoicesFor(lang);
+  return voices.find((v) => v === pref) ?? voices[0];
+}
 
 type Manifest = {
   version: number;
@@ -33,6 +50,7 @@ type Manifest = {
 const MANIFEST = manifest as Manifest;
 const READY = new Map<string, Set<number>>();
 for (const [voice, langs] of Object.entries(MANIFEST.surahs)) {
+  if (!PLAYED_VOICES.includes(voice as MeaningVoice)) continue; // listed in the manifest, not played
   for (const [lang, surahs] of Object.entries(langs)) READY.set(`${voice}/${lang}`, new Set(surahs));
 }
 
@@ -41,7 +59,7 @@ export const MEANING_AUDIO_PUBLISHED = [...READY.values()].some((s) => s.size > 
 
 /** Whether a Surah's meaning clips exist in this voice and language. */
 export function hasMeaningAudio(voice: MeaningVoice, lang: TranslationLang, surah: number): boolean {
-  return isMeaningLang(lang) && Boolean(READY.get(`${voice}/${lang}`)?.has(surah));
+  return isMeaningLang(lang) && Boolean(READY.get(`${effectiveMeaningVoice(voice, lang)}/${lang}`)?.has(surah));
 }
 
 const pad3 = (n: number) => String(n).padStart(3, "0");
@@ -49,7 +67,7 @@ const pad3 = (n: number) => String(n).padStart(3, "0");
 /** The meaning clip of one ayah, or null when it isn't uploaded. */
 export function meaningAudioUrl(voice: MeaningVoice, lang: TranslationLang, surah: number, ayah: number): string | null {
   if (!hasMeaningAudio(voice, lang, surah)) return null;
-  return mediaUrl(`/audio/meaning/v${MANIFEST.version}/${voice}/${lang}/${pad3(surah)}${pad3(ayah)}.mp3`);
+  return mediaUrl(`/audio/meaning/v${MANIFEST.version}/${effectiveMeaningVoice(voice, lang)}/${lang}/${pad3(surah)}${pad3(ayah)}.mp3`);
 }
 
 /**
@@ -57,8 +75,10 @@ export function meaningAudioUrl(voice: MeaningVoice, lang: TranslationLang, sura
  * clip is "ayah 0" of Surah 1 — or null when it isn't uploaded.
  */
 export function istiadhahMeaningUrl(voice: MeaningVoice, lang: TranslationLang): string | null {
-  if (!isMeaningLang(lang) || !MANIFEST.istiadhah?.[voice]?.includes(lang)) return null;
-  return mediaUrl(`/audio/meaning/v${MANIFEST.version}/${voice}/${lang}/001000.mp3`);
+  if (!isMeaningLang(lang)) return null;
+  const v = effectiveMeaningVoice(voice, lang);
+  if (!MANIFEST.istiadhah?.[v]?.includes(lang)) return null;
+  return mediaUrl(`/audio/meaning/v${MANIFEST.version}/${v}/${lang}/001000.mp3`);
 }
 
 /**
@@ -122,6 +142,7 @@ export function useMeaningStopsReady(now: boolean): boolean {
 
 export interface MeaningAudioPrefs {
   on: boolean;
+  /** Always a played voice (a saved "lora" or anything unknown reads as Cruz). */
   voice: MeaningVoice;
   /** Meaning only: the meanings one after another, no recitation. */
   only: boolean;
@@ -132,18 +153,19 @@ const DEFAULT_PREFS: MeaningAudioPrefs = { on: false, voice: "cruz", only: false
 
 function readPrefs(): MeaningAudioPrefs {
   try {
-    const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null") as Partial<MeaningAudioPrefs> | null;
+    const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null") as Record<string, unknown> | null;
+    if (!p || typeof p !== "object") return DEFAULT_PREFS;
     return {
-      on: p?.on === true,
-      only: p?.only === true,
-      voice: MEANING_VOICES.some((v) => v.id === p?.voice) ? (p!.voice as MeaningVoice) : DEFAULT_PREFS.voice,
+      on: p.on === true,
+      only: p.only === true,
+      voice: effectiveMeaningVoice(p.voice),
     };
   } catch {
     return DEFAULT_PREFS;
   }
 }
 
-/** Meaning audio on / off and the voice, kept in localStorage. */
+/** Meaning audio on / off and Meaning only, kept in localStorage. */
 export function useMeaningAudioPrefs() {
   const [prefs, setPrefs] = useState<MeaningAudioPrefs>(DEFAULT_PREFS);
   useEffect(() => setPrefs(readPrefs()), []);

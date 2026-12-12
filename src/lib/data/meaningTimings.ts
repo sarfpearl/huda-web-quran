@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { TranslationLang } from "./translations";
-import { isMeaningLang, type MeaningLang, type MeaningVoice } from "./meaningAudio";
+import { effectiveMeaningVoice, isMeaningLang, type MeaningVoice } from "./meaningAudio";
 
 export type MeaningWordTuple = [word: string, begin: number, end: number];
 export type SurahMeaningTimings = Record<string, MeaningWordTuple[]>;
@@ -19,13 +19,15 @@ export async function loadMeaningTimings(
   surah: number
 ): Promise<SurahMeaningTimings | null> {
   if (!isMeaningLang(lang) || !surah || surah < 1 || surah > 114) return null;
-  const key = `${voice}/${lang}/${surah}`;
+  // The voice that plays (never an unplayed one such as Lora).
+  const v = effectiveMeaningVoice(voice, lang);
+  const key = `${v}/${lang}/${surah}`;
   const existing = TIMING_CACHE.get(key);
   if (existing) return existing;
 
   const promise = (async () => {
     try {
-      const res = await fetch(`/data/meaning-timings/${voice}/${lang}/${surah}.json`);
+      const res = await fetch(`/data/meaning-timings/${v}/${lang}/${surah}.json`);
       if (!res.ok) return null;
       return (await res.json()) as SurahMeaningTimings;
     } catch {

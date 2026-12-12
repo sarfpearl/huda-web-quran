@@ -64,11 +64,14 @@ export const translatorOf = (l: ReadLanguage) => l.hint.split(" · ").slice(-1)[
 /*
  * Meaning audio, from the same manifest the app's hasMeaningAudio() reads
  * (meaningAudio.ts is "use client" too): a Surah has audio in a language once
- * its clips are uploaded in any voice — so Hindi lights up when its clips land.
+ * its clips are uploaded in a voice that plays — so Hindi lights up when its
+ * clips land. Only Cruz plays since REQ-005 (Lora stays listed, unplayed).
  */
 type Manifest = { surahs: Record<string, Record<string, number[]>> };
+const PLAYED_VOICES = ["cruz"];
 export function hasMeaningAudioAnyVoice(lang: string, surah: number): boolean {
-  return Object.values((meaningManifest as Manifest).surahs).some((langs) => langs[lang]?.includes(surah));
+  const { surahs } = meaningManifest as Manifest;
+  return PLAYED_VOICES.some((v) => surahs[v]?.[lang]?.includes(surah));
 }
 
 export interface ReadAyah {
