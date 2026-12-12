@@ -115,12 +115,16 @@ const WHOLE_MAX = 8 * 1024 * 1024; // a file this small may be stored in one pie
 const SEG = 1024 * 1024; // one network piece of a long file
 const AUDIO_KEEP_RECENT = 3; // the newest files asked for are never removed (now playing)
 const AUDIO_INDEX_SAVE_MS = 2000;
-// Hosts that send CORS but hide Content-Range from the worker: a ranged piece
-// cannot be placed in the file, so these are fetched once whole (no Range),
-// stored whole (<= WHOLE_MAX) and every range is sliced from that copy.
-// A host seen doing this at run time is added too (audioNoRangeHosts).
-const NO_CONTENT_RANGE_HOSTS = ["everyayah.com", "www.everyayah.com"];
+// Hosts that send CORS but hide Content-Range from the worker (everyayah,
+// quranicaudio: the default and Word Sync reciters). The size of each file is
+// learnt once with a HEAD request (Content-Length is readable), then pieces
+// are placed by the byte the player asked for. A host seen hiding it at run
+// time is added (audioNoRangeHosts).
+const NO_CONTENT_RANGE_HOSTS = ["everyayah.com", "www.everyayah.com", "quranicaudio.com", "download.quranicaudio.com"];
 const audioNoRangeHosts = new Set(NO_CONTENT_RANGE_HOSTS);
+const hidesContentRange = (h) => audioNoRangeHosts.has(h) || h.endsWith(".quranicaudio.com");
+const AUDIO_PROBE_MAX = 64 * 1024; // a closed range this small is fetched as asked (Safari's bytes=0-1)
+const AUDIO_WAIT_MS = 1500; // longest wait for the same piece already downloading
 
 // Keys. A whole file is stored under its own URL. A piece gets its own
 // same-origin fake URL (never fetched): a "#fragment" would NOT do, the Cache
@@ -359,15 +363,131 @@ async function audioFromCache(url, range) {
   return buildAudioResponse(blob, hit.start, hit.total, range, hit.type);
 }
 
+// The size of each file, once learnt (index entries carry it too).
+const audioTotals = new Map();
+const audioHeads = new Map(); // url → HEAD in flight
+
+function rememberAudioTotal(url, total) {
+  if (!(total > 0)) return;
+  audioTotals.delete(url);
+  audioTotals.set(url, total);
+  if (audioTotals.size > 300) audioTotals.delete(audioTotals.keys().next().value);
+}
+
+function knownAudioTotal(url) {
+  if (audioTotals.has(url)) return audioTotals.get(url);
+  if (audioIndex) for (const key in audioIndex) if (audioIndex[key].url === url) return audioIndex[key].total;
+  return null;
+}
+
+// File size from a HEAD request (Content-Length is always readable over CORS).
+function headAudioTotal(url) {
+  if (!audioHeads.has(url)) {
+    const p = fetch(new Request(url, { method: "HEAD", mode: "cors", credentials: "omit" }))
+      .then((res) => {
+        const n = Number(res.headers.get("content-length"));
+        if (!res.ok || !(n > 0)) return null;
+        rememberAudioTotal(url, n);
+        return n;
+      })
+      .catch(() => null)
+      .finally(() => audioHeads.delete(url));
+    audioHeads.set(url, p);
+  }
+  return audioHeads.get(url);
+}
+
+// `take` bytes after skipping `skip` bytes of a stream, as they arrive.
+// Stops reading its source once it has them (a tee'd copy keeps downloading).
+function sliceStream(body, skip, take) {
+  const reader = body.getReader();
+  let left = take;
+  return new ReadableStream({
+    async pull(ctrl) {
+      for (;;) {
+        if (left <= 0) {
+          ctrl.close();
+          reader.cancel().catch(() => {});
+          return;
+        }
+        const { done, value } = await reader.read();
+        if (done) {
+          ctrl.error(new TypeError("audio body ended early")); // like a cut connection
+          return;
+        }
+        let chunk = value;
+        if (skip > 0) {
+          if (chunk.byteLength <= skip) {
+            skip -= chunk.byteLength;
+            continue;
+          }
+          chunk = chunk.subarray(skip);
+          skip = 0;
+        }
+        if (chunk.byteLength > left) chunk = chunk.subarray(0, left);
+        left -= chunk.byteLength;
+        ctrl.enqueue(chunk);
+        return;
+      }
+    },
+    cancel(reason) {
+      return reader.cancel(reason).catch(() => {});
+    },
+  });
+}
+
+// Reply to the player from a network body holding bytes
+// [bodyStart .. bodyStart+bodyLen-1] of a `total`-byte file, as the bytes
+// arrive (playback never waits for the whole piece). `store(buf)`, if given,
+// gets a copy once the body is complete and exactly bodyLen long.
+function streamAudioReply(res, bodyStart, bodyLen, total, range, type, store) {
+  let body = res.body;
+  let stored = null;
+  if (store) {
+    const [toPlayer, toCache] = body.tee();
+    body = toPlayer;
+    stored = new Response(toCache)
+      .arrayBuffer()
+      .then((buf) => (buf.byteLength === bodyLen ? store(buf) : undefined))
+      .catch(() => {});
+  }
+  const headers = { "Content-Type": type, "Accept-Ranges": "bytes" };
+  if (!range.ranged) {
+    // Only a whole file answers a request without Range.
+    return { response: new Response(body, { status: 200, headers: { ...headers, "Content-Length": String(bodyLen) } }), stored };
+  }
+  const bodyEnd = bodyStart + bodyLen - 1;
+  const e = Math.min(range.b === undefined ? bodyEnd : range.b, bodyEnd, total - 1);
+  const skip = range.a - bodyStart;
+  const take = e - range.a + 1;
+  if (skip !== 0 || take !== bodyLen) body = sliceStream(body, skip, take);
+  const response = new Response(body, {
+    status: 206,
+    headers: { ...headers, "Content-Length": String(take), "Content-Range": `bytes ${range.a}-${e}/${total}` },
+  });
+  return { response, stored };
+}
+
+// A small closed range (Safari's bytes=0-1 probe): fetched as asked, not
+// stored, and never made to wait for a whole piece.
+const isAudioProbe = (range) => range.ranged && range.b !== undefined && range.b - range.a + 1 <= AUDIO_PROBE_MAX;
+
 // One network piece starting at `range.a`. Returns { response, stored } where
 // `stored` settles once the bytes are in the cache (or were not kept).
 async function audioFromNetwork(event, url, range) {
   const passThrough = () => fetch(event.request);
   const host = new URL(url).hostname;
-  const wholeOnly = audioNoRangeHosts.has(host);
+  const known = knownAudioTotal(url);
+  if (range.ranged && known && range.a >= known) {
+    return { response: buildAudioResponse(new Blob([]), 0, known, range, "audio/mpeg"), stored: null };
+  }
+  const probe = isAudioProbe(range);
+  const pieceEnd = probe ? range.b : range.a + SEG - 1;
+  // Hosts that hide Content-Range: learn the size alongside the first piece.
+  const totalP = known ? Promise.resolve(known) : hidesContentRange(host) ? headAudioTotal(url) : null;
   let res;
   try {
-    const headers = range.ranged && !wholeOnly ? { Range: `bytes=${range.a}-${range.a + SEG - 1}` } : {};
+    const headers = range.ranged ? { Range: `bytes=${range.a}-${pieceEnd}` } : {};
     res = await fetch(new Request(url, { mode: "cors", credentials: "omit", headers }));
   } catch {
     return { response: passThrough(), stored: null }; // no CORS, offline, …
@@ -384,14 +504,17 @@ async function audioFromNetwork(event, url, range) {
 
   if (res.status === 200) {
     // The whole file (no Range asked, or the host ignored it).
-    if (length === null || !(length > 0) || length > WHOLE_MAX) {
+    if (length === null || !(length > 0)) {
       discard();
       return { response: passThrough(), stored: null };
     }
-    const buf = await res.arrayBuffer();
-    if (buf.byteLength !== length) return { response: passThrough(), stored: null };
-    const stored = storeAudio(url, 0, length, buf, type);
-    return { response: buildAudioResponse(new Blob([buf], { type }), 0, length, range, type), stored };
+    rememberAudioTotal(url, length);
+    if (range.ranged && range.a >= length) {
+      discard();
+      return { response: buildAudioResponse(new Blob([]), 0, length, range, type), stored: null };
+    }
+    const store = length <= WHOLE_MAX ? (buf) => storeAudio(url, 0, length, buf, type) : null;
+    return streamAudioReply(res, 0, length, length, range, type, store);
   }
 
   // 206
@@ -400,53 +523,38 @@ async function audioFromNetwork(event, url, range) {
     return { response: passThrough(), stored: null };
   }
   const crHeader = res.headers.get("content-range");
-  const cr = parseContentRange(crHeader);
-  // Unreadable, "/*" total, or not starting where asked: do not guess.
-  if (crHeader !== null && (!cr || cr.total === null || cr.s !== range.a)) {
-    discard();
-    return { response: passThrough(), stored: null };
-  }
-  if (cr && cr.total !== null) {
-    const { s, e, total } = cr;
-    const pieceLen = e - s + 1;
-    if (range.b !== undefined && range.b < e) {
-      // A short probe (Safari asks bytes=0-1 first): wait for the piece, slice.
-      const buf = await res.arrayBuffer();
-      if (buf.byteLength !== pieceLen) return { response: passThrough(), stored: null };
-      const stored = storeAudio(url, s, total, buf, type);
-      return { response: buildAudioResponse(new Blob([buf], { type }), s, total, range, type), stored };
+  let bodyStart;
+  let bodyLen;
+  let total;
+  if (crHeader !== null) {
+    const cr = parseContentRange(crHeader);
+    // Unparsable, "/*" total, or not starting where asked: do not guess.
+    if (!cr || cr.total === null || cr.s !== range.a) {
+      discard();
+      return { response: passThrough(), stored: null };
     }
-    // Stream to the player now; keep a copy only if it arrives complete.
-    const copy = res.clone();
-    const stored = copy
-      .arrayBuffer()
-      .then((buf) => (buf.byteLength === pieceLen ? storeAudio(url, s, total, buf, type) : undefined))
-      .catch(() => {});
-    const response = new Response(res.body, {
-      status: 206,
-      headers: {
-        "Content-Type": type,
-        "Accept-Ranges": "bytes",
-        "Content-Length": String(pieceLen),
-        "Content-Range": `bytes ${s}-${e}/${total}`,
-      },
-    });
-    return { response, stored };
+    ({ total } = cr);
+    bodyStart = cr.s;
+    bodyLen = cr.e - cr.s + 1;
+    rememberAudioTotal(url, total);
+  } else {
+    // Content-Range hidden (everyayah, quranicaudio): a single range starts
+    // at the asked byte; the file size comes from HEAD.
+    audioNoRangeHosts.add(host);
+    total = await (totalP || headAudioTotal(url));
+    if (!total || range.a >= total) {
+      discard();
+      return { response: passThrough(), stored: null };
+    }
+    bodyStart = range.a;
+    bodyLen = Math.min(pieceEnd, total - 1) - range.a + 1;
+    if (length !== null && length !== bodyLen) {
+      discard();
+      return { response: passThrough(), stored: null };
+    }
   }
-
-  // 206 but the host does not expose Content-Range (everyayah.com). A single
-  // range starts at the asked byte; a piece shorter than asked ends the file.
-  const buf = await res.arrayBuffer();
-  const n = buf.byteLength;
-  audioNoRangeHosts.add(host); // next time: one whole fetch, no ranged pieces
-  if (n >= SEG) {
-    // Cannot tell where the file ends: fetch it whole once (as for listed hosts).
-    return audioFromNetwork(event, url, range);
-  }
-  if (!n || (length !== null && length !== n)) return { response: passThrough(), stored: null };
-  const total = range.a + n;
-  const stored = storeAudio(url, range.a, total, buf, type);
-  return { response: buildAudioResponse(new Blob([buf], { type }), range.a, total, range, type), stored };
+  const store = probe ? null : (buf) => storeAudio(url, bodyStart, total, buf, type);
+  return streamAudioReply(res, bodyStart, bodyLen, total, range, type, store);
 }
 
 async function serveAudio(event) {
@@ -460,26 +568,34 @@ async function serveAudio(event) {
   } catch {
     /* cache unreadable: network */
   }
-  // Same piece already on its way (the player often asks twice, at once):
-  // wait for it instead of downloading it again. Whole-only hosts: one per file.
-  const flightKey = audioNoRangeHosts.has(new URL(url).hostname) ? `${url}|*` : `${url}|${range.a}`;
-  const pending = audioInflight.get(flightKey);
-  if (pending) {
-    await pending;
-    try {
-      const again = await audioFromCache(url, range);
-      if (again) return again;
-    } catch {
-      /* network */
+  const probe = isAudioProbe(range);
+  const flightKey = `${url}|${range.a}`;
+  if (!probe) {
+    // Same piece already on its way (the player sometimes asks twice): wait a
+    // little for it rather than download it again, never long on a slow link.
+    const pending = audioInflight.get(flightKey);
+    if (pending) {
+      let timer;
+      await Promise.race([pending, new Promise((r) => (timer = setTimeout(r, AUDIO_WAIT_MS)))]);
+      clearTimeout(timer);
+      try {
+        const again = await audioFromCache(url, range);
+        if (again) return again;
+      } catch {
+        /* network */
+      }
     }
   }
   // Claim the piece before the fetch starts (a second request sees it at once).
-  let release;
-  const gate = new Promise((resolve) => (release = resolve));
-  audioInflight.set(flightKey, gate);
+  let release = () => {};
+  let gate = null;
+  if (!probe) {
+    gate = new Promise((resolve) => (release = resolve));
+    audioInflight.set(flightKey, gate);
+  }
   const finish = () => {
     release();
-    if (audioInflight.get(flightKey) === gate) audioInflight.delete(flightKey);
+    if (gate && audioInflight.get(flightKey) === gate) audioInflight.delete(flightKey);
   };
   let out;
   try {
@@ -489,8 +605,7 @@ async function serveAudio(event) {
     throw err;
   }
   if (out.stored) {
-    const done = Promise.resolve(out.stored).catch(() => {}).finally(finish);
-    event.waitUntil(done);
+    event.waitUntil(Promise.resolve(out.stored).catch(() => {}).finally(finish));
   } else {
     finish();
   }
@@ -507,6 +622,7 @@ self.__hudaAudio = {
   lruVictims,
   audioSegKey,
   noRangeHosts: audioNoRangeHosts,
+  totals: audioTotals,
   consts: { AUDIO, AUDIO_MAX_BYTES, WHOLE_MAX, SEG, AUDIO_KEEP_RECENT, AUDIO_CACHE, R2_CORS },
   flush: () => saveAudioIndex(),
   reset: () => {
@@ -515,6 +631,7 @@ self.__hudaAudio = {
     audioStoreOff = false;
     audioRecent.length = 0;
     audioInflight.clear();
+    audioTotals.clear();
     audioNoRangeHosts.clear();
     for (const h of NO_CONTENT_RANGE_HOSTS) audioNoRangeHosts.add(h);
   },

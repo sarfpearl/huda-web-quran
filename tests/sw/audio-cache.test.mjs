@@ -44,33 +44,60 @@ function makeCaches() {
 }
 
 // A file of `size` bytes where byte i = i % 251.
-const fileBytes = (size) => Uint8Array.from({ length: size }, (_, i) => i % 251);
+const fileCache = new Map();
+const fileBytes = (size) => {
+  if (!fileCache.has(size)) fileCache.set(size, Uint8Array.from({ length: size }, (_, i) => i % 251));
+  return fileCache.get(size);
+};
 
 /**
  * Scripted host: files { url: size }, opts { cors: bool, exposeRange: bool }.
  * Records every network call.
  */
-function makeHost(files, { cors = true, exposeRange = true, ignoreRange = false } = {}) {
+function makeHost(files, { cors = true, exposeRange = true, ignoreRange = false, bytesPerTick = 0, tickMs = 10 } = {}) {
   const calls = [];
+  const sent = { bytes: 0 };
+  // Body as a stream; on a "slow link" bytesPerTick arrive every tickMs.
+  const bodyOf = (bytes) => {
+    if (!bytesPerTick) {
+      sent.bytes += bytes.length;
+      return bytes;
+    }
+    let off = 0;
+    return new ReadableStream({
+      async pull(ctrl) {
+        await new Promise((r) => setTimeout(r, tickMs));
+        const chunk = bytes.slice(off, off + bytesPerTick);
+        off += chunk.length;
+        sent.bytes += chunk.length;
+        ctrl.enqueue(chunk);
+        if (off >= bytes.length) ctrl.close();
+      },
+    });
+  };
   const fetch = async (req) => {
     const url = typeof req === "string" ? req : req.url;
     const headers = req.headers instanceof Headers ? req.headers : new Headers(req.headers || {});
     const range = headers.get("range");
-    calls.push({ url, range, mode: req.mode });
+    const method = (req.method || "GET").toUpperCase();
+    calls.push({ url, range, mode: req.mode, method });
     if (!(url in files)) throw new TypeError("network error");
     if (!cors && req.mode === "cors") throw new TypeError("CORS");
+    if (method === "HEAD") {
+      return new Response(null, { status: 200, headers: { "Content-Type": "audio/mpeg", "Content-Length": String(files[url]) } });
+    }
     const all = fileBytes(files[url]);
     const m = /bytes=(\d+)-(\d*)/.exec(range || "");
     if (!m || ignoreRange) {
-      return new Response(all, { status: 200, headers: { "Content-Type": "audio/mpeg", "Content-Length": String(all.length) } });
+      return new Response(bodyOf(all.slice()), { status: 200, headers: { "Content-Type": "audio/mpeg", "Content-Length": String(all.length) } });
     }
     const a = Number(m[1]);
     const b = m[2] ? Math.min(Number(m[2]), all.length - 1) : all.length - 1;
     const h = { "Content-Type": "audio/mpeg", "Content-Length": String(b - a + 1) };
     if (exposeRange) h["Content-Range"] = `bytes ${a}-${b}/${all.length}`;
-    return new Response(all.slice(a, b + 1), { status: 206, headers: h });
+    return new Response(bodyOf(all.slice(a, b + 1)), { status: 206, headers: h });
   };
-  return { fetch, calls };
+  return { fetch, calls, sent, gets: () => calls.filter((c) => c.method !== "HEAD") };
 }
 
 function loadSW(host) {
@@ -83,6 +110,7 @@ function loadSW(host) {
     Response,
     Headers,
     Blob,
+    ReadableStream,
     Promise,
     setTimeout,
     clearTimeout,
@@ -113,8 +141,17 @@ function loadSW(host) {
     await Promise.all(waits); // waitUntil calls made while settling
     return { handled: true, res, body };
   }
+  /** Dispatch only: { responded, waits } (for timing the first bytes). */
+  function dispatch(url, { range, destination = "audio" } = {}) {
+    const headers = new Headers(range ? { Range: range } : {});
+    const req = { url, method: "GET", headers, destination, mode: "no-cors" };
+    let responded = null;
+    const waits = [];
+    listeners.fetch({ request: req, respondWith: (p) => (responded = p), waitUntil: (p) => waits.push(p) });
+    return { responded, waits };
+  }
   const audioStore = () => caches._stores.get(api.consts.AUDIO)?.m ?? new Map();
-  return { api, request, caches, audioStore };
+  return { api, request, dispatch, caches, audioStore };
 }
 
 const EA = "https://everyayah.com/data/Alafasy_128kbps/001001.mp3";
@@ -223,7 +260,7 @@ test("long Surah file: 1 MiB pieces, a piece never answers for the whole file, r
   assert.equal(probe.res.status, 206);
   assert.equal(probe.res.headers.get("content-range"), `bytes 0-1/${size}`);
   assert.equal(probe.res.headers.get("content-length"), "2");
-  assert.equal(host.calls.at(-1).range, `bytes=0-${MiB - 1}`);
+  assert.equal(host.calls.at(-1).range, "bytes=0-1", "the probe is fetched as asked, never waits for a piece");
   assert.equal(sw.audioStore().has(MQ), false, "no piece under the whole-file key");
   // Play through: the player asks from where it got to.
   let a = 0;
@@ -337,42 +374,105 @@ test("untouched: video, other sites, suffix ranges", async () => {
   assert.equal(host.calls.at(-1).mode, "no-cors");
 });
 
-test("everyayah (hides Content-Range): a 2.3 MB ayah is fetched once whole, probe + play + replay make one request", async () => {
-  const size = 2.3 * MiB | 0;
-  const host = makeHost({ [EA]: size }, { exposeRange: false });
+const QA = "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/2.mp3";
+
+// Play a file through the way <audio> does: each request starts where the last reply ended.
+async function playThrough(sw, url, size) {
+  let a = 0;
+  while (a < size) {
+    const r = await sw.request(url, { range: `bytes=${a}-` });
+    assert.equal(r.res.status, 206);
+    const cr = /bytes (\d+)-(\d+)\/(\d+)/.exec(r.res.headers.get("content-range"));
+    assert.equal(Number(cr[1]), a);
+    assert.equal(Number(cr[3]), size);
+    assert.equal(r.body.length, Number(cr[2]) - a + 1);
+    assert.equal(r.body[0], a % 251);
+    a = Number(cr[2]) + 1;
+  }
+}
+
+test("DEF-001 default reciter (quranicaudio hides Content-Range): size learnt once by HEAD, pieces saved, nothing downloaded twice, replay offline", async () => {
+  const size = 20 * MiB + 4321;
+  const host = makeHost({ [QA]: size }, { exposeRange: false });
   const sw = loadSW(host);
-  // iPhone: the 2-byte probe and the real request arrive together.
-  const [probe, play] = await Promise.all([sw.request(EA, { range: "bytes=0-1" }), sw.request(EA, { range: "bytes=0-" })]);
-  assert.equal(host.calls.length, 1, "one network request for the file");
-  assert.equal(host.calls[0].range, null, "fetched whole, no Range");
-  assert.equal(host.calls[0].mode, "cors");
-  assert.equal(probe.res.status, 206);
-  assert.equal(probe.res.headers.get("content-range"), `bytes 0-1/${size}`);
-  assert.deepEqual([...probe.body], [0, 1]);
-  assert.equal(play.res.headers.get("content-range"), `bytes 0-${size - 1}/${size}`);
-  assert.equal(play.body.length, size);
-  assert.ok(sw.audioStore().has(EA), "stored whole");
-  const seek = await sw.request(EA, { range: `bytes=${2 * MiB}-` });
-  assert.equal(seek.res.headers.get("content-range"), `bytes ${2 * MiB}-${size - 1}/${size}`);
-  assert.equal(seek.body[0], (2 * MiB) % 251);
-  await sw.request(EA, { range: "bytes=0-" });
-  assert.equal(host.calls.length, 1, "replay and seek from the device");
+  await sw.request(QA, { range: "bytes=0-1" }); // Safari probe
+  await playThrough(sw, QA, size);
+  assert.equal(host.calls.filter((c) => c.method === "HEAD").length, 1, "one HEAD for the file");
+  assert.ok(host.calls.every((c) => c.mode === "cors"), "never the browser's own (opaque) request");
+  assert.equal(host.sent.bytes, size + 2, "every byte downloaded once (+2 for the probe)");
+  const pieces = [...sw.audioStore().keys()].filter((k) => k.includes("/__huda-audio-seg/"));
+  assert.equal(pieces.length, 21, "21 one-MiB pieces saved");
+  // Replay, seek, then airplane mode: all from the device.
+  const n = host.calls.length;
+  await playThrough(sw, QA, size);
+  await sw.request(QA, { range: `bytes=${15 * MiB + 7}-` });
+  assert.equal(host.calls.length, n, "replay and seek use no data");
+  host.fetch = async () => {
+    throw new TypeError("offline");
+  };
+  await playThrough(sw, QA, size);
 });
 
-test("an unlisted host found hiding Content-Range on a long file is learnt: one extra piece once, then whole", async () => {
-  const QA = "https://download.quranicaudio.com/quran/x/002.mp3";
-  const QB = "https://download.quranicaudio.com/quran/x/003.mp3";
-  const size = 2 * MiB + 77;
-  const host = makeHost({ [QA]: size, [QB]: size }, { exposeRange: false });
+test("a long ayah on everyayah (hides Content-Range) is saved in pieces, never fetched whole", async () => {
+  const size = (2.3 * MiB) | 0;
+  const host = makeHost({ [EA]: size }, { exposeRange: false });
   const sw = loadSW(host);
-  const r = await sw.request(QA, { range: "bytes=0-" });
-  assert.equal(r.res.headers.get("content-range"), `bytes 0-${size - 1}/${size}`);
-  assert.deepEqual(host.calls.map((c) => c.range), [`bytes=0-${MiB - 1}`, null]);
-  assert.ok(sw.api.noRangeHosts.has("download.quranicaudio.com"));
-  assert.ok(sw.audioStore().has(QA));
+  // iPhone: probe and first real request together.
+  const [probe] = await Promise.all([sw.request(EA, { range: "bytes=0-1" }), sw.request(EA, { range: "bytes=0-" })]);
+  assert.equal(probe.res.headers.get("content-range"), `bytes 0-1/${size}`);
+  assert.deepEqual([...probe.body], [0, 1]);
+  await playThrough(sw, EA, size);
+  assert.ok(host.gets().every((c) => c.range !== null), "no whole-file download");
+  const n = host.calls.length;
+  await playThrough(sw, EA, size);
+  assert.equal(host.calls.length, n, "replay from the device");
+});
+
+test("an unlisted host found hiding Content-Range is learnt: the body already downloaded is used, not thrown away", async () => {
+  const size = 2 * MiB + 77;
+  const MQ2 = "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/003.mp3";
+  const host = makeHost({ [MQ]: size, [MQ2]: size }, { exposeRange: false });
+  const sw = loadSW(host);
+  const r = await sw.request(MQ, { range: "bytes=0-" });
+  assert.equal(r.res.headers.get("content-range"), `bytes 0-${MiB - 1}/${size}`);
+  assert.deepEqual(host.calls.map((c) => c.method + " " + c.range), [`GET bytes=0-${MiB - 1}`, "HEAD null"]);
+  assert.equal(host.sent.bytes, MiB, "the first piece is downloaded once");
+  assert.ok(sw.api.noRangeHosts.has("cdn.mp3quran.net"));
   host.calls.length = 0;
-  await sw.request(QB, { range: "bytes=0-1" });
-  assert.deepEqual(host.calls.map((c) => c.range), [null], "next file: whole at once");
+  await sw.request(MQ2, { range: "bytes=0-" });
+  assert.equal(host.calls[0].method, "HEAD", "next file: size asked up front (in parallel)");
+});
+
+test("DEF-002 slow link (64 KB per 10 ms): playback starts on the first bytes, not after the whole piece", async () => {
+  const size = (2.3 * MiB) | 0;
+  const host = makeHost({ [EA]: size }, { exposeRange: false, bytesPerTick: 64 * 1024, tickMs: 10 });
+  const sw = loadSW(host);
+  fileBytes(size); // build the fake file before timing
+  const t0 = Date.now();
+  const { responded, waits } = sw.dispatch(EA, { range: "bytes=0-" });
+  const res = await responded;
+  const reader = res.body.getReader();
+  const first = await reader.read();
+  const tFirst = Date.now() - t0;
+  assert.ok(first.value.length > 0);
+  let got = first.value.length;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    got += value.length;
+  }
+  const tAll = Date.now() - t0;
+  assert.equal(got, MiB);
+  assert.ok(tAll >= 140, `piece takes ~160 ms on this link (${tAll} ms)`);
+  assert.ok(tFirst < tAll / 3, `first bytes after ${tFirst} ms, whole piece after ${tAll} ms`);
+  await Promise.all(waits);
+  assert.equal([...sw.audioStore().keys()].filter((k) => k.includes("/__huda-audio-seg/")).length, 1, "and the piece is still saved");
+  // Safari's probe on the slow link: answered from the first chunk.
+  const sw2 = loadSW(makeHost({ [EA]: size }, { exposeRange: false, bytesPerTick: 64 * 1024, tickMs: 10 }));
+  const t1 = Date.now();
+  const p = await sw2.request(EA, { range: "bytes=0-1" });
+  assert.deepEqual([...p.body], [0, 1]);
+  assert.ok(Date.now() - t1 < 80, `probe answered in ${Date.now() - t1} ms`);
 });
 
 test("Content-Range with an unknown total (bytes a-b/*) is not guessed: passed through, nothing stored", async () => {
