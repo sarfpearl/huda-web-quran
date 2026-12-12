@@ -23,6 +23,7 @@ import {
   PRELUDE_AUDIO,
 } from "@/lib/data/service";
 import { cbrMasterUrl, reciterHasSurah } from "@/lib/data/quranReciters";
+import { getSurahByTrackId } from "@/lib/data/quran";
 import { alog, elInfo } from "@/lib/audioDebug";
 import { loadMeaningTimings, type SurahMeaningTimings } from "@/lib/data/meaningTimings";
 import type { MeaningVoice } from "@/lib/data/meaningAudio";
@@ -461,6 +462,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // of each other (owner's log, 2026-10-29). When each was last seen.
   const sysPauseAtRef = useRef(0);
   const stateChangeAtRef = useRef(0);
+  const lastPlayAtRef = useRef(0);
   // When the recitation last played on by itself after a "call" (0 = never).
   // A lock-screen / Control Centre pause soon after that is the listener
   // stopping it, never another call — otherwise pause → "call" → plays on
@@ -1454,6 +1456,20 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         playFromQueueRef.current(currentIndexRef.current);
         return;
       }
+      // Cued at an ayah (a /surah/2/255 link) but the stream's start isn't
+      // placed yet: the clock still reads 0 and meaning only began at 2:1.
+      // Wait for loadCurrent's onLoaded (registered first, so it runs first).
+      if (forcedSeekPendingRef.current && el.readyState < 1) {
+        alog("meaning only: waits for the cued ayah's start");
+        el.addEventListener(
+          "loadedmetadata",
+          () => {
+            if (!userPausedRef.current && meaningOnlyRef.current) meaningOnlyFromRef.current(meaningOnlyClock(el));
+          },
+          { once: true }
+        );
+        return;
+      }
       meaningOnlyFromRef.current(meaningOnlyClock(el));
       return;
     }
@@ -1815,6 +1831,30 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }
     alog(`audioSession ready: state=${session.state} type=${session.type}`);
     const timers: ReturnType<typeof setTimeout>[] = [];
+    // Owner, 2026-12-12: the recitation sounded on while the phone was still
+    // ringing and stopped only once the call was answered — iOS no longer
+    // pauses the page's sound for a ringing call, nor refuses a play() then.
+    // Silence every element ourselves; not as the listener's pause, so the
+    // call marker stays (with a session state, it plays on after the call).
+    const silenceForCall = (why: string) => {
+      stopHold(`call (${why})`);
+      for (const x of [meaningAudioRef.current, preludeAudioRef.current, audioARef.current, audioBRef.current]) {
+        if (x && !x.paused) {
+          alog(`call (${why}) → pause ${elInfo(x === meaningAudioRef.current ? "meaning" : x === preludeAudioRef.current ? "prelude" : "main", x)}`);
+          x.pause();
+        }
+      }
+      interruptedRef.current = Date.now();
+      setIsPlaying(false);
+      markCall(why);
+    };
+    // When any of our elements last started (a play() of ours changes the
+    // session state too, which must not be taken for a call).
+    const onAnyPlay = (e: Event) => {
+      if (e.target instanceof HTMLMediaElement) lastPlayAtRef.current = Date.now();
+    };
+    document.addEventListener("play", onAnyPlay, true);
+    document.addEventListener("playing", onAnyPlay, true);
     const tryResume = (why: string) => {
       const at = callAtRef.current;
       if (pageClosedRef.current) {
@@ -1853,7 +1893,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           ? meaningAudioRef.current
           : isPreludeRef.current ? preludeAudioRef.current : audioRef.current;
         const on = (el && !el.paused) || Date.now() - interruptedRef.current < 60_000;
-        if (on && !userPausedRef.current) markCall("interrupted");
+        if (on && !userPausedRef.current) silenceForCall("interrupted");
         return;
       }
       // No `state` (iOS 18): a pause action just before this event is a call.
@@ -1862,6 +1902,23 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         && Date.now() - autoResumeAtRef.current >= 5 * 60_000) {
         markCall("statechange after pause");
         return;
+      }
+      // No `state` (iOS 27, the owner's iPhone): a ringing call shows only as
+      // a statechange, with no pause action, and the sound went on through
+      // the ringing. The session changing on its own while the recitation
+      // has been sounding steadily (no play() of ours just now, which also
+      // changes it) is taken for a call: everything stops, and stays stopped
+      // until Play (nothing resumes by guess without a state).
+      if (why === "statechange" && session.state === undefined && !callAtRef.current && !userPausedRef.current
+        && Date.now() - lastPlayAtRef.current > 2000
+        && Date.now() - autoResumeAtRef.current >= 5 * 60_000) {
+        const el = meaningRef.current
+          ? meaningAudioRef.current
+          : isPreludeRef.current ? preludeAudioRef.current : audioRef.current;
+        if (el && !el.paused && !el.ended && el.currentTime > 0.5) {
+          silenceForCall("statechange while sounding");
+          return;
+        }
       }
       tryResume("now");
       // iOS can refuse play() for a moment after the call hangs up.
@@ -1916,8 +1973,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       clearInterval(poll);
       session.removeEventListener("statechange", onStateChange);
       document.removeEventListener("visibilitychange", onShow);
+      document.removeEventListener("play", onAnyPlay, true);
+      document.removeEventListener("playing", onAnyPlay, true);
     };
-  }, [markCall]);
+  }, [markCall, stopHold]);
   // Back from another app (the iPad home-screen app especially), iOS can
   // keep the recitation "playing" with the clock frozen and no sound: check
   // the element in use once the page shows again.
@@ -2493,7 +2552,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // Meaning only, on a whole-Surah track at `t`: the next ayah's meaning —
   // or, past the last cue, on to the track's end (its last ayah's meaning).
   // True when it moved.
-  const meaningOnlyNext = (t: number): boolean => {
+  const meaningOnlyNext = (t: number, tries = Infinity): boolean => {
     const el = audioRef.current;
     // Not before the track's start is placed (loadedmetadata seeks it again)
     // — once a meaning was read, the place is kept (meaningOnlyAtRef).
@@ -2529,6 +2588,16 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // this Surah's cues are actually loaded — on a fresh next-Surah load the
     // cue list is briefly empty while React rebuilds it; ending there would
     // read the previous Surah's meaning again. Wait instead.
+    // The list can still be half built just after the page opens (2:1–2:249
+    // of Al-Baqarah): a /surah/2/255 link then read 2:286 and moved on.
+    // Its last cue is the Surah's last-but-one ayah once complete — wait for
+    // that a few seconds (meaningOnlyFrom tries again) before taking the end.
+    const surah = getSurahByTrackId(currentRef.current?.id ?? "");
+    const lastKey = meaningCuesRef.current[meaningCuesRef.current.length - 1]?.key;
+    if (surah && lastKey && lastKey !== `${surah.number}:${surah.verses - 1}` && tries < 16) {
+      alog(`meaning only: cues still loading (to ${lastKey}) — waits`);
+      return false;
+    }
     if (meaningCuesRef.current.length) {
       if (recitingRef.current) {
         recitingRef.current = false;
@@ -2555,7 +2624,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     const el = audioRef.current;
     const track = currentRef.current?.id;
     if (!el || !meaningOnlyRef.current || ayahSeqRef.current || meaningRef.current || userPausedRef.current) return;
-    if (meaningOnlyNext(t)) {
+    if (meaningOnlyNext(t, tries)) {
       setIsLoading(false);
       return;
     }

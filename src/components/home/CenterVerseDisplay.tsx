@@ -304,6 +304,12 @@ const qpcCache = new Map<string, GlyphVerse>();
 export const VISIBLE_AREA_EVENT = "huda:visible-area";
 /** After the tour: when the greeting may move again (the player opens at 1s). */
 const TOUR_RELEASE_MS = 1900;
+// Arabic ⇄ meaning size hand-over, and the outgoing ayah's fade (ms).
+const SIZE_GLIDE_MS = 520;
+const AYAH_FADE_MS = 420;
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 export function CenterVerseDisplay({
   currentVerse,
@@ -453,6 +459,10 @@ export function CenterVerseDisplay({
   const contentRef = useRef<HTMLDivElement>(null);
   const arabicPaneRef = useRef<HTMLDivElement>(null);
   const meaningPaneRef = useRef<HTMLDivElement>(null);
+  const stageWrapRef = useRef<HTMLDivElement>(null);
+  const lastContentRef = useRef<HTMLDivElement | null>(null);
+  const lastScrollsRef = useRef<number[]>([]);
+  const lastFitRef = useRef<{ key: string; speaking: boolean | undefined }>({ key: "", speaking: undefined });
   const activeItemForFit = currentSegment ?? currentVerse;
   // The meaning in a fetched language (Urdu, Malayalam…): what's on screen.
   const meaningTarget: MeaningTarget = !activeItemForFit
@@ -504,7 +514,13 @@ export function CenterVerseDisplay({
     if (!content) return;
     const panes = () =>
       [arabicPaneRef.current, meaningPaneRef.current].filter((x): x is HTMLDivElement => !!x);
-    const fit = () => {
+    const fit = (animate = false) => {
+      // Owner, 2026-12-12: the Arabic ⇄ meaning hand-over must glide, not jump.
+      // Sizes are measured at their final values (transitions off), then each
+      // text is put back at its old size and eased to the new one.
+      const allTexts = Array.from(content.querySelectorAll<HTMLElement>("[data-fit-text]"));
+      const prevSizes = allTexts.map((t) => t.style.fontSize);
+      allTexts.forEach((t) => (t.style.transition = "none"));
       // Scale font-size (not CSS zoom — zoom changes don't relayout synchronously
       // in every Chromium build, so measurements would be stale). Each text has
       // a readable floor (data-fit-min, px); past that its pane scrolls instead.
@@ -632,24 +648,95 @@ export function CenterVerseDisplay({
         pn.style.maskImage = mask;
         pn.style.webkitMaskImage = mask;
       }
+      const nextSizes = allTexts.map((t) => t.style.fontSize);
+      if (
+        animate &&
+        !prefersReducedMotion() &&
+        prevSizes.every(Boolean) &&
+        prevSizes.some((v, i) => v !== nextSizes[i])
+      ) {
+        allTexts.forEach((t, i) => (t.style.fontSize = prevSizes[i]));
+        void content.offsetHeight; // commit the old sizes before easing away
+        allTexts.forEach((t, i) => {
+          t.style.transition = `font-size ${SIZE_GLIDE_MS}ms cubic-bezier(0.33, 0, 0.2, 1), color 300ms ease, opacity 300ms ease`;
+          t.style.fontSize = nextSizes[i];
+        });
+        glidingUntil = performance.now() + SIZE_GLIDE_MS + 40;
+        // Resizes seen mid-glide are skipped; settle once it has finished.
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(() => {
+          if (!cancelled) fit(true);
+        }, SIZE_GLIDE_MS + 80);
+      } else {
+        allTexts.forEach((t) => (t.style.transition = ""));
+      }
     };
-    fit();
+    let glidingUntil = 0;
+    let settleTimer = 0;
+    let cancelled = false;
+    // Glide only when the same ayah hands the voice between Arabic and its
+    // meaning; a new ayah crossfades instead (below), a resize snaps.
+    const last = lastFitRef.current;
+    const handOver = last.key === fitKey && last.speaking !== meaningSpeaking;
+    lastFitRef.current = { key: fitKey, speaking: meaningSpeaking };
+    fit(handOver);
     // Re-fit when the stage resizes or the text changes late (word timings,
     // web fonts). A settled fit yields the same sizes, so this doesn't loop.
-    const ro = new ResizeObserver(() => fit());
+    const ro = new ResizeObserver(() => {
+      if (performance.now() < glidingUntil) return;
+      // Same ayah, late change (its meaning's word timings, a font): glide
+      // there too. Our own size changes come back here with nothing to do.
+      fit(true);
+    });
     ro.observe(content);
     content.querySelectorAll("[data-fit-text]").forEach((t) => ro.observe(t));
-    let cancelled = false;
     document.fonts?.ready.then(() => {
-      if (!cancelled) fit();
+      // (Already settled fonts resolve at once: don't cut a glide short.)
+      if (!cancelled && performance.now() >= glidingUntil) fit(true);
     });
     return () => {
       cancelled = true;
+      window.clearTimeout(settleTimer);
       ro.disconnect();
     };
     // showGreeting: the first item (e.g. the Isti'adhah) can arrive while the
     // greeting is still up, so the stage mounts later with the same fitKey.
   }, [fitKey, showTranslation, language, translationLang, extraMeaning, reciterWordSync, Boolean(activeItemForFit), showGreeting, meaningSpeaking]);
+
+  // A new ayah crossfades (owner, 2026-12-12): the outgoing stage — the DOM
+  // React just unmounted, left as it was — fades up and out above the new one,
+  // which rises in. Declared before the tracker below so it still sees the old one.
+  useLayoutEffect(() => {
+    const old = lastContentRef.current;
+    const wrap = stageWrapRef.current;
+    if (!old || !wrap || old === contentRef.current || old.isConnected || prefersReducedMotion()) return;
+    wrap.querySelectorAll("[data-ayah-ghost]").forEach((g) => g.remove());
+    const scrolls = lastScrollsRef.current;
+    old.setAttribute("data-ayah-ghost", "");
+    old.setAttribute("aria-hidden", "true");
+    old.style.position = "absolute";
+    old.style.inset = "0";
+    old.style.pointerEvents = "none";
+    old.style.animation = `huda-ayah-out ${AYAH_FADE_MS}ms cubic-bezier(0.45, 0, 0.55, 1) forwards`;
+    // After the new stage, so anything reading "the" stage (the video
+    // recorder's readStage) finds the new ayah first.
+    wrap.append(old);
+    old.querySelectorAll<HTMLElement>("[data-pane]").forEach((pn, i) => (pn.scrollTop = scrolls[i] ?? 0));
+    // Gone once its fade has played out (a busy first frame can start it late).
+    const drop = () => old.remove();
+    old.addEventListener("animationend", (e) => e.target === old && drop());
+    const done = window.setTimeout(drop, AYAH_FADE_MS + 600);
+    return () => {
+      window.clearTimeout(done);
+      old.remove();
+    };
+  }, [fitKey]);
+  // Remember the stage on screen (and how far its panes are scrolled) for the
+  // crossfade above.
+  useLayoutEffect(() => {
+    lastContentRef.current = contentRef.current;
+    lastScrollsRef.current = [arabicPaneRef.current?.scrollTop ?? 0, meaningPaneRef.current?.scrollTop ?? 0];
+  });
 
   const meaningSpeakingRef = useRef(meaningSpeaking);
   meaningSpeakingRef.current = meaningSpeaking;
@@ -951,6 +1038,7 @@ export function CenterVerseDisplay({
       style={stageInsets}
     >
       <div
+        ref={stageWrapRef}
         className={`pointer-events-auto relative w-full h-full min-h-0 mx-auto flex flex-col items-center justify-center select-none group ${
           showTranslation ? "max-w-5xl md:max-w-[min(94vw,1800px)]" : "max-w-5xl"
         }`}
@@ -967,7 +1055,7 @@ export function CenterVerseDisplay({
             maskImage: "linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%)",
             WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%)",
           }}
-          className={`flex flex-col w-full h-full min-h-0 justify-center text-center px-2 animate-in fade-in duration-200 ${
+          className={`flex flex-col w-full h-full min-h-0 justify-center text-center px-2 huda-ayah-in ${
             showTranslation
               ? "items-stretch gap-3 sm:gap-4 md:flex-row-reverse md:items-center md:gap-8 lg:gap-12"
               : "items-center"
@@ -975,6 +1063,7 @@ export function CenterVerseDisplay({
         >
           <div
             ref={arabicPaneRef}
+            data-pane
             className={`flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar ${
               // Stacked (mobile): Arabic keeps its fitted height (≤ 68%) and never
               // shrinks — the meaning pane below takes the rest and scrolls.
@@ -1080,6 +1169,7 @@ export function CenterVerseDisplay({
           {showTranslation && (
             <div
               ref={meaningPaneRef}
+              data-pane
               className="flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:border-r md:border-white/15 md:pr-6 lg:pr-10"
             >
             <p
