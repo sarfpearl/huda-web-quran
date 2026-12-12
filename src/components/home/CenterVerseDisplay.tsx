@@ -528,6 +528,8 @@ export function CenterVerseDisplay({
       // its line breaks stay exactly as they were while recited.
       const arText = arabicPaneRef.current?.querySelector<HTMLElement>("[data-fit-text]") ?? null;
       const prevArTransform = arText?.style.transform ?? "";
+      const prevArMargin = arText?.style.marginBottom ?? "";
+      if (arText) arText.style.marginBottom = "";
       allTexts.forEach((t) => (t.style.transition = "none"));
       // Scale font-size (not CSS zoom — zoom changes don't relayout synchronously
       // in every Chromium build, so measurements would be stale). Each text has
@@ -626,6 +628,8 @@ export function CenterVerseDisplay({
         return h ? parseFloat(getComputedStyle(h).fontSize) : 0;
       };
       let arTransform = "";
+      let arMargin = "";
+      let arOrigin = "center";
       if (cs.flexDirection.startsWith("row")) {
         // Side by side: each column gets the full height; the meaning column is
         // capped relative to the Arabic.
@@ -638,11 +642,20 @@ export function CenterVerseDisplay({
         if (mnPane) fitGroup(textsIn(mnPane), () => blockH(mnPane) <= avail, mnCap(), mnScale);
         if (meaningFocus) arTransform = `scale(${arScale})`;
       } else {
+        arOrigin = "top center";
         // Stacked: Arabic first within most of the height (all of it when the
         // meaning is hidden), then the meaning takes what is left.
         const gap = parseFloat(cs.rowGap) || 0;
-        const arBudget = mnPane ? avail * (meaningFocus ? 0.5 : 0.68) : avail;
-        if (arPane) fitGroup(textsIn(arPane), () => blockH(arPane) <= arBudget, undefined, arScale);
+        const arBudget = mnPane ? avail * 0.68 : avail;
+        // Owner, 2026-12-13 (mobile too): the Arabic keeps its recited lines
+        // and shrinks as a whole; a negative bottom margin hands the space it
+        // gives up to the meaning below.
+        if (arPane) fitGroup(textsIn(arPane), () => blockH(arPane) <= arBudget, undefined, 1);
+        if (meaningFocus && arText) {
+          arTransform = `scale(${arScale})`;
+          arMargin = `${-arText.offsetHeight * (1 - arScale)}px`;
+          arText.style.marginBottom = arMargin;
+        }
         if (mnPane) {
           fitGroup(
             textsIn(mnPane),
@@ -664,21 +677,27 @@ export function CenterVerseDisplay({
         pn.style.webkitMaskImage = mask;
       }
       const nextSizes = allTexts.map((t) => t.style.fontSize);
-      if (arText) arText.style.transformOrigin = "center";
+      if (arText) arText.style.transformOrigin = arOrigin;
       if (
         animate &&
         !prefersReducedMotion() &&
         prevSizes.every(Boolean) &&
-        (prevSizes.some((v, i) => v !== nextSizes[i]) || prevArTransform !== arTransform)
+        (prevSizes.some((v, i) => v !== nextSizes[i]) || prevArTransform !== arTransform || prevArMargin !== arMargin)
       ) {
         allTexts.forEach((t, i) => (t.style.fontSize = prevSizes[i]));
-        if (arText) arText.style.transform = prevArTransform;
+        if (arText) {
+          arText.style.transform = prevArTransform;
+          arText.style.marginBottom = prevArMargin;
+        }
         void content.offsetHeight; // commit the old sizes before easing away
         allTexts.forEach((t, i) => {
-          t.style.transition = `font-size ${SIZE_GLIDE_MS}ms cubic-bezier(0.33, 0, 0.2, 1), transform ${SIZE_GLIDE_MS}ms cubic-bezier(0.33, 0, 0.2, 1), color 300ms ease, opacity 300ms ease`;
+          t.style.transition = `font-size ${SIZE_GLIDE_MS}ms cubic-bezier(0.33, 0, 0.2, 1), transform ${SIZE_GLIDE_MS}ms cubic-bezier(0.33, 0, 0.2, 1), margin-bottom ${SIZE_GLIDE_MS}ms cubic-bezier(0.33, 0, 0.2, 1), color 300ms ease, opacity 300ms ease`;
           t.style.fontSize = nextSizes[i];
         });
-        if (arText) arText.style.transform = arTransform;
+        if (arText) {
+          arText.style.transform = arTransform;
+          arText.style.marginBottom = arMargin;
+        }
         glidingUntil = performance.now() + SIZE_GLIDE_MS + 40;
         // Resizes seen mid-glide are skipped; settle once it has finished.
         window.clearTimeout(settleTimer);
@@ -687,7 +706,10 @@ export function CenterVerseDisplay({
         }, SIZE_GLIDE_MS + 80);
       } else {
         allTexts.forEach((t) => (t.style.transition = ""));
-        if (arText) arText.style.transform = arTransform;
+        if (arText) {
+          arText.style.transform = arTransform;
+          arText.style.marginBottom = arMargin;
+        }
       }
     };
     let glidingUntil = 0;
