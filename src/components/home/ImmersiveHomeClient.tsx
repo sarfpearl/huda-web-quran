@@ -23,7 +23,7 @@ import { afterSplash, afterStage, onOnboardingDone } from "@/lib/onboarding";
 import { FeedbackLantern } from "@/components/feedback/FeedbackLantern";
 import { FirstVisitTour } from "./FirstVisitTour";
 import { showTourTip } from "@/lib/tour/steps";
-import { TOUR_SESSION_EVENT, clearTourPlay, isTourActive, isTourPlay, openingDone, type TourSessionDetail } from "@/lib/tour/session";
+import { TOUR_SESSION_EVENT, clearTourPlay, isTourActive, isTourPlay, openingPause, type TourSessionDetail } from "@/lib/tour/session";
 import { useTourRestore } from "@/lib/tour/useTourRestore";
 import type { QuranScript } from "@/lib/data/quranGlyphs";
 import { isQuranScript, PAGES_NOTE, SCRIPT_STORAGE_KEY } from "@/lib/data/quranScript";
@@ -2020,14 +2020,31 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   playingLinkRef.current = playingLink;
   // The app tour's Play: the opening only, then it stops by itself; Skip
   // while it plays lets it play on, and the address catches up (REQ-007).
-  const openingAyah = currentVerse?.ayahNumber ?? null;
+  // Timed to the opening's last sound (re-timed on every clock tick).
+  const ayah1End = useMemo(() => segments.find((sg) => sg.type === "ayah" && sg.ayahNumber === 1)?.endTime ?? null, [segments]);
   useEffect(() => {
     if (!player.isPlaying || !isTourPlay()) return;
-    if (!openingDone({ isPrelude: player.isPrelude, surah: activeSurah?.number ?? null, ayah: openingAyah })) return;
-    clearTourPlay();
-    player.pause();
+    const plan = openingPause({
+      isPrelude: player.isPrelude,
+      preludeType: player.preludeType,
+      preludeTime: player.preludeCurrentTime,
+      preludeDuration: player.preludeDuration,
+      surah: activeSurah?.number ?? null,
+      time: player.currentTime,
+      ayah1End,
+      rate: player.playbackRate,
+    });
+    if (plan.kind === "wait") return;
+    const stop = () => {
+      if (!isTourPlay()) return;
+      clearTourPlay();
+      player.pause();
+    };
+    if (plan.kind === "now") return stop();
+    const t = window.setTimeout(stop, plan.ms);
+    return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [player.isPlaying, player.isPrelude, openingAyah]);
+  }, [player.isPlaying, player.isPrelude, player.preludeType, player.preludeCurrentTime, player.currentTime, ayah1End]);
   useEffect(() => {
     const onTour = (e: Event) => {
       const d = (e as CustomEvent<TourSessionDetail>).detail;

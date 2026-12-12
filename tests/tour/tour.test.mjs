@@ -211,9 +211,10 @@ test("R1 nothing loaded before the tour: the tour's track is cued again (first o
   assert.deepEqual(planAudioRestore(snapA({ trackId: null, time: 0 }), nowA({ isPrelude: true })), { kind: "cue" });
 });
 
-test("R2 same track: a seek back to the old time; none in the prelude or when it hasn't moved", () => {
+test("R2 same track: a seek back to the old time (a cue in the prelude); none when it hasn't moved", () => {
   assert.deepEqual(planAudioRestore(snapA(), nowA()), { kind: "seek", t: 12 });
-  assert.deepEqual(planAudioRestore(snapA(), nowA({ isPrelude: true })), { kind: "none" });
+  // In the prelude a seek would play on: cued again at the old time instead (m12).
+  assert.deepEqual(planAudioRestore(snapA(), nowA({ isPrelude: true })), { kind: "cueAt", t: 12 });
   assert.deepEqual(planAudioRestore(snapA(), nowA({ time: 12.2 })), { kind: "none" });
 });
 
@@ -229,13 +230,33 @@ test("R4 playing before the tour, another track, or nothing loaded now: left alo
 });
 
 // ── P: the tour's Play (owner, 2026-12-13) ──
-test("P1 the opening only: the prelude, and in Al-Fatihah its Bismillah (ayah 1) too", () => {
-  const { openingDone } = session;
-  assert.equal(openingDone({ isPrelude: true, surah: 1, ayah: null }), false);
-  assert.equal(openingDone({ isPrelude: false, surah: 1, ayah: 1 }), false);
-  assert.equal(openingDone({ isPrelude: false, surah: 1, ayah: 2 }), true);
-  assert.equal(openingDone({ isPrelude: true, surah: 36, ayah: null }), false);
-  assert.equal(openingDone({ isPrelude: false, surah: 36, ayah: 1 }), true);
+test("P1 the opening only, stopped at its last sound's end (m13)", () => {
+  const { openingPause } = session;
+  const base = { isPrelude: false, preludeType: null, preludeTime: 0, preludeDuration: 0, surah: 36, time: 0, ayah1End: null, rate: 1 };
+  // Surah name, then the Bismillah: wait through the name; time the Bismillah's end.
+  assert.deepEqual(openingPause({ ...base, isPrelude: true, preludeType: "name" }), { kind: "wait" });
+  const b = openingPause({ ...base, isPrelude: true, preludeType: "bismillah", preludeTime: 2, preludeDuration: 5 });
+  assert.equal(b.kind, "in");
+  assert.ok(b.ms < 3000 && b.ms > 2800, "before the Bismillah's end, never after");
+  // At 1.25x the clip ends sooner.
+  assert.ok(openingPause({ ...base, isPrelude: true, preludeType: "bismillah", preludeTime: 2, preludeDuration: 5, rate: 1.25 }).ms < 2400);
+  // Past the prelude already (another Surah): at once.
+  assert.deepEqual(openingPause(base), { kind: "now" });
+  // Al-Fatihah: through its Isti'adhah prelude, then up to ayah 1's (Bismillah's) end.
+  assert.deepEqual(openingPause({ ...base, surah: 1, isPrelude: true, preludeType: "fatihah", preludeDuration: 6.57 }), { kind: "wait" });
+  const f = openingPause({ ...base, surah: 1, time: 1.0, ayah1End: 6.2 });
+  assert.equal(f.kind, "in");
+  assert.ok(f.ms <= 5200 - 1, "stops before ayah 1 ends: ayah 2 never heard");
+  assert.deepEqual(openingPause({ ...base, surah: 1, time: 6.19, ayah1End: 6.2 }), { kind: "now" });
+});
+
+test("P1b back to where it was: a Surah restarted for its opening is cued at its old time (m12)", () => {
+  const restoreMod = require(path.join(ROOT, "src/lib/tour/useTourRestore.ts"));
+  const plan = restoreMod.planAudioRestore;
+  const snap = { wasPlaying: false, trackId: "surah-36", time: 120, seqIndex: null };
+  assert.deepEqual(plan(snap, { trackId: "surah-36", time: 0, isPrelude: true, seqIndex: null }), { kind: "cueAt", t: 120 });
+  assert.deepEqual(plan({ ...snap, time: 0 }, { trackId: "surah-36", time: 0, isPrelude: true, seqIndex: null }), { kind: "none" });
+  assert.deepEqual(plan(snap, { trackId: "surah-36", time: 3, isPrelude: false, seqIndex: null }), { kind: "seek", t: 120 });
 });
 
 test("P2 the tour's Play is marked only when nothing played before the tour", () => {

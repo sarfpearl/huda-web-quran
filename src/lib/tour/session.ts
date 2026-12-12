@@ -68,16 +68,47 @@ export function clearTourPlay(): void {
   tourPlay = false;
 }
 
+export interface OpeningNow {
+  isPrelude: boolean;
+  /** The prelude clip playing: the Surah's name, Al-Fatihah's Isti'adhah, or the Bismillah. */
+  preludeType: string | null;
+  preludeTime: number;
+  preludeDuration: number;
+  surah: number | null;
+  /** The recitation's clock (s) and where ayah 1's voice ends (Al-Fatihah: its Bismillah). */
+  time: number;
+  ayah1End: number | null;
+  rate: number;
+}
+export type OpeningPause = { kind: "wait" } | { kind: "now" } | { kind: "in"; ms: number };
+
+/** Stop this long before the opening's last sound ends (the clock is ~¼ s
+ *  coarse, a timer a few ms late): never a moment of what comes next. */
+const OPENING_LEAD_MS = 60;
+
 /**
  * The tour's Play plays the opening only — the Isti'adhah and the Bismillah —
- * then stops by itself (owner, 2026-12-13). The opening is the prelude; in
- * Al-Fatihah the Bismillah is ayah 1 (its prelude is the Isti'adhah only),
- * so there it ends when ayah 2 begins.
+ * then stops by itself (owner, 2026-12-13), timed to the end of its last
+ * sound: the Bismillah prelude's end; in Al-Fatihah (whose prelude is the
+ * Isti'adhah only) the end of ayah 1, its Bismillah. Before ayah 2 or ayah
+ * 1 of another Surah makes a sound. Pure, so it can be tested.
  */
-export function openingDone(now: { isPrelude: boolean; surah: number | null; ayah: number | null }): boolean {
-  if (now.isPrelude) return false;
-  if (now.surah === 1) return (now.ayah ?? 0) >= 2;
-  return true;
+export function openingPause(n: OpeningNow): OpeningPause {
+  const rate = n.rate > 0 ? n.rate : 1;
+  const inMs = (seconds: number): OpeningPause => {
+    const ms = (seconds * 1000) / rate - OPENING_LEAD_MS;
+    return ms <= 0 ? { kind: "now" } : { kind: "in", ms };
+  };
+  if (n.isPrelude) {
+    // The Bismillah (not in Al-Fatihah, where ayah 1 is its Bismillah).
+    if (n.preludeType === "bismillah" && n.surah !== 1 && n.preludeDuration > 0) {
+      return inMs(n.preludeDuration - n.preludeTime);
+    }
+    return { kind: "wait" };
+  }
+  if (n.surah === 1 && n.ayah1End !== null) return inMs(n.ayah1End - n.time);
+  // Past the opening already (or no Bismillah in this Surah): now.
+  return { kind: "now" };
 }
 
 /** Playback position / "continue listening" may be stored: no tour, or audio was playing before it. */

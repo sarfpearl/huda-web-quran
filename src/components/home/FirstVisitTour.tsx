@@ -25,6 +25,7 @@ import {
 import { beginTourSession, endTourSession, endTourStep, isTourActive, isTourPlay, markTourPlay } from "@/lib/tour/session";
 import { blockerRects, placeCard, sheetTopFor, type Box } from "@/lib/tour/holes";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
+import { isSurahTrackId } from "@/lib/data/quran";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
 import { closeAllSheets, useOnlyOneSheet } from "@/lib/useOnlyOneSheet";
 import { CheckIcon, CloseIcon, TouchInteractionIcon } from "@/components/ui/Icon";
@@ -64,6 +65,9 @@ const CARD_GAP = 10;
 // (slow) — owner, 2026-11-28: "ease in, ease out".
 const GLIDE_MIN_S = 0.5;
 const GLIDE_MAX_S = 0.9;
+/** A control that moves by no more than this (px) between two looks is
+ *  followed at once, not glided to (it is moving itself). */
+const FOLLOW_PX = 40;
 const GLIDE_S_PER_PX = 1 / 1000;
 // The lantern hangs from the hook like a pendulum: the move's speeding up
 // and slowing down swings it against the move, and it swings on after,
@@ -202,7 +206,18 @@ function markTipSeen(name: string) {
   }
 }
 
+/** How visible an element is: its own and its ancestors' opacity together. */
+function shownOpacity(el: HTMLElement): number {
+  let o = 1;
+  for (let n: HTMLElement | null = el; n && o > 0; n = n.parentElement) o *= Number(getComputedStyle(n).opacity) || 0;
+  return o;
+}
+
+/** The step's control on screen. Two of them (the player's big Play and the
+ *  small one it folds into, cross-fading): the more visible one. */
 function findTarget(name: string): HTMLElement | null {
+  let best: HTMLElement | null = null;
+  let bestO = 0;
   for (const el of document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)) {
     // A `display: contents` wrapper has no box: its first child is the control.
     const node = getComputedStyle(el).display === "contents" ? (el.firstElementChild as HTMLElement | null) : el;
@@ -212,9 +227,14 @@ function findTarget(name: string): HTMLElement | null {
     if (r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) continue;
     if (node.checkVisibility && !node.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     if (node.closest("[aria-hidden=true], [inert]")) continue;
-    return node;
+    const o = shownOpacity(node);
+    if (o > bestO + 0.01) {
+      best = node;
+      bestO = o;
+    }
+    if (o >= 0.99) break;
   }
-  return null;
+  return best;
 }
 
 function rectOf(el: HTMLElement): Rect {
@@ -385,6 +405,8 @@ export function FirstVisitTour({
   const ringNow = useRef<{ cur: RingState; from: RingState; to: RingState; key: string; t0: number; dur: number } | null>(null);
   /** Where the lantern's hook is going (this step) — read by the frame loop. */
   const goal = useRef<Point | null>(null);
+  /** The step that goal belongs to (a new step glides; the same one follows). */
+  const goalStep = useRef(-1);
   /** The lantern's hook now, and its speed (px/s). */
   const motion = useRef<{
     cur: Point;
@@ -405,6 +427,8 @@ export function FirstVisitTour({
   // and the sheets made look-only (inert) meanwhile.
   const player = useAudioPlayer();
   const playingNow = player.isPlaying && !player.isLoading && !player.error;
+  const playerRef = useRef(player);
+  playerRef.current = player;
   const playingRef = useRef(playingNow);
   playingRef.current = playingNow;
   const wasPlayingRef = useRef(player.isPlaying);
@@ -883,6 +907,15 @@ export function FirstVisitTour({
       const s = stepRef.current;
       if (!s?.try || !onTarget(s, e.target)) return;
       clickedRef.current = true;
+      // Play on a Surah left paused part-way (the tour from Settings): it
+      // starts again from its opening — inside this tap — instead of going
+      // on from there (m12); put back where it was after the step.
+      const p = playerRef.current;
+      if (s.try === "play" && !p.isPlaying && !p.isLoading && !p.isPrelude && p.current && isSurahTrackId(p.current.id) && p.currentTime > 0.5) {
+        e.preventDefault();
+        e.stopPropagation();
+        p.playBayan(p.current, p.queue);
+      }
       requestAnimationFrame(check);
       window.setTimeout(check, 250);
     };
@@ -904,7 +937,7 @@ export function FirstVisitTour({
       // Else a hidden control keeps the lantern where it was.
       if (!r && triedRef.current && lastRectRef.current) r = lastRectRef.current;
       if (r) lastRectRef.current = r;
-      setRect(r);
+      setRect((p) => (p && r && p.x === r.x && p.y === r.y && p.w === r.w && p.h === r.h && p.r === r.r ? p : r));
       if (step.try) {
         setShowCtl((p) => (p && scr && p.x === scr.x && p.y === scr.y && p.w === scr.w && p.h === scr.h ? p : scr));
         // No location yet: tapping prayer would ask for it — not in the tour.
@@ -948,12 +981,33 @@ export function FirstVisitTour({
     };
     measure();
     const id = window.setInterval(measure, 400);
+    // A tap moves things (the player folds when Play is tapped): every frame
+    // for a moment, so the ring and the lantern follow the control at once.
+    let frame = 0;
+    let until = 0;
+    const follow = () => {
+      measure();
+      frame = performance.now() < until ? requestAnimationFrame(follow) : 0;
+    };
+    const onMove = (e?: Event) => {
+      // (Not the tour's own card and veil easing in.)
+      if (e?.target instanceof Node && dialogRef.current?.contains(e.target)) return;
+      until = performance.now() + 1500;
+      if (!frame) frame = requestAnimationFrame(follow);
+    };
     addEventListener("resize", measure);
     visualViewport?.addEventListener("resize", measure);
+    addEventListener("click", onMove, true);
+    document.addEventListener("transitionend", onMove, true);
+    document.addEventListener("animationend", onMove, true);
     return () => {
       window.clearInterval(id);
+      cancelAnimationFrame(frame);
       removeEventListener("resize", measure);
       visualViewport?.removeEventListener("resize", measure);
+      removeEventListener("click", onMove, true);
+      document.removeEventListener("transitionend", onMove, true);
+      document.removeEventListener("animationend", onMove, true);
     };
   }, [step, lang, check]);
 
@@ -1063,6 +1117,7 @@ export function FirstVisitTour({
     let frame = 0;
     let last = performance.now();
     const t0 = last;
+    let followStep = goalStep.current;
     const draw = (tilt: number, arrived = true) => {
       const el = lanternRef.current;
       if (!el) return;
@@ -1196,7 +1251,21 @@ export function FirstVisitTour({
             ax: u >= 1 ? 0 : (dx * h5dd + T * move.vx * h1dd) / (T * T),
           };
         };
+        const fdx = g.x - move.tx;
+        const fdy = g.y - move.ty;
+        // The control itself moved a little (the player folding up as Play
+        // is tapped): the lantern — and the ring on it — move with it, frame
+        // by frame, as one piece; no new glide that would lag behind (N1).
+        if ((fdx || fdy) && goalStep.current === followStep && Math.hypot(fdx, fdy) <= FOLLOW_PX) {
+          move.fx += fdx;
+          move.fy += fdy;
+          move.tx = g.x;
+          move.ty = g.y;
+          cur.x += fdx;
+          cur.y += fdy;
+        }
         moveStarted = g.x !== move.tx || g.y !== move.ty;
+        followStep = goalStep.current;
         if (moveStarted) {
           // A new move, from wherever the lantern is now, at the speed it has.
           const nowAt = at(now);
@@ -1444,6 +1513,7 @@ export function FirstVisitTour({
   hangMode.current = { hung, quiet };
   if (hung) hangAt.current = { left: vw / 2, top: greet!.bottom + RAIL_GAP, w: Math.min(cardW * 0.75, 260) };
   goal.current = hook;
+  goalStep.current = index;
   // The ring: round the control; on the opening / closing card, the line the
   // lantern hangs from (the ring grows out of it, and back into it).
   {

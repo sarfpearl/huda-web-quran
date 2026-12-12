@@ -17,8 +17,8 @@ interface PlayerLike {
   pause: () => void;
   resume: () => void;
   seek: (seconds: number) => void;
-  /** Loads a track paused at its start (never plays). */
-  cueBayan(bayan: Track, contextList?: Track[]): void;
+  /** Loads a track paused at its start, or at `startAt` (never plays). */
+  cueBayan(bayan: Track, contextList?: Track[], opts?: { startAt?: number }): void;
 }
 export interface TourRestoreHost {
   player: PlayerLike;
@@ -56,7 +56,7 @@ interface Snapshot {
   title: string;
 }
 
-export type AudioRestore = { kind: "none" } | { kind: "seek"; t: number } | { kind: "cue" };
+export type AudioRestore = { kind: "none" } | { kind: "seek"; t: number } | { kind: "cue" } | { kind: "cueAt"; t: number };
 
 /**
  * How the paused player goes back to where it was before the tour (pure, so
@@ -66,6 +66,8 @@ export type AudioRestore = { kind: "none" } | { kind: "seek"; t: number } | { ki
  * - same track: a seek back to the old time — never during the prelude (a
  *   seek there ends it by playing on), and for a per-ayah sequence only
  *   inside the same clip (another clip needs jumpToAyah, which plays);
+ * - same track, paused in its opening (the tour's Play started it from the
+ *   top, m12): loaded again paused where it was (a cue never plays);
  * - another track: left alone.
  */
 export function planAudioRestore(
@@ -74,7 +76,8 @@ export function planAudioRestore(
 ): AudioRestore {
   if (snap.wasPlaying || !now.trackId) return { kind: "none" };
   if (snap.trackId === null) return { kind: "cue" };
-  if (now.trackId !== snap.trackId || now.isPrelude) return { kind: "none" };
+  if (now.trackId !== snap.trackId) return { kind: "none" };
+  if (now.isPrelude) return snap.time > 0.5 && snap.seqIndex === null ? { kind: "cueAt", t: snap.time } : { kind: "none" };
   if (snap.seqIndex !== now.seqIndex) return { kind: "none" };
   return Math.abs(now.time - snap.time) > 0.5 ? { kind: "seek", t: snap.time } : { kind: "none" };
 }
@@ -170,5 +173,6 @@ export function useTourRestore(host: TourRestoreHost) {
     });
     if (plan.kind === "seek") p.seek(plan.t);
     else if (plan.kind === "cue" && p.current) p.cueBayan(p.current, p.queue);
+    else if (plan.kind === "cueAt" && p.current) p.cueBayan(p.current, p.queue, { startAt: plan.t });
   }, [isPlaying, isLoading, isPrelude, currentTime]);
 }
