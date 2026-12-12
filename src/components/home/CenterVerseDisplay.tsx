@@ -306,9 +306,11 @@ export const VISIBLE_AREA_EVENT = "huda:visible-area";
 const TOUR_RELEASE_MS = 1900;
 // Arabic ⇄ meaning size hand-over, and the outgoing ayah's fade (ms).
 const SIZE_GLIDE_MS = 520;
-// The outgoing ayah scrolls all the way up while the incoming one rides up
-// behind it from below (its CSS .huda-ayah-in uses the same 760ms + easing).
-const AYAH_FADE_MS = 760;
+// Ayah change, in turn and never overlapping (owner, 2026-12-13): the finished
+// ayah shoots up and out first; only once it has left does the next one shoot
+// up from below into place.
+const AYAH_OUT_MS = 340;
+const AYAH_IN_MS = 420;
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -735,28 +737,31 @@ export function CenterVerseDisplay({
     old.style.position = "absolute";
     old.style.inset = "0";
     old.style.pointerEvents = "none";
-    const SCROLL_EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
-    old.style.animation = `huda-ayah-out ${AYAH_FADE_MS}ms ${SCROLL_EASE} forwards`;
-    // The new ayah rides up right behind it, same timing, as one strip.
+    // Out: speeds up as it leaves. In: starts exactly when the out has ended
+    // (its delay), arrives fast and settles. The two never share the screen.
+    old.style.animation = `huda-ayah-out ${AYAH_OUT_MS}ms cubic-bezier(0.55, 0, 1, 0.45) forwards`;
     const incoming = contentRef.current;
-    if (incoming) incoming.style.animation = `huda-ayah-in ${AYAH_FADE_MS}ms ${SCROLL_EASE} backwards`;
-    // Clip the stage while the two ayahs scroll past its edges, so neither
-    // paints over the header or the player; restored when the ghost is gone.
+    if (incoming)
+      incoming.style.animation = `huda-ayah-in ${AYAH_IN_MS}ms cubic-bezier(0, 0.55, 0.45, 1) ${AYAH_OUT_MS}ms backwards`;
+    // Clip the stage while the ayahs scroll past its edges (the new one waits
+    // just below, out of sight), so nothing paints over the header or player.
     wrap.style.overflow = "hidden";
     // After the new stage, so anything reading "the" stage (the video
     // recorder's readStage) finds the new ayah first.
     wrap.append(old);
     old.querySelectorAll<HTMLElement>("[data-pane]").forEach((pn, i) => (pn.scrollTop = scrolls[i] ?? 0));
-    // Gone once its fade has played out (a busy first frame can start it late).
-    const drop = () => {
-      old.remove();
-      wrap.style.overflow = "";
-    };
-    old.addEventListener("animationend", (e) => e.target === old && drop());
-    const done = window.setTimeout(drop, AYAH_FADE_MS + 600);
+    // The old ayah goes once it has left; the clip stays until the new one has
+    // arrived (a busy first frame can start them late, hence the margins).
+    const dropOld = () => old.remove();
+    const unclip = () => (wrap.style.overflow = "");
+    old.addEventListener("animationend", (e) => e.target === old && dropOld());
+    const oldTimer = window.setTimeout(dropOld, AYAH_OUT_MS + 400);
+    const clipTimer = window.setTimeout(unclip, AYAH_OUT_MS + AYAH_IN_MS + 400);
     return () => {
-      window.clearTimeout(done);
-      drop();
+      window.clearTimeout(oldTimer);
+      window.clearTimeout(clipTimer);
+      dropOld();
+      unclip();
     };
   }, [fitKey]);
   // Remember the stage on screen (and how far its panes are scrolled) for the

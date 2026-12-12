@@ -1026,12 +1026,11 @@ html:has([data-site-page]) :lang(ta):is([class*="tracking-"], [style*="letter-sp
   .huda-corner-in, .huda-corner-out { animation-duration: 1ms; }
 }
 
-/* Ayah to ayah (owner, 2026-12-13): a full scroll, like a reel. When the meaning
-   has been read, the whole ayah — Arabic and meaning together — travels all the
-   way up and out of the stage, and the next ayah rides up right behind it from
-   below, as one strip, and stops in the middle. Same duration and easing for
-   both so they stay joined. The stage clips them while they move
-   (CenterVerseDisplay), and its soft top/bottom mask blends the edges. */
+/* Ayah to ayah (owner, 2026-12-13): a full scroll, in turn. When the meaning has
+   been read, the whole ayah — Arabic and meaning together — shoots all the way
+   up and out of the stage; only then does the next ayah shoot up from below and
+   stop in the middle, so the two never overlap. Timings are set inline by
+   CenterVerseDisplay, which also clips the stage while they move. */
 @keyframes huda-ayah-in {
   from { transform: translateY(100%); }
 }
