@@ -32,6 +32,16 @@ for (const entry of SURAH_METADATA_LIST) {
 
 // Scene images are WebP (~75% smaller than the 2560px JPEGs, which stay on R2
 // beside them; scripts/tools/webp-images.mjs makes and uploads them).
+
+/**
+ * Surah scene images replaced on R2 under the same key. R2 serves them with
+ * "max-age=31536000, immutable", so bump the number here whenever an upload
+ * overwrites a scene (and its thumbnail) people may have seen.
+ */
+const SURAH_IMAGE_VERSIONS: Readonly<Record<number, number>> = {
+  // 2026-12-12: star artwork → desert sunset with crescent moon (36:37-40).
+  36: 2,
+};
 export function quranImageUrl(
   kind: "surah" | "juz",
   num: number
@@ -39,7 +49,7 @@ export function quranImageUrl(
   if (kind === "surah") {
     const pad = String(num).padStart(3, "0");
     const slug = SURAH_SLUG_MAP[num] || `surah-${num}`;
-    return mediaUrl(`/assets/images/surah/${pad}-${slug}.webp?v=1`);
+    return mediaUrl(`/assets/images/surah/${pad}-${slug}.webp?v=${SURAH_IMAGE_VERSIONS[num] ?? 1}`);
   }
   const pad = String(num).padStart(2, "0");
   return mediaUrl(`/assets/images/quran/juz-${pad}.webp?v=1`);
@@ -53,7 +63,7 @@ export function quranThumbUrl(
   if (kind === "surah") {
     const pad = String(num).padStart(3, "0");
     const slug = SURAH_SLUG_MAP[num] || `surah-${num}`;
-    return mediaUrl(`/assets/images/surah/thumbs/${pad}-${slug}.webp?v=1`);
+    return mediaUrl(`/assets/images/surah/thumbs/${pad}-${slug}.webp?v=${SURAH_IMAGE_VERSIONS[num] ?? 1}`);
   }
   const pad = String(num).padStart(2, "0");
   return mediaUrl(`/assets/images/quran/thumbs/juz-${pad}.webp?v=1`);
