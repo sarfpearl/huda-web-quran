@@ -164,3 +164,31 @@ test("T4 after endTourSession the tour is over and the restore has run", () => {
     window.removeEventListener(session.TOUR_SESSION_EVENT, home);
   }
 });
+
+// ── Restore: the paused player's way back (src/lib/tour/useTourRestore.ts) ──
+const { planAudioRestore } = require(path.join(ROOT, "src/lib/tour/useTourRestore.ts"));
+const snapA = (o = {}) => ({ wasPlaying: false, trackId: "s1", time: 12, seqIndex: null, ...o });
+const nowA = (o = {}) => ({ trackId: "s1", time: 30, isPrelude: false, seqIndex: null, ...o });
+
+test("R1 nothing loaded before the tour: the tour's track is cued again (first open)", () => {
+  assert.deepEqual(planAudioRestore(snapA({ trackId: null, time: 0 }), nowA()), { kind: "cue" });
+  // Paused in the Isti'adhah too: cued, never a seek.
+  assert.deepEqual(planAudioRestore(snapA({ trackId: null, time: 0 }), nowA({ isPrelude: true })), { kind: "cue" });
+});
+
+test("R2 same track: a seek back to the old time; none in the prelude or when it hasn't moved", () => {
+  assert.deepEqual(planAudioRestore(snapA(), nowA()), { kind: "seek", t: 12 });
+  assert.deepEqual(planAudioRestore(snapA(), nowA({ isPrelude: true })), { kind: "none" });
+  assert.deepEqual(planAudioRestore(snapA(), nowA({ time: 12.2 })), { kind: "none" });
+});
+
+test("R3 a per-ayah sequence moved to another clip: no seek (it would land in the wrong ayah)", () => {
+  assert.deepEqual(planAudioRestore(snapA({ seqIndex: 3 }), nowA({ seqIndex: 4 })), { kind: "none" });
+  assert.deepEqual(planAudioRestore(snapA({ seqIndex: 3 }), nowA({ seqIndex: 3 })), { kind: "seek", t: 12 });
+});
+
+test("R4 playing before the tour, another track, or nothing loaded now: left alone", () => {
+  assert.deepEqual(planAudioRestore(snapA({ wasPlaying: true }), nowA()), { kind: "none" });
+  assert.deepEqual(planAudioRestore(snapA(), nowA({ trackId: "s2" })), { kind: "none" });
+  assert.deepEqual(planAudioRestore(snapA({ trackId: null }), nowA({ trackId: null })), { kind: "none" });
+});

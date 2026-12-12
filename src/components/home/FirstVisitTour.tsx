@@ -738,12 +738,19 @@ export function FirstVisitTour({
       clearInert();
       endTourSession();
     };
+    // Back from the back-forward cache: the session ended at pagehide, so the
+    // tour still on screen closes (not marked done: it is offered again).
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted && !isTourActive() && !tipRef.current) unmountTour();
+    };
     addEventListener("pagehide", bail);
+    addEventListener("pageshow", onShow);
     return () => {
       removeEventListener("pagehide", bail);
+      removeEventListener("pageshow", onShow);
       bail();
     };
-  }, [clearInert]);
+  }, [clearInert, unmountTour]);
 
   // The window resized (phone ↔ desktop layout): the controls moved, so the
   // order is worked out again; the lantern stays on the control it is on.
@@ -1294,6 +1301,9 @@ export function FirstVisitTour({
       }
     >
       <style>{TOUR_CSS}</style>
+      {/* A sheet opened in the tour leaves room above it for the docked card
+          (the tour only: not under a one-card tip). */}
+      {total > 1 && <style>{TOUR_SHEET_CAP_CSS}</style>}
       {/* The night around the lantern's light; taps on it do nothing. */}
       <div className={`huda-tour-veil absolute inset-0${dock ? " huda-tour-veil-lit" : ""}`} aria-hidden="true" />
       {blockers.map((b, i) => (
@@ -1474,6 +1484,8 @@ export function FirstVisitTour({
   );
 }
 
+const TOUR_SHEET_CAP_CSS = `[data-action-sheet] { max-height: calc(100dvh - 180px - env(safe-area-inset-top)) !important; }`;
+
 const TOUR_CSS = `
 .huda-tour-knot { left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 9999px; background: #fcd34d;
   box-shadow: 0 0 8px rgba(252,211,77,0.85); animation: huda-knot 0.3s ease-out both; }
@@ -1536,8 +1548,6 @@ const TOUR_CSS = `
    holes over the real controls let the user's own tap through. */
 .huda-tour { pointer-events: none; }
 .huda-tour-block { pointer-events: auto; touch-action: none; }
-/* A sheet opened in the tour leaves room above it for the docked card. */
-[data-action-sheet] { max-height: calc(100dvh - 180px - env(safe-area-inset-top)) !important; }
 .huda-tour-veil { transition: opacity 0.2s ease; }
 .huda-tour-veil-lit { opacity: 0.35; }
 .huda-tour-swap { animation: huda-tour-swap 0.15s ease-out both; }

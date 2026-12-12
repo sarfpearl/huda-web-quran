@@ -4,16 +4,21 @@ import { useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateA
 import { TOUR_SESSION_EVENT, type TourSessionDetail } from "./session";
 
 type Set<T> = Dispatch<SetStateAction<T>>;
+type Track = { id: string };
 interface PlayerLike {
   isPlaying: boolean;
   isLoading: boolean;
   isPrelude: boolean;
   error: string | null;
   currentTime: number;
-  current: { id: string } | null;
+  current: Track | null;
+  queue: Track[];
+  ayahSequence: { index: number } | null;
   pause: () => void;
   resume: () => void;
   seek: (seconds: number) => void;
+  /** Loads a track paused at its start (never plays). */
+  cueBayan(bayan: Track, contextList?: Track[]): void;
 }
 export interface TourRestoreHost {
   player: PlayerLike;
@@ -32,13 +37,46 @@ export interface TourRestoreHost {
   keepGreeting: MutableRefObject<boolean>;
 }
 
+export interface AudioSnapshot {
+  wasPlaying: boolean;
+  trackId: string | null;
+  time: number;
+  /** Per-ayah sequence (a Juz): the clip it was on. */
+  seqIndex: number | null;
+}
 interface Snapshot {
   showTranslation: boolean;
   showTajweed: boolean;
   landFocus: boolean;
   readerFocus: boolean;
   hasPlayed: boolean;
-  audio: { wasPlaying: boolean; trackId: string | null; time: number };
+  audio: AudioSnapshot;
+  /** The address and the tab title: a Play tried in the tour changes both. */
+  path: string;
+  title: string;
+}
+
+export type AudioRestore = { kind: "none" } | { kind: "seek"; t: number } | { kind: "cue" };
+
+/**
+ * How the paused player goes back to where it was before the tour (pure, so
+ * it can be tested). Run once the pause has rendered.
+ * - nothing was loaded before: the tour's track is cued again from its start
+ *   (a cue never plays; the next Play starts with the Isti'adhah again);
+ * - same track: a seek back to the old time — never during the prelude (a
+ *   seek there ends it by playing on), and for a per-ayah sequence only
+ *   inside the same clip (another clip needs jumpToAyah, which plays);
+ * - another track: left alone.
+ */
+export function planAudioRestore(
+  snap: AudioSnapshot,
+  now: { trackId: string | null; time: number; isPrelude: boolean; seqIndex: number | null }
+): AudioRestore {
+  if (snap.wasPlaying || !now.trackId) return { kind: "none" };
+  if (snap.trackId === null) return { kind: "cue" };
+  if (now.trackId !== snap.trackId || now.isPrelude) return { kind: "none" };
+  if (snap.seqIndex !== now.seqIndex) return { kind: "none" };
+  return Math.abs(now.time - snap.time) > 0.5 ? { kind: "seek", t: snap.time } : { kind: "none" };
 }
 
 /**
@@ -51,8 +89,8 @@ export function useTourRestore(host: TourRestoreHost) {
   const live = useRef(host);
   live.current = host;
   const snap = useRef<Snapshot | null>(null);
-  /** A seek back to the snapshot's time, once the pause has rendered. */
-  const pendingSeek = useRef<{ t: number; at: number } | null>(null);
+  /** The player's way back, once the pause has rendered. */
+  const pendingAudio = useRef<{ audio: AudioSnapshot; at: number } | null>(null);
 
   useEffect(() => {
     const restore = () => {
@@ -65,13 +103,18 @@ export function useTourRestore(host: TourRestoreHost) {
       if (h.readerFocus !== s.readerFocus) h.setReaderFocus(s.readerFocus);
       const p = h.player;
       if (!s.audio.wasPlaying) {
-        // Paused inside the tap; the seek back waits for the paused render
+        // Paused inside the tap; the way back waits for the paused render
         // (a seek on a player still marked playing would start it again).
         // (A Play that failed offline still holds the audio session: paused too.)
         if (p.isPlaying || p.isLoading || p.error) p.pause();
-        if (p.current && p.current.id === s.audio.trackId) pendingSeek.current = { t: s.audio.time, at: Date.now() };
+        if (p.current) pendingAudio.current = { audio: s.audio, at: Date.now() };
         h.keepGreeting.current = !s.hasPlayed;
         if (h.hasPlayed !== s.hasPlayed) h.setHasPlayed(s.hasPlayed);
+        // The address follows what plays (/surah/1/3) and the title with it:
+        // both back to what they were (a reload must not land on the tour's ayah).
+        const path = window.location.pathname + window.location.search;
+        if (path !== s.path) window.history.replaceState(window.history.state, "", s.path);
+        if (document.title !== s.title) document.title = s.title;
       } else if (!p.isPlaying && !p.isLoading) {
         // Listening before the tour (Settings › App tour): it plays on.
         p.resume();
@@ -83,14 +126,21 @@ export function useTourRestore(host: TourRestoreHost) {
       if (d.phase === "begin") {
         const h = live.current;
         h.keepGreeting.current = false;
-        pendingSeek.current = null;
+        pendingAudio.current = null;
         snap.current = {
           showTranslation: h.showTranslation,
           showTajweed: h.showTajweed,
           landFocus: h.landFocus,
           readerFocus: h.readerFocus,
           hasPlayed: h.hasPlayed,
-          audio: { wasPlaying: h.player.isPlaying, trackId: h.player.current?.id ?? null, time: h.player.currentTime },
+          audio: {
+            wasPlaying: h.player.isPlaying,
+            trackId: h.player.current?.id ?? null,
+            time: h.player.currentTime,
+            seqIndex: h.player.ayahSequence?.index ?? null,
+          },
+          path: window.location.pathname + window.location.search,
+          title: document.title,
         };
         return;
       }
@@ -99,16 +149,24 @@ export function useTourRestore(host: TourRestoreHost) {
     };
     window.addEventListener(TOUR_SESSION_EVENT, onTour);
     return () => window.removeEventListener(TOUR_SESSION_EVENT, onTour);
-  }, [pendingSeek]);
+  }, []);
 
-  // The seek back, on the paused player (no prelude: a seek ends it by playing on).
+  // The way back, on the paused player.
   const { isPlaying, isLoading, isPrelude, currentTime } = host.player;
   useEffect(() => {
-    const want = pendingSeek.current;
+    const want = pendingAudio.current;
     if (!want || isPlaying || isLoading) return;
-    pendingSeek.current = null;
+    pendingAudio.current = null;
     // Only right after the tour's pause (not a later pause of the listener's).
-    if (isPrelude || Date.now() - want.at > 1500) return;
-    if (Math.abs(currentTime - want.t) > 0.5) live.current.player.seek(want.t);
-  }, [isPlaying, isLoading, isPrelude, currentTime, pendingSeek]);
+    if (Date.now() - want.at > 1500) return;
+    const p = live.current.player;
+    const plan = planAudioRestore(want.audio, {
+      trackId: p.current?.id ?? null,
+      time: currentTime,
+      isPrelude,
+      seqIndex: p.ayahSequence?.index ?? null,
+    });
+    if (plan.kind === "seek") p.seek(plan.t);
+    else if (plan.kind === "cue" && p.current) p.cueBayan(p.current, p.queue);
+  }, [isPlaying, isLoading, isPrelude, currentTime]);
 }
