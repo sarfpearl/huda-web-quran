@@ -23,7 +23,7 @@ import {
   type TourStep,
 } from "@/lib/tour/steps";
 import { beginTourSession, endTourSession, endTourStep, isTourActive } from "@/lib/tour/session";
-import { blockerRects, placeCard, type Box } from "@/lib/tour/holes";
+import { blockerRects, placeCard, sheetTopFor, type Box } from "@/lib/tour/holes";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
 import { closeAllSheets, useOnlyOneSheet } from "@/lib/useOnlyOneSheet";
@@ -854,7 +854,10 @@ export function FirstVisitTour({
         const opened = openedPanel(step, dialogRef.current) ?? anySheet(dialogRef.current);
         if (opened) {
           const b = opened.getBoundingClientRect();
-          const dock = Boolean(opened.closest("[data-action-sheet]")) || b.height > innerHeight * 0.5;
+          // A bottom sheet, or a panel too tall to place the card beside it
+          // (the browse / account slide-over): docked. A popover (tajweed):
+          // the card goes past it instead, so it covers none of it.
+          const dock = Boolean(opened.closest("[data-action-sheet]")) || b.height > innerHeight - 240;
           setPanel((p) =>
             p && p.x === b.left && p.y === b.top && p.w === b.width && p.h === b.height && p.dock === dock
               ? p
@@ -1260,7 +1263,7 @@ export function FirstVisitTour({
     // Once compact for lack of room, it stays so on this step (its smaller
     // size would fit, then not, and flicker).
     if (p.compact && !p.dock) compactRef.current = true;
-    compact = p.dock || compactRef.current;
+    compact = compactRef.current && !p.dock;
   } else {
     // Hung from a line under the greeting when it fits (the greeting, its
     // tagline and the line in view above it); else in the middle.
@@ -1335,7 +1338,9 @@ export function FirstVisitTour({
       <style>{TOUR_CSS}</style>
       {/* A sheet opened in the tour leaves room above it for the docked card
           (the tour only: not under a one-card tip). */}
-      {total > 1 && <style>{TOUR_SHEET_CAP_CSS}</style>}
+      {total > 1 && (
+        <style>{`[data-action-sheet] { max-height: calc(100dvh - ${sheetTopFor({ w: vw, h: vh }, rect, cardH, HALO_PAD)}px - env(safe-area-inset-top)) !important; }`}</style>
+      )}
       {/* The night around the lantern's light; taps on it do nothing. */}
       <div className={`huda-tour-veil absolute inset-0${dock ? " huda-tour-veil-lit" : ""}`} aria-hidden="true" />
       {blockers.map((b, i) => (
@@ -1354,8 +1359,10 @@ export function FirstVisitTour({
           className="huda-tour-point pointer-events-none absolute grid place-items-center rounded-full"
           aria-hidden="true"
           style={{
-            left: Math.max(4, Math.min(vw - 32, pointAt.x + pointAt.w - 14)),
-            top: Math.max(4, Math.min(vh - 32, pointAt.y + pointAt.h - 12)),
+            // Beside the control (clear of the lantern under or over it):
+            // its right side, or its left one at the screen's right edge.
+            left: pointAt.x + pointAt.w + 24 <= vw ? pointAt.x + pointAt.w - 6 : Math.max(4, pointAt.x - 22),
+            top: Math.max(4, Math.min(vh - 32, pointAt.y + pointAt.h / 2 - 14)),
           }}
         >
           <TouchInteractionIcon className="h-[18px] w-[18px]" />
@@ -1401,7 +1408,8 @@ export function FirstVisitTour({
       <div
         ref={lanternRef}
         className="pointer-events-none absolute left-0 top-0"
-        style={{ width: LANTERN_W, transformOrigin: `${LANTERN_W / 2}px 0` }}
+        // A sheet or panel is open: hidden (it would hang over its buttons).
+        style={{ width: LANTERN_W, transformOrigin: `${LANTERN_W / 2}px 0`, visibility: panel ? "hidden" : undefined }}
         aria-hidden="true"
       >
         <LanternArt glow />
@@ -1464,12 +1472,10 @@ export function FirstVisitTour({
               </p>
             ) : (
               <div key="text" className={canTry ? "min-h-[44px]" : undefined}>
+                {/* Can't be tried now (no location yet): only the line saying why. */}
                 <p id={textId} className="mt-1.5 text-[13.5px] leading-relaxed text-sand-100/85">
-                  {tourT(lang, step.text)}
+                  {tourT(lang, noTry && NO_TRY_LINES[noTry] ? NO_TRY_LINES[noTry] : step.text)}
                 </p>
-                {noTry && NO_TRY_LINES[noTry] && (
-                  <p className="mt-2 text-[12.5px] leading-snug text-sand-200/80">{tourT(lang, NO_TRY_LINES[noTry])}</p>
-                )}
                 {canTry && (
                   <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-1 text-[12.5px] font-semibold text-amber-200">
                     <TouchInteractionIcon className="h-3.5 w-3.5 shrink-0" />
@@ -1532,7 +1538,6 @@ export function FirstVisitTour({
   );
 }
 
-const TOUR_SHEET_CAP_CSS = `[data-action-sheet] { max-height: calc(100dvh - 180px - env(safe-area-inset-top)) !important; }`;
 
 const TOUR_CSS = `
 .huda-tour-knot { left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 9999px; background: #fcd34d;

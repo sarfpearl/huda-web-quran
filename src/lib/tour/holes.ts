@@ -75,6 +75,15 @@ export function union(a: Box, b: Box): Box {
   return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
 }
 
+/**
+ * Where a sheet opened in the tour may start (px from the top): under the
+ * docked card for a control in the top half; else 180 px (room for the card).
+ */
+export function sheetTopFor(view: View, control: Box | null, cardH: number, haloPad = 5): number {
+  if (!control || control.y + control.h / 2 >= view.h / 2) return 180;
+  return Math.round(control.y + control.h + haloPad + 8 + cardH + 8);
+}
+
 export interface PlaceInput {
   view: View;
   /** The control. */
@@ -128,15 +137,19 @@ export function placeCard(i: PlaceInput): Placement {
   const cardX = clamp(cx - cardW / 2, EDGE, Math.max(EDGE, vw - cardW - EDGE));
 
   if (i.dock) {
-    // Docked over an open sheet: the lantern sits on the card's top edge.
-    const top = (i.safeTop ?? 0) + 8;
+    // Docked over an open sheet: the whole card just under the control's row
+    // (never over the header buttons), between it and the sheet (which the
+    // tour keeps shorter, sheetTopFor). The lantern is hidden meanwhile; its
+    // hook stays on the control so it comes back from there.
     const x = clamp((vw - cardW) / 2, EDGE, Math.max(EDGE, vw - cardW - EDGE));
-    const y = top + Math.round(LH * 0.45);
-    return { card: { x, y }, hook: { x: x + cardW / 2, y: top }, below: true, compact: true, dock: true };
+    const y = Math.max((i.safeTop ?? 0) + 8, r.y + r.h + HALO + 8);
+    return { card: { x, y }, hook: { x: clamp(cx, EDGE + LW / 2, vw - EDGE - LW / 2), y: r.y + r.h + HALO - HOOK }, below: true, compact: false, dock: true };
   }
 
   // A control at a side edge (the feedback lantern): hung from its ring.
-  const atSide = cx < EDGE + LW || cx > vw - EDGE - LW;
+  // Only a control cut by the screen's edge (the feedback lantern half past
+  // it): any other control near an edge gets the whole lantern, clamped in.
+  const atSide = r.x <= 1 || r.x + r.w >= vw - 1;
   const prefBelow = atSide || r.y + r.h / 2 < vh / 2;
   const hx = atSide ? cx : clamp(cx, EDGE + LW / 2, vw - EDGE - LW / 2);
   const hookBelow = r.y + r.h + HALO - HOOK;

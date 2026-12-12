@@ -107,11 +107,27 @@ test("T2 an opened popover is avoided too", () => {
   assert.equal(intersects(cardBox(p), panel), false);
 });
 
-test("T2 dock mode: compact card at the top", () => {
-  const p = placeCard({ ...base, control: { x: 300, y: 16, w: 44, h: 44 }, dock: true, safeTop: 20 });
+test("T2 dock mode: the whole card just under the control's row, never over it", () => {
+  const control = { x: 300, y: 16, w: 44, h: 44 };
+  const p = placeCard({ ...base, control, dock: true, safeTop: 20 });
   assert.equal(p.dock, true);
-  assert.equal(p.compact, true);
-  assert.ok(p.card.y < 80);
+  assert.equal(p.compact, false);
+  assert.ok(p.card.y >= control.y + control.h + 5);
+  assert.ok(p.card.y < 90);
+});
+
+test("T2 a control near the right edge (not cut by it) gets the whole lantern", () => {
+  // 360 px wide: its right edge at 344, inside the screen.
+  const control = { x: 300, y: 16, w: 44, h: 44 };
+  const p = placeCard({ ...base, control });
+  assert.ok(p.hook.x + 17 <= 360 - 16, "the lantern stays inside the screen");
+});
+
+test("sheetTopFor: under the docked card for a top control; 180 otherwise", async () => {
+  const { sheetTopFor } = require(path.join(ROOT, "src/lib/tour/holes.ts"));
+  assert.equal(sheetTopFor(VIEW, { x: 300, y: 16, w: 44, h: 44 }, 196), 16 + 44 + 5 + 8 + 196 + 8);
+  assert.equal(sheetTopFor(VIEW, { x: 158, y: 580, w: 44, h: 44 }, 196), 180);
+  assert.equal(sheetTopFor(VIEW, null, 196), 180);
 });
 
 // ── T3 session ──

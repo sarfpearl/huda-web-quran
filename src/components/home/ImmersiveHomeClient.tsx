@@ -2005,6 +2005,9 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   const playingPath = playingLink && (hasPlayed || deepLink) ? deepLinkPath(playingLink) : null;
   useEffect(() => {
     if (!playingPath || !playingLink) return;
+    // A Play tried in the app tour: the address stays (changing it remounts
+    // the home screen, which started the tour again); the tour puts it back.
+    if (isTourActive()) return;
     if (window.location.pathname !== playingPath) window.history.replaceState(null, "", playingPath + window.location.search);
     document.title = `${deepLinkMeta(playingLink).title} · ${siteConfig.name}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps
