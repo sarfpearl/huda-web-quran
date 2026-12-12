@@ -2,10 +2,13 @@
 
 import { landscapeQuery } from "@/lib/landscape";
 import { SetUiLangContext, UI_LANG_KEY, UiLangContext, isUiLang, surahNameIn, t, word, type UiLang } from "@/lib/uiLang";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import type { BayanWithRelations } from "@/types/bayan";
 import { ImmersiveBackground } from "./ImmersiveBackground";
+import { resolveSurahClip } from "./SurahCinematicBackground";
+import { useBackgroundVideo } from "@/lib/dataSaver";
+import { HudaLoader } from "@/components/ui/HudaLoader";
 import { SceneOverlay, useSceneDim } from "./SceneOverlay";
 import { ImmersiveHeader, READER_SCALES, defaultReaderScale } from "./ImmersiveHeader";
 import { CompactBayanPlayer } from "./CompactBayanPlayer";
@@ -2102,6 +2105,67 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     }
   };
 
+  // ── Use less mobile data (REQ-006) ──
+  // The background video loads only when allowed (setting, connection, Reduce
+  // Motion); otherwise the same page's still artwork shows and no <video>
+  // exists, so no video bytes are fetched. "Play video" (unknown connection,
+  // e.g. iPhone) plays the current page's clip once; never saved.
+  const bgVideo = useBackgroundVideo();
+  const scenePageKey = activeSurah ? `s:${activeSurah.number}` : activeJuz ? `j:${activeJuz.id}` : null;
+  const [videoOverride, setVideoOverride] = useState<string | null>(null);
+  const [videoLoading, setVideoLoading] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [videoPausedNote, setVideoPausedNote] = useState(false);
+  useEffect(() => {
+    setVideoOverride(null);
+    setVideoLoading(false);
+  }, [scenePageKey]);
+  const videoOverrideOn = bgVideo.reason === "unknown" && videoOverride !== null && videoOverride === scenePageKey;
+  const sceneMode: "video" | "image" = visualMode === "video" && (bgVideo.allowed || videoOverrideOn) ? "video" : "image";
+  const sceneHasClip = activeSurah
+    ? resolveSurahClip(activeSurah.number, currentVerse?.ayahNumber ?? null) !== null
+    : activeJuz
+    ? activeJuz.id === 1 || (juzScenePair !== null && resolveSurahClip(juzScenePair[0], juzScenePair[1]) !== null)
+    : false;
+  const showPlayVideo =
+    bgVideo.ready &&
+    bgVideo.reason === "unknown" &&
+    visualMode === "video" &&
+    scenePageKey !== null &&
+    online &&
+    sceneHasClip &&
+    (!videoOverrideOn || videoLoading);
+  const failVideo = useCallback(() => {
+    setVideoOverride(null);
+    setVideoLoading(false);
+    setVideoFailed(true);
+  }, []);
+  // No first frame in 20 s: back to the still, the button returns.
+  useEffect(() => {
+    if (!videoLoading) return;
+    const id = setTimeout(failVideo, 20000);
+    return () => clearTimeout(id);
+  }, [videoLoading, failVideo]);
+  useEffect(() => {
+    if (!videoFailed) return;
+    const id = setTimeout(() => setVideoFailed(false), 3000);
+    return () => clearTimeout(id);
+  }, [videoFailed]);
+  // Wi-Fi → mobile data while a page is open: told to screen readers only.
+  const bgAllowedRef = useRef(bgVideo.allowed);
+  useEffect(() => {
+    if (bgAllowedRef.current && !bgVideo.allowed && bgVideo.reason === "metered" && scenePageKey && visualMode === "video") {
+      setVideoPausedNote(true);
+    }
+    bgAllowedRef.current = bgVideo.allowed;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bgVideo.allowed, bgVideo.reason]);
+  useEffect(() => {
+    if (!videoPausedNote) return;
+    const id = setTimeout(() => setVideoPausedNote(false), 5000);
+    return () => clearTimeout(id);
+  }, [videoPausedNote]);
+
   const installGuideButton = (
     // Very narrow screens: left out so the player's strips fit.
     <InstallGuideButton className="max-[369px]:hidden relative grid h-7 w-7 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-full text-base sm:text-lg text-sand-200 transition-opacity hover:opacity-80 active:opacity-60 before:absolute before:-inset-2 before:content-['']" />
@@ -2134,12 +2198,22 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
         currentTime={player.currentTime}
         duration={player.duration}
         isPlaying={player.isPlaying}
-        visualMode={visualMode}
+        // The user's choice, or the still when video is not allowed now.
+        visualMode={sceneMode}
+        onFirstFrame={() => setVideoLoading(false)}
+        onVideoError={() => {
+          if (videoOverrideOn) failVideo();
+        }}
       />
 
       {/* Flat black overlay over the whole scene, image or video (owner,
-          2026-11-12: even dim edge to edge, not a scrim behind the text). */}
+          2026-11-12: even dim edge to edge, not a scrim behind the text).
+          The user's mode's dim, also when a still stands in for the video
+          (no brightness jump). */}
       <SceneOverlay opacity={sceneDim[visualMode]} />
+      <p role="status" className="sr-only">
+        {videoPausedNote ? t(language, "Video paused to save mobile data.") : ""}
+      </p>
 
       {/* Center Quran Verses Stage (Pure Arabic Calligraphy + English/Tamil Translation).
           Phones / tablets: the open comments panel (and the keyboard) take the
@@ -2450,6 +2524,46 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
           playerAway ? "invisible opacity-0" : ""
         }`}
       >
+        {/* "Play video" over the still (unknown connection, Wi-Fi only):
+            bottom end, above the player; last in reading order. */}
+        <AnimatePresence>
+          {showPlayVideo && !keyboardOpen && (
+            <motion.div
+              key="play-video"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="mb-3 flex w-full max-w-[680px] items-center justify-end gap-2 phoneland:justify-start"
+            >
+              {videoFailed && (
+                <span role="status" className="rounded-full bg-black/45 px-3 py-1.5 text-xs text-sand-100 backdrop-blur-md">
+                  {t(language, "Video could not load. Try again.")}
+                </span>
+              )}
+              <button
+                type="button"
+                disabled={videoLoading}
+                onClick={() => {
+                  if (!scenePageKey) return;
+                  setVideoFailed(false);
+                  setVideoLoading(true);
+                  setVideoOverride(scenePageKey);
+                }}
+                aria-label={t(language, videoLoading ? "Loading video" : "Play video")}
+                data-tip={t(language, videoLoading ? "Loading video" : "Play video")}
+                className="pointer-events-auto inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-4 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-black/60 disabled:cursor-default cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300"
+              >
+                {videoLoading ? (
+                  <HudaLoader className="text-base" label={t(language, "Loading video")} />
+                ) : (
+                  <PlayIcon className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>{t(language, videoLoading ? "Loading video" : "Play video")}</span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
         {notice && !keyboardOpen && (
           <div
             key={notice.id}

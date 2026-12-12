@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { SurahCinematicBackground, resolveSurahClip } from "./SurahCinematicBackground";
@@ -23,6 +23,33 @@ interface ImmersiveBackgroundProps {
   duration?: number;
   isPlaying?: boolean;
   visualMode?: "video" | "image";
+  /** The Surah / Juz clip can play ("Play video" stops loading). */
+  onFirstFrame?: () => void;
+  /** The Surah / Juz clip failed to load. */
+  onVideoError?: () => void;
+}
+
+/**
+ * The still replacing a playing video (mobile data, REQ-006): a 200 ms fade
+ * in instead of a cut; none with Reduce Motion. Same size and crop as the
+ * video, so nothing on the page moves.
+ */
+function FadeFromVideo({ active, children }: { active: boolean; children: ReactNode }) {
+  const [shown, setShown] = useState(!active);
+  useEffect(() => {
+    if (shown) return;
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, [shown]);
+  return (
+    <div
+      className={`absolute inset-0 transition-opacity duration-200 ease-out motion-reduce:transition-none ${
+        shown ? "opacity-100" : "opacity-0"
+      }`}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function ImmersiveBackground({
@@ -37,8 +64,16 @@ export function ImmersiveBackground({
   duration = 0,
   isPlaying = false,
   visualMode = "video",
+  onFirstFrame,
+  onVideoError,
 }: ImmersiveBackgroundProps) {
   const [mounted, setMounted] = useState(false);
+  // Video → image on the same page (the connection turned metered): fade.
+  const lastModeRef = useRef(visualMode);
+  const fromVideo = lastModeRef.current === "video" && visualMode === "image";
+  useEffect(() => {
+    lastModeRef.current = visualMode;
+  }, [visualMode]);
 
   useEffect(() => {
     setMounted(true);
@@ -66,6 +101,8 @@ export function ImmersiveBackground({
           currentTime={currentTime}
           duration={duration}
           isPlaying={isPlaying}
+          onFirstFrame={onFirstFrame}
+          onVideoError={onVideoError}
         />
       </div>
     );
@@ -77,6 +114,7 @@ export function ImmersiveBackground({
     const surahImageSrc = quranImageUrl("surah", activeSurahNumber);
     return (
       <div className="absolute inset-0 z-0 overflow-hidden bg-slate-950">
+        <FadeFromVideo active={fromVideo}>
         <AnimatePresence initial={false}>
           <motion.div
             key={`surah-img-${activeSurahNumber}`}
@@ -97,6 +135,7 @@ export function ImmersiveBackground({
             />
           </motion.div>
         </AnimatePresence>
+        </FadeFromVideo>
         {/* No dim of its own: like video mode, the scene overlay
             (SceneOverlay, set in Settings) is the only dim (owner, 2026-11-12). */}
       </div>
@@ -118,6 +157,8 @@ export function ImmersiveBackground({
           surahNumber={juzSurahNumber}
           ayahNumber={juzAyahNumber}
           isPlaying={isPlaying}
+          onFirstFrame={onFirstFrame}
+          onVideoError={onVideoError}
         />
       </div>
     );
@@ -145,6 +186,8 @@ export function ImmersiveBackground({
           <JuzCinematicBackground
             juzNumber={activeJuzNumber}
             isPlaying={isPlaying}
+            onFirstFrame={onFirstFrame}
+            onVideoError={onVideoError}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/45 pointer-events-none" />
         </div>
@@ -154,6 +197,7 @@ export function ImmersiveBackground({
     // Image mode or Juz 2-30: Pure bespoke 8K Retina artwork
     return (
       <div className="absolute inset-0 z-0 overflow-hidden bg-slate-950">
+        <FadeFromVideo active={fromVideo}>
         <AnimatePresence initial={false}>
           <motion.div
             key={`juz-img-${activeJuzNumber}`}
@@ -174,6 +218,7 @@ export function ImmersiveBackground({
             />
           </motion.div>
         </AnimatePresence>
+        </FadeFromVideo>
         {/* No dim of its own: like video mode, the scene overlay
             (SceneOverlay, set in Settings) is the only dim (owner, 2026-11-12). */}
       </div>
