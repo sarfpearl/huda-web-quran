@@ -1026,16 +1026,20 @@ html:has([data-site-page]) :lang(ta):is([class*="tracking-"], [style*="letter-sp
   .huda-corner-in, .huda-corner-out { animation-duration: 1ms; }
 }
 
-/* Ayah to ayah (owner, 2026-12-12): the new ayah rises in a moment after the
-   old one starts fading up and away (CenterVerseDisplay's ghost), so they
-   overlap softly instead of cutting. */
+/* Ayah to ayah (owner, 2026-12-13): a full scroll, in turn. When the meaning has
+   been read, the whole ayah — Arabic and meaning together — shoots all the way
+   up and out of the stage; only then does the next ayah shoot up from below and
+   stop in the middle, so the two never overlap. Timings are set inline by
+   CenterVerseDisplay, which also clips the stage while they move. */
 @keyframes huda-ayah-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(3px); }
+  from { transform: translateY(100%); }
 }
 @keyframes huda-ayah-out {
-  to { opacity: 0; transform: translateY(-14px) scale(0.985); filter: blur(3px); }
+  to { transform: translateY(-100%); }
 }
-.huda-ayah-in { animation: huda-ayah-in 560ms cubic-bezier(0.2, 0.7, 0.2, 1) 140ms backwards; }
+/* The scroll is started inline only on an ayah change (when there is an
+   outgoing ayah to follow); a first appearance just fades in. */
+.huda-ayah-in { animation: huda-fade-in-only 300ms ease backwards; }
 @media (prefers-reduced-motion: reduce) {
   .huda-ayah-in { animation: huda-fade-in-only 200ms ease backwards; }
 }
