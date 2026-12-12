@@ -22,7 +22,7 @@ import {
   TEXT_ONLY_HIDDEN,
   type TourStep,
 } from "@/lib/tour/steps";
-import { beginTourSession, endTourSession, endTourStep, isTourActive } from "@/lib/tour/session";
+import { beginTourSession, endTourSession, endTourStep, isTourActive, isTourPlay, markTourPlay } from "@/lib/tour/session";
 import { blockerRects, placeCard, sheetTopFor, type Box } from "@/lib/tour/holes";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
@@ -48,13 +48,15 @@ const CARD_MAX = 340;
 // The lantern (LanternArt): its width, and how tall it hangs from its hook.
 const LANTERN_W = 34;
 const LANTERN_H = 58;
+const LANTERN_BOX_H = 64;
 // Lantern ↔ control and lantern ↔ card.
 const NEAR = 6;
 // The yellow ring round the control sits this far outside it; under a
 // control the lantern's hook ring sits on the ring's lowest point (owner,
 // 2026-11-28: merged into the yellow ring, no thread of its own).
 const HALO_PAD = 5;
-const HOOK_ON_RING = 3;
+// The string between the ring and the lantern (design review D5: ≥ 8 px).
+const RING_STRING = 10;
 const CARD_GAP = 10;
 // The lantern's glide: an ease-in-out move (smootherstep — it speeds up and
 // slows down gently, with no jolt at either end), 0.5–0.9 s by distance. A
@@ -145,6 +147,23 @@ const ringLerp = (a: RingState, b: RingState, s: number): RingState => ({
   op: a.op + (b.op - a.op) * s,
 });
 /** A control's corner radius (px) for its ring: a px value, else round. */
+/** The veil with a hole over the open panel (evenodd: the panel is left out). */
+function veilHole(b: { x: number; y: number; w: number; h: number }, vw: number, vh: number): string {
+  const x1 = Math.max(0, b.x);
+  const y1 = Math.max(0, b.y);
+  const x2 = Math.min(vw, b.x + b.w);
+  const y2 = Math.min(vh, b.y + b.h);
+  return `polygon(evenodd, 0 0, ${vw}px 0, ${vw}px ${vh}px, 0 ${vh}px, 0 0, ${x1}px ${y1}px, ${x2}px ${y1}px, ${x2}px ${y2}px, ${x1}px ${y2}px, ${x1}px ${y1}px)`;
+}
+
+/** Sheets opened in the tour start below the docked card: the bottom sheets,
+ *  and on phones / tablets the browse / account sheet (useIsMobile's query). */
+function sheetCapCss(top: number): string {
+  const cap = `max-height: calc(100dvh - ${top}px - env(safe-area-inset-top)) !important;`;
+  return `[data-action-sheet] { ${cap} }
+@media (max-width: 1023px), (pointer: coarse) and (max-width: 1366px) { [data-tour-sheet~="browse"] { ${cap} } }`;
+}
+
 function ringRadius(r: string, w: number, h: number, pad: number): number {
   const v = parseFloat(r);
   const round = Math.min(w, h) / 2;
@@ -727,6 +746,11 @@ export function FirstVisitTour({
     setRect(null);
     goal.current = null;
     motion.current = null;
+    // A second tour (Settings) starts afresh, not from the old ring / light.
+    ringGoal.current = null;
+    ringNow.current = null;
+    lightGoal.current = null;
+    lightNow.current = null;
     lastRectRef.current = null;
     resetTry();
   }, [resetTry]);
@@ -749,13 +773,15 @@ export function FirstVisitTour({
       window.clearTimeout(pendingGo.current);
       pendingGo.current = 0;
       const wasTip = tipRef.current;
+      // Skip while the tour's Play plays: the recitation plays on (owner).
+      const keepAudio = isTourPlay() && playingRef.current;
       if (!wasTip) {
-        endTourStep(stepRef.current?.target ?? null);
+        endTourStep(stepRef.current?.target ?? null, keepAudio);
         closeAllSheets();
       }
       clearInert();
       if (!wasTip) {
-        endTourSession();
+        endTourSession(keepAudio);
         markDone();
         finishStage("tour");
         if (tourFromChipRef.current) {
@@ -843,6 +869,8 @@ export function FirstVisitTour({
     if (!tryWorked(s, playingRef.current, dialogRef.current)) return;
     triedRef.current = true;
     setTried(true);
+    // The tour's own Play: it stops by itself after the opening.
+    if (s.try === "play") markTourPlay();
   }, []);
   useEffect(() => {
     if (playingNow) check();
@@ -890,7 +918,11 @@ export function FirstVisitTour({
           // A bottom sheet, or a panel too tall to place the card beside it
           // (the browse / account slide-over): docked. A popover (tajweed):
           // the card goes past it instead, so it covers none of it.
-          const dock = Boolean(opened.closest("[data-action-sheet]")) || b.height > innerHeight - 240;
+          // A bottom sheet (phones: all of them): docked, the card above it.
+          // A panel elsewhere (desktop's tall reciter / browse panels, the
+          // tajweed popover): the card goes past it — below, or beside it.
+          const dock =
+            Boolean(opened.closest("[data-action-sheet]")) || (b.bottom >= innerHeight - 2 && b.width >= innerWidth * 0.8);
           setPanel((p) =>
             p && p.x === b.left && p.y === b.top && p.w === b.width && p.h === b.height && p.dock === dock
               ? p
@@ -1043,11 +1075,11 @@ export function FirstVisitTour({
       if (quiet && hangLampRef.current) hangLampRef.current.style.opacity = docked ? "1" : "0";
       // The closing card's line and thread: once the ring has become them.
       if (quiet && hangGroupRef.current) hangGroupRef.current.style.opacity = arrived ? "1" : "0";
-      drawRing();
+      drawRing(tilt);
     };
     // The ring hangs on the hook: placed from the lantern's own position, so
     // the two never part (and the thread between them stays tied).
-    const drawRing = () => {
+    const drawRing = (tilt = 0) => {
       const r = ringNow.current?.cur;
       const halo = haloRef.current;
       const thread = ringThreadRef.current;
@@ -1064,14 +1096,29 @@ export function FirstVisitTour({
         backgroundColor: `rgba(252, 211, 77, ${(0.75 * r.line ** 3).toFixed(3)})`,
       });
       if (!thread) return;
-      // The hook under the ring (and within it): a thread up to its edge.
-      const gap = cur.y - (y + r.h);
-      const under = cur.x >= x - 1 && cur.x <= x + r.w + 1;
-      const show = r.op > 0.02 && under && gap > 0.5;
+      // The string: from the ring's lower edge down to the hook (lantern
+      // under it), or from the lantern's foot down to the ring's top edge
+      // (lantern over it) — following the foot as the lantern swings.
+      // (A ring cut by the screen's edge: the string runs slanted from its middle.)
+      const tieX = Math.min(x + r.w * 0.7, Math.max(x + r.w * 0.3, cur.x));
+      const footX = cur.x - LANTERN_H * Math.sin(tilt);
+      const footY = cur.y + LANTERN_H * Math.cos(tilt);
+      let from: Point | null = null;
+      let to: Point | null = null;
+      if (cur.y - (y + r.h) > 0.5) {
+        from = { x: tieX, y: y + r.h };
+        to = { x: cur.x, y: cur.y };
+      } else if (r.line < 0.5 && y - footY > 0.5) {
+        from = { x: footX, y: footY };
+        to = { x: tieX, y };
+      }
+      const show = r.op > 0.02 && from !== null && to !== null;
       thread.style.opacity = show ? `${r.op}` : "0";
-      if (show) {
-        thread.style.transform = `translate(${cur.x - 0.5}px, ${y + r.h}px)`;
-        thread.style.height = `${gap}px`;
+      if (show && from && to) {
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        thread.style.transform = `translate(${from.x - 0.5}px, ${from.y}px) rotate(${Math.atan2(-dx, dy)}rad)`;
+        thread.style.height = `${Math.hypot(dx, dy)}px`;
       }
     };
     // The ring's move: the lantern's own (same start, length and easing).
@@ -1363,9 +1410,11 @@ export function FirstVisitTour({
       safeTop: safeTopRef.current,
       edge: EDGE,
       lanternW: LANTERN_W,
-      lanternH: LANTERN_H,
+      // Its whole drawing box (the art is 58 px; the box 64): the string's
+      // ≥ 8 px are clear of the box too.
+      lanternH: LANTERN_BOX_H,
       haloPad: HALO_PAD,
-      hookOnRing: HOOK_ON_RING,
+      string: RING_STRING,
       near: NEAR,
       gap: CARD_GAP,
     });
@@ -1399,7 +1448,9 @@ export function FirstVisitTour({
   // lantern hangs from (the ring grows out of it, and back into it).
   {
     const railWNow = Math.min(cardW * 0.75, 260);
-    ringGoal.current = rect
+    // A sheet or panel open: the ring goes (it would sit on the panel's own
+    // buttons, e.g. its close button), the lantern with it.
+    ringGoal.current = rect && !panel
       ? {
           ox: rect.x - HALO_PAD - hook.x,
           oy: rect.y - HALO_PAD - hook.y,
@@ -1409,7 +1460,9 @@ export function FirstVisitTour({
           line: 0,
           op: 1,
         }
-      : hung
+      : rect && ringGoal.current
+        ? { ...ringGoal.current, op: 0 }
+        : hung
         ? { ox: -railWNow / 2, oy: -THREAD, w: railWNow, h: 1, rad: 0, line: 1, op: quiet ? 1 : 0 }
         : { ...(ringGoal.current ?? { ox: 0, oy: 0, w: 0, h: 0, rad: 0, line: 0 }), op: 0 };
   }
@@ -1463,10 +1516,16 @@ export function FirstVisitTour({
       {/* A sheet opened in the tour leaves room above it for the docked card
           (the tour only: not under a one-card tip). */}
       {total > 1 && (
-        <style>{`[data-action-sheet] { max-height: calc(100dvh - ${sheetTopFor({ w: vw, h: vh }, rect, cardH, HALO_PAD)}px - env(safe-area-inset-top)) !important; }`}</style>
+        <style>{sheetCapCss(sheetTopFor({ w: vw, h: vh }, rect, cardH, HALO_PAD))}</style>
       )}
       {/* The night around the lantern's light; taps on it do nothing. */}
-      <div className={`huda-tour-veil absolute inset-0${dock ? " huda-tour-veil-lit" : ""}`} aria-hidden="true" />
+      {/* The night around the lantern's light; an opened sheet or panel is
+          left out of it, at full brightness (owner, 2026-12-13). */}
+      <div
+        className="huda-tour-veil absolute inset-0"
+        aria-hidden="true"
+        style={panel ? { clipPath: veilHole(panel, vw, vh) } : undefined}
+      />
       {blockers.map((b, i) => (
         <div key={i} className="huda-tour-block absolute" aria-hidden="true" style={{ left: b.x, top: b.y, width: b.w, height: b.h }} />
       ))}
@@ -1745,7 +1804,7 @@ const TOUR_CSS = `
 .huda-tour-halo {
   box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.55), 0 0 22px 4px rgba(251, 191, 36, 0.32);
 }
-.huda-tour-ring-thread { background: linear-gradient(to bottom, rgba(252,211,77,0.8), rgba(252,211,77,0.55)); }
+.huda-tour-ring-thread { transform-origin: 50% 0; background: linear-gradient(to bottom, rgba(252,211,77,0.8), rgba(252,211,77,0.55)); }
 /* A TRY step's control pulses softly; a read-only one's ring stays still. */
 .huda-tour-halo-try { animation: huda-tour-breathe 1.6s ease-in-out infinite; }
 .huda-tour[data-ring-moving] .huda-tour-halo-try { animation: none; }

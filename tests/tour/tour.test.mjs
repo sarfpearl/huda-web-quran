@@ -123,6 +123,25 @@ test("T2 a control near the right edge (not cut by it) gets the whole lantern", 
   assert.ok(p.hook.x + 17 <= 360 - 16, "the lantern stays inside the screen");
 });
 
+test("D5 the lantern never touches the ring: ≥ 8 px of string, under a top control, over a bottom one", () => {
+  const top = { x: 150, y: 16, w: 44, h: 44 };
+  const pt = placeCard({ ...base, control: top, haloPad: 5, lanternH: 58 });
+  assert.ok(pt.hook.y - (top.y + top.h + 5) >= 8);
+  const bottom = { x: 158, y: 560, w: 44, h: 44 };
+  const pb = placeCard({ ...base, control: bottom, haloPad: 5, lanternH: 58 });
+  assert.ok(bottom.y - 5 - (pb.hook.y + 58) >= 8);
+});
+
+test("D6 a control cut by the screen's edge: the lantern stays ≥ 8 px inside", () => {
+  const p = placeCard({ ...base, control: { x: 342, y: 300, w: 40, h: 40 }, lanternW: 34 });
+  assert.ok(p.hook.x + 17 <= 360 - 8);
+});
+
+test("D7 on a phone the card is centred, whatever the control", () => {
+  const xs = [16, 150, 300].map((x) => placeCard({ ...base, view: { w: 375, h: 812 }, cardW: 340, control: { x, y: 16, w: 44, h: 44 } }).card.x);
+  for (const x of xs) assert.equal(x, 17.5);
+});
+
 test("sheetTopFor: under the docked card for a top control; 180 otherwise", async () => {
   const { sheetTopFor } = require(path.join(ROOT, "src/lib/tour/holes.ts"));
   assert.equal(sheetTopFor(VIEW, { x: 300, y: 16, w: 44, h: 44 }, 196), 16 + 44 + 5 + 8 + 196 + 8);
@@ -207,4 +226,55 @@ test("R4 playing before the tour, another track, or nothing loaded now: left alo
   assert.deepEqual(planAudioRestore(snapA({ wasPlaying: true }), nowA()), { kind: "none" });
   assert.deepEqual(planAudioRestore(snapA(), nowA({ trackId: "s2" })), { kind: "none" });
   assert.deepEqual(planAudioRestore(snapA({ trackId: null }), nowA({ trackId: null })), { kind: "none" });
+});
+
+// ── P: the tour's Play (owner, 2026-12-13) ──
+test("P1 the opening only: the prelude, and in Al-Fatihah its Bismillah (ayah 1) too", () => {
+  const { openingDone } = session;
+  assert.equal(openingDone({ isPrelude: true, surah: 1, ayah: null }), false);
+  assert.equal(openingDone({ isPrelude: false, surah: 1, ayah: 1 }), false);
+  assert.equal(openingDone({ isPrelude: false, surah: 1, ayah: 2 }), true);
+  assert.equal(openingDone({ isPrelude: true, surah: 36, ayah: null }), false);
+  assert.equal(openingDone({ isPrelude: false, surah: 36, ayah: 1 }), true);
+});
+
+test("P2 the tour's Play is marked only when nothing played before the tour", () => {
+  session.beginTourSession(true);
+  session.markTourPlay();
+  assert.equal(session.isTourPlay(), false);
+  session.endTourSession();
+  session.beginTourSession(false);
+  session.markTourPlay();
+  assert.equal(session.isTourPlay(), true);
+  session.clearTourPlay();
+  assert.equal(session.isTourPlay(), false);
+  session.markTourPlay();
+  session.endTourSession();
+  assert.equal(session.isTourPlay(), false, "ends with the tour");
+});
+
+test("P3 Skip while it plays: step-end and end carry keepAudio, so nothing is put back", () => {
+  const seen = [];
+  const on = (e) => seen.push(e.detail);
+  window.addEventListener(session.TOUR_SESSION_EVENT, on);
+  session.beginTourSession(false);
+  session.endTourStep("play", true);
+  session.endTourSession(true);
+  session.beginTourSession(false);
+  session.endTourStep("play");
+  session.endTourSession();
+  window.removeEventListener(session.TOUR_SESSION_EVENT, on);
+  assert.deepEqual(seen.map((d) => [d.phase, Boolean(d.keepAudio)]), [
+    ["begin", false], ["step-end", true], ["end", true],
+    ["begin", false], ["step-end", false], ["end", false],
+  ]);
+});
+
+test("desktop: a tall panel under the control — the card goes beside it, never over it", () => {
+  const view = { w: 1280, h: 800 };
+  const control = { x: 980, y: 16, w: 44, h: 44 };
+  const panel = { x: 696, y: 72, w: 384, h: 706 };
+  const p = placeCard({ view, cardW: 340, cardH: 204, control, panel });
+  assert.equal(overlap({ x: p.card.x, y: p.card.y, w: 340, h: 204 }, panel), 0);
+  assert.ok(p.card.x + 340 <= panel.x);
 });

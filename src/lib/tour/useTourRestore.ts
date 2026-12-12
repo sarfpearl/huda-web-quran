@@ -93,7 +93,7 @@ export function useTourRestore(host: TourRestoreHost) {
   const pendingAudio = useRef<{ audio: AudioSnapshot; at: number } | null>(null);
 
   useEffect(() => {
-    const restore = () => {
+    const restore = (keepAudio: boolean) => {
       const s = snap.current;
       if (!s) return;
       const h = live.current;
@@ -102,6 +102,8 @@ export function useTourRestore(host: TourRestoreHost) {
       if (h.landFocus !== s.landFocus) h.setLandFocus(s.landFocus);
       if (h.readerFocus !== s.readerFocus) h.setReaderFocus(s.readerFocus);
       const p = h.player;
+      // Skip while the tour's Play plays: it plays on, where it is.
+      if (keepAudio) return;
       if (!s.audio.wasPlaying) {
         // Paused inside the tap; the way back waits for the paused render
         // (a seek on a player still marked playing would start it again).
@@ -144,7 +146,7 @@ export function useTourRestore(host: TourRestoreHost) {
         };
         return;
       }
-      restore();
+      restore(Boolean(d.keepAudio));
       if (d.phase === "end") snap.current = null;
     };
     window.addEventListener(TOUR_SESSION_EVENT, onTour);

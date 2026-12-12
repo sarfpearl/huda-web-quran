@@ -99,9 +99,10 @@ export interface PlaceInput {
   edge?: number;
   lanternW?: number;
   lanternH?: number;
-  /** The halo ring round the control, and how far the hook sits up on it. */
+  /** The halo ring round the control, and the string between it and the
+   *  lantern (px, ≥ 8: the lantern never touches the ring). */
   haloPad?: number;
-  hookOnRing?: number;
+  string?: number;
   near?: number;
   gap?: number;
 }
@@ -128,22 +129,27 @@ export function placeCard(i: PlaceInput): Placement {
   const LW = i.lanternW ?? 34;
   const LH = i.lanternH ?? 58;
   const HALO = i.haloPad ?? 5;
-  const HOOK = i.hookOnRing ?? 3;
+  const STRING = Math.max(8, i.string ?? 10);
+  // The lantern stays whole inside the screen (≥ 8 px from either side).
+  const SIDE = 8;
   const NEAR = i.near ?? 6;
   const GAP = i.gap ?? 10;
   const vw = view.w;
   const vh = view.h;
   const cx = r.x + r.w / 2;
-  const cardX = clamp(cx - cardW / 2, EDGE, Math.max(EDGE, vw - cardW - EDGE));
+  // On a phone (no room beside the card) the card is centred, the same on
+  // every step; on wider screens it stays near its control.
+  const narrow = vw - cardW < 2 * EDGE + 48;
+  const cardX = narrow ? (vw - cardW) / 2 : clamp(cx - cardW / 2, EDGE, Math.max(EDGE, vw - cardW - EDGE));
 
   if (i.dock) {
     // Docked over an open sheet: the whole card just under the control's row
     // (never over the header buttons), between it and the sheet (which the
     // tour keeps shorter, sheetTopFor). The lantern is hidden meanwhile; its
     // hook stays on the control so it comes back from there.
-    const x = clamp((vw - cardW) / 2, EDGE, Math.max(EDGE, vw - cardW - EDGE));
+    const x = narrow ? (vw - cardW) / 2 : clamp((vw - cardW) / 2, EDGE, Math.max(EDGE, vw - cardW - EDGE));
     const y = Math.max((i.safeTop ?? 0) + 8, r.y + r.h + HALO + 8);
-    return { card: { x, y }, hook: { x: clamp(cx, EDGE + LW / 2, vw - EDGE - LW / 2), y: r.y + r.h + HALO - HOOK }, below: true, compact: false, dock: true };
+    return { card: { x, y }, hook: { x: clamp(cx, SIDE + LW / 2, vw - SIDE - LW / 2), y: r.y + r.h + HALO + STRING }, below: true, compact: false, dock: true };
   }
 
   // A control at a side edge (the feedback lantern): hung from its ring.
@@ -151,9 +157,13 @@ export function placeCard(i: PlaceInput): Placement {
   // it): any other control near an edge gets the whole lantern, clamped in.
   const atSide = r.x <= 1 || r.x + r.w >= vw - 1;
   const prefBelow = atSide || r.y + r.h / 2 < vh / 2;
-  const hx = atSide ? cx : clamp(cx, EDGE + LW / 2, vw - EDGE - LW / 2);
-  const hookBelow = r.y + r.h + HALO - HOOK;
-  const hookAbove = r.y - NEAR - LH;
+  // (+6: room for its swing.)
+  const hx = atSide ? clamp(cx, SIDE + 6 + LW / 2, vw - SIDE - 6 - LW / 2) : clamp(cx, EDGE + LW / 2, vw - EDGE - LW / 2);
+  // Top half: the lantern hangs under the ring on its string; bottom half:
+  // over it, tied to the ring's top by a short string — never touching it.
+  const hookBelow = r.y + r.h + HALO + STRING;
+  const hookAbove = r.y - HALO - STRING - LH;
+  void NEAR;
   const minY = Math.max(EDGE, (i.safeTop ?? 0) + 8);
   const maxY = vh - cardH - EDGE;
   const ring: Box = { x: r.x - 8, y: r.y - 8, w: r.w + 16, h: r.h + 16 };
@@ -172,6 +182,17 @@ export function placeCard(i: PlaceInput): Placement {
   if (first.fits) return { card: { x: cardX, y: first.y }, hook: hook(prefBelow), below: prefBelow, compact: false, dock: false };
   const second = at(!prefBelow);
   if (second.fits) return { card: { x: cardX, y: second.y }, hook: hook(!prefBelow), below: !prefBelow, compact: false, dock: false };
+  // A tall panel (desktop): the card beside it, under the control's row.
+  if (i.panel) {
+    const P = i.panel;
+    const y = clamp(r.y + r.h + HALO + 8, minY, Math.max(minY, maxY));
+    const xs = [P.x - GAP - cardW, P.x + P.w + GAP];
+    for (const x of xs) {
+      if (x < EDGE || x + cardW > vw - EDGE) continue;
+      const box = { x, y, w: cardW, h: cardH };
+      if (!intersects(box, avoid)) return { card: { x, y }, hook: hook(true), below: true, compact: false, dock: false };
+    }
+  }
   // Neither: the side with more room, the card against the avoided box.
   const roomBelow = vh - EDGE - (avoid.y + avoid.h);
   const roomAbove = avoid.y - minY;

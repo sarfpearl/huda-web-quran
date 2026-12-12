@@ -23,7 +23,7 @@ import { afterSplash, afterStage, onOnboardingDone } from "@/lib/onboarding";
 import { FeedbackLantern } from "@/components/feedback/FeedbackLantern";
 import { FirstVisitTour } from "./FirstVisitTour";
 import { showTourTip } from "@/lib/tour/steps";
-import { isTourActive } from "@/lib/tour/session";
+import { TOUR_SESSION_EVENT, clearTourPlay, isTourActive, isTourPlay, openingDone, type TourSessionDetail } from "@/lib/tour/session";
 import { useTourRestore } from "@/lib/tour/useTourRestore";
 import type { QuranScript } from "@/lib/data/quranGlyphs";
 import { isQuranScript, PAGES_NOTE, SCRIPT_STORAGE_KEY } from "@/lib/data/quranScript";
@@ -2016,6 +2016,33 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   // address is where playback was when the dialog opened — put the current one back.
   const playingPathRef = useRef(playingPath);
   playingPathRef.current = playingPath;
+  const playingLinkRef = useRef(playingLink);
+  playingLinkRef.current = playingLink;
+  // The app tour's Play: the opening only, then it stops by itself; Skip
+  // while it plays lets it play on, and the address catches up (REQ-007).
+  const openingAyah = currentVerse?.ayahNumber ?? null;
+  useEffect(() => {
+    if (!player.isPlaying || !isTourPlay()) return;
+    if (!openingDone({ isPrelude: player.isPrelude, surah: activeSurah?.number ?? null, ayah: openingAyah })) return;
+    clearTourPlay();
+    player.pause();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [player.isPlaying, player.isPrelude, openingAyah]);
+  useEffect(() => {
+    const onTour = (e: Event) => {
+      const d = (e as CustomEvent<TourSessionDetail>).detail;
+      if (d?.phase !== "end" || !d.keepAudio) return;
+      window.setTimeout(() => {
+        const path = playingPathRef.current;
+        const link = playingLinkRef.current;
+        if (!path || !link) return;
+        if (window.location.pathname !== path) window.history.replaceState(null, "", path + window.location.search);
+        document.title = `${deepLinkMeta(link).title} · ${siteConfig.name}`;
+      }, 0);
+    };
+    window.addEventListener(TOUR_SESSION_EVENT, onTour);
+    return () => window.removeEventListener(TOUR_SESSION_EVENT, onTour);
+  }, []);
   useEffect(() => {
     const onPop = () => {
       const path = playingPathRef.current;
