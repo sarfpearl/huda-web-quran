@@ -1026,18 +1026,19 @@ html:has([data-site-page]) :lang(ta):is([class*="tracking-"], [style*="letter-sp
   .huda-corner-in, .huda-corner-out { animation-duration: 1ms; }
 }
 
-/* Ayah to ayah (owner, 2026-12-13): a plain, calm cross-dissolve. The old ayah
-   just fades out (no blur, no slide, no scale), and the new one fades in only
-   after it has nearly cleared — so the two different layouts (meaning-emphasis
-   on the way out, recitation-emphasis on the way in) don't fight mid-air, which
-   read as a busy, jerky transition. */
+/* Ayah to ayah (owner, 2026-12-13): a vertical scroll, not a fade. The finished
+   ayah slides up and away; the next ayah rises in from below at the same time,
+   like a reel. Because they move through different vertical space, the two
+   layouts (meaning-emphasis leaving, recitation-emphasis arriving) never sit on
+   top of each other — which is what made the plain cross-fade look busy. A light
+   opacity fade rides along so the edges don't pop. */
 @keyframes huda-ayah-in {
-  from { opacity: 0; }
+  from { opacity: 0; transform: translateY(10vh); }
 }
 @keyframes huda-ayah-out {
-  to { opacity: 0; }
+  to { opacity: 0; transform: translateY(-10vh); }
 }
-.huda-ayah-in { animation: huda-ayah-in 420ms ease 200ms backwards; }
+.huda-ayah-in { animation: huda-ayah-in 480ms cubic-bezier(0, 0, 0.2, 1) 60ms backwards; }
 @media (prefers-reduced-motion: reduce) {
   .huda-ayah-in { animation: huda-fade-in-only 200ms ease backwards; }
 }
