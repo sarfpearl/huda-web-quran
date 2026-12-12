@@ -7,7 +7,11 @@
  * - /data (verses, translations, timings, glyphs): network first, so a fix
  *   reaches everyone at once; offline → the cached copy.
  * - Images (scenes, thumbnails, icons): cache first, the newest IMAGE_MAX kept.
- * - Audio, video, Supabase, location: not touched (streams with ranges, live data).
+ * - Audio (recitation and meaning clips on the AUDIO_HOSTS below): kept on the
+ *   device up to 150 MB, least recently used out first; long Surah files in
+ *   1 MiB pieces (the player asks for byte ranges), short clips whole. A replay
+ *   then costs no mobile data. AUDIO_CACHE = false turns this off.
+ * - Video, Supabase, location: not touched (video streams, live data).
  *
  * Bump VERSION to drop every cache on the next visit.
  */
@@ -16,7 +20,8 @@ const PAGES = `huda-pages-${VERSION}`;
 const STATIC = `huda-static-${VERSION}`;
 const DATA = `huda-data-${VERSION}`;
 const IMAGES = `huda-images-${VERSION}`;
-const CACHES = [PAGES, STATIC, DATA, IMAGES];
+const AUDIO = `huda-audio-${VERSION}`;
+const CACHES = [PAGES, STATIC, DATA, IMAGES, AUDIO];
 const STATIC_MAX = 400;
 const DATA_MAX = 600;
 const IMAGE_MAX = 80;
@@ -97,6 +102,388 @@ async function offlinePage(request) {
   return new Response(OFFLINE_HTML, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 
+// ── Audio kept on the device (REQ-006, docs/adr/0001) ───────────────────────
+// Kill switch: false = exactly the old behaviour (all audio left to the browser).
+const AUDIO_CACHE = true;
+// R2 (media.hudaguidance.com: meaning audio, preludes, CBR streams) sends no
+// CORS header yet, so its bytes cannot be read here. Set true only after the
+// read-only CORS rule in docs/r2-cors-audio.md is applied and
+// verified; until then R2 audio streams from the network as before.
+const R2_CORS = false;
+const AUDIO_MAX_BYTES = 150 * 1024 * 1024; // whole audio cache
+const WHOLE_MAX = 8 * 1024 * 1024; // a file this small may be stored in one piece
+const SEG = 1024 * 1024; // one network piece of a long file
+const AUDIO_KEEP_RECENT = 3; // the newest files asked for are never removed (now playing)
+const AUDIO_INDEX_SAVE_MS = 2000;
+
+// Keys. A whole file is stored under its own URL. A piece gets its own
+// same-origin fake URL (never fetched): a "#fragment" would NOT do, the Cache
+// API ignores fragments and a piece would then answer for the whole file.
+const audioIndexKey = () => `${self.location.origin}/__huda-audio-index`;
+const audioSegKey = (url, start, end) => `${self.location.origin}/__huda-audio-seg/${start}-${end}/${encodeURIComponent(url)}`;
+
+function isAudioUrl(url) {
+  if (url.protocol !== "https:") return false;
+  if (!/\.mp3$/i.test(url.pathname) || url.pathname.startsWith("/media-cors/")) return false;
+  const h = url.hostname;
+  if (h === "everyayah.com" || h === "www.everyayah.com") return true;
+  if (h === "mp3quran.net" || h.endsWith(".mp3quran.net")) return true;
+  if (h === "quranicaudio.com" || h.endsWith(".quranicaudio.com")) return true;
+  if (R2_CORS && (h === "media.hudaguidance.com" || /^pub-[a-z0-9]+\.r2\.dev$/.test(h))) return true;
+  return false;
+}
+
+// Range header → { ranged, a, b } (b undefined = to the end), or null when the
+// worker should not handle it (suffix "bytes=-n", several ranges, garbage).
+function parseRange(header) {
+  if (header == null || header === "") return { ranged: false, a: 0, b: undefined };
+  const m = /^\s*bytes\s*=\s*(\d+)\s*-\s*(\d*)\s*$/i.exec(header);
+  if (!m) return null;
+  const a = Number(m[1]);
+  const b = m[2] === "" ? undefined : Number(m[2]);
+  if (!Number.isSafeInteger(a) || (b !== undefined && (!Number.isSafeInteger(b) || b < a))) return null;
+  return { ranged: true, a, b };
+}
+
+// "bytes s-e/total" → { s, e, total } (total null when "*"), else null.
+function parseContentRange(header) {
+  const m = /^\s*bytes\s+(\d+)-(\d+)\/(\d+|\*)\s*$/i.exec(header || "");
+  if (!m) return null;
+  const s = Number(m[1]);
+  const e = Number(m[2]);
+  const total = m[3] === "*" ? null : Number(m[3]);
+  if (e < s || (total !== null && e >= total)) return null;
+  return { s, e, total };
+}
+
+// Answer `range` from a blob that holds bytes [start .. start+size-1] of a file
+// of `total` bytes. Exact 206 headers: WebKit plays nothing without them.
+function buildAudioResponse(blob, start, total, range, type) {
+  const end = start + blob.size - 1;
+  const base = { "Content-Type": type || "audio/mpeg", "Accept-Ranges": "bytes" };
+  if (!range.ranged) {
+    // Only a whole file can answer a request without Range.
+    return new Response(blob, { status: 200, headers: { ...base, "Content-Length": String(blob.size) } });
+  }
+  if (range.a >= total) {
+    return new Response(null, { status: 416, headers: { ...base, "Content-Range": `bytes */${total}` } });
+  }
+  const e = Math.min(range.b === undefined ? end : range.b, end, total - 1);
+  const body = blob.slice(range.a - start, e - start + 1);
+  return new Response(body, {
+    status: 206,
+    headers: { ...base, "Content-Length": String(e - range.a + 1), "Content-Range": `bytes ${range.a}-${e}/${total}` },
+  });
+}
+
+// The stored piece of `url` that holds byte `a` (whole file first), else null.
+function pickSegment(items, url, a) {
+  let best = null;
+  for (const key in items) {
+    const it = items[key];
+    if (it.url !== url || a < it.start || a > it.end) continue;
+    if (it.whole) return { key, ...it };
+    if (!best || it.end > best.end) best = { key, ...it };
+  }
+  return best;
+}
+
+// Keys to delete so the total fits in `max`: least recently used first, never
+// a piece of the `keepUrls` (what is playing now and the clips around it).
+function lruVictims(items, keepUrls, max) {
+  let total = 0;
+  for (const key in items) total += items[key].bytes;
+  if (total <= max) return [];
+  const keep = new Set(keepUrls);
+  const order = Object.keys(items)
+    .filter((key) => !keep.has(items[key].url))
+    .sort((x, y) => items[x].at - items[y].at);
+  const out = [];
+  for (const key of order) {
+    if (total <= max) break;
+    total -= items[key].bytes;
+    out.push(key);
+  }
+  return out;
+}
+
+// In-memory index { key: { url, start, end, bytes, total, whole, type, at } },
+// written back to the cache as a hint; rebuilt from the cache when missing.
+let audioIndex = null;
+let audioIndexLoading = null;
+let audioIndexTimer = null;
+let audioStoreOff = false; // quota hit: stop storing for this worker's life
+const audioRecent = []; // newest first, distinct URLs
+const audioInflight = new Map(); // `${url}|${a}` → promise (piece being stored)
+
+function noteAudioRecent(url) {
+  const i = audioRecent.indexOf(url);
+  if (i >= 0) audioRecent.splice(i, 1);
+  audioRecent.unshift(url);
+  audioRecent.length = Math.min(audioRecent.length, AUDIO_KEEP_RECENT);
+}
+
+async function loadAudioIndex() {
+  if (audioIndex) return audioIndex;
+  if (!audioIndexLoading) {
+    audioIndexLoading = (async () => {
+      const cache = await caches.open(AUDIO);
+      try {
+        const saved = await cache.match(audioIndexKey());
+        const json = saved ? await saved.json() : null;
+        if (json && json.v === 1 && json.items && typeof json.items === "object") return json.items;
+      } catch {
+        /* corrupt: rebuild */
+      }
+      const items = {};
+      const keys = await cache.keys();
+      let at = 0;
+      for (const req of keys) {
+        if (req.url === audioIndexKey()) continue;
+        const res = await cache.match(req);
+        if (!res) continue;
+        const total = Number(res.headers.get("x-huda-total"));
+        const start = Number(res.headers.get("x-huda-start") || 0);
+        const bytes = Number(res.headers.get("x-huda-bytes"));
+        const url = res.headers.get("x-huda-url") || req.url;
+        if (!total || !bytes) continue;
+        items[req.url] = {
+          url,
+          start,
+          end: start + bytes - 1,
+          bytes,
+          total,
+          whole: start === 0 && bytes === total,
+          type: res.headers.get("content-type") || "audio/mpeg",
+          at: ++at,
+        };
+      }
+      return items;
+    })()
+      .catch(() => ({}))
+      .then((items) => {
+        audioIndex = items;
+        audioIndexLoading = null;
+        return items;
+      });
+  }
+  return audioIndexLoading;
+}
+
+async function saveAudioIndex() {
+  if (audioIndexTimer) clearTimeout(audioIndexTimer);
+  audioIndexTimer = null;
+  if (!audioIndex) return;
+  try {
+    const cache = await caches.open(AUDIO);
+    await cache.put(audioIndexKey(), new Response(JSON.stringify({ v: 1, items: audioIndex }), { headers: { "Content-Type": "application/json" } }));
+  } catch {
+    /* hint only */
+  }
+}
+
+function saveAudioIndexSoon() {
+  if (audioIndexTimer) return;
+  audioIndexTimer = setTimeout(() => void saveAudioIndex(), AUDIO_INDEX_SAVE_MS);
+}
+
+async function trimAudio(max = AUDIO_MAX_BYTES) {
+  const items = await loadAudioIndex();
+  const victims = lruVictims(items, audioRecent, max);
+  if (!victims.length) return;
+  const cache = await caches.open(AUDIO);
+  for (const key of victims) {
+    delete items[key];
+    try {
+      await cache.delete(key);
+    } catch {
+      /* gone already */
+    }
+  }
+}
+
+// Store bytes [start .. start+buf.byteLength-1] of `url` (a file of `total`).
+async function storeAudio(url, start, total, buf, type) {
+  if (audioStoreOff) return;
+  const bytes = buf.byteLength;
+  if (!bytes || start + bytes > total) return;
+  const whole = start === 0 && bytes === total;
+  if (whole && total > WHOLE_MAX) return;
+  const key = whole ? url : audioSegKey(url, start, start + bytes - 1);
+  const items = await loadAudioIndex();
+  try {
+    const cache = await caches.open(AUDIO);
+    const headers = {
+      "Content-Type": type || "audio/mpeg",
+      "x-huda-url": url,
+      "x-huda-start": String(start),
+      "x-huda-bytes": String(bytes),
+      "x-huda-total": String(total),
+    };
+    await cache.put(key, new Response(buf, { headers }));
+    items[key] = { url, start, end: start + bytes - 1, bytes, total, whole, type: type || "audio/mpeg", at: Date.now() };
+    await trimAudio();
+  } catch (err) {
+    if (err && err.name === "QuotaExceededError") {
+      audioStoreOff = true;
+      await trimAudio(AUDIO_MAX_BYTES / 2).catch(() => {});
+    }
+  }
+  await saveAudioIndex();
+}
+
+async function audioFromCache(url, range) {
+  const items = await loadAudioIndex();
+  const hit = pickSegment(items, url, range.a);
+  if (!hit || (!range.ranged && !hit.whole)) return null;
+  const res = await (await caches.open(AUDIO)).match(hit.key);
+  if (!res) {
+    delete items[hit.key]; // the browser dropped it
+    saveAudioIndexSoon();
+    return null;
+  }
+  const blob = await res.blob();
+  if (blob.size !== hit.bytes) {
+    delete items[hit.key];
+    saveAudioIndexSoon();
+    return null;
+  }
+  items[hit.key].at = Date.now();
+  saveAudioIndexSoon();
+  return buildAudioResponse(blob, hit.start, hit.total, range, hit.type);
+}
+
+// One network piece starting at `range.a`. Returns { response, stored } where
+// `stored` settles once the bytes are in the cache (or were not kept).
+async function audioFromNetwork(event, url, range) {
+  const passThrough = () => fetch(event.request);
+  let res;
+  try {
+    const headers = range.ranged ? { Range: `bytes=${range.a}-${range.a + SEG - 1}` } : {};
+    res = await fetch(new Request(url, { mode: "cors", credentials: "omit", headers }));
+  } catch {
+    return { response: passThrough(), stored: null }; // no CORS, offline, …
+  }
+  const type = (res.headers.get("content-type") || "audio/mpeg").split(";")[0].trim();
+  const discard = () => res.body && res.body.cancel().catch(() => {});
+  const len = res.headers.get("content-length");
+  const length = len === null ? null : Number(len);
+
+  if (res.type === "opaque" || (res.status !== 200 && res.status !== 206)) {
+    discard();
+    return { response: passThrough(), stored: null };
+  }
+
+  if (res.status === 200) {
+    // The whole file (no Range asked, or the host ignored it).
+    if (length === null || !(length > 0) || length > WHOLE_MAX) {
+      discard();
+      return { response: passThrough(), stored: null };
+    }
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength !== length) return { response: passThrough(), stored: null };
+    const stored = storeAudio(url, 0, length, buf, type);
+    return { response: buildAudioResponse(new Blob([buf], { type }), 0, length, range, type), stored };
+  }
+
+  // 206
+  if (!range.ranged) {
+    discard();
+    return { response: passThrough(), stored: null };
+  }
+  const cr = parseContentRange(res.headers.get("content-range"));
+  if (cr && cr.s !== range.a) {
+    discard();
+    return { response: passThrough(), stored: null };
+  }
+  if (cr && cr.total !== null) {
+    const { s, e, total } = cr;
+    const pieceLen = e - s + 1;
+    if (range.b !== undefined && range.b < e) {
+      // A short probe (Safari asks bytes=0-1 first): wait for the piece, slice.
+      const buf = await res.arrayBuffer();
+      if (buf.byteLength !== pieceLen) return { response: passThrough(), stored: null };
+      const stored = storeAudio(url, s, total, buf, type);
+      return { response: buildAudioResponse(new Blob([buf], { type }), s, total, range, type), stored };
+    }
+    // Stream to the player now; keep a copy only if it arrives complete.
+    const copy = res.clone();
+    const stored = copy
+      .arrayBuffer()
+      .then((buf) => (buf.byteLength === pieceLen ? storeAudio(url, s, total, buf, type) : undefined))
+      .catch(() => {});
+    const response = new Response(res.body, {
+      status: 206,
+      headers: {
+        "Content-Type": type,
+        "Accept-Ranges": "bytes",
+        "Content-Length": String(pieceLen),
+        "Content-Range": `bytes ${s}-${e}/${total}`,
+      },
+    });
+    return { response, stored };
+  }
+
+  // 206 but the host does not expose Content-Range (everyayah.com). A single
+  // range starts at the asked byte; a piece shorter than asked ends the file.
+  const buf = await res.arrayBuffer();
+  const n = buf.byteLength;
+  if (!n || n >= SEG || (length !== null && length !== n)) return { response: passThrough(), stored: null };
+  const total = range.a + n;
+  const stored = storeAudio(url, range.a, total, buf, type);
+  return { response: buildAudioResponse(new Blob([buf], { type }), range.a, total, range, type), stored };
+}
+
+async function serveAudio(event) {
+  const url = event.request.url.split("#")[0];
+  const range = parseRange(event.request.headers.get("range"));
+  if (!range) return fetch(event.request);
+  noteAudioRecent(url);
+  try {
+    const hit = await audioFromCache(url, range);
+    if (hit) return hit;
+    // Same piece already on its way (the player often asks twice): wait for it.
+    const pending = audioInflight.get(`${url}|${range.a}`);
+    if (pending) {
+      await pending.catch(() => {});
+      const again = await audioFromCache(url, range);
+      if (again) return again;
+    }
+  } catch {
+    /* cache unreadable: network */
+  }
+  const flightKey = `${url}|${range.a}`;
+  const { response, stored } = await audioFromNetwork(event, url, range);
+  if (stored) {
+    const done = Promise.resolve(stored)
+      .catch(() => {})
+      .finally(() => audioInflight.get(flightKey) === done && audioInflight.delete(flightKey));
+    audioInflight.set(flightKey, done);
+    event.waitUntil(done);
+  }
+  return response;
+}
+
+// For tests (tests/sw/audio-cache.test.mjs); harmless in the browser.
+self.__hudaAudio = {
+  isAudioUrl,
+  parseRange,
+  parseContentRange,
+  buildAudioResponse,
+  pickSegment,
+  lruVictims,
+  audioSegKey,
+  consts: { AUDIO, AUDIO_MAX_BYTES, WHOLE_MAX, SEG, AUDIO_KEEP_RECENT, AUDIO_CACHE, R2_CORS },
+  flush: () => saveAudioIndex(),
+  reset: () => {
+    audioIndex = null;
+    audioIndexLoading = null;
+    audioStoreOff = false;
+    audioRecent.length = 0;
+    audioInflight.clear();
+  },
+};
+
 // The page's own files from before this worker controlled it (the first visit
 // loads its JS, fonts and Surah data before the worker is ready): the page
 // sends their URLs and they are cached now, so the very next open works offline.
@@ -136,8 +523,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
 
-  // Audio / video: ranged streams; leave to the browser.
-  if (request.destination === "audio" || request.destination === "video" || request.headers.has("range")) return;
+  // Video: never stored, never touched.
+  if (request.destination === "video") return;
+  // Audio on the allow-listed hosts: from the device when it has the bytes.
+  if (AUDIO_CACHE && isAudioUrl(url)) {
+    event.respondWith(serveAudio(event));
+    return;
+  }
+  // Any other audio / ranged stream: leave to the browser.
+  if (request.destination === "audio" || request.headers.has("range")) return;
 
   if (request.mode === "navigate") {
     if (!sameOrigin || url.pathname.startsWith("/admin")) return;
