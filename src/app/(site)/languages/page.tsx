@@ -7,7 +7,7 @@ import { MEANING_LANGS } from "@/lib/site/readerData";
 
 const title = `Quran translations — the meaning in ${MEANING_LANGS.length} languages`;
 const description =
-  "Read the Quran's meaning in Tamil, English, Urdu, Malayalam, Hindi, Bengali, Indonesian and 40 more languages — each a well-known, named translation — with spoken meaning in Tamil and English.";
+  "Read the Quran's meaning in Tamil, English, Urdu, Malayalam, Hindi, Bengali, Indonesian and 40 more languages — each a well-known, named translation — with spoken meaning in Tamil, English, Hindi, Urdu, Bengali and Indonesian.";
 
 export const metadata: Metadata = {
   title: { absolute: title },

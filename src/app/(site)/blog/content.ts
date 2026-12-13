@@ -17,7 +17,7 @@ export const BLOG = {
       "featured": "Featured",
       "featMeta": "Guide · 4 min read",
       "featTitle": "How HuDa's meaning audio works",
-      "featText": "Hear the meaning of each ayah right after it is recited — in Tamil or English — and how to set it up in a minute.",
+      "featText": "Hear the meaning of each ayah right after it is recited — in Tamil, English, Hindi, Urdu, Bengali or Indonesian — and how to set it up in a minute.",
       "date": "21 Nov 2026",
       "readPost": "Read the post →",
       "latest": "Latest posts",

@@ -114,7 +114,7 @@ export const LEARN = {
         "slug": "meaning-audio",
         "n": "Guide 5",
         "title": "Hear the meaning after each ayah",
-        "body": "Turn on \"Read the meaning aloud\" — Tamil and English today.",
+        "body": "Turn on \"Read the meaning aloud\" — in six languages today.",
         "time": "1 min",
         "tag": "Read the guide →",
         "icon": "wave"

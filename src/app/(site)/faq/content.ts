@@ -26,7 +26,7 @@ export const FAQ = {
         "items": [
           {
             "q": "What is HuDa?",
-            "a": "A free Quran app for reading and listening: the Arabic recited word by word, with its meaning beside it and, in Tamil and English, spoken aloud after each ayah."
+            "a": "A free Quran app for reading and listening: the Arabic recited word by word, with its meaning beside it and, in Tamil, English, Hindi, Urdu, Bengali and Indonesian, spoken aloud after each ayah."
           },
           {
             "q": "Is HuDa free?",
@@ -54,7 +54,7 @@ export const FAQ = {
           },
           {
             "q": "How do I hear the meaning after each ayah?",
-            "a": "Open Translation (the 文A button), choose Tamil or English, and switch on \"Read the meaning aloud\". Pick \"Ayah + meaning\" or \"Meaning only\"."
+            "a": "Open Translation (the 文A button), choose Tamil, English, Hindi, Urdu, Bengali or Indonesian, and switch on \"Read the meaning aloud\". Pick \"Ayah + meaning\" or \"Meaning only\"."
           },
           {
             "q": "Can I listen without the internet?",
@@ -76,7 +76,7 @@ export const FAQ = {
           },
           {
             "q": "Which languages have the spoken meaning?",
-            "a": "Tamil and English now. Hindi is in progress, then more languages one at a time, in shā’ Allāh."
+            "a": "Tamil, English, Hindi, Urdu, Bengali and Indonesian now, for all 114 Surahs. More languages will follow one at a time, in shā’ Allāh."
           },
           {
             "q": "Whose translations does HuDa use?",
@@ -144,7 +144,7 @@ export const FAQ = {
         "items": [
           {
             "q": "HuDa என்றால் என்ன?",
-            "a": "ஓதவும் கேட்கவும் உதவும் இலவச குர்ஆன் ஆப். அரபி வார்த்தை வார்த்தையாக ஓதப்படும்; அதன் பொருள் அருகிலேயே இருக்கும். தமிழிலும் ஆங்கிலத்திலும் ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருள் வாசித்துக் காட்டப்படும்."
+            "a": "ஓதவும் கேட்கவும் உதவும் இலவச குர்ஆன் ஆப். அரபி வார்த்தை வார்த்தையாக ஓதப்படும்; அதன் பொருள் அருகிலேயே இருக்கும். தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் ஆகிய மொழிகளில் ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருள் வாசித்துக் காட்டப்படும்."
           },
           {
             "q": "HuDa இலவசமா?",
@@ -172,7 +172,7 @@ export const FAQ = {
           },
           {
             "q": "ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருளைக் கேட்பது எப்படி?",
-            "a": "\"மொழிபெயர்ப்பு\" (文A பொத்தான்) திறந்து, தமிழ் அல்லது English-ஐத் தேர்ந்தெடுத்து, \"பொருளை வாசித்துக் காட்டு\"-ஐ on செய்யுங்கள். பிறகு \"ஆயத் + பொருள்\" அல்லது \"பொருள் மட்டும்\" என்பதைத் தேர்ந்தெடுங்கள்."
+            "a": "\"மொழிபெயர்ப்பு\" (文A பொத்தான்) திறந்து, தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம் அல்லது இந்தோனேசியத்தைத் தேர்ந்தெடுத்து, \"பொருளை வாசித்துக் காட்டு\"-ஐ on செய்யுங்கள். பிறகு \"ஆயத் + பொருள்\" அல்லது \"பொருள் மட்டும்\" என்பதைத் தேர்ந்தெடுங்கள்."
           },
           {
             "q": "இணையம் இல்லாமல் கேட்கலாமா?",
@@ -194,7 +194,7 @@ export const FAQ = {
           },
           {
             "q": "பொருள் ஒலி எந்த மொழிகளில் உள்ளது?",
-            "a": "இப்போது தமிழ், English. ஹிந்தி தயாராகிக் கொண்டிருக்கிறது; பிறகு ஒவ்வொன்றாக மேலும் மொழிகள் வரும், இன் ஷா அல்லாஹ்."
+            "a": "இப்போது தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் — 114 சூராக்களுக்கும். பிறகு ஒவ்வொன்றாக மேலும் மொழிகள் வரும், இன் ஷா அல்லாஹ்."
           },
           {
             "q": "எந்த மொழிபெயர்ப்புகள் பயன்படுத்தப்படுகின்றன?",
