@@ -1,5 +1,5 @@
 {
-  "_note": "Hand fixes to the translation text, applied by build-quran-translations.mjs after cleaning and allowed by scripts/qa/translations.cjs. Each pair is [broken, fixed]; the build stops if the broken text is no longer there (upstream changed). bn: broken HTML entities in alquran.cloud/Tanzil bn.bengali (no clean copy exists); hi: footnote marks, Latin l / | for the danda, stray fatha; id: ] for l, } for ), stray footnote ]; ur: no-break spaces. 2026-12-11.",
+  "_note": "Hand fixes to the translation text, applied by build-quran-translations.mjs after cleaning and allowed by scripts/qa/translations.cjs. Each pair is [broken, fixed]; the build stops if the broken text is no longer there (upstream changed). bn: broken HTML entities in alquran.cloud/Tanzil bn.bengali (no clean copy exists); hi: footnote marks, Latin l / | for the danda, stray fatha, a doubled phrase (6:154); id: ] for l, } for ), stray footnote ]; ur: no-break spaces. 2026-12-11.",
   "bn": {
     "2:138": [["পারে?আমরা", "পারে? আমরা"]],
     "2:230": [["কতৃꦣ2453;", "কর্তৃক"]],
@@ -50,6 +50,7 @@
   },
   "hi": {
     "2:210": [["लौटाए[129[", "लौटाए"]],
+    "6:154": [["मिलने पर मिलने पर", "मिलने पर"]],
     "6:162": [["हैl", "है।"]],
     "16:57": [["वह[2!],", "वह,"]],
     "24:62": [["है|", "है।"]],
