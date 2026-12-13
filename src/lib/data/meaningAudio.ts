@@ -17,9 +17,10 @@ import manifest from "./meaningAudioManifest.json";
 
 /** Voices the clips were made in. Lora's files stay on R2 but are no longer played (owner, 2026-12-11). */
 export type MeaningVoice = "cruz" | "lora";
-export type MeaningLang = Extract<TranslationLang, "en" | "ta">;
+export type MeaningLang = Extract<TranslationLang, "en" | "ta" | "hi" | "ur" | "id" | "bn">;
 
-export const isMeaningLang = (lang: TranslationLang): lang is MeaningLang => lang === "en" || lang === "ta";
+const MEANING_LANGS: readonly TranslationLang[] = ["en", "ta", "hi", "ur", "id", "bn"];
+export const isMeaningLang = (lang: TranslationLang): lang is MeaningLang => MEANING_LANGS.includes(lang);
 
 /**
  * The voices a listener can hear in a language. One male voice (Cruz) for
@@ -44,7 +45,7 @@ export function effectiveMeaningVoice(pref: unknown, lang?: TranslationLang): Me
 
 type Manifest = {
   version: number;
-  surahs: Record<MeaningVoice, Record<MeaningLang, number[]>>;
+  surahs: Record<MeaningVoice, Partial<Record<MeaningLang, number[]>>>;
   istiadhah?: Partial<Record<MeaningVoice, MeaningLang[]>>;
 };
 const MANIFEST = manifest as Manifest;
