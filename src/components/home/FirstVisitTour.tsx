@@ -496,6 +496,8 @@ export function FirstVisitTour({
   const [verse, setVerse] = useState<Box | null>(null);
   /** When the card last docked over a sheet or left it. */
   const dockSeen = useRef({ dock: false, at: 0, step: -1 });
+  /** When a popover (not a sheet) last opened or closed. */
+  const popSeen = useRef({ on: false, at: 0, step: -1 });
   /** Text only: the show-controls button, the second hole. */
   const [showCtl, setShowCtl] = useState<Rect | null>(null);
   /** The control can't be tried in the tour (`data-tour-no-try`): why. */
@@ -1544,6 +1546,11 @@ export function FirstVisitTour({
   // (no wait), instead of the step-to-step glide (owner, 2026-12-13).
   if (dockSeen.current.dock !== dock) dockSeen.current = { dock, at: performance.now(), step: index };
   const docking = dockSeen.current.step === index && performance.now() - dockSeen.current.at < 700;
+  // A popover opening or closing (tajweed): the card never passes over it —
+  // it fades in at its new place instead of gliding across (design D8).
+  const popNow = Boolean(panel && !panel.dock);
+  if (popSeen.current.on !== popNow) popSeen.current = { on: popNow, at: performance.now(), step: index };
+  const hopping = !docking && popSeen.current.step === index && performance.now() - popSeen.current.at < 700;
   /** The opening plays (Play tried, not yet paused): the ayah is lit. */
   const verseLit = step.try === "play" && tried && playingNow && isTourPlay() && Boolean(verse) && !closing;
   if (rect) {
@@ -1774,7 +1781,7 @@ export function FirstVisitTour({
 
       <div
         ref={cardRef}
-        className={`huda-tour-card${docking ? " huda-tour-card-dock" : ""} absolute`}
+        className={`huda-tour-card${docking ? " huda-tour-card-dock" : ""}${hopping ? " huda-tour-card-hop" : ""} absolute`}
         style={{ width: cardW, transform: `translate3d(${cardX}px, ${cardY}px, 0)`, pointerEvents: closing ? "none" : "auto" }}
       >
         <div className={`${hung ? (closing ? "huda-tour-card-out " : quiet ? "" : "huda-tour-card-in ") : ""}relative overflow-hidden rounded-[22px] border border-amber-200/25 bg-[#0d0b08]/[0.92] px-5 pb-4 pt-4 text-sand-50 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,236,190,0.08)] backdrop-blur-xl flex max-h-[70dvh] flex-col`}
@@ -1990,13 +1997,15 @@ const TOUR_CSS = `
    moment, then eases in and out like the lantern's glide, landing just after it. */
 .huda-tour-card { left: 0; top: 0; transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1) 0.25s; }
 .huda-tour-card.huda-tour-card-dock { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
+.huda-tour-card.huda-tour-card-hop { transition: none; animation: huda-tour-hop 0.24s ease-out both; }
+@keyframes huda-tour-hop { from { opacity: 0; } to { opacity: 1; } }
 .huda-tour-bead { transition: width 0.4s ease, background-color 0.4s ease; }
 @keyframes huda-tour-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes huda-tour-breathe { 0%, 100% { box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.5), 0 0 18px 3px rgba(251, 191, 36, 0.26); }
   50% { box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.75), 0 0 28px 7px rgba(251, 191, 36, 0.4); } }
 @media (prefers-reduced-motion: reduce) {
   .huda-tour, .huda-tour-halo, .huda-tour-card, .huda-tour-card.huda-tour-card-dock, .huda-tour-bead, .huda-tour-lantern, .huda-tour-veil { transition: none; }
-  .huda-tour-halo, .huda-tour-swap, .huda-tour-point { animation: none; }
+  .huda-tour-halo, .huda-tour-swap, .huda-tour-point, .huda-tour-card.huda-tour-card-hop { animation: none; }
   .huda-tour-rail, .huda-tour-knot, .huda-tour-thread, .huda-tour-grow, .huda-tour-card-in { animation: none; }
   .huda-tour-fall, .huda-tour-splash, .huda-tour-rail-out, .huda-tour-thread-out, .huda-tour-knot-out { display: none; }
 }
