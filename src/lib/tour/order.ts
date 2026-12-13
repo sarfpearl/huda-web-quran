@@ -26,3 +26,10 @@ export function keepSteps<T>(before: readonly T[], shownNow: readonly T[]): T[] 
   }
   return out;
 }
+
+/** A step whose tried panel the app closes by itself (the idle close, ~4s):
+ *  a sheet (prayer times, Surahs…) or an opened list (reciter, tajweed). The
+ *  step then starts over, so its card doesn't stay on "That's it". */
+export function restartsOnClose(tryKind: string | undefined): boolean {
+  return tryKind === "sheet" || tryKind === "expanded";
+}

@@ -25,7 +25,7 @@ import {
 } from "@/lib/tour/steps";
 import { beginTourSession, endTourSession, endTourStep, isTourActive, isTourPlay } from "@/lib/tour/session";
 import { blockerRects, placeCard, sheetTopFor, type Box } from "@/lib/tour/holes";
-import { keepSteps } from "@/lib/tour/order";
+import { keepSteps, restartsOnClose } from "@/lib/tour/order";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
 import { isTourClipOn, onTourClip, playTourClip, prepareTourClip, stopTourClip } from "@/lib/tour/clip";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
@@ -1055,7 +1055,7 @@ export function FirstVisitTour({
           setPanel((p) => (p ? null : p));
           // Its panel closed by itself (the app's idle close): the step starts
           // over — its prompt, the Tap-it chip, the ring on the control.
-          if (panelSeenRef.current && triedRef.current && step.try === "sheet" && !pendingGo.current && !endingRef.current) {
+          if (panelSeenRef.current && triedRef.current && restartsOnClose(step.try) && !pendingGo.current && !endingRef.current) {
             panelSeenRef.current = false;
             clearInert();
             resetTry();

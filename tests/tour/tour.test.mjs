@@ -350,3 +350,11 @@ test("O1 every fold timing (big or compact at start): always 17, each once, ends
 test("O1 a step missing from the first list comes in once it is on screen", () => {
   assert.deepEqual(keepSteps(ALL17.filter((s) => s !== "play"), ALL17), ALL17);
 });
+
+// ── O2 restartsOnClose: a panel closed by itself starts the step over ──
+const { restartsOnClose } = require(path.join(ROOT, "src/lib/tour/order.ts"));
+test("O2 sheet and opened-list steps (prayer, reciter, tajweed) start over; others don't", () => {
+  assert.equal(restartsOnClose("sheet"), true);
+  assert.equal(restartsOnClose("expanded"), true);
+  for (const k of ["play", "text-only", undefined]) assert.equal(restartsOnClose(k), false);
+});
