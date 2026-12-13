@@ -63,7 +63,7 @@ export const TOUR_STEPS: TourStep[] = [
   { target: "bookmark", title: "Bookmark", text: "Mark the ayah you're on and come back to it later." },
   { target: "share", title: "Share", text: "Send a link to this Surah or ayah, or record it as a video to share." },
   { target: "community", title: "Listening together", text: "How many are listening now, how many have listened, and their comments." },
-  { target: "play", title: "Play", text: "Start the recitation. Arrows step ayah by ayah; tap the Surah's name to pick another.", try: "play", done: "That's it - the recitation is playing. Next will pause it." },
+  { target: "play", title: "Play", text: "Start the recitation. Arrows step ayah by ayah; tap the Surah's name to pick another.", try: "play", done: "That's it - this is how playback starts. Tap Next to go on." },
   { title: "You're ready", text: "You can take this tour again any time from Settings." },
 ];
 
@@ -74,6 +74,9 @@ export const OPEN_TOUR_EVENT = "huda:open-tour";
 /** The tour opened (detail true) or closed (false) — the full player folds
  *  to its pill meanwhile on tablet / desktop (owner, 2026-11-28). */
 export const TOUR_STATE_EVENT = "huda:tour-state";
+/** OK on the tour's last card: the compact player opens into the full one,
+ *  as when the listener opens it (owner, 2026-12-13). */
+export const TOUR_EXPAND_PLAYER_EVENT = "huda:tour-expand-player";
 
 /**
  * One-off tips: a single lantern card for a control that only appears after

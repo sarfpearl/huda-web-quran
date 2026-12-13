@@ -32,7 +32,7 @@ const strings: Strings = {
   "That's it - the buttons are hidden. Tap Next and they come back.": { ta: "அவ்வளவுதான் - பட்டன்கள் மறைந்துவிட்டன. அடுத்து தட்டினால் திரும்ப வரும்." },
   "That's it - find any Surah, Juz or ayah here.": { ta: "அவ்வளவுதான் - எந்த சூரா, ஜுஸ், ஆயத்தையும் இங்கே தேடலாம்." },
   "That's it - your settings live here.": { ta: "அவ்வளவுதான் - உங்கள் அமைப்புகள் இங்கே இருக்கின்றன." },
-  "That's it - the recitation is playing. Next will pause it.": { ta: "அவ்வளவுதான் - ஓதல் தொடங்கிவிட்டது. அடுத்து தட்டினால் நிறுத்தப்படும்." },
+  "That's it - this is how playback starts. Tap Next to go on.": { ta: "அவ்வளவுதான் - இப்படித்தான் ஒலி தொடங்கும். தொடர 'அடுத்து' தட்டுங்கள்." },
 
   // ── Steps ──
   "A quick look around": { ta: "ஒரு சிறு சுற்றுப் பார்வை", ur: "ایک مختصر جائزہ", ml: "ഒരു ചെറിയ ചുറ്റിക്കാണൽ", hi: "एक छोटी-सी झलक", id: "Melihat-lihat sebentar", bn: "এক নজরে ঘুরে দেখা", tr: "Kısa bir tur", fr: "Petit tour d'horizon", ms: "Tinjauan ringkas" },

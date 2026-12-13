@@ -37,7 +37,7 @@ import { surahNameIn, t, useUiLang, word, type UiLang } from "@/lib/uiLang";
 import { HoverTooltips } from "@/components/player/HoverTooltips";
 import { VoiceBars } from "@/components/player/VoiceBars";
 import { useOnline } from "@/lib/useOnline";
-import { TOUR_STATE_EVENT } from "@/lib/tour/steps";
+import { TOUR_EXPAND_PLAYER_EVENT, TOUR_STATE_EVENT } from "@/lib/tour/steps";
 
 interface CompactBayanPlayerProps {
   bayan: BayanWithRelations;
@@ -317,10 +317,18 @@ export function CompactBayanPlayer({
         }, 1000);
       }
     };
+    // OK on the tour's last card: open into the full player, as a tap would.
+    const onExpand = () => {
+      window.clearTimeout(reopen);
+      tourCollapsedRef.current = false;
+      if (collapsedRef.current) toggleRef.current(false);
+    };
     window.addEventListener(TOUR_STATE_EVENT, onTour);
+    window.addEventListener(TOUR_EXPAND_PLAYER_EVENT, onExpand);
     return () => {
       window.clearTimeout(reopen);
       window.removeEventListener(TOUR_STATE_EVENT, onTour);
+      window.removeEventListener(TOUR_EXPAND_PLAYER_EVENT, onExpand);
     };
   }, []);
 

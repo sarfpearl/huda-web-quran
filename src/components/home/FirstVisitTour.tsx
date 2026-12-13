@@ -12,6 +12,7 @@ import {
   TIP_STEPS,
   TOUR_INTRO_NOTE,
   TOUR_STATE_EVENT,
+  TOUR_EXPAND_PLAYER_EVENT,
   TOUR_DONE_KEY,
   TOUR_STEPS,
   TOUR_TIP_EVENT,
@@ -22,10 +23,10 @@ import {
   TEXT_ONLY_HIDDEN,
   type TourStep,
 } from "@/lib/tour/steps";
-import { beginTourSession, endTourSession, endTourStep, isTourActive, isTourPlay, markTourPlay } from "@/lib/tour/session";
+import { beginTourSession, endTourSession, endTourStep, isTourActive, isTourPlay } from "@/lib/tour/session";
 import { blockerRects, placeCard, sheetTopFor, type Box } from "@/lib/tour/holes";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
-import { isSurahTrackId } from "@/lib/data/quran";
+import { onTourClip, playTourClip, prepareTourClip } from "@/lib/tour/clip";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
 import { closeAllSheets, useOnlyOneSheet } from "@/lib/useOnlyOneSheet";
 import { CheckIcon, CloseIcon, TouchInteractionIcon } from "@/components/ui/Icon";
@@ -188,26 +189,6 @@ function settled(el: HTMLElement): boolean {
   if (el.classList.contains("huda-corner-out")) return false;
   const anims = el.getAnimations?.() ?? [];
   return !anims.some((a) => a.playState === "running");
-}
-
-/** The ayah as drawn now (its words, not the whole stage), with room round it. */
-function verseRect(pad: number): Box | null {
-  let u: { l: number; t: number; r: number; b: number } | null = null;
-  for (const stage of document.querySelectorAll<HTMLElement>("[data-verse-stage]")) {
-    for (const leaf of stage.querySelectorAll<HTMLElement>("*")) {
-      if (leaf.childElementCount) continue;
-      const r = leaf.getBoundingClientRect();
-      if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > innerHeight) continue;
-      if (leaf.checkVisibility && !leaf.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-      u = u
-        ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) }
-        : { l: r.left, t: r.top, r: r.right, b: r.bottom };
-    }
-  }
-  if (!u) return null;
-  const x = Math.max(0, u.l - pad);
-  const y = Math.max(0, u.t - pad);
-  return { x, y, w: Math.min(innerWidth, u.r + pad) - x, h: Math.min(innerHeight, u.b + pad) - y };
 }
 
 /** Sheets opened in the tour start below the docked card: the bottom sheets,
@@ -491,8 +472,13 @@ export function FirstVisitTour({
   const triedRef = useRef(false);
   /** The step's own control was tapped (its result counts only after that). */
   const clickedRef = useRef(false);
+  /** The Play step's clip was started by the user's tap. */
+  const clipTriedRef = useRef(false);
+  /** The clip is playing (the greeting is lit meanwhile). */
+  const [clipOn, setClipOn] = useState(false);
+  useEffect(() => onTourClip(setClipOn), []);
   const [panel, setPanel] = useState<(Box & { dock: boolean; rad: Hole["rad"]; lit: boolean }) | null>(null);
-  /** The play step: the ayah on screen (lit while the opening plays). */
+  /** The play step: the greeting on screen (lit while the clip plays). */
   const [verse, setVerse] = useState<Box | null>(null);
   /** When the card last docked over a sheet or left it. */
   const dockSeen = useRef({ dock: false, at: 0, step: -1 });
@@ -517,6 +503,7 @@ export function FirstVisitTour({
   const resetTry = useCallback(() => {
     triedRef.current = false;
     clickedRef.current = false;
+    clipTriedRef.current = false;
     setTried(false);
     setPanel(null);
     setVerse(null);
@@ -885,7 +872,10 @@ export function FirstVisitTour({
   /** OK on the last card: on the hanging card, everything draws back first. */
   const finish = (hungNow: boolean) => {
     if (closing) return;
-    endTour(hungNow && !reduce);
+    const animate = hungNow && !reduce;
+    endTour(animate);
+    // Then the compact player opens into the full one (owner, 2026-12-13).
+    window.setTimeout(() => window.dispatchEvent(new Event(TOUR_EXPAND_PLAYER_EVENT)), animate ? CLOSE_MS : 150);
   };
 
   // Left mid-tour (another page, the tab closed, a reload): put back, but
@@ -951,11 +941,9 @@ export function FirstVisitTour({
   const check = useCallback(() => {
     const s = stepRef.current;
     if (!s?.try || triedRef.current || !clickedRef.current) return;
-    if (!tryWorked(s, playingRef.current, dialogRef.current)) return;
+    if (!tryWorked(s, playingRef.current || clipTriedRef.current, dialogRef.current)) return;
     triedRef.current = true;
     setTried(true);
-    // The tour's own Play: it stops by itself after the opening.
-    if (s.try === "play") markTourPlay();
   }, []);
   useEffect(() => {
     if (playingNow) check();
@@ -968,14 +956,15 @@ export function FirstVisitTour({
       const s = stepRef.current;
       if (!s?.try || !onTarget(s, e.target)) return;
       clickedRef.current = true;
-      // Play on a Surah left paused part-way (the tour from Settings): it
-      // starts again from its opening — inside this tap — instead of going
-      // on from there (m12); put back where it was after the step.
+      // Play: the tour's one "As-salamu alaykum" clip instead of the
+      // recitation (owner, 2026-12-13) — started here, inside the tap; the
+      // player itself is not touched. (Already playing: the tap is its own.)
       const p = playerRef.current;
-      if (s.try === "play" && !p.isPlaying && !p.isLoading && !p.isPrelude && p.current && isSurahTrackId(p.current.id) && p.currentTime > 0.5) {
+      if (s.try === "play" && !p.isPlaying && !p.isLoading) {
         e.preventDefault();
         e.stopPropagation();
-        p.playBayan(p.current, p.queue);
+        clipTriedRef.current = true;
+        playTourClip();
       }
       requestAnimationFrame(check);
       window.setTimeout(check, 250);
@@ -1040,8 +1029,10 @@ export function FirstVisitTour({
           }
           if (added && !dialogRef.current?.contains(document.activeElement)) primaryRef.current?.focus({ preventScroll: true });
         } else setPanel((p) => (p ? null : p));
-        // Play: the ayah, lit while its opening plays (owner, 2026-12-13).
-        const v = step.try === "play" ? verseRect(10) : null;
+        // Play: the greeting, lit while the clip plays (owner, 2026-12-13).
+        if (step.try === "play") prepareTourClip();
+        const gr = step.try === "play" ? greetingRect() : null;
+        const v = gr ? { x: Math.max(0, gr.left - 12), y: gr.top - 10, w: Math.min(innerWidth, gr.right + 12) - Math.max(0, gr.left - 12), h: gr.height + 20 } : null;
         setVerse((p) => (p && v && p.x === v.x && p.y === v.y && p.w === v.w && p.h === v.h ? p : v));
         check();
       }
@@ -1551,8 +1542,8 @@ export function FirstVisitTour({
   const popNow = Boolean(panel && !panel.dock);
   if (popSeen.current.on !== popNow) popSeen.current = { on: popNow, at: performance.now(), step: index };
   const hopping = !docking && popSeen.current.step === index && performance.now() - popSeen.current.at < 700;
-  /** The opening plays (Play tried, not yet paused): the ayah is lit. */
-  const verseLit = step.try === "play" && tried && playingNow && isTourPlay() && Boolean(verse) && !closing;
+  /** The Play step's clip plays: the greeting is lit. */
+  const verseLit = step.try === "play" && clipOn && Boolean(verse) && !closing;
   if (rect) {
     // Under a control in the top half, over one in the bottom half; never
     // over the control or a panel it opened (lib/tour/holes).
@@ -1581,7 +1572,7 @@ export function FirstVisitTour({
     // size would fit, then not, and flicker).
     if (p.compact && !p.dock) compactRef.current = true;
     compact = compactRef.current && !p.dock;
-    // The opening plays: the card keeps off the lit ayah — below it if
+    // The clip plays: the card keeps off the lit greeting — below it if
     // there's room before the lantern, else above it.
     if (verseLit && verse) {
       const V = verse;
@@ -1669,7 +1660,7 @@ export function FirstVisitTour({
   const pointAt = rect && !closing && canTry && (!tried || hiddenNow) ? rect : null;
   const textId = "huda-tour-text";
   // Left out of the veil, at full brightness: a panel once it has finished
-  // opening (with its own round corners), and the ayah while the opening plays.
+  // opening (with its own round corners), and the greeting while the Play clip plays.
   const veilHoles: Hole[] = [];
   if (panel?.lit) veilHoles.push(panel);
   if (verseLit && verse) veilHoles.push({ ...verse, rad: [16, 16, 16, 16] });
