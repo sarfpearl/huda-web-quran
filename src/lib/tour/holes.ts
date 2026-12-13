@@ -191,12 +191,16 @@ export function placeCard(i: PlaceInput): Placement {
     }
     return { y: yc, fits: clear({ x: cardX, y: yc, w: cardW, h: cardH }) };
   };
-  const first = at(prefBelow);
   const hook = (below: boolean) => ({ x: hx, y: below ? hookBelow : hookAbove });
-  if (first.fits) return { card: { x: cardX, y: first.y }, hook: hook(prefBelow), below: prefBelow, compact: false, dock: false };
-  const second = at(!prefBelow);
-  if (second.fits) return { card: { x: cardX, y: second.y }, hook: hook(!prefBelow), below: !prefBelow, compact: false, dock: false };
-  // A tall panel (desktop): the card beside it, under the control's row.
+  // Where it would hang with no panel: kept when the panel leaves it clear.
+  {
+    const y = prefBelow ? hookBelow + LH + GAP : hookAbove - GAP - cardH;
+    const yc = clamp(y, minY, Math.max(minY, maxY));
+    if (clear({ x: cardX, y: yc, w: cardW, h: cardH })) return { card: { x: cardX, y: yc }, hook: hook(prefBelow), below: prefBelow, compact: false, dock: false };
+  }
+  // A panel opening from the control's row (desktop's tajweed / reciter /
+  // Surahs / Settings): the card beside it, under that row, before pushing
+  // it past the panel (D13: the card is there before the tap, and stays).
   if (i.panel) {
     const P = i.panel;
     const y = clamp(r.y + r.h + HALO + 8, minY, Math.max(minY, maxY));
@@ -207,6 +211,10 @@ export function placeCard(i: PlaceInput): Placement {
       if (clear(box)) return { card: { x, y }, hook: hook(true), below: true, compact: false, dock: false };
     }
   }
+  const first = at(prefBelow);
+  if (first.fits) return { card: { x: cardX, y: first.y }, hook: hook(prefBelow), below: prefBelow, compact: false, dock: false };
+  const second = at(!prefBelow);
+  if (second.fits) return { card: { x: cardX, y: second.y }, hook: hook(!prefBelow), below: !prefBelow, compact: false, dock: false };
   // Neither: the side with more room, the card against the avoided box.
   const roomBelow = vh - EDGE - (avoid.y + avoid.h);
   const roomAbove = avoid.y - minY;

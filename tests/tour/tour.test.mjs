@@ -358,3 +358,93 @@ test("O2 sheet and opened-list steps (prayer, reciter, tajweed) start over; othe
   assert.equal(restartsOnClose("expanded"), true);
   for (const k of ["play", "text-only", undefined]) assert.equal(restartsOnClose(k), false);
 });
+
+// ── D13 the card stays put when the tap's panel opens ──
+const panels = require(path.join(ROOT, "src/lib/tour/panels.ts"));
+const D13 = [
+  // [view, control, target, real panel as measured (no tour)]
+  [{ w: 1440, h: 900 }, { x: 1076, y: 22, w: 108, h: 48 }, "tajweed", { x: 1120, y: 83, w: 288, h: 411 }],
+  [{ w: 1440, h: 900 }, { x: 1192, y: 22, w: 48, h: 48 }, "reciter", { x: 856, y: 78, w: 384, h: 761 }],
+  [{ w: 1440, h: 900 }, { x: 1304, y: 22, w: 48, h: 48 }, "browse", { x: 904, y: 22, w: 448, h: 863 }],
+  [{ w: 1440, h: 900 }, { x: 1360, y: 22, w: 48, h: 48 }, "account", { x: 960, y: 22, w: 448, h: 486 }],
+  [{ w: 1800, h: 950 }, { x: 1436, y: 22, w: 108, h: 48 }, "tajweed", { x: 1480, y: 83, w: 288, h: 411 }],
+  [{ w: 1800, h: 950 }, { x: 1720, y: 22, w: 48, h: 48 }, "account", { x: 1320, y: 22, w: 448, h: 486 }],
+  [{ w: 1024, h: 768 }, { x: 660, y: 22, w: 108, h: 48 }, "tajweed", { x: 704, y: 83, w: 288, h: 411 }],
+  [{ w: 1024, h: 768 }, { x: 776, y: 22, w: 48, h: 48 }, "reciter", { x: 440, y: 78, w: 384, h: 688 }],
+  [{ w: 1024, h: 768 }, { x: 888, y: 22, w: 48, h: 48 }, "browse", { x: 488, y: 22, w: 448, h: 731 }],
+  [{ w: 768, h: 1024 }, { x: 458, y: 22, w: 108, h: 48 }, "tajweed", { x: 448, y: 83, w: 288, h: 411 }],
+];
+for (const [view, control, target, real] of D13) {
+  test(`D13 ${target} at ${view.w}: placed clear of its panel before the tap, so the tap doesn't move it`, () => {
+    panels.forgetPanels();
+    const cardW = 360, cardH = 240;
+    const guess = panels.expectedPanel(target, control, view);
+    assert.ok(guess, "a guess on tablet / desktop");
+    const before = placeCard({ view, control, cardW, cardH, panel: guess });
+    const box = { x: before.card.x, y: before.card.y, w: cardW, h: cardH };
+    assert.equal(panels.cardStays(box, real, false), true, JSON.stringify({ box, real }));
+    // and never over the control
+    assert.equal(intersects(box, { x: control.x - 8, y: control.y - 8, w: control.w + 16, h: control.h + 16 }), false);
+  });
+}
+
+test("D13 a panel seen once is remembered at that size; a phone moves the card", () => {
+  panels.forgetPanels();
+  const view = { w: 1280, h: 800 };
+  const control = { x: 900, y: 22, w: 108, h: 48 };
+  panels.rememberPanel("tajweed", view, { x: 950, y: 90, w: 300, h: 400 });
+  assert.deepEqual(panels.expectedPanel("tajweed", control, view), { x: 950, y: 90, w: 300, h: 400 });
+  assert.equal(panels.expectedPanel("tajweed", control, { w: 390, h: 844 }), null);
+  assert.equal(panels.cardStays({ x: 0, y: 0, w: 10, h: 10 }, { x: 500, y: 500, w: 10, h: 10 }, true), false);
+  assert.equal(panels.expectedPanel("prayer", control, view), null);
+});
+
+// ── Play: the greeting, then the tagline in the app's language ──
+const clip = require(path.join(ROOT, "src/lib/tour/clip.ts"));
+test("Tagline clip: the app's language, English when there is none", () => {
+  assert.equal(clip.taglineSrc("ta"), "/audio/tour/tagline-ta.mp3");
+  assert.equal(clip.taglineSrc("ms"), "/audio/tour/tagline-ms.mp3");
+  assert.equal(clip.taglineSrc("pt-BR"), "/audio/tour/tagline-en.mp3");
+  assert.equal(clip.taglineSrc(undefined), "/audio/tour/tagline-en.mp3");
+  assert.equal(clip.TOUR_TAGLINE_LANGS.length, 10);
+});
+
+test("Tagline clip: greeting then tagline as one sequence; pause stops both", () => {
+  class FakeAudio extends EventTarget {
+    constructor() { super(); this.src = ""; this.paused = true; this.ended = false; this.currentTime = 0; this.muted = false; this.preload = ""; }
+    play() { this.paused = false; this.ended = false; return Promise.resolve(); }
+    pause() { if (!this.paused) { this.paused = true; this.dispatchEvent(new Event("pause")); } }
+    finish() { this.paused = true; this.ended = true; this.dispatchEvent(new Event("pause")); this.dispatchEvent(new Event("ended")); }
+  }
+  globalThis.Audio = FakeAudio;
+  const parts = [];
+  const offP = clip.onTourClipPart((p) => parts.push(p));
+  const ons = [];
+  const offO = clip.onTourClip((o) => ons.push(o));
+  const a = clip.prepareTourClip("ta");
+  clip.playTourClip("ta");
+  assert.equal(clip.tourClipPart(), "salam");
+  a.finish();
+  assert.equal(clip.tourClipPart(), "tagline");
+  assert.ok(a.src.endsWith("tagline-ta.mp3"), "chained on the same element (iOS: no new tap)");
+  assert.equal(clip.isTourClipOn(), true);
+  a.finish();
+  assert.equal(clip.isTourClipOn(), false);
+  assert.deepEqual(parts, ["salam", "tagline", null]);
+  assert.deepEqual(ons, [true, false], "one sequence: on once, off once");
+  // ⏸ during the greeting stops both: no tagline after.
+  clip.playTourClip("ta");
+  clip.stopTourClip();
+  assert.equal(clip.isTourClipOn(), false);
+  // A missing tagline file: the English one.
+  clip.playTourClip("ta");
+  a.finish();
+  a.dispatchEvent(new Event("error"));
+  assert.ok(a.src.endsWith("tagline-en.mp3"));
+  assert.equal(clip.tourClipPart(), "tagline");
+  a.finish();
+  assert.equal(clip.isTourClipOn(), false);
+  offP();
+  offO();
+  delete globalThis.Audio;
+});

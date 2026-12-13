@@ -127,6 +127,7 @@ function Greeting({ language, style, tagline = true }: { language: UiLang; style
         <p
           dir="rtl"
           lang="ar"
+          data-tour-lit="salam"
           className="relative font-arabic text-[#E8C46E] leading-[1.5] phoneland:leading-[1.3] text-[2.75rem] sm:text-[4.25rem] md:text-[5.25rem] [-webkit-text-stroke:0.01em_currentColor] [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]"
         >
           السَّلَامُ عَلَيۡكُمۡ
@@ -137,13 +138,14 @@ function Greeting({ language, style, tagline = true }: { language: UiLang; style
         <h2
           lang={language}
           dir={dir}
+          data-tour-lit="salam"
           className={`${face} font-medium text-white leading-tight text-xl sm:text-3xl md:text-4xl tracking-wide quran-translation-shadow`}
         >
           {t(language, "As-salamu alaykum")}
         </h2>
         {/* Tapered green rules: thick beside the words, fading to a point. */}
         {tagline && (
-        <div className="mt-1 flex items-center gap-3 sm:gap-5">
+        <div data-tour-lit="tagline" className="mt-1 flex items-center gap-3 sm:gap-5">
           <GreenRule />
           <p
             lang={language}

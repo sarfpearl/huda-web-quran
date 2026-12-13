@@ -26,8 +26,9 @@ import {
 import { beginTourSession, endTourSession, endTourStep, isTourActive, isTourPlay } from "@/lib/tour/session";
 import { blockerRects, placeCard, sheetTopFor, type Box } from "@/lib/tour/holes";
 import { keepSteps, restartsOnClose } from "@/lib/tour/order";
+import { cardStays, expectedPanel, rememberPanel } from "@/lib/tour/panels";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
-import { isTourClipOn, onTourClip, playTourClip, prepareTourClip, stopTourClip } from "@/lib/tour/clip";
+import { isTourClipOn, onTourClip, onTourClipPart, playTourClip, prepareTourClip, stopTourClip, tourClipPart, type TourClipPart } from "@/lib/tour/clip";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
 import { closeAllSheets, useOnlyOneSheet } from "@/lib/useOnlyOneSheet";
 import { CheckIcon, CloseIcon, TouchInteractionIcon } from "@/components/ui/Icon";
@@ -310,6 +311,21 @@ function inScreenOrder(list: TourStep[], rtl: boolean): TourStep[] {
   return [...head, ...middle, ...tail].map((p) => p.step);
 }
 
+/** The greeting's lines lit while their clip plays: As-salamu alaykum (both
+ *  scripts), or the tagline under it. */
+function litRect(part: "salam" | "tagline"): { left: number; top: number; right: number; height: number } | null {
+  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+  for (const el of document.querySelectorAll<HTMLElement>(`[data-tour-lit="${part}"]`)) {
+    const x = el.getBoundingClientRect();
+    if (x.width < 4 || x.height < 4) continue;
+    l = Math.min(l, x.left);
+    t = Math.min(t, x.top);
+    r = Math.max(r, x.right);
+    b = Math.max(b, x.bottom);
+  }
+  return l === Infinity ? null : { left: l, top: t, right: r, height: b - t };
+}
+
 /** The greeting (As-salamu alaykum + its tagline): the opening and closing
  *  cards hang from a line under it. */
 function greetingRect(): DOMRect | null {
@@ -485,11 +501,22 @@ export function FirstVisitTour({
   /** The clip is playing (the greeting is lit meanwhile). */
   const [clipOn, setClipOn] = useState(false);
   useEffect(() => onTourClip(setClipOn), []);
-  const [panel, setPanel] = useState<(Box & { dock: boolean; rad: Hole["rad"]; lit: boolean }) | null>(null);
+  /** Greeting, then tagline: the line lit while its clip plays. */
+  const [clipPart, setClipPart] = useState<TourClipPart>(null);
+  useEffect(() => onTourClipPart(setClipPart), []);
+  /** The lit line itself (the card keeps clear of the whole greeting, `verse`). */
+  const [litBox, setLitBox] = useState<Box | null>(null);
+  /** The panel the step's tap opened (`of`: that step's control). */
+  const [openPanel, setPanel] = useState<(Box & { dock: boolean; rad: Hole["rad"]; lit: boolean; of?: string }) | null>(null);
+  /** The control the user tapped (a click on the step before isn't this step's). */
+  const clickedForRef = useRef<string | null>(null);
+  /** Where the card was before the tap; held there while the panel is open (D13). */
+  const heldRef = useRef<{ step: number; x: number; y: number; compact: boolean; hook: { x: number; y: number }; ok: boolean } | null>(null);
+  const lastHookRef = useRef({ x: 0, y: 0 });
   /** The play step: the greeting on screen (lit while the clip plays). */
   const [verse, setVerse] = useState<Box | null>(null);
   /** When the card last docked over a sheet or left it. */
-  const dockSeen = useRef({ dock: false, at: 0, step: -1 });
+  const dockSeen = useRef({ dock: 0, at: 0, step: -1 });
   /** Where the card was placed last render (a hop only when it moves). */
   const lastCardAt = useRef({ x: 0, y: 0, compact: false });
   /** When a popover (not a sheet) last opened or closed. */
@@ -976,6 +1003,7 @@ export function FirstVisitTour({
       const s = stepRef.current;
       if (!s?.try || !onTarget(s, e.target)) return;
       clickedRef.current = true;
+      clickedForRef.current = s.target ?? null;
       // Play: the tour's one "As-salamu alaykum" clip instead of the
       // recitation (owner, 2026-12-13) — started here, inside the tap; the
       // player itself is not touched. (Already playing: the tap is its own.)
@@ -986,7 +1014,7 @@ export function FirstVisitTour({
         clipTriedRef.current = true;
         // Its ⏸ (the button shows it while the clip plays): stops it.
         if (isTourClipOn()) stopTourClip();
-        else playTourClip();
+        else playTourClip(langRef.current);
       }
       requestAnimationFrame(check);
       window.setTimeout(check, 250);
@@ -1017,7 +1045,11 @@ export function FirstVisitTour({
         setNoTry((p) => (p === why ? p : why));
         // The sheet / panel it opened (or any sheet that came up with it):
         // look-only (inert), focus back on the card, the card docked above it.
-        const opened = openedPanel(step, dialogRef.current) ?? anySheet(dialogRef.current);
+        // Only once this step's control was tapped: one still closing from
+        // the step before isn't its panel (D14: the card glides straight on,
+        // the lantern with it).
+        const own = clickedRef.current && clickedForRef.current === step.target;
+        const opened = own ? (openedPanel(step, dialogRef.current) ?? anySheet(dialogRef.current)) : null;
         if (opened) {
           const b = opened.getBoundingClientRect();
           // A bottom sheet, or a panel too tall to place the card beside it
@@ -1038,10 +1070,13 @@ export function FirstVisitTour({
           // slides up whole; holding it made the screen flicker).
           const lit = dock || settled(opened);
           setPanel((p) =>
-            p && p.x === b.left && p.y === b.top && p.w === b.width && p.h === b.height && p.dock === dock && p.lit === lit && p.rad.join() === rad.join()
+            p && p.x === b.left && p.y === b.top && p.w === b.width && p.h === b.height && p.dock === dock && p.lit === lit && p.rad.join() === rad.join() && p.of === step.target
               ? p
-              : { x: b.left, y: b.top, w: b.width, h: b.height, dock, rad, lit }
+              : { x: b.left, y: b.top, w: b.width, h: b.height, dock, rad, lit, of: step.target }
           );
+          // Next time at this size, the card is placed clear of it before the tap.
+          if (lit && !dock && step.target && openedPanel(step, dialogRef.current) === opened)
+            rememberPanel(step.target, { w: innerWidth, h: innerHeight }, { x: b.left, y: b.top, w: b.width, h: b.height });
           let added = false;
           for (const node of document.querySelectorAll<HTMLElement>('[role="dialog"], [data-action-sheet], [data-tour-sheet]')) {
             if (dialogRef.current?.contains(node) || node.hasAttribute("inert")) continue;
@@ -1062,10 +1097,21 @@ export function FirstVisitTour({
           }
         }
         // Play: the greeting, lit while the clip plays (owner, 2026-12-13).
-        if (step.try === "play") prepareTourClip();
+        // Then the tagline, its line lit (owner, 2026-12-13).
+        if (step.try === "play") prepareTourClip(langRef.current);
         const gr = step.try === "play" ? greetingRect() : null;
-        const v = gr ? { x: Math.max(0, gr.left - 12), y: gr.top - 10, w: Math.min(innerWidth, gr.right + 12) - Math.max(0, gr.left - 12), h: gr.height + 20 } : null;
+        const box = (r: { left: number; top: number; right: number; height: number }) => ({
+          x: Math.max(0, r.left - 12),
+          y: r.top - 10,
+          w: Math.min(innerWidth, r.right + 12) - Math.max(0, r.left - 12),
+          h: r.height + 20,
+        });
+        const v = gr ? box(gr) : null;
         setVerse((p) => (p && v && p.x === v.x && p.y === v.y && p.w === v.w && p.h === v.h ? p : v));
+        const part = tourClipPart();
+        const lr = gr && part ? litRect(part) : null;
+        const l = lr ? box(lr) : v;
+        setLitBox((p) => (p && l && p.x === l.x && p.y === l.y && p.w === l.w && p.h === l.h ? p : l));
         check();
       }
       const g = step.target ? null : greetingRect();
@@ -1108,7 +1154,16 @@ export function FirstVisitTour({
       document.removeEventListener("animationend", onMove, true);
       document.removeEventListener("animationstart", onMove, true);
     };
-  }, [step, lang, check, clearInert, resetTry]);
+  }, [step, lang, check, clearInert, resetTry, clipPart]);
+
+  // The card's size, before the frame is painted: its content changed (the
+  // Play clip ended: compact → whole card) and it is placed by its real size
+  // at once — one fade-in at the right place, clear of the lantern (D15),
+  // not a second move when the 400 ms measure catches up.
+  useLayoutEffect(() => {
+    const c = cardRef.current;
+    if (c) setCard((p) => (p.w === c.offsetWidth && p.h === c.offsetHeight ? p : { w: c.offsetWidth, h: c.offsetHeight }));
+  }, [index, lang, tried, clipOn, verse, noTry, openPanel]);
 
   // A control that has gone since the tour began is stepped over.
   const go = useCallback(
@@ -1141,7 +1196,9 @@ export function FirstVisitTour({
     // With a panel closing, the card holds still (tried) until the next step
     // takes over — no detour back to where it was before the tap (owner).
     if (!hadPanel || hidden) resetTry();
-    const wait = hidden ? 160 : hadPanel ? 220 : 0;
+    // Tablet / desktop: the card, lantern and ring glide on at once while the
+    // panel closes (D14); a phone waits for its sheet to go.
+    const wait = hidden ? 160 : hadPanel && innerWidth < WIDE_PX ? 220 : 0;
     if (!wait) return go(dir);
     // Text only: the controls fade back in; until they're seen, the next
     // steps' controls would count as gone and be stepped over. So wait for
@@ -1567,17 +1624,25 @@ export function FirstVisitTour({
   let hook: Point;
   /** No room either side, or docked over an open sheet: title and beads hidden. */
   let compact = false;
+  /** A phone: the card centred, no room beside it (lib/tour/holes). */
+  const narrowNow = vw - cardW < 2 * EDGE + 48;
+  // Only this step's own panel (one closing from the step before is not).
+  const panel = openPanel && openPanel.of === step.target ? openPanel : null;
   const dock = Boolean(panel?.dock);
   // A sheet opening or closing: the card glides to its new place quickly
   // (no wait), instead of the step-to-step glide (owner, 2026-12-13).
-  if (dockSeen.current.dock !== dock) dockSeen.current = { dock, at: performance.now(), step: index };
+  // The same for any panel opening or closing (D13: a glide, never a fade).
+  const panelKey = panel ? (dock ? 2 : 1) : 0;
+  // (Its panel gone with Next / Back: the usual step-to-step glide, D14.)
+  if (dockSeen.current.dock !== panelKey)
+    dockSeen.current = { dock: panelKey, at: performance.now(), step: panelKey || dockSeen.current.step === index ? index : -1 };
   const docking = dockSeen.current.step === index && performance.now() - dockSeen.current.at < 700;
   // A popover opening or closing (tajweed): the card never passes over it —
   // it fades in at its new place instead of gliding across (design D8).
   // The same when the greeting lights up for the Play clip, and goes dark.
   /** The Play step's clip plays: the greeting is lit. */
   const verseLit = step.try === "play" && clipOn && Boolean(verse) && !closing;
-  const popNow = Boolean(panel && !panel.dock) || verseLit;
+  const popNow = verseLit;
   if (rect) {
     // Under a control in the top half, over one in the bottom half; never
     // over the control or a panel it opened (lib/tour/holes).
@@ -1586,8 +1651,9 @@ export function FirstVisitTour({
       control: rect,
       cardW,
       cardH,
-      // A popover: kept clear of; a docked sheet: the card may stay put beside it.
-      panel: panel ?? null,
+      // A popover: kept clear of; a docked sheet: the card may stay put beside
+      // it. Before the tap, where its panel will open (D13).
+      panel: panel ?? expectedPanel(step.try === "sheet" || step.try === "expanded" ? step.target : undefined, rect, { w: vw, h: vh }),
       dock,
       safeTop: safeTopRef.current,
       edge: EDGE,
@@ -1607,6 +1673,32 @@ export function FirstVisitTour({
     // size would fit, then not, and flicker).
     if (p.compact && !p.dock) compactRef.current = true;
     compact = compactRef.current && !p.dock;
+    // The tap's panel opened: the card stays exactly where it was before the
+    // tap while the panel leaves it clear (D13 — placed clear of it already,
+    // expectedPanel; a sheet is kept below it, sheetCapCss). Else (a phone)
+    // it glides to its new place.
+    if (panel) {
+      let h = heldRef.current;
+      if (!h || h.step !== index) {
+        const pre = lastCardAt.current;
+        h = heldRef.current = { step: index, x: pre.x, y: pre.y, compact: pre.compact, hook: lastHookRef.current, ok: true };
+      }
+      if (h.ok && !cardStays({ x: h.x, y: h.y, w: cardW, h: cardH }, panel, narrowNow)) h.ok = false;
+      if (h.ok) {
+        cardX = h.x;
+        cardY = h.y;
+        hook = h.hook;
+        compact = h.compact;
+      }
+    } else heldRef.current = null;
+    // Next / Back tapped, a phone's sheet closing first: the card waits where
+    // it is, then glides once to the next step (no detour back).
+    if (pendingGo.current) {
+      cardX = lastCardAt.current.x;
+      cardY = lastCardAt.current.y;
+      compact = lastCardAt.current.compact;
+      hook = lastHookRef.current;
+    }
     // The clip plays: the card keeps off the lit greeting — below it if
     // there's room before the lantern, else above it.
     // ≥ 24 px between them at every width (design D9): below, above, else
@@ -1668,6 +1760,7 @@ export function FirstVisitTour({
   }
   const hopping = !docking && popSeen.current.moved && popSeen.current.step === index && performance.now() - popSeen.current.at < 700;
   lastCardAt.current = { x: cardX, y: cardY, compact };
+  lastHookRef.current = hook;
   const hung = !rect && greet !== null && hook.y === greet.bottom + RAIL_GAP + THREAD;
   railY.current = hung ? greet!.bottom + RAIL_GAP : null;
   const quiet = hung && index > 0;
@@ -1710,6 +1803,10 @@ export function FirstVisitTour({
   const dropTop = THREAD + Math.round(LANTERN_H * 0.55);
   const dropFall = Math.max(0, cardY + cardH / 2 - (railY.current ?? 0) - dropTop);
   const total = steps!.length;
+  // A sheet opened in the tour starts below the card: on tablet / desktop
+  // below the card where it hangs, so the card needn't move (D13).
+  const capTop = sheetTopFor({ w: vw, h: vh }, rect, cardH, HALO_PAD);
+  const sheetTop = !narrowNow && rect && rect.y + rect.h / 2 < vh / 2 ? Math.max(capTop, Math.round(cardY + cardH + 12)) : capTop;
   const titleId = "huda-tour-title";
   // The holes: the control on a TRY step (and, text only, the show-controls
   // button); everything else outside the card swallows taps.
@@ -1733,7 +1830,7 @@ export function FirstVisitTour({
   // opening (with its own round corners), and the greeting while the Play clip plays.
   const veilHoles: Hole[] = [];
   if (panel?.lit) veilHoles.push(panel);
-  if (verseLit && verse) veilHoles.push({ ...verse, rad: [16, 16, 16, 16] });
+  if (verseLit && (litBox ?? verse)) veilHoles.push({ ...(litBox ?? verse)!, rad: [16, 16, 16, 16] });
 
   return createPortal(
     <div
@@ -1752,7 +1849,7 @@ export function FirstVisitTour({
       {/* A sheet opened in the tour leaves room above it for the docked card
           (the tour only: not under a one-card tip). */}
       {total > 1 && (
-        <style>{sheetCapCss(sheetTopFor({ w: vw, h: vh }, rect, cardH, HALO_PAD))}</style>
+        <style>{sheetCapCss(sheetTop)}</style>
       )}
       {/* The night around the lantern's light; taps on it do nothing. */}
       {/* The night around the lantern's light; an opened sheet or panel is
