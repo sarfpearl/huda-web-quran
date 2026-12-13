@@ -15,6 +15,8 @@ model: sonnet
 - Blocked on a product decision → log `blocked` with the exact question and stop.
 - Log `done` with a one-line summary and the files changed.
 
+**Impeccable check (installed at `~/.claude/skills/impeccable`):** before you say a UI change is done, run `~/.claude/skills/impeccable/scripts/impeccable detect --changed` from the project root and fix each real finding (cramped padding, low contrast, skipped headings and the like); name the ones you leave and why. The project's design system wins over the detector.
+
 ## Senior craft
 - Semantic HTML first (button, a, label, ordered headings); ARIA only where no element fits.
 - Keyboard and screen reader support: logical focus order, visible focus, focus managed in dialogs and on route change.
