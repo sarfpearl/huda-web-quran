@@ -69,10 +69,13 @@ const pad3 = (n: number) => String(n).padStart(3, "0");
  * Clips replaced in place on the media server. Clips are cached as immutable
  * for a year, so a replaced clip gets a query mark that browsers have not
  * cached yet. Tamil 26:126–205 were one ayah ahead (source text skipped
- * 26:126) and were re-cut on 2026-12-13.
+ * 26:126) and were re-cut on 2026-12-13; the single clips below were made
+ * again the same day (doubled phrase, or a phrase not heard).
  */
+const REPLACED = new Set(["hi/6:154", "hi/80:39", "bn/6:53", "bn/11:52", "bn/34:45"]);
 function replacedMark(lang: TranslationLang, surah: number, ayah: number): string {
-  return lang === "ta" && surah === 26 && ayah >= 126 && ayah <= 205 ? "?r=2" : "";
+  if (lang === "ta" && surah === 26 && ayah >= 126 && ayah <= 205) return "?r=2";
+  return REPLACED.has(`${lang}/${surah}:${ayah}`) ? "?r=2" : "";
 }
 
 /** The meaning clip of one ayah, or null when it isn't uploaded. */
