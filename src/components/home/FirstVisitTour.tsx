@@ -26,7 +26,7 @@ import {
 import { beginTourSession, endTourSession, endTourStep, isTourActive, isTourPlay } from "@/lib/tour/session";
 import { blockerRects, placeCard, sheetTopFor, type Box } from "@/lib/tour/holes";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
-import { onTourClip, playTourClip, prepareTourClip } from "@/lib/tour/clip";
+import { isTourClipOn, onTourClip, playTourClip, prepareTourClip, stopTourClip } from "@/lib/tour/clip";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
 import { closeAllSheets, useOnlyOneSheet } from "@/lib/useOnlyOneSheet";
 import { CheckIcon, CloseIcon, TouchInteractionIcon } from "@/components/ui/Icon";
@@ -496,6 +496,8 @@ export function FirstVisitTour({
   const endingRef = useRef(false);
   const safeTopRef = useRef(0);
   const compactRef = useRef(false);
+  /** The Play step's clip: the compact card fits under the lit greeting. */
+  const clipCompactRef = useRef(false);
   const clearInert = useCallback(() => {
     for (const el of inertRef.current) el.removeAttribute("inert");
     inertRef.current = [];
@@ -795,8 +797,12 @@ export function FirstVisitTour({
     };
     window.dispatchEvent(new CustomEvent(TOUR_STATE_EVENT, { detail: true }));
     const timer = window.setTimeout(reorder, 900);
+    // Again once the full player has surely folded to its pill (its Play
+    // and Download come into view only then).
+    const again = window.setTimeout(reorder, 2000);
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(again);
       window.dispatchEvent(new CustomEvent(TOUR_STATE_EVENT, { detail: false }));
     };
   }, [folded]);
@@ -964,7 +970,9 @@ export function FirstVisitTour({
         e.preventDefault();
         e.stopPropagation();
         clipTriedRef.current = true;
-        playTourClip();
+        // Its ⏸ (the button shows it while the clip plays): stops it.
+        if (isTourClipOn()) stopTourClip();
+        else playTourClip();
       }
       requestAnimationFrame(check);
       window.setTimeout(check, 250);
@@ -1539,11 +1547,12 @@ export function FirstVisitTour({
   const docking = dockSeen.current.step === index && performance.now() - dockSeen.current.at < 700;
   // A popover opening or closing (tajweed): the card never passes over it —
   // it fades in at its new place instead of gliding across (design D8).
-  const popNow = Boolean(panel && !panel.dock);
-  if (popSeen.current.on !== popNow) popSeen.current = { on: popNow, at: performance.now(), step: index };
-  const hopping = !docking && popSeen.current.step === index && performance.now() - popSeen.current.at < 700;
+  // The same when the greeting lights up for the Play clip, and goes dark.
   /** The Play step's clip plays: the greeting is lit. */
   const verseLit = step.try === "play" && clipOn && Boolean(verse) && !closing;
+  const popNow = Boolean(panel && !panel.dock) || verseLit;
+  if (popSeen.current.on !== popNow) popSeen.current = { on: popNow, at: performance.now(), step: index };
+  const hopping = !docking && popSeen.current.step === index && performance.now() - popSeen.current.at < 700;
   if (rect) {
     // Under a control in the top half, over one in the bottom half; never
     // over the control or a panel it opened (lib/tour/holes).
@@ -1574,15 +1583,35 @@ export function FirstVisitTour({
     compact = compactRef.current && !p.dock;
     // The clip plays: the card keeps off the lit greeting — below it if
     // there's room before the lantern, else above it.
+    // ≥ 24 px between them at every width (design D9): below, above, beside
+    // it (wide screens), else the compact card below it.
+    if (!verseLit) clipCompactRef.current = false;
     if (verseLit && verse) {
       const V = verse;
-      const over = cardY < V.y + V.h + CARD_GAP && cardY + cardH > V.y - CARD_GAP;
-      if (over) {
-        const under = V.y + V.h + CARD_GAP;
-        const above = V.y - CARD_GAP - cardH;
+      const CLEAR = 24;
+      // Compact once while it plays (its smaller size would fit, then not).
+      if (clipCompactRef.current) compact = true;
+      const over = (y: number, x = cardX) =>
+        y < V.y + V.h + CLEAR && y + cardH > V.y - CLEAR && x < V.x + V.w + CLEAR && x + cardW > V.x - CLEAR;
+      if (over(cardY)) {
+        const under = V.y + V.h + CLEAR;
+        const above = V.y - CLEAR - cardH;
         const lanternTop = p.below ? Infinity : hook.y;
-        if (under + cardH <= Math.min(vh - EDGE, lanternTop - 4)) cardY = under;
-        else if (above >= Math.max(EDGE, safeTopRef.current + 8)) cardY = above;
+        const bottomLimit = Math.min(vh - EDGE, lanternTop - 4);
+        const topLimit = Math.max(EDGE, safeTopRef.current + 8);
+        const sides = [V.x + V.w + CLEAR, V.x - CLEAR - cardW].filter((x) => x >= EDGE && x + cardW <= vw - EDGE);
+        if (under + cardH <= bottomLimit) cardY = under;
+        else if (above >= topLimit) cardY = above;
+        else if (sides.length) {
+          cardX = sides[0];
+          cardY = Math.max(topLimit, Math.min(cardY, bottomLimit - cardH));
+        } else {
+          // The compact card (title and beads hidden) under it, while the
+          // clip plays (the whole card again once it has ended).
+          clipCompactRef.current = true;
+          compact = true;
+          cardY = under;
+        }
       }
     }
   } else {

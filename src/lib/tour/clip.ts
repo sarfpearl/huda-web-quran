@@ -48,6 +48,12 @@ export function playTourClip(): void {
   if (p) p.catch(() => set(false));
 }
 
+/** Stops the clip (its ⏸ tapped). */
+export function stopTourClip(): void {
+  el?.pause();
+  set(false);
+}
+
 /** The clip is playing now. */
 export function isTourClipOn(): boolean {
   return on;
