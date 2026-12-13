@@ -129,6 +129,10 @@ const REVIEWED = new Set([
   "te:82:18", "te:94:5", "te:102:4", "ja:94:6", "it:45:37", "it:99:8", "az:69:2", "az:79:2", "az:82:18", "az:101:2",
   "as:78:5", "bs:113:4", "si:69:39", "tl:25:19", "tl:37:2", "gu:15:5", "gu:37:166", "gu:39:13", "gu:112:3",
   "kn:27:2", "kn:40:71", "kn:69:28", "kn:80:21", "kn:88:14", "kn:109:3",
+  // 2026-12-13: QuranEnc's Yoruba v1.0.11 (2026-12-02) rewords 79:4 ("the
+  // angels who go ahead to Allah's command"); Quran.com still has the older
+  // wording, so the short oath looks closer to 79:3. Ours is right.
+  "yo:79:4",
   "fa:37:117", "fa:52:1", "fa:89:2", "fa:91:7", "fa:100:1", "fa:109:4",
 ]);
 
