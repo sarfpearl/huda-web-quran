@@ -1,5 +1,5 @@
 {
-  "_note": "Hand fixes to the translation text, applied by build-quran-translations.mjs after cleaning and allowed by scripts/qa/translations.cjs. Each pair is [broken, fixed]; the build stops if the broken text is no longer there (upstream changed). bn: broken HTML entities in alquran.cloud/Tanzil bn.bengali (no clean copy exists); hi: footnote marks, Latin l / | for the danda, stray fatha, a doubled phrase (6:154); id: ] for l, } for ), stray footnote ]; ur: no-break spaces. 2026-12-11.",
+  "_note": "Hand fixes to the translation text, applied by build-quran-translations.mjs after cleaning and allowed by scripts/qa/translations.cjs. Each pair is [broken, fixed]; the build stops if the broken text is no longer there (upstream changed). bn: broken HTML entities in alquran.cloud/Tanzil bn.bengali (no clean copy exists); hi: footnote marks, Latin l / | for the danda, stray fatha, a doubled phrase (6:154); id: ] for l, } for ), stray footnote ]; ur: no-break spaces. 2026-12-11. ta (public/data/quran-verses, build-quran-verses.mjs): muqatta'at letter names — 2:1 “மீ; ம்” split, 26:1 / 28:1 “ஸீம்” for Seen ஸீன். 2026-12-13.",
   "bn": {
     "2:138": [["পারে?আমরা", "পারে? আমরা"]],
     "2:230": [["কতৃꦣ2453;", "কর্তৃক"]],
@@ -74,6 +74,11 @@
     "18:12": [["itu]", "itu"]],
     "20:53": [["ja]an", "jalan"]],
     "37:1": [["benarnya]", "benarnya"]]
+  },
+  "ta": {
+    "2:1": [["மீ; ம்.", "மீம்."]],
+    "26:1": [["ஸீம்,", "ஸீன்,"]],
+    "28:1": [["ஸீம். மீம்.", "ஸீன், மீம்."]]
   },
   "ur": {
     "2:214": [["آيا", "آیا"]],
