@@ -151,20 +151,74 @@ const ringLerp = (a: RingState, b: RingState, s: number): RingState => ({
   op: a.op + (b.op - a.op) * s,
 });
 /** A control's corner radius (px) for its ring: a px value, else round. */
-/** The veil with a hole over the open panel (evenodd: the panel is left out). */
-function veilHole(b: { x: number; y: number; w: number; h: number }, vw: number, vh: number): string {
-  const x1 = Math.max(0, b.x);
-  const y1 = Math.max(0, b.y);
-  const x2 = Math.min(vw, b.x + b.w);
-  const y2 = Math.min(vh, b.y + b.h);
-  return `polygon(evenodd, 0 0, ${vw}px 0, ${vw}px ${vh}px, 0 ${vh}px, 0 0, ${x1}px ${y1}px, ${x2}px ${y1}px, ${x2}px ${y2}px, ${x1}px ${y2}px, ${x1}px ${y1}px)`;
+/** A hole in the veil: a box and its corner radii (top-left, top-right,
+ *  bottom-right, bottom-left), as the panel itself draws them. */
+type Hole = { x: number; y: number; w: number; h: number; rad: [number, number, number, number] };
+
+/** The veil with rounded holes over the open panel and the ayah (evenodd:
+ *  they are left out of it, with the panel's own round corners). */
+function veilHole(holes: Hole[], vw: number, vh: number): string {
+  let d = `M0 0H${vw}V${vh}H0Z`;
+  for (const b of holes) {
+    const x1 = Math.max(0, b.x);
+    const y1 = Math.max(0, b.y);
+    const x2 = Math.min(vw, b.x + b.w);
+    const y2 = Math.min(vh, b.y + b.h);
+    if (x2 - x1 < 1 || y2 - y1 < 1) continue;
+    const m = Math.min(x2 - x1, y2 - y1) / 2;
+    const [tl, tr, br, bl] = b.rad.map((r) => Math.max(0, Math.min(r, m)));
+    const f = (n: number) => Math.round(n * 10) / 10;
+    d += `M${f(x1 + tl)} ${f(y1)}H${f(x2 - tr)}A${f(tr)} ${f(tr)} 0 0 1 ${f(x2)} ${f(y1 + tr)}V${f(y2 - br)}A${f(br)} ${f(br)} 0 0 1 ${f(x2 - br)} ${f(y2)}H${f(x1 + bl)}A${f(bl)} ${f(bl)} 0 0 1 ${f(x1)} ${f(y2 - bl)}V${f(y1 + tl)}A${f(tl)} ${f(tl)} 0 0 1 ${f(x1 + tl)} ${f(y1)}Z`;
+  }
+  return `path(evenodd, "${d}")`;
+}
+
+/** An element's four corner radii in px. */
+function cornerRadii(el: HTMLElement): [number, number, number, number] {
+  const cs = getComputedStyle(el);
+  const px = (v: string) => parseFloat(v) || 0;
+  return [px(cs.borderTopLeftRadius), px(cs.borderTopRightRadius), px(cs.borderBottomRightRadius), px(cs.borderBottomLeftRadius)];
+}
+
+/** A panel has finished opening: fully shown, no animation running on it
+ *  (while it scales and fades in or out, its glass shows the page through:
+ *  the veil stays over it till then). */
+function settled(el: HTMLElement): boolean {
+  if (shownOpacity(el) < 0.99) return false;
+  if (el.classList.contains("huda-corner-out")) return false;
+  const anims = el.getAnimations?.() ?? [];
+  return !anims.some((a) => a.playState === "running");
+}
+
+/** The ayah as drawn now (its words, not the whole stage), with room round it. */
+function verseRect(pad: number): Box | null {
+  let u: { l: number; t: number; r: number; b: number } | null = null;
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-verse-stage]")) {
+    for (const leaf of stage.querySelectorAll<HTMLElement>("*")) {
+      if (leaf.childElementCount) continue;
+      const r = leaf.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > innerHeight) continue;
+      if (leaf.checkVisibility && !leaf.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      u = u
+        ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) }
+        : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    }
+  }
+  if (!u) return null;
+  const x = Math.max(0, u.l - pad);
+  const y = Math.max(0, u.t - pad);
+  return { x, y, w: Math.min(innerWidth, u.r + pad) - x, h: Math.min(innerHeight, u.b + pad) - y };
 }
 
 /** Sheets opened in the tour start below the docked card: the bottom sheets,
  *  and on phones / tablets the browse / account sheet (useIsMobile's query). */
 function sheetCapCss(top: number): string {
   const cap = `max-height: calc(100dvh - ${top}px - env(safe-area-inset-top)) !important;`;
+  // A capped sheet scrolls (the reciter list scrolls its choice into view):
+  // its search row scrolls with it, so the list never runs under its clear
+  // glass (owner's iPhone, 2026-12-13: search over Word Sync / Audio Only).
   return `[data-action-sheet] { ${cap} }
+[data-action-sheet] [data-sticky-search] { position: relative !important; }
 @media (max-width: 1023px), (pointer: coarse) and (max-width: 1366px) { [data-tour-sheet~="browse"] { ${cap} } }`;
 }
 
@@ -437,7 +491,9 @@ export function FirstVisitTour({
   const triedRef = useRef(false);
   /** The step's own control was tapped (its result counts only after that). */
   const clickedRef = useRef(false);
-  const [panel, setPanel] = useState<(Box & { dock: boolean }) | null>(null);
+  const [panel, setPanel] = useState<(Box & { dock: boolean; rad: Hole["rad"]; lit: boolean }) | null>(null);
+  /** The play step: the ayah on screen (lit while the opening plays). */
+  const [verse, setVerse] = useState<Box | null>(null);
   /** Text only: the show-controls button, the second hole. */
   const [showCtl, setShowCtl] = useState<Rect | null>(null);
   /** The control can't be tried in the tour (`data-tour-no-try`): why. */
@@ -459,6 +515,7 @@ export function FirstVisitTour({
     clickedRef.current = false;
     setTried(false);
     setPanel(null);
+    setVerse(null);
     setShowCtl(null);
     setNoTry(null);
   }, []);
@@ -956,10 +1013,12 @@ export function FirstVisitTour({
           // tajweed popover): the card goes past it — below, or beside it.
           const dock =
             Boolean(opened.closest("[data-action-sheet]")) || (b.bottom >= innerHeight - 2 && b.width >= innerWidth * 0.8);
+          const rad = cornerRadii(opened);
+          const lit = settled(opened);
           setPanel((p) =>
-            p && p.x === b.left && p.y === b.top && p.w === b.width && p.h === b.height && p.dock === dock
+            p && p.x === b.left && p.y === b.top && p.w === b.width && p.h === b.height && p.dock === dock && p.lit === lit && p.rad.join() === rad.join()
               ? p
-              : { x: b.left, y: b.top, w: b.width, h: b.height, dock }
+              : { x: b.left, y: b.top, w: b.width, h: b.height, dock, rad, lit }
           );
           let added = false;
           for (const node of document.querySelectorAll<HTMLElement>('[role="dialog"], [data-action-sheet], [data-tour-sheet]')) {
@@ -970,6 +1029,9 @@ export function FirstVisitTour({
           }
           if (added && !dialogRef.current?.contains(document.activeElement)) primaryRef.current?.focus({ preventScroll: true });
         } else setPanel((p) => (p ? null : p));
+        // Play: the ayah, lit while its opening plays (owner, 2026-12-13).
+        const v = step.try === "play" ? verseRect(10) : null;
+        setVerse((p) => (p && v && p.x === v.x && p.y === v.y && p.w === v.w && p.h === v.h ? p : v));
         check();
       }
       const g = step.target ? null : greetingRect();
@@ -1000,6 +1062,8 @@ export function FirstVisitTour({
     addEventListener("click", onMove, true);
     document.addEventListener("transitionend", onMove, true);
     document.addEventListener("animationend", onMove, true);
+    // A panel starting to close (its own timer): its hole goes at once.
+    document.addEventListener("animationstart", onMove, true);
     return () => {
       window.clearInterval(id);
       cancelAnimationFrame(frame);
@@ -1008,6 +1072,7 @@ export function FirstVisitTour({
       removeEventListener("click", onMove, true);
       document.removeEventListener("transitionend", onMove, true);
       document.removeEventListener("animationend", onMove, true);
+      document.removeEventListener("animationstart", onMove, true);
     };
   }, [step, lang, check]);
 
@@ -1466,6 +1531,8 @@ export function FirstVisitTour({
   /** No room either side, or docked over an open sheet: title and beads hidden. */
   let compact = false;
   const dock = Boolean(panel?.dock);
+  /** The opening plays (Play tried, not yet paused): the ayah is lit. */
+  const verseLit = step.try === "play" && tried && playingNow && isTourPlay() && Boolean(verse) && !closing;
   if (rect) {
     // Under a control in the top half, over one in the bottom half; never
     // over the control or a panel it opened (lib/tour/holes).
@@ -1494,6 +1561,19 @@ export function FirstVisitTour({
     // size would fit, then not, and flicker).
     if (p.compact && !p.dock) compactRef.current = true;
     compact = compactRef.current && !p.dock;
+    // The opening plays: the card keeps off the lit ayah — below it if
+    // there's room before the lantern, else above it.
+    if (verseLit && verse) {
+      const V = verse;
+      const over = cardY < V.y + V.h + CARD_GAP && cardY + cardH > V.y - CARD_GAP;
+      if (over) {
+        const under = V.y + V.h + CARD_GAP;
+        const above = V.y - CARD_GAP - cardH;
+        const lanternTop = p.below ? Infinity : hook.y;
+        if (under + cardH <= Math.min(vh - EDGE, lanternTop - 4)) cardY = under;
+        else if (above >= Math.max(EDGE, safeTopRef.current + 8)) cardY = above;
+      }
+    }
   } else {
     // Hung from a line under the greeting when it fits (the greeting, its
     // tagline and the line in view above it); else in the middle.
@@ -1568,6 +1648,11 @@ export function FirstVisitTour({
   /** The pointing hand on the control: where to tap now. */
   const pointAt = rect && !closing && canTry && (!tried || hiddenNow) ? rect : null;
   const textId = "huda-tour-text";
+  // Left out of the veil, at full brightness: a panel once it has finished
+  // opening (with its own round corners), and the ayah while the opening plays.
+  const veilHoles: Hole[] = [];
+  if (panel?.lit) veilHoles.push(panel);
+  if (verseLit && verse) veilHoles.push({ ...verse, rad: [16, 16, 16, 16] });
 
   return createPortal(
     <div
@@ -1594,7 +1679,7 @@ export function FirstVisitTour({
       <div
         className="huda-tour-veil absolute inset-0"
         aria-hidden="true"
-        style={panel ? { clipPath: veilHole(panel, vw, vh) } : undefined}
+        style={veilHoles.length ? { clipPath: veilHole(veilHoles, vw, vh) } : undefined}
       />
       {blockers.map((b, i) => (
         <div key={i} className="huda-tour-block absolute" aria-hidden="true" style={{ left: b.x, top: b.y, width: b.w, height: b.h }} />

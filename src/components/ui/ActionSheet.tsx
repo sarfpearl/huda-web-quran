@@ -90,7 +90,7 @@ export function StickySearch({ children, className }: { children: ReactNode; cla
     return () => report?.(false);
   }, [stuck, report]);
   return (
-    <div ref={ref} data-stuck={stuck || undefined} className={cn("sticky top-0 z-20 -mx-4 px-4 py-2", className)}>
+    <div ref={ref} data-sticky-search="" data-stuck={stuck || undefined} className={cn("sticky top-0 z-20 -mx-4 px-4 py-2", className)}>
       <span
         aria-hidden="true"
         className={cn(
