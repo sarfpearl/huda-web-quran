@@ -299,3 +299,21 @@ test("desktop: a tall panel under the control — the card goes beside it, never
   assert.equal(overlap({ x: p.card.x, y: p.card.y, w: 340, h: 204 }, panel), 0);
   assert.ok(p.card.x + 340 <= panel.x);
 });
+
+// ── P4 no Surah / Juz sheet over the big player the tour has just ended on ──
+test("P4 tourEndedThisVisit: false until a tour ends (finished or skipped) in this visit", () => {
+  const file = path.join(ROOT, "src/lib/tour/session.ts");
+  delete require.cache[require.resolve(file)];
+  const fresh = require(file);
+  try {
+    assert.equal(fresh.tourEndedThisVisit(), false, "a visit without the tour: the usual rule");
+    fresh.endTourSession();
+    assert.equal(fresh.tourEndedThisVisit(), false, "no tour ran: nothing ended");
+    fresh.beginTourSession(false);
+    assert.equal(fresh.tourEndedThisVisit(), false, "still running");
+    fresh.endTourSession();
+    assert.equal(fresh.tourEndedThisVisit(), true, "ended in this visit: no sheet");
+  } finally {
+    delete require.cache[require.resolve(file)];
+  }
+});

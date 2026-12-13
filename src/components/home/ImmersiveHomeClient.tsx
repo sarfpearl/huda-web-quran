@@ -23,7 +23,7 @@ import { afterSplash, afterStage, onOnboardingDone } from "@/lib/onboarding";
 import { FeedbackLantern } from "@/components/feedback/FeedbackLantern";
 import { FirstVisitTour } from "./FirstVisitTour";
 import { showTourTip } from "@/lib/tour/steps";
-import { TOUR_SESSION_EVENT, clearTourPlay, isTourActive, isTourPlay, openingPause, type TourSessionDetail } from "@/lib/tour/session";
+import { TOUR_SESSION_EVENT, clearTourPlay, isTourActive, isTourPlay, openingPause, tourEndedThisVisit, type TourSessionDetail } from "@/lib/tour/session";
 import { useTourRestore } from "@/lib/tour/useTourRestore";
 import type { QuranScript } from "@/lib/data/quranGlyphs";
 import { isQuranScript, PAGES_NOTE, SCRIPT_STORAGE_KEY } from "@/lib/data/quranScript";
@@ -1657,7 +1657,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       window.addEventListener("keydown", onInteract, true);
       timer = setTimeout(() => {
         onInteract();
-        if (!hasPlayedRef.current) setBrowserOpenRequest((n) => n + 1);
+        // Not over the big player the tour has just ended on (owner).
+        if (!hasPlayedRef.current && !tourEndedThisVisit()) setBrowserOpenRequest((n) => n + 1);
       }, 7000);
     });
     return onInteract;

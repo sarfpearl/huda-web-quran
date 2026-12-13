@@ -49,8 +49,17 @@ export function endTourSession(keepAudio = false): void {
   if (!active) return;
   dispatch({ phase: "end", step: null, keepAudio });
   active = false;
+  endedThisVisit = true;
   wasPlayingAtBegin = false;
   tourPlay = false;
+}
+
+let endedThisVisit = false;
+/** The tour ran (finished or skipped) in this visit of the page: the
+ *  onboarding's Surah / Juz sheet does not open over the big player it ends
+ *  on (owner, 2026-12-13). A later visit keeps the usual rule. */
+export function tourEndedThisVisit(): boolean {
+  return endedThisVisit;
 }
 
 /** The Play step's tap started the recitation (ignored when it was already playing before the tour). */
