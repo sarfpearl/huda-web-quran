@@ -482,8 +482,10 @@ export function FirstVisitTour({
   const [verse, setVerse] = useState<Box | null>(null);
   /** When the card last docked over a sheet or left it. */
   const dockSeen = useRef({ dock: false, at: 0, step: -1 });
+  /** Where the card was placed last render (a hop only when it moves). */
+  const lastCardAt = useRef({ x: 0, y: 0, compact: false });
   /** When a popover (not a sheet) last opened or closed. */
-  const popSeen = useRef({ on: false, at: 0, step: -1 });
+  const popSeen = useRef({ on: false, at: 0, step: -1, moved: false });
   /** Text only: the show-controls button, the second hole. */
   const [showCtl, setShowCtl] = useState<Rect | null>(null);
   /** The control can't be tried in the tour (`data-tour-no-try`): why. */
@@ -1551,8 +1553,6 @@ export function FirstVisitTour({
   /** The Play step's clip plays: the greeting is lit. */
   const verseLit = step.try === "play" && clipOn && Boolean(verse) && !closing;
   const popNow = Boolean(panel && !panel.dock) || verseLit;
-  if (popSeen.current.on !== popNow) popSeen.current = { on: popNow, at: performance.now(), step: index };
-  const hopping = !docking && popSeen.current.step === index && performance.now() - popSeen.current.at < 700;
   if (rect) {
     // Under a control in the top half, over one in the bottom half; never
     // over the control or a panel it opened (lib/tour/holes).
@@ -1583,8 +1583,9 @@ export function FirstVisitTour({
     compact = compactRef.current && !p.dock;
     // The clip plays: the card keeps off the lit greeting — below it if
     // there's room before the lantern, else above it.
-    // ≥ 24 px between them at every width (design D9): below, above, beside
-    // it (wide screens), else the compact card below it.
+    // ≥ 24 px between them at every width (design D9): below, above, else
+    // the compact card below it — never beside it, away from the lantern and
+    // ring on Play (they move together, D10).
     if (!verseLit) clipCompactRef.current = false;
     if (verseLit && verse) {
       const V = verse;
@@ -1599,13 +1600,9 @@ export function FirstVisitTour({
         const lanternTop = p.below ? Infinity : hook.y;
         const bottomLimit = Math.min(vh - EDGE, lanternTop - 4);
         const topLimit = Math.max(EDGE, safeTopRef.current + 8);
-        const sides = [V.x + V.w + CLEAR, V.x - CLEAR - cardW].filter((x) => x >= EDGE && x + cardW <= vw - EDGE);
         if (under + cardH <= bottomLimit) cardY = under;
         else if (above >= topLimit) cardY = above;
-        else if (sides.length) {
-          cardX = sides[0];
-          cardY = Math.max(topLimit, Math.min(cardY, bottomLimit - cardH));
-        } else {
+        else {
           // The compact card (title and beads hidden) under it, while the
           // clip plays (the whole card again once it has ended).
           clipCompactRef.current = true;
@@ -1627,6 +1624,15 @@ export function FirstVisitTour({
       hook = { x: vw / 2, y: cardY - CARD_GAP - LANTERN_H };
     }
   }
+  // Only when the card really moves or changes size (D11: where it stays,
+  // no flicker); its new size then settles in place, unseen.
+  if (popSeen.current.on !== popNow) {
+    const moved =
+      Math.abs(cardX - lastCardAt.current.x) > 1 || Math.abs(cardY - lastCardAt.current.y) > 1 || compact !== lastCardAt.current.compact;
+    popSeen.current = { on: popNow, at: performance.now(), step: index, moved };
+  }
+  const hopping = !docking && popSeen.current.moved && popSeen.current.step === index && performance.now() - popSeen.current.at < 700;
+  lastCardAt.current = { x: cardX, y: cardY, compact };
   const hung = !rect && greet !== null && hook.y === greet.bottom + RAIL_GAP + THREAD;
   railY.current = hung ? greet!.bottom + RAIL_GAP : null;
   const quiet = hung && index > 0;
