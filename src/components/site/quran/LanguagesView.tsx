@@ -64,10 +64,10 @@ type State = "live" | "wip" | "next" | "plan";
 const ROADMAP: [string, State][] = [
   ["ta", "live"],
   ["en", "live"],
-  ["hi", "wip"],
-  ["ur", "next"],
-  ["bn", "plan"],
-  ["id", "plan"],
+  ["hi", "live"],
+  ["ur", "live"],
+  ["bn", "live"],
+  ["id", "live"],
 ];
 const REGIONS: string[][] = [
   ["ta", "hi", "ur", "ml", "bn", "kn", "te", "gu", "mr", "as", "ne", "sd", "si", "dv"],

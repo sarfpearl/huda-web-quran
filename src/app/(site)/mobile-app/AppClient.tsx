@@ -201,7 +201,7 @@ export default function AppClient() {
     var cmp = ta ? [
       { k: "எதற்காக", web: "குர்ஆனைக் கேட்கவும் படிக்கவும்", app: "HuDa Web-ல் உள்ள அனைத்தும், அதோடு உங்கள் தொழுகை நாள்" },
       { k: "குர்ஆன்", web: "51 காரிகள், வார்த்தைக்கு வார்த்தை ஒளிர்வு, தஜ்வீத் நிறங்கள், வாசிப்பு முறை", app: "HuDa Web போலவே, அதோடு முஸ்ஹஃப், எழுத்து ஒலி" },
-      { k: "பொருள்", web: "47 மொழிகள்; தமிழ், English-ல் பொருள் ஒலி (அடுத்து ஹிந்தி)", app: "HuDa Web போலவே" },
+      { k: "பொருள்", web: "47 மொழிகள்; ஆறு மொழிகளில் பொருள் ஒலி", app: "HuDa Web போலவே" },
       { k: "மனனம்", web: "—", app: "சூராக்களை மனப்பாடம் செய்ய ஹிஃப்ழ் கருவிகள்" },
       { k: "கற்க", web: "—", app: "அரபி எழுத்துகளிலிருந்து நூரானி காயிதா பாணி பாடம்" },
       { k: "தொழுகை", web: "தொழுகை நேரங்கள், தினசரி நினைவூட்டல்", app: "பள்ளிவாசல் / இருப்பிடம் / உங்கள் நேரம்; கழா; இகாமத் நினைவூட்டல்கள்; கிப்லா" },
@@ -212,7 +212,7 @@ export default function AppClient() {
     ] : [
       { k: "Made for", web: "Listening to and reading the Quran", app: "Everything in HuDa Web, plus your day of prayer" },
       { k: "Quran", web: "51 reciters, word-by-word highlight, Tajweed colours, reading mode", app: "Same as HuDa Web, plus the Mushaf and letter-by-letter audio" },
-      { k: "Meaning", web: "47 languages; spoken meaning in Tamil & English (Hindi next)", app: "Same as HuDa Web" },
+      { k: "Meaning", web: "47 languages; spoken meaning in six languages", app: "Same as HuDa Web" },
       { k: "Memorise", web: "—", app: "Hifz tools to learn Surahs by heart" },
       { k: "Learn", web: "—", app: "A Noorani Qaida–style course from the Arabic letters" },
       { k: "Prayer", web: "Prayer times and a daily reminder", app: "Times by masjid, location or your own; Qada; Iqamah reminders; Qibla" },

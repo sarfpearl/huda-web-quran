@@ -70,12 +70,12 @@ export default function WebClient() {
       tour: ta ? [
         { tag: 'வாசிப்பு முறை', title: 'முழு சூராவும் ஒரே பக்கமாக', body: 'முஸ்ஹஃப் பக்கம் போன்ற காட்சிக்கு மாறிப் பின்தொடருங்கள்; ஓதப்படும் ஆயத் ஒளிர்ந்தபடி இருக்கும்.', img: "/web/tour-reading.webp" },
         { tag: 'Player', title: 'வார்த்தை வார்த்தையாகக் கேளுங்கள்', body: 'நடுவில் அரபி; ஓதப்படும் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்; கீழே அதன் பொருள்.', img: "/web/tour-player.webp?v=2" },
-        { tag: 'மொழிபெயர்ப்பு', title: 'உங்கள் மொழியில் பொருள்', body: '47 மொழிகளில் ஒன்றைத் தேர்ந்தெடுங்கள்; தமிழ் அல்லது English-ல் பொருளை வாசித்துக் காட்டும் வசதியை on செய்யுங்கள்.', img: "/web/tour-translation.webp?v=2" },
+        { tag: 'மொழிபெயர்ப்பு', title: 'உங்கள் மொழியில் பொருள்', body: '47 மொழிகளில் ஒன்றைத் தேர்ந்தெடுங்கள்; ஆறு மொழிகளில் பொருளை வாசித்துக் காட்டும் வசதியை on செய்யுங்கள்.', img: "/web/tour-translation.webp?v=2" },
         { tag: 'காரிகள்', title: 'தேர்ந்தெடுக்க 51 காரிகள்', body: 'காரியின் படத்தைத் தொட்டு குரலை மாற்றுங்கள்; உங்கள் தேர்வை HuDa நினைவில் வைக்கும்.', img: "/web/tour-reciters.webp?v=2" }
       ] : [
         { tag: 'Reading mode', title: 'The whole Surah as a page', body: 'Switch to a Mushaf-style page and follow along; the recited ayah stays lit.', img: "/web/tour-reading.webp" },
         { tag: 'Player', title: 'Listen, word by word', body: 'The Arabic in the centre, each word glowing gold as it is recited, the meaning just below.', img: "/web/tour-player.webp?v=2" },
-        { tag: 'Translation', title: 'The meaning in your language', body: 'Pick one of 47 meaning languages and turn on the spoken meaning in Tamil or English.', img: "/web/tour-translation.webp?v=2" },
+        { tag: 'Translation', title: 'The meaning in your language', body: 'Pick one of 47 meaning languages and turn on the spoken meaning in one of six.', img: "/web/tour-translation.webp?v=2" },
         { tag: 'Reciters', title: '51 reciters to choose from', body: 'Tap the reciter photo to switch voice; HuDa remembers your choice.', img: "/web/tour-reciters.webp?v=2" }
       ],
       install: ta ? [

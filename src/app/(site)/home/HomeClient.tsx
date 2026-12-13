@@ -689,7 +689,7 @@ export default function HomeClient() {
       en: {
         eyebrow: 'Free Quran app · Web today · Android & iOS soon',
         h1a: 'Hear every word of the Quran', h1b: 'and its meaning', h1c: 'in your language',
-        heroLead: 'Word-by-word recitation by 51 reciters, the meaning in 47 languages, and the meaning spoken aloud in Tamil and English.',
+        heroLead: 'Word-by-word recitation by 51 reciters, the meaning in 47 languages, and the meaning spoken aloud in six languages.',
         tagline: 'Guidance for every moment',
         ctaListen: 'Start listening — it’s free', ctaApp: 'Mobile app · coming soon',
         langsAria: 'Meaning languages', moreLangsAria: 'More meaning languages',
@@ -704,7 +704,7 @@ export default function HomeClient() {
         featEyebrow: 'What’s inside', featH2a: 'Built for listening', featH2b: 'and understanding',
         swipe: 'Swipe to see all five', seeFeatures: 'See every feature →',
         quranEyebrow: 'Read the Quran', quranH2a: 'Read here.', quranH2b: 'Listen in HuDa.',
-        quranLead: 'Arabic with its meaning, ayah by ayah.\nRead aloud in Tamil and English, and as text in 45 more languages.', quranListen: 'Tap “Listen” on any ayah to hear it recited in the app.',
+        quranLead: 'Arabic with its meaning, ayah by ayah.\nRead aloud in six languages, and as text in all 47.', quranListen: 'Tap “Listen” on any ayah to hear it recited in the app.',
         prev: 'Previous', next: 'Next', allSurahs: 'All 114 Surahs →',
         audioEyebrow: 'Meaning audio', audioH2a: 'The meaning,', audioH2b: 'spoken after every ayah',
         audioLead: 'After the reciter finishes an ayah, a calm voice reads its meaning in your language. One language at a time, starting with the most spoken.',
@@ -723,7 +723,7 @@ export default function HomeClient() {
       ta: {
         eyebrow: 'இலவச குர்ஆன் ஆப் · இன்று இணையத்தில் · Android, iOS விரைவில்',
         h1a: 'குர்ஆனின் ஒவ்வொரு வார்த்தையையும் கேளுங்கள்', h1b: 'அதன் பொருளையும்', h1c: 'உங்கள் மொழியில்',
-        heroLead: '51 காரிகளின் வார்த்தைக்கு வார்த்தை ஓதுதல், 47 மொழிகளில் பொருள், தமிழிலும் ஆங்கிலத்திலும் பொருள் ஒலி.',
+        heroLead: '51 காரிகளின் வார்த்தைக்கு வார்த்தை ஓதுதல், 47 மொழிகளில் பொருள், ஆறு மொழிகளில் பொருள் ஒலி.',
         tagline: 'ஒவ்வொரு தருணத்திற்கும் வழிகாட்டுதல்',
         ctaListen: 'கேட்கத் தொடங்குங்கள் — இலவசம்', ctaApp: 'மொபைல் ஆப் · விரைவில்',
         langsAria: 'பொருள் மொழிகள்', moreLangsAria: 'மேலும் பொருள் மொழிகள்',
@@ -789,10 +789,10 @@ export default function HomeClient() {
     var audio = [
       { en: 'Tamil', ta: 'தமிழ்', lang: 'ta', on: 'live' },
       { en: 'English', ta: 'ஆங்கிலம்', lang: 'en', on: 'live' },
-      { en: 'Hindi · हिन्दी', ta: 'ஹிந்தி · हिन्दी', lang: 'hi', on: 'wip' },
-      { en: 'Urdu · اردو', ta: 'உருது · اردو', lang: 'ur', on: 'next' },
-      { en: 'Bengali · বাংলা', ta: 'வங்காளம் · বাংলা', lang: 'bn', on: 'planned' },
-      { en: 'Bahasa Indonesia', ta: 'இந்தோனேசியம்', lang: 'id', on: 'planned' }
+      { en: 'Hindi · हिन्दी', ta: 'ஹிந்தி · हिन्दी', lang: 'hi', on: 'live' },
+      { en: 'Urdu · اردو', ta: 'உருது · اردو', lang: 'ur', on: 'live' },
+      { en: 'Bengali · বাংলা', ta: 'வங்காளம் · বাংলা', lang: 'bn', on: 'live' },
+      { en: 'Bahasa Indonesia', ta: 'இந்தோனேசியம்', lang: 'id', on: 'live' }
     ].map(function (a) {
       var live = a.on === 'live', wip = a.on === 'wip';
       return {
@@ -840,8 +840,8 @@ export default function HomeClient() {
     };
     var chipsLeft = [
       { native: 'தமிழ்', subEn: 'Tamil · meaning audio', subTa: 'தமிழ் · பொருள் ஒலி', lang: 'ta', font: "var(--font-site-tamil),sans-serif", kind: 'live' },
-      { native: 'हिन्दी', subEn: 'Hindi · audio coming', subTa: 'ஹிந்தி · ஒலி வருகிறது', lang: 'hi', font: "var(--font-devanagari),sans-serif", kind: 'soon' },
-      { native: 'اردو', subEn: 'Urdu · text', subTa: 'உருது · உரை', lang: 'ur', font: "var(--font-urdu),serif", kind: 'text' }
+      { native: 'हिन्दी', subEn: 'Hindi · meaning audio', subTa: 'ஹிந்தி · பொருள் ஒலி', lang: 'hi', font: "var(--font-devanagari),sans-serif", kind: 'live' },
+      { native: 'اردو', subEn: 'Urdu · meaning audio', subTa: 'உருது · பொருள் ஒலி', lang: 'ur', font: "var(--font-urdu),serif", kind: 'live' }
     ].map(function (c, i) { return chip(c, 'left', i); });
     var chipsRight = [
       { native: 'English', subEn: 'English · meaning audio', subTa: 'ஆங்கிலம் · பொருள் ஒலி', lang: 'en', font: "var(--font-poppins),sans-serif", kind: 'live' },
@@ -867,7 +867,7 @@ export default function HomeClient() {
         { n: '30', label: ta ? 'ஜுஸ்உ' : 'Juz', href: '/quran?tab=juz' },
         { n: '51', label: ta ? 'காரிகள்' : 'Reciters', href: '/reciters' },
         { n: '47', label: ta ? 'பொருள் மொழிகள்' : 'Meaning languages', href: '/languages' },
-        { n: '2', label: ta ? 'பொருள் ஒலி மொழிகள், மேலும் வரும்' : 'Spoken meanings, more coming', href: '/features/meaning-audio' }
+        { n: '6', label: ta ? 'பொருள் ஒலி மொழிகள், மேலும் வரும்' : 'Spoken meanings, more coming', href: '/features/meaning-audio' }
       ],
       appPoints: ta ? ['தொழுகை நேரங்கள், அதான் நினைவூட்டல்', 'கிப்லா திசை, தொழுகைப் பதிவு', 'அதே குர்ஆன் — ஓதுதல், பொருள், காட்சிகள்', 'விடுபட்ட தொழுகைகளுக்கு களா கணக்கு', 'தஸ்பீஹ் எண்ணி', 'குர்ஆன் மனனப் பயிற்சி (ஹிஃப்ழ்)', 'நூரானி காயிதா பாடநெறி', 'இகாமத் நினைவூட்டல், தொழுகை நாட்காட்டி', 'அடுத்த தொழுகைக்கு நேரடி countdown (தஹஜ்ஜுத் உட்பட)', 'ஹிஜ்ரி தேதி, நோன்பு நாட்கள், ஸஹர் countdown', 'ஹஜ், உம்ரா பதிவு', 'இணையம் இல்லாமலும் வேலை செய்யும்'] : ['Prayer times with Adhan reminders', 'Qibla direction and a prayer tracker', 'The same Quran — recitation, meaning, scenes', 'Qada count for missed prayers', 'Tasbih counter', 'Quran memorisation (Hifz) practice', 'Noorani Qaida course', 'Iqamah reminders and a prayer calendar', 'Live countdown to the next prayer, Tahajjud too', 'Hijri date, fasting days and a Sahar countdown', 'Hajj and Umrah tracking', 'Works offline too'],
       webPoints: ta ? ['கைபேசி, டேப்லெட், கணினி — எல்லாவற்றிலும் வேலை செய்யும்', 'browser-இலிருந்தே ஆப்பாக நிறுவலாம்', 'புத்தகக்குறிகள், நினைவூட்டல்கள், தொழுகை நேரங்கள்'] : ['Works on phone, tablet and computer', 'Install as an app from the browser', 'Bookmarks, reminders and prayer times'],
@@ -908,7 +908,7 @@ export default function HomeClient() {
       ],
       faq: ta ? [
         { q: 'HuDa இலவசமா?', a: 'ஆம். பணம் செலுத்தாமலே படிக்கலாம், கேட்கலாம். உதவ விரும்பினால், HuDa-வை ஆதரிக்க ஒரு விருப்ப வழி உண்டு.' },
-        { q: 'எந்த மொழிகளில் பொருளைப் படிக்கலாம்?', a: 'தமிழ், ஆங்கிலம், ஹிந்தி, உருது, மலையாளம், வங்காளம், இந்தோனேசியம், சீனம் உட்பட 47 மொழிகள். பொருள் ஒலி இப்போது தமிழிலும் ஆங்கிலத்திலும்; அடுத்து ஹிந்தி.' },
+        { q: 'எந்த மொழிகளில் பொருளைப் படிக்கலாம்?', a: 'தமிழ், ஆங்கிலம், ஹிந்தி, உருது, மலையாளம், வங்காளம், இந்தோனேசியம், சீனம் உட்பட 47 மொழிகள். பொருள் ஒலி இப்போது தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் ஆகிய ஆறு மொழிகளில்.' },
         { q: 'Android, iOS ஆப் எப்போது வரும்?', a: 'விரைவில், இன் ஷா அல்லாஹ். மொபைல் ஆப் பகுதியில் உங்கள் மின்னஞ்சலைத் தந்தால், வெளிவரும் நாளில் தெரிவிப்போம்.' },
         { q: 'இன்றே என் போனில் HuDa-வை வைக்க முடியுமா?', a: 'ஆம். உலாவியில் HuDa Web-ஐத் திறந்து “Add to Home Screen” (iPhone) அல்லது “Install app” (Android, Chrome) என்பதைத் தேர்ந்தெடுங்கள். ஒரு ஆப் போலவே முழுத் திரையில் திறக்கும்.' },
         { q: 'ஒலி இல்லாமல் படிக்க மட்டும் முடியுமா?', a: 'ஆம். ஒவ்வொரு சூராவுக்கும் அரபியும் பொருளும் உள்ள வாசிப்புப் பக்கம் உண்டு. கேட்க விரும்பும்போது எந்த ஆயத்திலும் "கேள்" அழுத்துங்கள்.' },
@@ -916,7 +916,7 @@ export default function HomeClient() {
         { q: 'IndoPak எழுத்தில் படிக்க முடியுமா?', a: 'ஆம். வாசிப்புப் பக்கத்தில் Uthmani (தஜ்வீத் நிறங்களுடன்) அல்லது IndoPak எழுத்தைத் தேர்ந்தெடுக்கலாம்; தேர்வு எல்லா இடத்திலும் பொருந்தும்.' }
       ] : [
         { q: 'Is HuDa free?', a: 'Yes. You can read and listen without paying. If you want to help, there is an optional way to support HuDa.' },
-        { q: 'Which languages can I read the meaning in?', a: '47 languages, including Tamil, English, Hindi, Urdu, Malayalam, Bengali, Indonesian and Chinese. The spoken meaning is in Tamil and English now, with Hindi next.' },
+        { q: 'Which languages can I read the meaning in?', a: '47 languages, including Tamil, English, Hindi, Urdu, Malayalam, Bengali, Indonesian and Chinese. The spoken meaning is in Tamil, English, Hindi, Urdu, Bengali and Indonesian now.' },
         { q: 'When are the Android and iOS apps coming?', a: 'Soon, in shā’ Allāh. Leave your email in the Mobile app section and we will write to you on launch day.' },
         { q: 'Can I put HuDa on my phone today?', a: 'Yes. Open HuDa Web in your browser and choose “Add to Home Screen” (iPhone) or “Install app” (Android, Chrome). It opens full screen, like an app.' },
         { q: 'Can I just read, without audio?', a: 'Yes. Every Surah has a reading page with the Arabic and its meaning. Tap “Listen” on any ayah when you want to hear it.' },

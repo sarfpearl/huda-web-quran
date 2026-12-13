@@ -230,7 +230,7 @@ const EN: ArticleCopy = {
       h1Accent: "after each ayah",
       time: "1 minute",
       intro:
-        "HuDa can read the meaning of each ayah aloud right after it is recited. It works in Tamil and English today; Hindi is coming next, in shā’ Allāh.",
+        "HuDa can read the meaning of each ayah aloud right after it is recited. It works in Tamil, English, Hindi, Urdu, Bengali and Indonesian today.",
       tip: "choose \"Meaning only\" to listen to the meanings one after another, without the recitation — handy while driving.",
       steps: [
         {
@@ -244,7 +244,7 @@ const EN: ArticleCopy = {
         {
           n: "2",
           title: "Switch on \"Read the meaning aloud\"",
-          body: "Choose Tamil or English as the meaning language, then turn on \"Read the meaning aloud\".",
+          body: "Choose Tamil, English, Hindi, Urdu, Bengali or Indonesian as the meaning language, then turn on \"Read the meaning aloud\".",
           shot: "Translation sheet",
           ui: "Read the meaning aloud  ●",
         },
@@ -636,7 +636,7 @@ const TA: ArticleCopy = {
       h1Accent: "பொருளைக் கேளுங்கள்",
       time: "1 நிமிடம்",
       intro:
-        "ஒவ்வொரு ஆயத்தும் ஓதப்பட்ட உடனே அதன் பொருளை HuDa வாசித்துக் காட்டும். இப்போது தமிழிலும் ஆங்கிலத்திலும் கிடைக்கிறது; அடுத்து இந்தி வருகிறது, இன் ஷா அல்லாஹ்.",
+        "ஒவ்வொரு ஆயத்தும் ஓதப்பட்ட உடனே அதன் பொருளை HuDa வாசித்துக் காட்டும். இப்போது தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் ஆகிய ஆறு மொழிகளில் கிடைக்கிறது.",
       tip: "ஓதல் இல்லாமல் பொருள்களை மட்டும் ஒன்றன் பின் ஒன்றாகக் கேட்க \"பொருள் மட்டும்\" என்பதைத் தேர்ந்தெடுங்கள் — பயணத்தின்போது வசதியானது.",
       steps: [
         {
@@ -650,7 +650,7 @@ const TA: ArticleCopy = {
         {
           n: "2",
           title: "\"பொருளை வாசித்துக் காட்டு\"-ஐ இயக்குங்கள்",
-          body: "பொருள் மொழியாகத் தமிழ் அல்லது ஆங்கிலத்தைத் தேர்ந்தெடுத்து, \"பொருளை வாசித்துக் காட்டு\"-ஐ இயக்குங்கள்.",
+          body: "பொருள் மொழியாகத் தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம் அல்லது இந்தோனேசியத்தைத் தேர்ந்தெடுத்து, \"பொருளை வாசித்துக் காட்டு\"-ஐ இயக்குங்கள்.",
           shot: "மொழிபெயர்ப்புத் தாள்",
           ui: "பொருளை வாசித்துக் காட்டு  ●",
         },
