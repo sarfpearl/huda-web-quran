@@ -66,6 +66,9 @@ const CARD_GAP = 10;
 // (slow) — owner, 2026-11-28: "ease in, ease out".
 const GLIDE_MIN_S = 0.5;
 const GLIDE_MAX_S = 0.9;
+/** Tablet / desktop (≥ 768 px): card, lantern and ring glide together, 0.3 s. */
+const WIDE_PX = 768;
+const WIDE_GLIDE_S = 0.3;
 /** A control that moves by no more than this (px) between two looks is
  *  followed at once, not glided to (it is moving itself). */
 const FOLLOW_PX = 40;
@@ -472,6 +475,8 @@ export function FirstVisitTour({
   const triedRef = useRef(false);
   /** The step's own control was tapped (its result counts only after that). */
   const clickedRef = useRef(false);
+  /** The step's panel has been seen open (its closing by itself resets the step). */
+  const panelSeenRef = useRef(false);
   /** The Play step's clip was started by the user's tap. */
   const clipTriedRef = useRef(false);
   /** The clip is playing (the greeting is lit meanwhile). */
@@ -507,6 +512,7 @@ export function FirstVisitTour({
   const resetTry = useCallback(() => {
     triedRef.current = false;
     clickedRef.current = false;
+    panelSeenRef.current = false;
     clipTriedRef.current = false;
     setTried(false);
     setPanel(null);
@@ -1038,7 +1044,17 @@ export function FirstVisitTour({
             added = true;
           }
           if (added && !dialogRef.current?.contains(document.activeElement)) primaryRef.current?.focus({ preventScroll: true });
-        } else setPanel((p) => (p ? null : p));
+          panelSeenRef.current = true;
+        } else {
+          setPanel((p) => (p ? null : p));
+          // Its panel closed by itself (the app's idle close): the step starts
+          // over — its prompt, the Tap-it chip, the ring on the control.
+          if (panelSeenRef.current && triedRef.current && step.try === "sheet" && !pendingGo.current && !endingRef.current) {
+            panelSeenRef.current = false;
+            clearInert();
+            resetTry();
+          }
+        }
         // Play: the greeting, lit while the clip plays (owner, 2026-12-13).
         if (step.try === "play") prepareTourClip();
         const gr = step.try === "play" ? greetingRect() : null;
@@ -1086,7 +1102,7 @@ export function FirstVisitTour({
       document.removeEventListener("animationend", onMove, true);
       document.removeEventListener("animationstart", onMove, true);
     };
-  }, [step, lang, check]);
+  }, [step, lang, check, clearInert, resetTry]);
 
   // A control that has gone since the tour began is stepped over.
   const go = useCallback(
@@ -1116,7 +1132,9 @@ export function FirstVisitTour({
       closeAllSheets();
     }
     clearInert();
-    resetTry();
+    // With a panel closing, the card holds still (tried) until the next step
+    // takes over — no detour back to where it was before the tap (owner).
+    if (!hadPanel || hidden) resetTry();
     const wait = hidden ? 160 : hadPanel ? 220 : 0;
     if (!wait) return go(dir);
     // Text only: the controls fade back in; until they're seen, the next
@@ -1355,7 +1373,8 @@ export function FirstVisitTour({
             vx: reduce ? 0 : nowAt.vx,
             vy: reduce ? 0 : nowAt.vy,
             t0: now,
-            dur: Math.min(GLIDE_MAX_S, Math.max(GLIDE_MIN_S, 0.45 + dist * GLIDE_S_PER_PX)),
+            // Tablet / desktop: one quick move with the card (owner, 2026-12-13).
+            dur: innerWidth >= WIDE_PX ? WIDE_GLIDE_S : Math.min(GLIDE_MAX_S, Math.max(GLIDE_MIN_S, 0.45 + dist * GLIDE_S_PER_PX)),
             gain: Math.min(2.8, Math.pow(Math.max(1, SWING_REF_PX / Math.max(60, Math.abs(g.x - cur.x))), 0.75)),
           });
         }
@@ -1561,7 +1580,8 @@ export function FirstVisitTour({
       control: rect,
       cardW,
       cardH,
-      panel: panel && !panel.dock ? panel : null,
+      // A popover: kept clear of; a docked sheet: the card may stay put beside it.
+      panel: panel ?? null,
       dock,
       safeTop: safeTopRef.current,
       edge: EDGE,
@@ -2031,6 +2051,9 @@ const TOUR_CSS = `
 /* The lantern leads, the card follows (owner, 2026-12-02): the card waits a
    moment, then eases in and out like the lantern's glide, landing just after it. */
 .huda-tour-card { left: 0; top: 0; transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1) 0.25s; }
+@media (min-width: 768px) {
+  .huda-tour-card { transition: transform 0.3s cubic-bezier(0.45, 0, 0.25, 1); }
+}
 .huda-tour-card.huda-tour-card-dock { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
 .huda-tour-card.huda-tour-card-hop { transition: none; animation: huda-tour-hop 0.24s ease-out both; }
 /* (Two names: a second move restarts the fade.) */

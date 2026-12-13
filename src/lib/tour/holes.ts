@@ -143,6 +143,15 @@ export function placeCard(i: PlaceInput): Placement {
   const cardX = narrow ? (vw - cardW) / 2 : clamp(cx - cardW / 2, EDGE, Math.max(EDGE, vw - cardW - EDGE));
 
   if (i.dock) {
+    // Wide screens: the card stays where it was before the tap when the
+    // sheet leaves it clear (owner, desktop 2026-12-13: no jump to the centre).
+    if (!narrow && i.panel) {
+      const stay = placeCard({ ...i, dock: false, panel: null });
+      const S = i.panel;
+      const g = i.gap ?? 10;
+      if (!intersects({ x: stay.card.x, y: stay.card.y, w: cardW, h: cardH }, { x: S.x - g, y: S.y - g, w: S.w + g * 2, h: S.h + g * 2 }) && !stay.compact)
+        return { ...stay, dock: true };
+    }
     // Docked over an open sheet: the whole card just under the control's row
     // (never over the header buttons), between it and the sheet (which the
     // tour keeps shorter, sheetTopFor). The lantern is hidden meanwhile; its
@@ -169,13 +178,18 @@ export function placeCard(i: PlaceInput): Placement {
   const ring: Box = { x: r.x - 8, y: r.y - 8, w: r.w + 16, h: r.h + 16 };
   const avoid = i.panel ? union(ring, i.panel) : ring;
 
+  // Clear of the control's ring and of the opened panel (each on its own:
+  // a panel off to the side leaves the card where it was — owner, desktop).
+  const P0 = i.panel ? { x: i.panel.x - GAP, y: i.panel.y - GAP, w: i.panel.w + GAP * 2, h: i.panel.h + GAP * 2 } : null;
+  const clear = (box: Box) => !intersects(box, ring) && !(P0 && intersects(box, P0));
   const at = (below: boolean) => {
-    let y = below ? hookBelow + LH + GAP : hookAbove - GAP - cardH;
-    // Past an opened panel on that side.
-    if (i.panel) y = below ? Math.max(y, avoid.y + avoid.h + GAP) : Math.min(y, avoid.y - GAP - cardH);
-    const yc = clamp(y, minY, Math.max(minY, maxY));
-    const box = { x: cardX, y: yc, w: cardW, h: cardH };
-    return { y: yc, fits: !intersects(box, avoid) };
+    const y = below ? hookBelow + LH + GAP : hookAbove - GAP - cardH;
+    let yc = clamp(y, minY, Math.max(minY, maxY));
+    // Past an opened panel on that side, only when it is in the way.
+    if (P0 && intersects({ x: cardX, y: yc, w: cardW, h: cardH }, P0)) {
+      yc = clamp(below ? Math.max(y, avoid.y + avoid.h + GAP) : Math.min(y, avoid.y - GAP - cardH), minY, Math.max(minY, maxY));
+    }
+    return { y: yc, fits: clear({ x: cardX, y: yc, w: cardW, h: cardH }) };
   };
   const first = at(prefBelow);
   const hook = (below: boolean) => ({ x: hx, y: below ? hookBelow : hookAbove });
@@ -190,7 +204,7 @@ export function placeCard(i: PlaceInput): Placement {
     for (const x of xs) {
       if (x < EDGE || x + cardW > vw - EDGE) continue;
       const box = { x, y, w: cardW, h: cardH };
-      if (!intersects(box, avoid)) return { card: { x, y }, hook: hook(true), below: true, compact: false, dock: false };
+      if (clear(box)) return { card: { x, y }, hook: hook(true), below: true, compact: false, dock: false };
     }
   }
   // Neither: the side with more room, the card against the avoided box.
