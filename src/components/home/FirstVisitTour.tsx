@@ -485,7 +485,7 @@ export function FirstVisitTour({
   /** Where the card was placed last render (a hop only when it moves). */
   const lastCardAt = useRef({ x: 0, y: 0, compact: false });
   /** When a popover (not a sheet) last opened or closed. */
-  const popSeen = useRef({ on: false, at: 0, step: -1, moved: false });
+  const popSeen = useRef({ on: false, at: 0, step: -1, moved: false, n: 0 });
   /** Text only: the show-controls button, the second hole. */
   const [showCtl, setShowCtl] = useState<Rect | null>(null);
   /** The control can't be tried in the tour (`data-tour-no-try`): why. */
@@ -1629,7 +1629,16 @@ export function FirstVisitTour({
   if (popSeen.current.on !== popNow) {
     const moved =
       Math.abs(cardX - lastCardAt.current.x) > 1 || Math.abs(cardY - lastCardAt.current.y) > 1 || compact !== lastCardAt.current.compact;
-    popSeen.current = { on: popNow, at: performance.now(), step: index, moved };
+    popSeen.current = { on: popNow, at: performance.now(), step: index, moved, n: popSeen.current.n + 1 };
+  } else if (
+    popSeen.current.moved &&
+    popSeen.current.step === index &&
+    performance.now() - popSeen.current.at < 700 &&
+    (Math.abs(cardX - lastCardAt.current.x) > 1 || Math.abs(cardY - lastCardAt.current.y) > 1)
+  ) {
+    // Its new size measured a moment later moves it again (1024, D12): it
+    // fades in once more at that place, never a jump.
+    popSeen.current = { ...popSeen.current, at: performance.now(), n: popSeen.current.n + 1 };
   }
   const hopping = !docking && popSeen.current.moved && popSeen.current.step === index && performance.now() - popSeen.current.at < 700;
   lastCardAt.current = { x: cardX, y: cardY, compact };
@@ -1807,7 +1816,7 @@ export function FirstVisitTour({
 
       <div
         ref={cardRef}
-        className={`huda-tour-card${docking ? " huda-tour-card-dock" : ""}${hopping ? " huda-tour-card-hop" : ""} absolute`}
+        className={`huda-tour-card${docking ? " huda-tour-card-dock" : ""}${hopping ? (popSeen.current.n % 2 ? " huda-tour-card-hop" : " huda-tour-card-hop2") : ""} absolute`}
         style={{ width: cardW, transform: `translate3d(${cardX}px, ${cardY}px, 0)`, pointerEvents: closing ? "none" : "auto" }}
       >
         <div className={`${hung ? (closing ? "huda-tour-card-out " : quiet ? "" : "huda-tour-card-in ") : ""}relative overflow-hidden rounded-[22px] border border-amber-200/25 bg-[#0d0b08]/[0.92] px-5 pb-4 pt-4 text-sand-50 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,236,190,0.08)] backdrop-blur-xl flex max-h-[70dvh] flex-col`}
@@ -2024,6 +2033,9 @@ const TOUR_CSS = `
 .huda-tour-card { left: 0; top: 0; transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1) 0.25s; }
 .huda-tour-card.huda-tour-card-dock { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
 .huda-tour-card.huda-tour-card-hop { transition: none; animation: huda-tour-hop 0.24s ease-out both; }
+/* (Two names: a second move restarts the fade.) */
+.huda-tour-card.huda-tour-card-hop2 { transition: none; animation: huda-tour-hop2 0.24s ease-out both; }
+@keyframes huda-tour-hop2 { from { opacity: 0; } to { opacity: 1; } }
 @keyframes huda-tour-hop { from { opacity: 0; } to { opacity: 1; } }
 .huda-tour-bead { transition: width 0.4s ease, background-color 0.4s ease; }
 @keyframes huda-tour-in { from { opacity: 0; } to { opacity: 1; } }
@@ -2031,7 +2043,7 @@ const TOUR_CSS = `
   50% { box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.75), 0 0 28px 7px rgba(251, 191, 36, 0.4); } }
 @media (prefers-reduced-motion: reduce) {
   .huda-tour, .huda-tour-halo, .huda-tour-card, .huda-tour-card.huda-tour-card-dock, .huda-tour-bead, .huda-tour-lantern, .huda-tour-veil { transition: none; }
-  .huda-tour-halo, .huda-tour-swap, .huda-tour-point, .huda-tour-card.huda-tour-card-hop { animation: none; }
+  .huda-tour-halo, .huda-tour-swap, .huda-tour-point, .huda-tour-card.huda-tour-card-hop, .huda-tour-card.huda-tour-card-hop2 { animation: none; }
   .huda-tour-rail, .huda-tour-knot, .huda-tour-thread, .huda-tour-grow, .huda-tour-card-in { animation: none; }
   .huda-tour-fall, .huda-tour-splash, .huda-tour-rail-out, .huda-tour-thread-out, .huda-tour-knot-out { display: none; }
 }
