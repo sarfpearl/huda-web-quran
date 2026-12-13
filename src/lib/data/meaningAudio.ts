@@ -65,10 +65,22 @@ export function hasMeaningAudio(voice: MeaningVoice, lang: TranslationLang, sura
 
 const pad3 = (n: number) => String(n).padStart(3, "0");
 
+/**
+ * Clips replaced in place on the media server. Clips are cached as immutable
+ * for a year, so a replaced clip gets a query mark that browsers have not
+ * cached yet. Tamil 26:126–205 were one ayah ahead (source text skipped
+ * 26:126) and were re-cut on 2026-12-13.
+ */
+function replacedMark(lang: TranslationLang, surah: number, ayah: number): string {
+  return lang === "ta" && surah === 26 && ayah >= 126 && ayah <= 205 ? "?r=2" : "";
+}
+
 /** The meaning clip of one ayah, or null when it isn't uploaded. */
 export function meaningAudioUrl(voice: MeaningVoice, lang: TranslationLang, surah: number, ayah: number): string | null {
   if (!hasMeaningAudio(voice, lang, surah)) return null;
-  return mediaUrl(`/audio/meaning/v${MANIFEST.version}/${effectiveMeaningVoice(voice, lang)}/${lang}/${pad3(surah)}${pad3(ayah)}.mp3`);
+  return mediaUrl(
+    `/audio/meaning/v${MANIFEST.version}/${effectiveMeaningVoice(voice, lang)}/${lang}/${pad3(surah)}${pad3(ayah)}.mp3${replacedMark(lang, surah, ayah)}`,
+  );
 }
 
 /**
