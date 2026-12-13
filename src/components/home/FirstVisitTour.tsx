@@ -494,6 +494,8 @@ export function FirstVisitTour({
   const [panel, setPanel] = useState<(Box & { dock: boolean; rad: Hole["rad"]; lit: boolean }) | null>(null);
   /** The play step: the ayah on screen (lit while the opening plays). */
   const [verse, setVerse] = useState<Box | null>(null);
+  /** When the card last docked over a sheet or left it. */
+  const dockSeen = useRef({ dock: false, at: 0, step: -1 });
   /** Text only: the show-controls button, the second hole. */
   const [showCtl, setShowCtl] = useState<Rect | null>(null);
   /** The control can't be tried in the tour (`data-tour-no-try`): why. */
@@ -1011,10 +1013,17 @@ export function FirstVisitTour({
           // A bottom sheet (phones: all of them): docked, the card above it.
           // A panel elsewhere (desktop's tall reciter / browse panels, the
           // tajweed popover): the card goes past it — below, or beside it.
+          // (A sheet pinned to the bottom counts from its first frame, while
+          // it still slides in: else the card jumped to the top and back.)
+          const cs = getComputedStyle(opened);
+          const pinned = cs.position === "fixed" && cs.bottom === "0px";
           const dock =
-            Boolean(opened.closest("[data-action-sheet]")) || (b.bottom >= innerHeight - 2 && b.width >= innerWidth * 0.8);
+            Boolean(opened.closest("[data-action-sheet]")) || ((b.bottom >= innerHeight - 2 || pinned) && b.width >= innerWidth * 0.8);
           const rad = cornerRadii(opened);
-          const lit = settled(opened);
+          // A popover's glass shows the page through while it animates: its
+          // hole waits till it has opened. A bottom sheet's is cut at once (it
+          // slides up whole; holding it made the screen flicker).
+          const lit = dock || settled(opened);
           setPanel((p) =>
             p && p.x === b.left && p.y === b.top && p.w === b.width && p.h === b.height && p.dock === dock && p.lit === lit && p.rad.join() === rad.join()
               ? p
@@ -1531,6 +1540,10 @@ export function FirstVisitTour({
   /** No room either side, or docked over an open sheet: title and beads hidden. */
   let compact = false;
   const dock = Boolean(panel?.dock);
+  // A sheet opening or closing: the card glides to its new place quickly
+  // (no wait), instead of the step-to-step glide (owner, 2026-12-13).
+  if (dockSeen.current.dock !== dock) dockSeen.current = { dock, at: performance.now(), step: index };
+  const docking = dockSeen.current.step === index && performance.now() - dockSeen.current.at < 700;
   /** The opening plays (Play tried, not yet paused): the ayah is lit. */
   const verseLit = step.try === "play" && tried && playingNow && isTourPlay() && Boolean(verse) && !closing;
   if (rect) {
@@ -1677,7 +1690,8 @@ export function FirstVisitTour({
       {/* The night around the lantern's light; an opened sheet or panel is
           left out of it, at full brightness (owner, 2026-12-13). */}
       <div
-        className="huda-tour-veil absolute inset-0"
+        // Text only tried: the night lifts, so the clear picture shows.
+        className={`huda-tour-veil${hiddenNow ? " huda-tour-veil-clear" : ""} absolute inset-0`}
         aria-hidden="true"
         style={veilHoles.length ? { clipPath: veilHole(veilHoles, vw, vh) } : undefined}
       />
@@ -1748,16 +1762,19 @@ export function FirstVisitTour({
       <div
         ref={lanternRef}
         className="pointer-events-none absolute left-0 top-0"
-        // A sheet or panel is open: hidden (it would hang over its buttons).
-        style={{ width: LANTERN_W, transformOrigin: `${LANTERN_W / 2}px 0`, visibility: panel ? "hidden" : undefined }}
+        style={{ width: LANTERN_W, transformOrigin: `${LANTERN_W / 2}px 0` }}
         aria-hidden="true"
       >
-        <LanternArt glow />
+        {/* A sheet or panel is open: faded out (it would hang over its
+            buttons), and back in gently once it closes. */}
+        <div className="huda-tour-lantern" style={{ opacity: panel ? 0 : 1 }}>
+          <LanternArt glow />
+        </div>
       </div>
 
       <div
         ref={cardRef}
-        className="huda-tour-card absolute"
+        className={`huda-tour-card${docking ? " huda-tour-card-dock" : ""} absolute`}
         style={{ width: cardW, transform: `translate3d(${cardX}px, ${cardY}px, 0)`, pointerEvents: closing ? "none" : "auto" }}
       >
         <div className={`${hung ? (closing ? "huda-tour-card-out " : quiet ? "" : "huda-tour-card-in ") : ""}relative overflow-hidden rounded-[22px] border border-amber-200/25 bg-[#0d0b08]/[0.92] px-5 pb-4 pt-4 text-sand-50 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,236,190,0.08)] backdrop-blur-xl flex max-h-[70dvh] flex-col`}
@@ -1941,8 +1958,9 @@ const TOUR_CSS = `
    holes over the real controls let the user's own tap through. */
 .huda-tour { pointer-events: none; }
 .huda-tour-block { pointer-events: auto; touch-action: none; }
-.huda-tour-veil { transition: opacity 0.2s ease; }
-.huda-tour-veil-lit { opacity: 0.35; }
+.huda-tour-veil { transition: opacity 0.4s ease; }
+.huda-tour-veil-clear { opacity: 0.12; }
+.huda-tour-lantern { transition: opacity 0.25s ease; }
 .huda-tour-swap { animation: huda-tour-swap 0.15s ease-out both; }
 @keyframes huda-tour-swap { from { opacity: 0; } to { opacity: 1; } }
 @property --tx { syntax: "<length>"; inherits: true; initial-value: 50vw; }
@@ -1971,12 +1989,13 @@ const TOUR_CSS = `
 /* The lantern leads, the card follows (owner, 2026-12-02): the card waits a
    moment, then eases in and out like the lantern's glide, landing just after it. */
 .huda-tour-card { left: 0; top: 0; transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1) 0.25s; }
+.huda-tour-card.huda-tour-card-dock { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
 .huda-tour-bead { transition: width 0.4s ease, background-color 0.4s ease; }
 @keyframes huda-tour-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes huda-tour-breathe { 0%, 100% { box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.5), 0 0 18px 3px rgba(251, 191, 36, 0.26); }
   50% { box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.75), 0 0 28px 7px rgba(251, 191, 36, 0.4); } }
 @media (prefers-reduced-motion: reduce) {
-  .huda-tour, .huda-tour-halo, .huda-tour-card, .huda-tour-bead { transition: none; }
+  .huda-tour, .huda-tour-halo, .huda-tour-card, .huda-tour-card.huda-tour-card-dock, .huda-tour-bead, .huda-tour-lantern, .huda-tour-veil { transition: none; }
   .huda-tour-halo, .huda-tour-swap, .huda-tour-point { animation: none; }
   .huda-tour-rail, .huda-tour-knot, .huda-tour-thread, .huda-tour-grow, .huda-tour-card-in { animation: none; }
   .huda-tour-fall, .huda-tour-splash, .huda-tour-rail-out, .huda-tour-thread-out, .huda-tour-knot-out { display: none; }
