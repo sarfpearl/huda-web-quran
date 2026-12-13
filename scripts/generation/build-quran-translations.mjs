@@ -12,11 +12,13 @@
  * written "qurancom:<id>", or QuranEnc.com's API (King Fahd Complex / Rowwad
  * Translation Center, free to use with attribution, unchanged) for
  * "quranenc:<key>". Footnote markers and leading ayah numbers are removed;
- * otherwise the text is copied verbatim apart from PATCHES. Check the result
- * with scripts/qa/translations.cjs.
+ * otherwise the text is copied verbatim apart from PATCHES, FIXES and the hand
+ * fixes in translation-text-fixes.json (broken characters no source has
+ * clean). Check the result with scripts/qa/translations.cjs.
  *
  * Usage: node scripts/generation/build-quran-translations.mjs [lang…]
  */
+import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -110,6 +112,18 @@ const FIXES = {
   },
 };
 
+// Broken characters in an ayah ("কতৃꦣ2453;", "लौटाए[129[", "ma]aikat"), as
+// [broken, fixed] pairs per "surah:ayah", applied to the cleaned text.
+const TEXT_FIXES = JSON.parse(readFileSync(resolve(__dirname, "translation-text-fixes.json"), "utf8"));
+function textFix(lang, s, a, text) {
+  let t = text;
+  for (const [from, to] of TEXT_FIXES[lang]?.[`${s}:${a}`] ?? []) {
+    if (!t.includes(from)) throw new Error(`${lang} ${s}:${a}: "${from}" not found — upstream changed, check translation-text-fixes.json`);
+    t = t.replace(from, to);
+  }
+  return t;
+}
+
 const QURAN_COM = "https://api.quran.com/api/v4/quran/translations";
 const stripNotes = (t) => t.replace(/<sup[^>]*>.*?<\/sup>/g, "").replace(/<[^>]+>/g, "").trim();
 
@@ -193,7 +207,7 @@ for (const lang of langs) {
   for (let s = 1; s <= 114; s++) {
     const ayahs = surahs[s - 1].ayahs;
     if (ayahs.length !== reference[s - 1].ayahs.length) throw new Error(`${name}: ayah count differs in ${s}`);
-    await writeFile(resolve(dir, `${s}.json`), JSON.stringify(ayahs.map((a, i) => clean(a.text, i + 1))));
+    await writeFile(resolve(dir, `${s}.json`), JSON.stringify(ayahs.map((a, i) => textFix(lang, s, i + 1, clean(a.text, i + 1)))));
   }
   console.log(`${lang} (${name}): 114 surahs → ${dir}`);
 }
