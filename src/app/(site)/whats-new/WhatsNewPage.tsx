@@ -13,6 +13,7 @@ type Item = [Tag, string, string, string, string]; // tag, en title, en body, ta
 /** Built from the real merged pull requests (sarfpearl/huda-web-quran), newest first. */
 const DAYS: { date: string; items: Item[] }[] = [
   { date: "13 Dec", items: [
+    ["New", "Meaning audio in four more languages", "The meaning is now also read aloud in Hindi, Urdu, Bengali and Indonesian, for all 114 Surahs. Open Translation (文A), pick one of them and switch on “Read the meaning aloud”.", "மேலும் நான்கு மொழிகளில் பொருள் ஒலி", "இனி ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் மொழிகளிலும் 114 சூராக்களுக்கும் பொருள் வாசித்துக் காட்டப்படும். மொழிபெயர்ப்பு (文A) திறந்து, அவற்றில் ஒன்றைத் தேர்ந்தெடுத்து “பொருளை வாசித்துக் காட்டு”-ஐ on செய்யுங்கள்."],
     ["New", "A tour you can try", "The first-visit tour now lets you tap the real buttons: see today's prayer times, open the Tajweed colours, change the reciter, and tap Play to hear \"As-salamu alaykum\". Nothing you try is saved, and the tour ends on the big player.", "முயன்று பார்க்கும் அறிமுகம்", "முதல் வருகை அறிமுகத்தில் இப்போது உண்மையான பொத்தான்களைத் தொட்டே பார்க்கலாம்: இன்றைய தொழுகை நேரங்கள், தஜ்வீத் வண்ணங்கள், காரியை மாற்றுதல், Play தொட்டால் \"அஸ்ஸலாமு அலைக்கும்\". நீங்கள் முயன்றது எதுவும் சேமிக்கப்படாது; அறிமுகம் பெரிய player-உடன் முடியும்."],
   ] },
   { date: "11 Dec", items: [
