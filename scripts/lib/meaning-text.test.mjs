@@ -71,3 +71,22 @@ test("whole Quran: spoken words map onto every shown word, in order", () => {
         assert.deepEqual([...new Set(sp.words)], [...Array(sp.shownCount).keys()], `${lang} ${s}:${i + 1}`);
       });
 });
+
+test("Urdu opening letters are read by name; the shown word stays", () => {
+  assert.equal(spokenText("ur", "الم", "2:1").text, "الف، لام، میم");
+  assert.equal(spokenText("ur", "الٓرا۔ یہ کتاب روشن کی آیتیں ہیں", "12:1").text, "الف، لام، را۔ یہ کتاب روشن کی آیتیں ہیں");
+  const s = spokenText("ur", "طٰسٓمٓ", "26:1");
+  assert.equal(s.text, "طا، سین، میم");
+  assert.deepEqual(s.words, [0, 0, 0]);
+  assert.equal(spokenText("ur", "الم", "").text, "الم");
+  assert.throws(() => spokenText("ur", "یہ کتاب", "2:1"));
+});
+
+test("every Urdu opening-letters ayah in the shipped text is read by name", async () => {
+  const fs = await import("node:fs");
+  for (const key of ["2:1", "3:1", "7:1", "10:1", "11:1", "12:1", "13:1", "14:1", "15:1", "19:1", "20:1", "26:1", "27:1", "28:1", "29:1", "30:1", "31:1", "32:1", "36:1", "38:1", "40:1", "41:1", "42:1", "42:2", "43:1", "44:1", "45:1", "46:1", "50:1", "68:1"]) {
+    const [s, a] = key.split(":").map(Number);
+    const text = JSON.parse(fs.readFileSync(new URL(`../../public/data/quran-translations/ur/${s}.json`, import.meta.url), "utf8"))[a - 1];
+    assert.match(spokenText("ur", text, key).text, /^(الف|کاف|طا|یا|صاد|حا|عین|قاف|نون)[،۔ ]/, key);
+  }
+});

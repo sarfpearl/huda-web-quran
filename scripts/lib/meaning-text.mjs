@@ -84,9 +84,43 @@ export const HONORIFICS = {
   id: [[/\s*ﷺ/g, () => ` ${SAW.id}`]],
 };
 
+// Urdu writes the opening letters (al-muqatta'at) as Arabic letters run
+// together ("الم", "طٰسٓمٓ"), and TTS read them as one word or as a long
+// hum (owner 2026-12-13). Read the letter names instead, as Hindi, Indonesian
+// and Bengali already write them. Only the first shown word of these ayahs.
+const UR_LETTERS = { alm: "الف، لام، میم", alr: "الف، لام، را", hm: "حا، میم" };
+const UR_MUQATTAAT = {
+  "2:1": UR_LETTERS.alm, "3:1": UR_LETTERS.alm, "29:1": UR_LETTERS.alm, "30:1": UR_LETTERS.alm, "31:1": UR_LETTERS.alm, "32:1": UR_LETTERS.alm,
+  "7:1": "الف، لام، میم، صاد",
+  "10:1": UR_LETTERS.alr, "11:1": UR_LETTERS.alr, "12:1": UR_LETTERS.alr, "14:1": UR_LETTERS.alr, "15:1": UR_LETTERS.alr,
+  "13:1": "الف، لام، میم، را",
+  "19:1": "کاف، ہا، یا، عین، صاد",
+  "20:1": "طا، ہا",
+  "26:1": "طا، سین، میم", "28:1": "طا، سین، میم",
+  "27:1": "طا، سین",
+  "36:1": "یا، سین",
+  "38:1": "صاد",
+  "40:1": UR_LETTERS.hm, "41:1": UR_LETTERS.hm, "42:1": UR_LETTERS.hm, "43:1": UR_LETTERS.hm, "44:1": UR_LETTERS.hm, "45:1": UR_LETTERS.hm, "46:1": UR_LETTERS.hm,
+  "42:2": "عین، سین، قاف",
+  "50:1": "قاف",
+  "68:1": "نون",
+};
+/** The shown words the letter names stand for, without marks (a guard: the text must not have moved). */
+const UR_MUQATTAAT_SHOWN = new Set(["الم", "المص", "الرا", "المرا", "الر", "کہیعص", "طہ", "طسم", "طس", "یس", "ص", "حم", "عسق", "ق", "ن"]);
+const bareLetters = (w) => w.replace(/[ً-ٰٟٓ۔]/g, "").replace(/آ/g, "ا");
+export const urMuqattaat = (key) => UR_MUQATTAAT[key];
+// Ayahs where TTS skipped words in (brackets) on every take: read them without
+// the brackets (the screen keeps them). 8:14 lost "(مزہ تو یہاں)" and "(جانے رہو)".
+const NO_BRACKETS = { ur: new Set(["8:14"]) };
+
 /** One shown word as read aloud (may be several words, or none). */
-function speakWord(lang, word, key) {
+function speakWord(lang, word, key, index = -1) {
+  if (lang === "ur" && index === 0 && UR_MUQATTAAT[key]) {
+    if (!UR_MUQATTAAT_SHOWN.has(bareLetters(word))) throw new Error(`ur ${key}: opening letters expected, got "${word}"`);
+    return UR_MUQATTAAT[key] + (word.endsWith("۔") ? "۔" : "");
+  }
   let w = String(word);
+  if (NO_BRACKETS[lang]?.has(key)) w = w.replace(/[()]/g, "");
   for (const [re, to] of HONORIFICS[lang] ?? []) w = w.replace(re, to(key));
   return cleanText(lang, w).replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").replace(/\s+/g, " ").trim();
 }
@@ -101,7 +135,7 @@ export function spokenText(lang, text, key = "") {
   const out = [];
   const words = [];
   shown.forEach((w, i) => {
-    for (const piece of speakWord(lang, w, key).split(" ").filter(Boolean)) {
+    for (const piece of speakWord(lang, w, key, i).split(" ").filter(Boolean)) {
       out.push(piece);
       words.push(i);
     }
