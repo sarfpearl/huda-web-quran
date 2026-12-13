@@ -21,6 +21,7 @@ import { ReciterPickerModal } from "./ReciterPickerModal";
 import { MeaningAudioGroup, Switch, type MeaningAudioSettings } from "./MeaningAudioGroup";
 import { isMeaningLang } from "@/lib/data/meaningAudio";
 import { OPEN_RECITERS_EVENT } from "@/lib/settingsEvents";
+import { TOUR_SESSION_EVENT, type TourSessionDetail } from "@/lib/tour/session";
 import { TAJWEED_LEGEND } from "@/lib/data/quranGlyphs";
 import { WaqfLegend } from "./WaqfLegend";
 import { AccountAvatar } from "./AccountAvatar";
@@ -142,6 +143,17 @@ export function ImmersiveHeader({
   useEffect(() => {
     if (!translationSheetOpen) setLangQuery("");
   }, [translationSheetOpen]);
+  // The tap-to-try tour: whatever it opened here closes when its step ends
+  // (Next, Back, Skip, OK; a keyboard Next makes no outside press).
+  useEffect(() => {
+    const onTour = (e: Event) => {
+      if ((e as CustomEvent<TourSessionDetail>).detail?.phase === "begin") return;
+      setActivePopover(null);
+      setTranslationSheetOpen(false);
+    };
+    window.addEventListener(TOUR_SESSION_EVENT, onTour);
+    return () => window.removeEventListener(TOUR_SESSION_EVENT, onTour);
+  }, []);
   const q = langQuery.trim().toLowerCase();
   const langChoices = q ? TRANSLATIONS.filter((c) => matchesTranslation(c, q)) : TRANSLATIONS;
   // Picking a language shows the meaning in it (the title bar switch turns it off).
@@ -266,6 +278,7 @@ export function ImmersiveHeader({
           open={translationSheetOpen}
           onClose={() => setTranslationSheetOpen(false)}
           label={t(language, "Choose the translation language")}
+          tourSheet="translation"
           scrollAll
           header={
             <>
@@ -403,6 +416,7 @@ export function ImmersiveHeader({
               <div
                 ref={(el) => setCornerOrigin(el, '[data-tour="tajweed"]')}
                 role="dialog"
+                data-tour-sheet="tajweed"
                 aria-label={t(language, "Tajweed colours")}
                 // Capped to the screen. IndoPak: the script tabs and the waqf
                 // chips stay put, only the signs scroll; otherwise all scrolls.

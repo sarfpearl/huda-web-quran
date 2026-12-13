@@ -23,6 +23,8 @@ import { afterSplash, afterStage, onOnboardingDone } from "@/lib/onboarding";
 import { FeedbackLantern } from "@/components/feedback/FeedbackLantern";
 import { FirstVisitTour } from "./FirstVisitTour";
 import { showTourTip } from "@/lib/tour/steps";
+import { TOUR_SESSION_EVENT, clearTourPlay, isTourActive, isTourPlay, openingPause, tourEndedThisVisit, type TourSessionDetail } from "@/lib/tour/session";
+import { useTourRestore } from "@/lib/tour/useTourRestore";
 import type { QuranScript } from "@/lib/data/quranGlyphs";
 import { isQuranScript, PAGES_NOTE, SCRIPT_STORAGE_KEY } from "@/lib/data/quranScript";
 import { STANDALONE_SILENT, useAudioPlayer, type EndMode, type MeaningCue } from "@/contexts/AudioPlayerContext";
@@ -198,7 +200,11 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   };
   // Greet the visitor on open; the ayah takes over once playback first starts.
   const [hasPlayed, setHasPlayed] = useState(false);
+  // A Play tried in the app tour doesn't count (useTourRestore put the greeting back).
+  const tourKeepsGreetingRef = useRef(false);
   useEffect(() => {
+    if (player.isPlaying) tourKeepsGreetingRef.current = false;
+    if (tourKeepsGreetingRef.current) return;
     if (player.isPlaying || player.isLoading || Boolean(player.current)) setHasPlayed(true);
   }, [player.isPlaying, player.isLoading, player.current]);
   const [selectedReciter, setSelectedReciter] = useState<QuranReciter>(getDefaultReciter);
@@ -1324,7 +1330,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   };
   const handleToggleTajweed = () => {
     setShowTajweed((prev) => {
-      try {
+      // Tried in the app tour: not kept.
+      if (!isTourActive()) try {
         localStorage.setItem("huda:tajweed2", prev ? "0" : "1");
       } catch {
         /* storage unavailable */
@@ -1650,7 +1657,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       window.addEventListener("keydown", onInteract, true);
       timer = setTimeout(() => {
         onInteract();
-        if (!hasPlayedRef.current) setBrowserOpenRequest((n) => n + 1);
+        // Not over the big player the tour has just ended on (owner).
+        if (!hasPlayedRef.current && !tourEndedThisVisit()) setBrowserOpenRequest((n) => n + 1);
       }, 7000);
     });
     return onInteract;
@@ -1998,6 +2006,9 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   const playingPath = playingLink && (hasPlayed || deepLink) ? deepLinkPath(playingLink) : null;
   useEffect(() => {
     if (!playingPath || !playingLink) return;
+    // A Play tried in the app tour: the address stays (changing it remounts
+    // the home screen, which started the tour again); the tour puts it back.
+    if (isTourActive()) return;
     if (window.location.pathname !== playingPath) window.history.replaceState(null, "", playingPath + window.location.search);
     document.title = `${deepLinkMeta(playingLink).title} · ${siteConfig.name}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2006,6 +2017,50 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   // address is where playback was when the dialog opened — put the current one back.
   const playingPathRef = useRef(playingPath);
   playingPathRef.current = playingPath;
+  const playingLinkRef = useRef(playingLink);
+  playingLinkRef.current = playingLink;
+  // The app tour's Play: the opening only, then it stops by itself; Skip
+  // while it plays lets it play on, and the address catches up (REQ-007).
+  // Timed to the opening's last sound (re-timed on every clock tick).
+  const ayah1End = useMemo(() => segments.find((sg) => sg.type === "ayah" && sg.ayahNumber === 1)?.endTime ?? null, [segments]);
+  useEffect(() => {
+    if (!player.isPlaying || !isTourPlay()) return;
+    const plan = openingPause({
+      isPrelude: player.isPrelude,
+      preludeType: player.preludeType,
+      preludeTime: player.preludeCurrentTime,
+      preludeDuration: player.preludeDuration,
+      surah: activeSurah?.number ?? null,
+      time: player.currentTime,
+      ayah1End,
+      rate: player.playbackRate,
+    });
+    if (plan.kind === "wait") return;
+    const stop = () => {
+      if (!isTourPlay()) return;
+      clearTourPlay();
+      player.pause();
+    };
+    if (plan.kind === "now") return stop();
+    const t = window.setTimeout(stop, plan.ms);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [player.isPlaying, player.isPrelude, player.preludeType, player.preludeCurrentTime, player.currentTime, ayah1End]);
+  useEffect(() => {
+    const onTour = (e: Event) => {
+      const d = (e as CustomEvent<TourSessionDetail>).detail;
+      if (d?.phase !== "end" || !d.keepAudio) return;
+      window.setTimeout(() => {
+        const path = playingPathRef.current;
+        const link = playingLinkRef.current;
+        if (!path || !link) return;
+        if (window.location.pathname !== path) window.history.replaceState(null, "", path + window.location.search);
+        document.title = `${deepLinkMeta(link).title} · ${siteConfig.name}`;
+      }, 0);
+    };
+    window.addEventListener(TOUR_SESSION_EVENT, onTour);
+    return () => window.removeEventListener(TOUR_SESSION_EVENT, onTour);
+  }, []);
   useEffect(() => {
     const onPop = () => {
       const path = playingPathRef.current;
@@ -2026,7 +2081,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   }, [setShowTranslation]);
   const handleToggleMeaning = () => {
     setShowTranslation((prev) => {
-      try {
+      // Tried in the app tour: not kept.
+      if (!isTourActive()) try {
         localStorage.setItem(SHOW_MEANING_KEY, prev ? "0" : "1");
       } catch {
         /* storage unavailable */
@@ -2034,6 +2090,12 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       return !prev;
     });
   };
+  // The app tour puts all of this back after each tried step (REQ-007).
+  useTourRestore({
+    player, showTranslation, setShowTranslation, showTajweed, setShowTajweed,
+    landFocus, setLandFocus, readerFocus, setReaderFocus, hasPlayed, setHasPlayed,
+    keepGreeting: tourKeepsGreetingRef,
+  });
 
   // Record: each ayah's recitation length in this reciter's file (start to the
   // next ayah's start, so pauses count), for the 10-minute estimate.

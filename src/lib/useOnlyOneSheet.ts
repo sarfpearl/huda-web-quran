@@ -23,3 +23,9 @@ export function useOnlyOneSheet(open: boolean, onClose: () => void) {
     return () => window.removeEventListener(EVENT, onOther);
   }, [open, id]);
 }
+
+/** Closes every open sheet / panel (the tour, between its steps and at its
+ *  end): no sheet has this id, so each one closes itself. */
+export function closeAllSheets() {
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: "tour-close" }));
+}

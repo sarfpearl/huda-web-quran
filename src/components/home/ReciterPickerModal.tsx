@@ -349,7 +349,7 @@ export function ReciterPickerModal({
 
   if (isMobile) {
     return (
-      <ActionSheet open={isOpen} onClose={onClose} label={t(lang, "Quran Reciter Selection")} scrollAll header={titleBar}>
+      <ActionSheet open={isOpen} onClose={onClose} label={t(lang, "Quran Reciter Selection")} tourSheet="reciter" scrollAll header={titleBar}>
         <div ref={panelRef} className="flex flex-col select-none">
           {body}
         </div>
@@ -367,6 +367,7 @@ export function ReciterPickerModal({
       }}
       role="dialog"
       aria-modal="true"
+      data-tour-sheet="reciter"
       aria-label={t(lang, "Quran Reciter Selection")}
       className={`absolute top-14 right-0 w-96 z-50 overflow-hidden rounded-3xl outline-none ${PLAYER_GLASS} p-5 pb-0 pointer-events-auto select-none ${pop.closing ? "huda-corner-out" : "huda-corner-in"}`}
     >

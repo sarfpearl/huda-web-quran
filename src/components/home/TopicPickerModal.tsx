@@ -868,6 +868,7 @@ export function TopicPickerModal({
               ref={setPanelRef}
               role="dialog"
               aria-modal="true"
+              data-tour-sheet="browse account"
               aria-labelledby={titleId}
               style={
                 isMobile && kb.bottom > 0
