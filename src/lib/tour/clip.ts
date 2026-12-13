@@ -1,7 +1,7 @@
 /**
  * The tour's Play step (owner, 2026-12-13): tapping the real Play button
  * plays a short "As-salamu alaykum" clip, then the tagline ("Guidance for
- * every moment") in the app's language, instead of the recitation (no Surah
+ * every moment") in English for now, instead of the recitation (no Surah
  * name, Isti'adhah or Bismillah during the tour). The two are one sequence:
  * ⏸ shows for both, ⏸ stops both, it stops by itself after the tagline, and
  * plays on to its end if the tour is skipped meanwhile.
@@ -13,7 +13,9 @@
  * fetched ahead so there is no gap. A missing tagline file: the English one.
  */
 export const TOUR_CLIP_SRC = "/audio/tour/salam.mp3";
-export const TOUR_TAGLINE_LANGS = ["en", "ta", "ur", "ml", "hi", "id", "bn", "tr", "fr", "ms"] as const;
+/** English only for now (owner, 2026-12-13): the other languages' clips come
+ *  later, once each is checked. Add a language here with its tagline-<lang>.mp3. */
+export const TOUR_TAGLINE_LANGS = ["en"] as const;
 
 /** The tagline clip for a UI language (English when there is none). */
 export function taglineSrc(lang: string | undefined): string {

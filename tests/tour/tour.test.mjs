@@ -399,14 +399,14 @@ test("D13 a panel seen once is remembered at that size; a phone moves the card",
   assert.equal(panels.expectedPanel("prayer", control, view), null);
 });
 
-// ── Play: the greeting, then the tagline in the app's language ──
+// ── Play: the greeting, then the tagline (English for now) ──
 const clip = require(path.join(ROOT, "src/lib/tour/clip.ts"));
-test("Tagline clip: the app's language, English when there is none", () => {
-  assert.equal(clip.taglineSrc("ta"), "/audio/tour/tagline-ta.mp3");
-  assert.equal(clip.taglineSrc("ms"), "/audio/tour/tagline-ms.mp3");
+test("Tagline clip: English for every language for now", () => {
+  assert.equal(clip.taglineSrc("ta"), "/audio/tour/tagline-en.mp3");
+  assert.equal(clip.taglineSrc("ms"), "/audio/tour/tagline-en.mp3");
   assert.equal(clip.taglineSrc("pt-BR"), "/audio/tour/tagline-en.mp3");
   assert.equal(clip.taglineSrc(undefined), "/audio/tour/tagline-en.mp3");
-  assert.equal(clip.TOUR_TAGLINE_LANGS.length, 10);
+  assert.equal(clip.TOUR_TAGLINE_LANGS.length, 1);
 });
 
 test("Tagline clip: greeting then tagline as one sequence; pause stops both", () => {
@@ -426,7 +426,7 @@ test("Tagline clip: greeting then tagline as one sequence; pause stops both", ()
   assert.equal(clip.tourClipPart(), "salam");
   a.finish();
   assert.equal(clip.tourClipPart(), "tagline");
-  assert.ok(a.src.endsWith("tagline-ta.mp3"), "chained on the same element (iOS: no new tap)");
+  assert.ok(a.src.endsWith("tagline-en.mp3"), "chained on the same element (iOS: no new tap)");
   assert.equal(clip.isTourClipOn(), true);
   a.finish();
   assert.equal(clip.isTourClipOn(), false);
@@ -436,13 +436,11 @@ test("Tagline clip: greeting then tagline as one sequence; pause stops both", ()
   clip.playTourClip("ta");
   clip.stopTourClip();
   assert.equal(clip.isTourClipOn(), false);
-  // A missing tagline file: the English one.
+  // The tagline file fails to load: it stops, no retry loop.
   clip.playTourClip("ta");
   a.finish();
-  a.dispatchEvent(new Event("error"));
   assert.ok(a.src.endsWith("tagline-en.mp3"));
-  assert.equal(clip.tourClipPart(), "tagline");
-  a.finish();
+  a.dispatchEvent(new Event("error"));
   assert.equal(clip.isTourClipOn(), false);
   offP();
   offO();
