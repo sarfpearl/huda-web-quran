@@ -317,3 +317,36 @@ test("P4 tourEndedThisVisit: false until a tour ends (finished or skipped) in th
     delete require.cache[require.resolve(file)];
   }
 });
+
+// ── O1 keepSteps: a re-made list never loses a step ──
+const { keepSteps } = require(path.join(ROOT, "src/lib/tour/order.ts"));
+const ALL17 = ["hello", "prayer", "translation", "tajweed", "reciter", "text-only", "reading", "browse", "account", "feedback", "install", "favourites", "bookmark", "share", "community", "play", "bye"];
+
+test("O1 big player folding: Play and Download out of sight for a moment, still 17 steps", () => {
+  const shown = ALL17.filter((s) => s !== "play" && s !== "install");
+  const list = keepSteps(ALL17, shown);
+  assert.equal(list.length, 17);
+  assert.deepEqual(list, ALL17);
+});
+
+test("O1 folded to the pill: new screen order is taken, nothing dropped or doubled", () => {
+  const shown = ["hello", "prayer", "translation", "tajweed", "reciter", "text-only", "reading", "browse", "account", "feedback", "favourites", "bookmark", "install", "play", "share", "community", "bye"];
+  assert.deepEqual(keepSteps(ALL17, shown), shown);
+});
+
+test("O1 every fold timing (big or compact at start): always 17, each once, ends kept", () => {
+  for (let mask = 0; mask < 4; mask++) {
+    const hidden = [mask & 1 ? "play" : null, mask & 2 ? "install" : null];
+    let list = ALL17;
+    list = keepSteps(list, ALL17.filter((s) => !hidden.includes(s)));
+    list = keepSteps(list, ALL17);
+    assert.equal(list.length, 17);
+    assert.equal(new Set(list).size, 17);
+    assert.equal(list[0], "hello");
+    assert.equal(list.at(-1), "bye");
+  }
+});
+
+test("O1 a step missing from the first list comes in once it is on screen", () => {
+  assert.deepEqual(keepSteps(ALL17.filter((s) => s !== "play"), ALL17), ALL17);
+});

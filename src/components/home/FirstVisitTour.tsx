@@ -25,6 +25,7 @@ import {
 } from "@/lib/tour/steps";
 import { beginTourSession, endTourSession, endTourStep, isTourActive, isTourPlay } from "@/lib/tour/session";
 import { blockerRects, placeCard, sheetTopFor, type Box } from "@/lib/tour/holes";
+import { keepSteps } from "@/lib/tour/order";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
 import { isTourClipOn, onTourClip, playTourClip, prepareTourClip, stopTourClip } from "@/lib/tour/clip";
 import { LanternArt } from "@/components/feedback/FeedbackLantern";
@@ -397,6 +398,8 @@ export function FirstVisitTour({
   const lang = useUiLang();
   const reduce = useReducedMotion();
   const [steps, setSteps] = useState<TourStep[] | null>(null);
+  const stepsRef = useRef(steps);
+  stepsRef.current = steps;
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
   const [card, setCard] = useState({ w: 0, h: 0 });
@@ -797,7 +800,9 @@ export function FirstVisitTour({
     const reorder = () => {
       if (tipRef.current) return;
       const here = stepRef.current;
-      const list = inScreenOrder(TOUR_STEPS.filter(present), isRtl(langRef.current));
+      // Mid-fold a control may be out of sight: its step is kept, not lost.
+      const shown = inScreenOrder(TOUR_STEPS.filter(present), isRtl(langRef.current));
+      const list = keepSteps(stepsRef.current ?? [], shown);
       const at = here ? list.indexOf(here) : -1;
       if (at < 0) return;
       setSteps(list);
@@ -926,7 +931,8 @@ export function FirstVisitTour({
       timer = window.setTimeout(() => {
         if (tipRef.current) return;
         const here = stepRef.current;
-        const list = inScreenOrder(TOUR_STEPS.filter(present), isRtl(langRef.current));
+        const shown = inScreenOrder(TOUR_STEPS.filter(present), isRtl(langRef.current));
+        const list = keepSteps(stepsRef.current ?? [], shown);
         const at = here ? list.indexOf(here) : -1;
         // Its control is hidden for now (text only tried, the address bar
         // folding on a phone): the tour stays on this step.
