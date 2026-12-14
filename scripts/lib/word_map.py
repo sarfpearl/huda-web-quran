@@ -169,6 +169,63 @@ def monotonic(ws):
     return out
 
 
+COLLAPSED = 0.06  # a word shorter than this lights for no time (meaning-timings-check.mjs)
+MIN_PER_LETTER = 0.045  # s per letter below which a stretch is too squeezed to be speech
+
+
+def respread_collapsed(ws, lang=None, start_t=0.0, end_t=None):
+    """Where Whisper skipped a stretch of a long clip (or stopped early), the
+    words it did not hear pile up on one instant. Each run of collapsed words
+    is widened, one neighbour at a time, until its stretch of time gives at
+    least MIN_PER_LETTER s per letter, and its words are then spread over that
+    stretch by letters. A run at the end runs to `end_t` (the speech end).
+    Words Whisper heard well are left as they are."""
+    ws = [list(w) for w in monotonic(ws)]
+    n = len(ws)
+    if n == 0:
+        return ws
+    end_t = ws[-1][2] if end_t is None else max(end_t, ws[-1][2])
+    lens = [wlen(w[0], lang) for w in ws]
+    i = 0
+    while i < n:
+        if ws[i][2] - ws[i][1] >= COLLAPSED:
+            i += 1
+            continue
+        j = i
+        while j + 1 < n and ws[j + 1][2] - ws[j + 1][1] < COLLAPSED:
+            j += 1
+        if i == j and 0 < i < n - 1:  # a lone short particle: widen_short handles it
+            i += 1
+            continue
+        a, b = i, j
+
+        def span(a, b):
+            t0 = ws[a - 1][2] if a > 0 else start_t
+            t1 = ws[b + 1][1] if b + 1 < n else end_t
+            return t0, t1
+
+        while True:
+            t0, t1 = span(a, b)
+            if t1 - t0 >= MIN_PER_LETTER * sum(lens[a:b + 1]) or (a == 0 and b == n - 1):
+                break
+            # take in the neighbour that gives more time per letter
+            if a > 0 and (b + 1 >= n or ws[a - 1][2] - ws[a - 1][1] >= ws[b + 1][2] - ws[b + 1][1]):
+                a -= 1
+            elif b + 1 < n:
+                b += 1
+            else:
+                a -= 1
+        t0, t1 = span(a, b)
+        tot = sum(lens[a:b + 1])
+        t = t0
+        for k in range(a, b + 1):
+            d = (t1 - t0) * lens[k] / tot if tot else 0
+            ws[k][1], ws[k][2] = round(t, 3), round(t + d, 3)
+            t += d
+        i = b + 1
+    return monotonic(ws)
+
+
 def widen_short(ws, min_d=0.1):
     """Each word shorter than min_d takes time from the next word (else the
     previous one) when that neighbour stays >= min_d. Order is kept."""

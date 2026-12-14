@@ -94,8 +94,11 @@ def snap_pauses(ws, sil, d):
 
 
 def heard(mp3, lang, prompt=None):
+    # temperature 0 only: deterministic, ~2.5x faster than the fallback ladder
+    # (whose sampled retries were not better on long clips; WHISPER_FALLBACK=1 restores it).
+    kw = {} if os.environ.get("WHISPER_FALLBACK") else {"temperature": 0.0}
     r = mlx_whisper.transcribe(mp3, path_or_hf_repo=MODEL, language=lang, word_timestamps=True,
-                               condition_on_previous_text=False, initial_prompt=prompt, verbose=None)
+                               condition_on_previous_text=False, initial_prompt=prompt, verbose=None, **kw)
     return [(w["word"].strip(), float(w["start"]), float(w["end"]))
             for s in r["segments"] for w in s.get("words", []) if w["word"].strip()]
 
@@ -114,8 +117,14 @@ def align(mp3, lang, text):
         if ratio2 > ratio:
             ws, ratio = ws2, ratio2
     ws = [[w, min(b, d), min(e, d)] for w, b, e in ws]
+    sil = silences(mp3, d)
+    # Long clips: Whisper can skip a stretch or stop early, piling the words it
+    # missed onto one instant — spread those over the time they take.
+    lead = next((b for a, b in sil if a <= 0.02), 0.0)
+    tail = next((a for a, b in sil if b >= d - 0.02 and a > lead), d)
+    ws = word_map.respread_collapsed(ws, lang, lead, tail)
     if not os.environ.get("WHISPER_NO_SNAP"):
-        ws = snap_pauses(word_map.monotonic(ws), silences(mp3, d), d)
+        ws = snap_pauses(word_map.monotonic(ws), sil, d)
     return {"words": word_map.widen_short(word_map.monotonic(ws)), "dur": round(d, 3), "match": round(ratio, 3)}
 
 

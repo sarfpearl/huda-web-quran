@@ -44,6 +44,15 @@ class WordMap(unittest.TestCase):
         for p, q in zip(ws, ws[1:]):
             self.assertLessEqual(p[2], q[1] + 1e-9)
 
+    def test_respread_collapsed(self):
+        # Whisper skipped 2.0-3.0 s and stopped at 4.0 s of a 6 s clip.
+        ws = [["a", 0, 1], ["bb", 1, 2], ["cc", 2, 2], ["dd", 2, 2], ["ee", 2, 2.02], ["f", 3, 4], ["gg", 4, 4], ["hh", 4, 4]]
+        out = wm.respread_collapsed(ws, "hi", 0, 6)
+        self.assertEqual(out[:2], [["a", 0, 1], ["bb", 1, 2]])  # heard words kept
+        self.assertEqual([w[1] for w in out[2:5]], [2, 2.333, 2.667])
+        self.assertEqual(out[-1], ["hh", 5.0, 6.0])  # the tail runs to the speech end
+        self.assertTrue(all(e - b >= wm.COLLAPSED for _, b, e in out))
+
 
 if __name__ == "__main__":
     unittest.main()
