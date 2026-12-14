@@ -72,7 +72,13 @@ const pad3 = (n: number) => String(n).padStart(3, "0");
  * 26:126) and were re-cut on 2026-12-13; the single clips below were made
  * again the same day (doubled phrase, or a phrase not heard).
  */
-const REPLACED = new Set(["hi/6:154", "hi/80:39", "bn/6:53", "bn/11:52", "bn/34:45"]);
+const REPLACED = new Set([
+  "hi/6:154", "hi/80:39", "bn/6:53", "bn/11:52", "bn/34:45",
+  // 2026-12-14: Tamil opening letters, words the source split with "; ", Bengali 29:1 (= 2:1)
+  "ta/2:1", "ta/26:1", "ta/28:1",
+  "ta/6:99", "ta/6:141", "ta/12:39", "ta/25:3", "ta/28:77", "ta/39:21", "ta/50:7",
+  "bn/29:1",
+]);
 function replacedMark(lang: TranslationLang, surah: number, ayah: number): string {
   if (lang === "ta" && surah === 26 && ayah >= 126 && ayah <= 205) return "?r=2";
   return REPLACED.has(`${lang}/${surah}:${ayah}`) ? "?r=2" : "";
