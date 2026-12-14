@@ -72,7 +72,8 @@ const pad3 = (n: number) => String(n).padStart(3, "0");
  * have not cached yet. Tamil 26:126–205 were one ayah ahead (source text
  * skipped 26:126) and were re-cut on 2026-12-13; the clips listed in
  * meaningAudioRevisions.json were made again (doubled or missing phrases on
- * 2026-12-13; laughter, sighs and acted sounds on 2026-12-14).
+ * 2026-12-13; laughter, sighs and acted sounds on 2026-12-14; those clips
+ * re-cut at word boundaries and checked word by word on 2026-12-15).
  */
 const REVISIONS: Record<string, number> = revisions;
 function replacedMark(lang: TranslationLang, surah: number, ayah: number): string {
