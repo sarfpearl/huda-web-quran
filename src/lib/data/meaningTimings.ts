@@ -138,6 +138,13 @@ export function useMeaningTimings(
   const words = getAyahMeaningTimings(timings, ayah);
   // Still loading: the caller keeps the meaning out of sight, so it never
   // shows one text and then swaps to another.
-  const pending = Boolean(key) && loaded?.key !== key && !RESOLVED.has(key);
+  // A slow network: after a while the book's text shows rather than nothing.
+  const [gaveUp, setGaveUp] = useState("");
+  useEffect(() => {
+    if (!key || RESOLVED.has(key)) return;
+    const timer = window.setTimeout(() => setGaveUp(key), 2500);
+    return () => window.clearTimeout(timer);
+  }, [key]);
+  const pending = Boolean(key) && loaded?.key !== key && !RESOLVED.has(key) && gaveUp !== key;
   return { timings, words, pending };
 }

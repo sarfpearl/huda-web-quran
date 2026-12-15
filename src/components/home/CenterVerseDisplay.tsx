@@ -1408,7 +1408,7 @@ export function CenterVerseDisplay({
               // Dim while the Arabic is recited; full strength (and the larger
               // fitted size) when the meaning itself is read aloud.
               style={{ opacity: meaningSpeaking ? 1 : 0.6 }}
-              className="transition-opacity duration-500 flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:border-r md:border-white/15 md:pr-6 lg:pr-10"
+              className="transition-opacity duration-500 flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:pr-6 lg:pr-10 relative md:[background:linear-gradient(to_bottom,transparent,rgb(255_255_255/0.22)_50%,transparent)_right/1px_100%_no-repeat]"
             >
             <p
               data-fit-text
@@ -1464,6 +1464,15 @@ export function CenterVerseDisplay({
                     : extraMeaning ?? ""
               )}
             </p>
+            {/* Owner, 2026-12-15: the meaning's words still loading (a slow
+                network) — a shimmer where they will be, not an empty column. */}
+            {meaningPending && (
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bottom-[20px] md:top-[20px] flex flex-col justify-center gap-4 px-6 md:px-2">
+                {[92, 100, 84, 60].map((w, k) => (
+                  <div key={k} className="skeleton !bg-white/[0.16] h-3.5 rounded-full mx-auto md:mx-0" style={{ width: `${w}%` }} />
+                ))}
+              </div>
+            )}
             </div>
           )}
         </div>
