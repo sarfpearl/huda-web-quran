@@ -2751,7 +2751,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (meaningOnlyRef.current && then === "resume" && resumeAt !== undefined && !ayahSeqRef.current) meaningOnlyAtRef.current = resumeAt;
       meaningRetryRef.current = 0;
       setMeaningClip({ key });
-      setMeaningCurrentTime(0);
+      // From a tapped word / a place: the screen there at once (at 0 the first
+      // word lit while the clip loaded).
+      const from = meaningStartAtRef.current;
+      setMeaningCurrentTime(from && from.key === key ? from.at : 0);
       // (A clip fetched ahead whose load failed — a dropped connection — is
       // loaded again: playing it as it was skipped that ayah's meaning.)
       if (mel.getAttribute("src") !== url || mel.error) {
@@ -2837,7 +2840,6 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // match one to one): as far through its words as the old one was,
       // one word earlier, from that word's start.
       if (heard < 0.3) return swap(0);
-      mel.pause();
       Promise.all([meaningWordsOf(oldUrl, key), meaningWordsOf(url, key)])
         .then(([was, now]) => {
           if (!was?.length || !now?.length) return swap(0);
@@ -3383,7 +3385,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         ref={meaningAudioRef}
         preload="auto"
         onTimeUpdate={(e) => {
-          if (meaningRef.current) {
+          // (Still to be moved to its start place: its 0 isn't the place.)
+          if (meaningRef.current && meaningStartAtRef.current?.key !== meaningRef.current.key) {
             setMeaningCurrentTime(e.currentTarget.currentTime);
           }
         }}

@@ -312,6 +312,10 @@ export const VISIBLE_AREA_EVENT = "huda:visible-area";
 const TOUR_RELEASE_MS = 1900;
 // Arabic ⇄ meaning size hand-over, and the outgoing ayah's fade (ms).
 const SIZE_GLIDE_MS = 520;
+/** A meaning word lights this much before its timed start: a tap or a
+ *  language change starts the clip 50 ms early (so the word's first sound
+ *  is heard), and the word before it lit in between (review, 2026-12-15). */
+const MEANING_LIGHT_LEAD = 0.06;
 /** A bottom margin as a length ("" = none), so it can be eased. */
 const px0 = (m: string) => m || "0px";
 // Ayah change, in turn and never overlapping (owner, 2026-12-13): the finished
@@ -976,7 +980,7 @@ export function CenterVerseDisplay({
   }, []);
 
   // Meaning audio: the pane keeps the spoken (highlighted) meaning word in view.
-  const followMeaningIdx = meaningSpeaking ? getActiveMeaningWordIndex(meaningWords, meaningCurrentTime) : -1;
+  const followMeaningIdx = meaningSpeaking ? getActiveMeaningWordIndex(meaningWords, meaningCurrentTime + MEANING_LIGHT_LEAD) : -1;
   useEffect(() => {
     if (followMeaningIdx < 0) return;
     const mn = meaningPaneRef.current;
@@ -1255,7 +1259,7 @@ export function CenterVerseDisplay({
     !isPrelude && surahNum && ayahNum > 0 ? `${surahNum}:${ayahNum}` : "id" in activeItem ? activeItem.id : fitKey;
 
   const activeMeaningWordIdx = meaningSpeaking
-    ? getActiveMeaningWordIndex(meaningWords, meaningCurrentTime)
+    ? getActiveMeaningWordIndex(meaningWords, meaningCurrentTime + MEANING_LIGHT_LEAD)
     : -1;
 
   return (
