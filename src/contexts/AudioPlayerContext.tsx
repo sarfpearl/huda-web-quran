@@ -182,6 +182,10 @@ interface AudioPlayerApi extends AudioPlayerState {
    *  language changed mid-clip): heard again from its start in the new one —
    *  or, with null (a language without a voice), the recitation goes on. */
   replaceMeaning: (key: string, url: string | null) => void;
+  /** Read ayah `key`'s ("2:255") meaning from `offset` s into its clip (a
+   *  tapped meaning word) — now, whatever is sounding. False when that ayah
+   *  has no meaning clip here (meaning audio off, a Juz, a prelude). */
+  playMeaningFrom: (key: string, offset: number) => boolean;
   /** Call inside a tap that turns meaning audio on (iOS: lets it start later). */
   unlockMeaning: () => void;
   /** Inside a website tap that opens the app to play (« Listen »): start every
@@ -2192,6 +2196,14 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     for (const [, begin] of words) if (begin <= offset) start = begin;
     return Math.max(0, start - 0.05);
   };
+  // A meaning clip's word timings (from its url), loaded if need be.
+  const meaningWordsOf = async (url: string, key: string) => {
+    const at = /\/audio\/meaning\/v\d+\/([a-z]+)\/([a-z]+)\/\d{6}\.mp3/.exec(url);
+    const [surah, ayah] = key.split(":").map(Number);
+    if (!at || !surah) return null;
+    const t = await loadMeaningTimings(at[1] as MeaningVoice, at[2] as TranslationLang, surah);
+    return t?.[String(ayah)] ?? null;
+  };
   // A meaning heard from `offset` into it (set when the clip starts).
   const meaningStartAtRef = useRef<{ key: string; at: number } | null>(null);
   const seekTimeline = (t: number) => {
@@ -2807,17 +2819,67 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (!m || m.key !== key || !mel) return;
       if (!url) return finishMeaning();
       if (mel.getAttribute("src") === url) return;
-      alog(`meaning: voice or language changed, ${key} again from its start`);
       const sounding = !mel.paused;
-      meaningRetryRef.current = 0;
-      meaningStartAtRef.current = null;
-      mel.src = url;
-      mel.load();
-      setMeaningCurrentTime(0);
-      if (sounding) mel.play().catch(() => { if (meaningRef.current === m) finishMeaningRef.current(); });
+      const oldUrl = mel.getAttribute("src") ?? "";
+      const heard = mel.currentTime;
+      const swap = (at: number) => {
+        if (meaningRef.current !== m) return;
+        alog(`meaning: voice or language changed, ${key} again from ${at.toFixed(2)} s`);
+        meaningRetryRef.current = 0;
+        meaningStartAtRef.current = at > 0.1 ? { key, at } : null;
+        mel.src = url;
+        mel.load();
+        setMeaningCurrentTime(at);
+        if (sounding) mel.play().catch(() => { if (meaningRef.current === m) finishMeaningRef.current(); });
+      };
+      // Owner, 2026-12-15: on from the same place in the new language, a
+      // little before rather than past it (the two languages' words don't
+      // match one to one): as far through its words as the old one was,
+      // one word earlier, from that word's start.
+      if (heard < 0.3) return swap(0);
+      mel.pause();
+      Promise.all([meaningWordsOf(oldUrl, key), meaningWordsOf(url, key)])
+        .then(([was, now]) => {
+          if (!was?.length || !now?.length) return swap(0);
+          let i = 0;
+          for (let w = 0; w < was.length; w++) if (was[w][1] <= heard) i = w;
+          const j = Math.max(0, Math.floor((i / was.length) * now.length) - 1);
+          swap(j === 0 ? 0 : Math.max(0, now[j][1] - 0.05));
+        })
+        .catch(() => swap(0));
     },
     [finishMeaning]
   );
+
+  // A meaning word tapped: that ayah's meaning from there (owner, 2026-12-15).
+  const playMeaningFrom = (key: string, offset: number): boolean => {
+    if (ayahSeqRef.current || !/^\d+:\d+$/.test(key)) return false;
+    const at = Math.max(0, offset);
+    const m = meaningRef.current;
+    const mel = meaningAudioRef.current;
+    // Its meaning is already the one sounding (or waiting, paused): move in it.
+    if (m && m.key === key && mel) {
+      try {
+        mel.currentTime = at;
+      } catch {
+        /* ignore */
+      }
+      setMeaningCurrentTime(at);
+      userPausedRef.current = false;
+      if (mel.paused) mel.play().then(() => setIsPlaying(true)).catch(() => {});
+      return true;
+    }
+    const cue = meaningCuesRef.current.find((c) => c.key === key);
+    const last = cue ? null : ayahMeaningRef.current?.(null);
+    const clip = cue ?? (last?.key === key ? last : null);
+    if (!clip) return false;
+    seekMeaning(clip, at, !cue);
+    setIsPlaying(true);
+    return true;
+  };
+  const playMeaningFromRef = useRef(playMeaningFrom);
+  playMeaningFromRef.current = playMeaningFrom;
+  const playMeaningFromCb = useCallback((key: string, offset: number) => playMeaningFromRef.current(key, offset), []);
 
   checkMeaningCueRef.current = (t) => {
     if (ayahSeqRef.current || isPreludeRef.current || meaningRef.current) return false;
@@ -3041,6 +3103,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       setRecitationSnap,
       setAyahMeaning,
       replaceMeaning,
+      playMeaningFrom: playMeaningFromCb,
       unlockMeaning,
       primeFromTap,
       playRefused,
@@ -3101,6 +3164,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       setRecitationSnap,
       setAyahMeaning,
       replaceMeaning,
+      playMeaningFromCb,
       unlockMeaning,
       primeFromTap,
       playRefused,
