@@ -840,7 +840,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         : (forcedStart as number | null);
       const hasForcedStart = Boolean(startFn || (forcedStartAt && forcedStartAt > 0));
       pendingStartAtRef.current = null;
-      forcedSeekPendingRef.current = false;
+      // A forced start holds the shown time from here: the old track can
+      // still tick while the new one's source resolves, and its time read
+      // against the new track showed another ayah (owner, 2026-12-15).
+      forcedSeekPendingRef.current = hasForcedStart;
       cancelMeaning();
       // The same Surah again (a repeat, previous at its start): its cues stay
       // — the page sets them only when they change, and without them its
@@ -1027,6 +1030,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
       // ── FALLBACK: no usable URL ────────────────────────────────────────
       const fallbackUrl = "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/1.mp3";
+      forcedSeekPendingRef.current = false;
 
       const el = audioRef.current;
       if (!el) return;
@@ -1066,6 +1070,15 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       setQueue(nextQueue);
       setCurrentIndex(index);
       pendingStartAtRef.current = opts?.startAt ?? null;
+      // A known start shows at once: until the new audio has loaded, the old
+      // track's time read against the new one showed another ayah (a reciter
+      // change flashed 3:147 before landing on 3:184). Its length too is
+      // unknown until then (0 = no cap): the old track's shorter length cut
+      // the new timeline there and showed its last ayah (3:119).
+      if (typeof opts?.startAt === "number" && opts.startAt > 0) {
+        setCurrentTime(opts.startAt);
+        setDuration(0);
+      }
       userPausedRef.current = false;
       startHold();
       unlockMeaning();
@@ -1102,6 +1115,15 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       setQueue(nextQueue);
       setCurrentIndex(index);
       pendingStartAtRef.current = opts?.startAt ?? null;
+      // A known start shows at once: until the new audio has loaded, the old
+      // track's time read against the new one showed another ayah (a reciter
+      // change flashed 3:147 before landing on 3:184). Its length too is
+      // unknown until then (0 = no cap): the old track's shorter length cut
+      // the new timeline there and showed its last ayah (3:119).
+      if (typeof opts?.startAt === "number" && opts.startAt > 0) {
+        setCurrentTime(opts.startAt);
+        setDuration(0);
+      }
       // Cueing isn't listening: the home screen cues Al-Fatihah on every open,
       // which must not overwrite (or hide) where the listener left off.
       loadCurrent(nextQueue[index], false);
