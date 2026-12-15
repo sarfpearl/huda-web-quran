@@ -504,7 +504,7 @@ export function CenterVerseDisplay({
           : activeItemForFit && "ayahNumber" in activeItemForFit
             ? activeItemForFit.ayahNumber
             : currentVerse?.ayahNumber;
-  const { words: meaningWords } = useMeaningTimings(
+  const { words: meaningWords, pending: meaningPending } = useMeaningTimings(
     meaningVoice,
     translationLang,
     targetSurahNum,
@@ -760,7 +760,7 @@ export function CenterVerseDisplay({
     };
     // showGreeting: the first item (e.g. the Isti'adhah) can arrive while the
     // greeting is still up, so the stage mounts later with the same fitKey.
-  }, [fitKey, showTranslation, language, translationLang, extraMeaning, reciterWordSync, Boolean(activeItemForFit), showGreeting, meaningSpeaking]);
+  }, [fitKey, showTranslation, language, translationLang, extraMeaning, reciterWordSync, Boolean(activeItemForFit), showGreeting, meaningSpeaking, meaningPending]);
 
   // A new ayah crossfades (owner, 2026-12-12): the outgoing stage — the DOM
   // React just unmounted, left as it was — fades up and out above the new one,
@@ -923,6 +923,16 @@ export function CenterVerseDisplay({
       if (verse) qpcCache.set(tjKey, verse);
       if (verse && !cancelled) setQpcVerse({ key: tjKey, verse });
     });
+    // The next ayah draws final on its first frame too (owner, 2026-12-15:
+    // it showed a plain-text frame, then its words, which moved the lines).
+    if (tjRef.surah > 0) {
+      const nextKey = `${script}:${tjRef.surah}:${tjRef.ayah + 1}`;
+      if (!qpcCache.has(nextKey))
+        fetchSurahWords(tjRef.surah, script).then((vs) => {
+          const v = vs?.find((x) => x.a === tjRef.ayah + 1);
+          if (v) qpcCache.set(nextKey, v);
+        });
+    }
     return () => {
       cancelled = true;
     };
@@ -939,6 +949,17 @@ export function CenterVerseDisplay({
       if (!cancelled && ok.every(Boolean)) setGlyphVerse({ key: tjKey, verse });
       // Warm the next page's font: recitation runs forward.
       loadPageFont(Math.min(604, Math.max(...pages) + 1));
+      // And the next ayah's glyphs, so it mounts final (no fallback frame).
+      if (tjRef.surah > 0) {
+        const nextKey = `${script}:${tjRef.surah}:${tjRef.ayah + 1}`;
+        if (!glyphCache.has(nextKey)) {
+          const next = (await fetchSurahGlyphs(tjRef.surah))?.find((x) => x.a === tjRef.ayah + 1);
+          if (next) {
+            const np = [...new Set([...next.w.map((w) => w[1]), ...(next.e ? [next.e[1]] : [])])];
+            if ((await Promise.all(np.map((p) => loadPageFont(p)))).every(Boolean)) glyphCache.set(nextKey, next);
+          }
+        }
+      }
     });
     return () => {
       cancelled = true;
@@ -1262,7 +1283,7 @@ export function CenterVerseDisplay({
               lang={meaning.id}
               dir={meaning.dir}
               style={meaning.font && meaning.id !== "ta" ? { fontFamily: meaning.font } : undefined}
-              className={`${meaning.id === "ta" ? "font-tamil" : meaning.font ? "" : "font-serif sm:font-sans"} ${meaning.dir === "rtl" ? "md:text-right" : "md:text-left tracking-wide"} font-normal ${meaningSpeaking && !meaningWords ? "text-amber-200" : "text-sand-50"} text-center leading-[1.8] sm:leading-[2.1] md:leading-[2.1] lg:leading-[2.1] quran-translation-shadow [overflow-wrap:anywhere] px-4 sm:px-6 md:px-2 max-w-3xl md:max-w-none m-auto transition-[opacity,color] duration-300 ${translationSizeClass}`}
+              className={`${meaning.id === "ta" ? "font-tamil" : meaning.font ? "" : "font-serif sm:font-sans"} ${meaning.dir === "rtl" ? "md:text-right" : "md:text-left tracking-wide"} font-normal ${meaningSpeaking && !meaningWords ? "text-amber-200" : "text-sand-50"} text-center leading-[1.8] sm:leading-[2.1] md:leading-[2.1] lg:leading-[2.1] quran-translation-shadow [overflow-wrap:anywhere] px-4 sm:px-6 md:px-2 max-w-3xl md:max-w-none m-auto transition-[opacity,color] duration-300 ${meaningPending ? "opacity-0" : ""} ${translationSizeClass}`}
             >
               {meaningWords && meaningWords.length > 0 ? (
                 meaningWords.map(([w], idx) => {
@@ -1272,8 +1293,11 @@ export function CenterVerseDisplay({
                       key={idx}
                       data-mword-idx={idx}
                       className={`inline transition-[color,text-shadow] duration-100 ${
+                        // No bolder weight on the spoken word: a wider word
+                        // re-wrapped the meaning while it was read (owner,
+                        // 2026-12-15). Colour and glow don't move anything.
                         isActive
-                          ? "text-amber-300 quran-word-glow font-medium"
+                          ? "text-amber-300 quran-word-glow"
                           : meaningSpeaking
                             ? "text-sand-100/75"
                             : "text-sand-50"
