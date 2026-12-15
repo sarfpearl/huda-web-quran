@@ -1729,8 +1729,10 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     : pageRequest && pageRequest.keys.includes(readingKey)
     ? pageRequest.page
     : visiblePage ??
-      (readingAyah
-        ? mushafPageOf(readingAyah.surah, readingAyah.ayah)
+      // Audio Only: the followed ayah's page (a reciter change resumes
+      // mid-Surah — « Page » showed the Surah's first page until it scrolled).
+      ((readingAyah ?? readingFollow)
+        ? mushafPageOf((readingAyah ?? readingFollow)!.surah, (readingAyah ?? readingFollow)!.ayah)
         : readingRanges[0]
         ? mushafPageOf(readingRanges[0].surah, readingRanges[0].from)
         : 1);
@@ -2395,7 +2397,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
           keep the greeting / ayah below the pills. */}
       <div
         data-home-pills
-        className={`${landFocusOn ? "hidden " : ""}pointer-events-none absolute inset-x-0 top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+5.75rem)] z-30`}
+        className={`${landFocusOn || readingActive ? "hidden " : ""}pointer-events-none absolute inset-x-0 top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+5.75rem)] z-30`}
       >
       <AnimatePresence>
         {!readingActive && refusedPill && !engagement.composerOpen && (
