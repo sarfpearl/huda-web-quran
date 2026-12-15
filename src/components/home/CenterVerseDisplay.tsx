@@ -1467,9 +1467,13 @@ export function CenterVerseDisplay({
             {/* Owner, 2026-12-15: the meaning's words still loading (a slow
                 network) — a shimmer where they will be, not an empty column. */}
             {meaningPending && (
-              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bottom-[20px] md:top-[20px] flex flex-col justify-center gap-4 px-6 md:px-2">
+              <div
+                aria-hidden
+                dir={meaning.dir}
+                className="pointer-events-none absolute inset-x-0 top-0 bottom-[20px] md:top-[20px] md:right-6 lg:right-10 min-h-[104px] flex flex-col justify-center gap-4 px-6 md:px-2"
+              >
                 {[92, 100, 84, 60].map((w, k) => (
-                  <div key={k} className="skeleton !bg-white/[0.16] h-3.5 rounded-full mx-auto md:mx-0" style={{ width: `${w}%` }} />
+                  <div key={k} className="skeleton !bg-white/[0.16] h-3.5 shrink-0 rounded-full mx-auto md:mx-0" style={{ width: `${w}%` }} />
                 ))}
               </div>
             )}
