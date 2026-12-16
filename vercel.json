@@ -1,4 +1,9 @@
 {
-  "crons": [{ "path": "/api/keepalive", "schedule": "17 3 * * *" }],
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)office/**' ':(exclude)docs/**' ':(exclude,glob)**/*.md'"
+  "crons": [
+    {
+      "path": "/api/keepalive",
+      "schedule": "17 3 * * *"
+    }
+  ],
+  "ignoreCommand": "[ \"$VERCEL_ENV\" != production ] || git diff --quiet HEAD^ HEAD -- . ':(exclude)office/**' ':(exclude)docs/**' ':(exclude,glob)**/*.md'"
 }
