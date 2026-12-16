@@ -1,3 +1,5 @@
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -57,4 +59,16 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// Production builds fetch /data/… JSON from R2 (src/lib/media.ts dataUrl), so
+// a deployment needn't carry public/data (~170 MB); `next dev` keeps serving
+// public/data (R2's CORS allows only the live site's origins, not localhost).
+// NEXT_PUBLIC_DATA_BASE_URL overrides either way ("" = local /data).
+export default function config(phase) {
+  const dev = phase === PHASE_DEVELOPMENT_SERVER;
+  return {
+    ...nextConfig,
+    env: {
+      NEXT_PUBLIC_DATA_BASE_URL: process.env.NEXT_PUBLIC_DATA_BASE_URL ?? (dev ? "" : "https://media.hudaguidance.com"),
+    },
+  };
+}
