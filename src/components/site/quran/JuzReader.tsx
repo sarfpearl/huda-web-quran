@@ -176,11 +176,11 @@ export function JuzReader({ n, title, arabic, hero, segments, langs = FALLBACK_L
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,46,37,.35),rgba(15,46,37,.95))]" />
         <Wrap className="relative pb-[clamp(40px,6vw,58px)] pt-6 text-center">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[14px] leading-none text-sand-300">
-            <Link href="/quran" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
+            <Link prefetch={false} href="/quran" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
               {t.crumbQuran}
             </Link>
             <SiteIcon name="chevronRight" size={15} className="flex-none opacity-70" />
-            <Link href="/quran?tab=juz" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
+            <Link prefetch={false} href="/quran?tab=juz" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
               {t.crumbJuz}
             </Link>
           </nav>
@@ -291,7 +291,7 @@ export function JuzReader({ n, title, arabic, hero, segments, langs = FALLBACK_L
 
             <nav aria-label="Juz" className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {n > 1 ? (
-                <Link href={`/juz/${n - 1}/read`} className="flex min-h-14 items-center gap-3 rounded-[18px] border border-sand-200 bg-white px-[18px] py-4 text-primary-900 no-underline hover:border-[#aed7c1]">
+                <Link prefetch={false} href={`/juz/${n - 1}/read`} className="flex min-h-14 items-center gap-3 rounded-[18px] border border-sand-200 bg-white px-[18px] py-4 text-primary-900 no-underline hover:border-[#aed7c1]">
                   <span aria-hidden="true" className="text-xl text-gold-600">‹</span>
                   <span className={`font-semibold ${ta ? "font-site-tamil" : ""}`}>
                     {t.prev} · {n - 1}
@@ -301,7 +301,7 @@ export function JuzReader({ n, title, arabic, hero, segments, langs = FALLBACK_L
                 <span />
               )}
               {n < 30 && (
-                <Link href={`/juz/${n + 1}/read`} className="flex min-h-14 items-center justify-end gap-3 rounded-[18px] border border-sand-200 bg-white px-[18px] py-4 text-primary-900 no-underline hover:border-[#aed7c1]">
+                <Link prefetch={false} href={`/juz/${n + 1}/read`} className="flex min-h-14 items-center justify-end gap-3 rounded-[18px] border border-sand-200 bg-white px-[18px] py-4 text-primary-900 no-underline hover:border-[#aed7c1]">
                   <span className={`font-semibold ${ta ? "font-site-tamil" : ""}`}>
                     {t.next} · {n + 1}
                   </span>

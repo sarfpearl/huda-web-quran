@@ -11,7 +11,7 @@ export function ReadLanguageNav({ surah, current }: { surah: number; current?: s
             {l.label}
           </span>
         ) : (
-          <Link
+          <Link prefetch={false}
             key={l.id}
             href={`/surah/${surah}/read/${l.id}`}
             hrefLang={l.id}

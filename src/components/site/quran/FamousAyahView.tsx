@@ -251,11 +251,11 @@ export function FamousAyahView(p: FamousAyahViewProps) {
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,46,37,.4),rgba(15,46,37,.95))]" />
         <Wrap className="relative pb-[clamp(40px,6vw,56px)] pt-6">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[14px] leading-none text-sand-300">
-            <Link href="/quran" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
+            <Link prefetch={false} href="/quran" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
               {t.crumbQuran}
             </Link>
             <SiteIcon name="chevronRight" size={15} className="flex-none opacity-70" />
-            <Link href="/quran?tab=famous" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
+            <Link prefetch={false} href="/quran?tab=famous" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
               {t.crumbFamous}
             </Link>
             <SiteIcon name="chevronRight" size={15} className="flex-none opacity-70" />
@@ -350,16 +350,16 @@ export function FamousAyahView(p: FamousAyahViewProps) {
               {t.ownerNote && <p className="m-0 mt-2.5 text-[13px] text-gold-600">{t.ownerNote}</p>}
               <div className="mt-4 flex flex-wrap gap-2.5">
                 {p.from > 1 && (
-                  <Link href={`${readUrl}#ayah-${p.from - 1}`} className={pill}>
+                  <Link prefetch={false} href={`${readUrl}#ayah-${p.from - 1}`} className={pill}>
                     ‹ {p.surah}:{p.from - 1}
                   </Link>
                 )}
                 {p.to < p.head.verses && (
-                  <Link href={`${readUrl}#ayah-${p.to + 1}`} className={pill}>
+                  <Link prefetch={false} href={`${readUrl}#ayah-${p.to + 1}`} className={pill}>
                     {p.surah}:{p.to + 1} ›
                   </Link>
                 )}
-                <Link href={`${readUrl}#ayah-${p.from}`} className="inline-flex min-h-11 items-center rounded-full bg-primary-700 px-[18px] text-sm font-semibold text-white no-underline">
+                <Link prefetch={false} href={`${readUrl}#ayah-${p.from}`} className="inline-flex min-h-11 items-center rounded-full bg-primary-700 px-[18px] text-sm font-semibold text-white no-underline">
                   {t.readAll(p)}
                 </Link>
               </div>

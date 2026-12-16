@@ -83,7 +83,7 @@ export default function BlogPostClient({ slug, ayat }: { slug: string; ayat: Aya
           <Wrap className="pt-[clamp(32px,5vw,52px)]">
             <div className="mx-auto max-w-[720px]">
               <nav aria-label={t.crumbs} className="text-[13px] text-[#5a625e]">
-                <Link href="/blog" className="inline-flex min-h-11 items-center text-primary-700 hover:text-primary-900">
+                <Link prefetch={false} href="/blog" className="inline-flex min-h-11 items-center text-primary-700 hover:text-primary-900">
                   {t.blog}
                 </Link>{" "}
                 › <span>{tag}</span>
@@ -148,13 +148,13 @@ export default function BlogPostClient({ slug, ayat }: { slug: string; ayat: Aya
       <Wrap className="pb-[clamp(64px,8vw,100px)] pt-[clamp(48px,6vw,72px)]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="m-0 text-[clamp(24px,3.2vw,34px)] font-semibold leading-[1.15] text-primary-900">{t.keep}</h2>
-          <Link href="/blog" className="inline-flex min-h-11 items-center font-semibold text-primary-700 hover:text-primary-900">
+          <Link prefetch={false} href="/blog" className="inline-flex min-h-11 items-center font-semibold text-primary-700 hover:text-primary-900">
             {t.allPosts}
           </Link>
         </div>
         <div className="mt-6 grid grid-cols-1 gap-[18px] min-[901px]:grid-cols-3">
           {relatedPosts.map((b) => (
-            <Link key={b.slug} href={`/blog/${b.slug}`} className="flex flex-col overflow-hidden rounded-[22px] border border-sand-200 bg-white text-inherit no-underline">
+            <Link prefetch={false} key={b.slug} href={`/blog/${b.slug}`} className="flex flex-col overflow-hidden rounded-[22px] border border-sand-200 bg-white text-inherit no-underline">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={blogImg(b.img, mediaUrl)} alt="" loading="lazy" width={380} height={170} className="block h-[170px] w-full object-cover" />
               <span className="flex flex-col gap-1.5 px-5 pb-5 pt-[18px]">
@@ -180,7 +180,7 @@ function rich(text: string): React.ReactNode[] {
     const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
     if (link) {
       return (
-        <Link key={i} href={link[2]} className={LINK}>
+        <Link prefetch={false} key={i} href={link[2]} className={LINK}>
           {link[1]}
         </Link>
       );
@@ -295,7 +295,7 @@ function AyahFigure({ block, ayat }: { block: AyahBlock; ayat: AyahTexts }) {
             glyphClassName={x.ar.length > 160 ? "m-0 text-[24px] leading-[2.1] sm:text-[clamp(26px,3.2vw,34px)]" : "m-0 text-[30px] leading-[2] sm:text-[clamp(30px,4.4vw,46px)]"}>
             <figcaption className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <span className="text-[12px] text-sand-300">{block.credit} · {lang === "ta" ? c.name[1] : c.name[0]}</span>
-              <Link href={block.listen.href} className="box-border inline-flex min-h-11 items-center gap-2 rounded-full bg-gold-400 px-[18px] py-2.5 text-[14px] font-semibold text-primary-900 no-underline hover:bg-gold-300">
+              <Link prefetch={false} href={block.listen.href} className="box-border inline-flex min-h-11 items-center gap-2 rounded-full bg-gold-400 px-[18px] py-2.5 text-[14px] font-semibold text-primary-900 no-underline hover:bg-gold-300">
                 <SiteIcon name="play" size={14} />
                 {block.listen.label}
               </Link>
@@ -326,7 +326,7 @@ function AyahFigure({ block, ayat }: { block: AyahBlock; ayat: AyahTexts }) {
         })}
         <figcaption className="mt-5 flex flex-wrap items-center justify-center gap-3">
           <span className="text-[12px] text-sand-300">{block.credit}</span>
-          <Link href={block.listen.href} className="box-border inline-flex min-h-11 items-center gap-2 rounded-full bg-gold-400 px-[18px] py-2.5 text-[14px] font-semibold text-primary-900 no-underline hover:bg-gold-300">
+          <Link prefetch={false} href={block.listen.href} className="box-border inline-flex min-h-11 items-center gap-2 rounded-full bg-gold-400 px-[18px] py-2.5 text-[14px] font-semibold text-primary-900 no-underline hover:bg-gold-300">
             <SiteIcon name="play" size={14} />
             {block.listen.label}
           </Link>

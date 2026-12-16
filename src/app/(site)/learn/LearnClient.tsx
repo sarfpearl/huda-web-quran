@@ -328,7 +328,7 @@ export default function LearnClient() {
           {list.map((g) => {
             // No card is picked out by default; the gold shows only while one is pressed.
             return (
-              <Link
+              <Link prefetch={false}
                 key={g.slug}
                 href={`/learn/${g.slug}`}
                 className={`box-border flex min-h-[210px] flex-col gap-1.5 rounded-[22px] bg-white p-[22px] text-inherit no-underline transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(15,46,37,.12)] active:scale-[.98] border border-sand-200 active:border-gold-400 active:shadow-[0_0_0_1px_#d9b871] group`}
@@ -378,7 +378,7 @@ export default function LearnClient() {
             <p className="m-0 mt-2 text-[15px] leading-[1.6] text-[#5a625e]">{t.helpBody}</p>
           </div>
           <div className="flex flex-none flex-wrap gap-3">
-            <Link href="/faq" className="box-border inline-flex min-h-[46px] items-center rounded-full border border-primary-700 px-5 py-3 text-[14px] font-semibold text-primary-700 no-underline hover:bg-white">
+            <Link prefetch={false} href="/faq" className="box-border inline-flex min-h-[46px] items-center rounded-full border border-primary-700 px-5 py-3 text-[14px] font-semibold text-primary-700 no-underline hover:bg-white">
               {t.faq}
             </Link>
             <ButtonLink href="/contact" tone="green" className="!min-h-[46px] !px-5 !text-[14px]">
