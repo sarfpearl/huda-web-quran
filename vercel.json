@@ -1,3 +1,4 @@
 {
-  "crons": [{ "path": "/api/keepalive", "schedule": "17 3 * * *" }]
+  "crons": [{ "path": "/api/keepalive", "schedule": "17 3 * * *" }],
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)office/**' ':(exclude)docs/**' ':(exclude,glob)**/*.md'"
 }
