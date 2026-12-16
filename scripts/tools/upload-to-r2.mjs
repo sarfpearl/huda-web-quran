@@ -350,7 +350,7 @@ async function main() {
   const startTime = Date.now();
 
   // Concurrency worker queue
-  const CONCURRENCY = 4;
+  const CONCURRENCY = Number(process.env.R2_CONCURRENCY) || 4;
   let currentIndex = 0;
 
   async function worker() {
