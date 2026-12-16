@@ -29,3 +29,18 @@ export function mediaUrl(path: string | null | undefined): string {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   return `${MEDIA_BASE}${cleanPath}`;
 }
+
+/**
+ * Where the app's JSON data (verses, translations, word timings, glyphs,
+ * search index) is fetched from. On Vercel builds it is R2
+ * (https://media.hudaguidance.com/data/…, see next.config.mjs); the deploy
+ * itself no longer carries public/data (scripts/tools/strip-deploy-data.mjs),
+ * which keeps every deployment small. Local dev serves public/data as before.
+ */
+const DATA_BASE = (process.env.NEXT_PUBLIC_DATA_BASE_URL || "").trim().replace(/\/+$/, "");
+
+/** "/data/quran-verses/1.json" → R2 URL on Vercel builds, unchanged locally. */
+export function dataUrl(path: string): string {
+  if (!DATA_BASE) return path;
+  return `${DATA_BASE}${path.startsWith("/") ? path : `/${path}`}`;
+}

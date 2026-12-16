@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { dataUrl } from "@/lib/media";
 
 /*
  * The ayah-meaning languages. English and Tamil ship inside the verse files
@@ -236,7 +237,7 @@ function loadSurah(lang: TranslationLang, surah: number): Promise<string[] | nul
   const key = `${lang}/${surah}`;
   let p = cache.get(key);
   if (!p) {
-    p = fetch(`/data/quran-translations/${key}.json`)
+    p = fetch(dataUrl(`/data/quran-translations/${key}.json`))
       .then((r) => (r.ok ? (r.json() as Promise<string[]>) : null))
       .catch(() => null);
     // A failed fetch is retried next time instead of being remembered.

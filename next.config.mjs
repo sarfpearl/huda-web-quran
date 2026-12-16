@@ -6,6 +6,16 @@ const nextConfig = {
   // A local production build for QA (NEXT_DIST_DIR=.next-prod) must not
   // overwrite the running dev server's .next ("Cannot find module './161.js'").
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Vercel builds fetch /data/… JSON from R2 (src/lib/media.ts dataUrl), so a
+  // deployment needn't carry public/data (177 MB); local dev keeps public/data.
+  // Set NEXT_PUBLIC_DATA_BASE_URL to override (empty string = local /data).
+  // Pages read public/data at build time only (every such route is fully
+  // prerendered, dynamicParams = false), so server bundles needn't carry it.
+  outputFileTracingExcludes: { "*": ["public/data/**"] },
+  env: {
+    NEXT_PUBLIC_DATA_BASE_URL:
+      process.env.NEXT_PUBLIC_DATA_BASE_URL ?? (process.env.VERCEL ? "https://media.hudaguidance.com" : ""),
+  },
   images: {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 512],

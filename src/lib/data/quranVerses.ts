@@ -14,6 +14,7 @@ import { getAyahVideo } from "./surahVerseVideos";
 import { fetchSurahGlyphs } from "./quranGlyphs";
 import { fetchAyahTimings, hasAyahTimings } from "./ayahTimings";
 import { type QuranReciter, getReciterTimingCapability, reciterHasWordTiming, reciterHasWordTimingFor, reciterEmbedsOwnBismillah, getReciterById } from "./quranReciters";
+import { dataUrl } from "@/lib/media";
 
 export interface QuranWordTiming {
   word: string;
@@ -848,7 +849,7 @@ async function applyReciterTimings(
 ): Promise<AyahVerse[] | null | undefined> {
   if (typeof fetch === "undefined") return null;
   try {
-    const res = await fetch(`/data/quran-timings/${reciterId}/${surahNumber}.json`);
+    const res = await fetch(dataUrl(`/data/quran-timings/${reciterId}/${surahNumber}.json`));
     if (!res.ok) return null;
     const data = await res.json();
     const timings = data?.verseTimings;
@@ -1132,7 +1133,7 @@ async function loadBaseVerses(surahNumber: number): Promise<AyahVerse[]> {
     dropLegacyVerseCaches();
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const localRes = await fetch(`/data/quran-verses/${surahNumber}.json`);
+        const localRes = await fetch(dataUrl(`/data/quran-verses/${surahNumber}.json`));
         if (!localRes.ok) break;
         const localVerses = (await localRes.json()) as AyahVerse[];
         if (Array.isArray(localVerses) && localVerses.length > 0) {

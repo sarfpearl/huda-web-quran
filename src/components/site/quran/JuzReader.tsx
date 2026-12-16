@@ -20,6 +20,7 @@ import { NOT_PHONE, PHONE_ONLY, ReaderSettings } from "./ReaderSettings";
 import { AutoReadBar, AutoReadButton, useAutoRead } from "./AutoRead";
 import { ScrollJump, usePastArea } from "./ScrollJump";
 import { TextSizeButton, scaleStyle, useTextScale } from "./textScale";
+import { dataUrl } from "@/lib/media";
 
 
 
@@ -92,7 +93,7 @@ function useJuzMeanings(surahs: number[], lang: string) {
     busy.current.add(lang);
     Promise.all(
       surahs.map((s) =>
-        fetch(`/data/quran-translations/${lang}/${s}.json`)
+        fetch(dataUrl(`/data/quran-translations/${lang}/${s}.json`))
           .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
           .catch(() => [] as string[])
           .then((rows) => rows.map((t, i) => [`${s}:${i + 1}`, t] as const)),

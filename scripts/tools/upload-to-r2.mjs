@@ -10,6 +10,12 @@
  *   - public/audio/prelude/**  → audio/prelude/**
  *   - assets/audio/juz/**      → audio/juz/**   (Maher full-Juz MP3s, git-ignored)
  *   - assets/audio/meaning/**  → audio/meaning/** (meaning-audio clips, git-ignored)
+ *   - public/data/**           → data/**        (app JSON: verses, translations,
+ *                                timings, glyphs, search index; fetched via dataUrl())
+ *
+ * The data category is checked by content (MD5 = R2 ETag), not size, because a
+ * re-timed JSON file can keep its byte size; it is cached for an hour, not a
+ * year, because those files are edited in place (a fix must reach people).
  *
  * Safety Mandates:
  *   1. DRY-RUN BY DEFAULT: Runs in preview mode unless --execute is explicitly passed.
@@ -35,6 +41,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -135,7 +142,15 @@ const MAPPINGS = [
     localDir: mediaPath("assets/audio/meaning"),
     remotePrefix: "audio/meaning",
   },
+  {
+    category: "data",
+    localDir: path.join(ROOT_DIR, "public", "data"),
+    remotePrefix: "data",
+  },
 ];
+
+const DATA_CACHE = "public, max-age=3600, stale-while-revalidate=86400";
+const md5 = (file) => crypto.createHash("md5").update(fs.readFileSync(file)).digest("hex");
 
 const MIME_MAP = {
   ".mp4": "video/mp4",
@@ -147,6 +162,7 @@ const MIME_MAP = {
   ".svg": "image/svg+xml",
   ".mp3": "audio/mpeg",
   ".wav": "audio/wav",
+  ".json": "application/json",
 };
 
 const IGNORED_NAMES = new Set([".DS_Store", "Thumbs.db"]);
@@ -181,7 +197,7 @@ function discoverFiles(dirPath, remotePrefix, category) {
         walk(fullPath);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
-        if (IGNORED_EXTENSIONS.has(ext)) continue;
+        if (IGNORED_EXTENSIONS.has(ext) && !(category === "data" && ext === ".json")) continue;
 
         const mimeType = MIME_MAP[ext];
         if (!mimeType) continue;
@@ -353,7 +369,11 @@ async function main() {
                 Key: file.r2Key,
               })
             );
-            if (head.ContentLength === file.size) {
+            const same =
+              file.category === "data"
+                ? head.ETag?.replace(/"/g, "") === md5(file.fullPath) && head.CacheControl === DATA_CACHE
+                : head.ContentLength === file.size;
+            if (same) {
               skippedCount++;
               console.log(`${progress} ⏭️  SKIP (Already on R2): ${file.r2Key}`);
               continue;
@@ -373,7 +393,7 @@ async function main() {
             Body: body,
             ContentLength: file.size,
             ContentType: file.mimeType,
-            CacheControl: "public, max-age=31536000, immutable",
+            CacheControl: file.category === "data" ? DATA_CACHE : "public, max-age=31536000, immutable",
           })
         );
 

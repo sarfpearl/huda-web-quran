@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { TranslationLang } from "./translations";
 import { effectiveMeaningVoice, isMeaningLang, type MeaningVoice } from "./meaningAudio";
+import { dataUrl } from "@/lib/media";
 
 export type MeaningWordTuple = [word: string, begin: number, end: number];
 export type SurahMeaningTimings = Record<string, MeaningWordTuple[]>;
@@ -34,7 +35,7 @@ export async function loadMeaningTimings(
 
   const promise = (async () => {
     try {
-      const res = await fetch(`/data/meaning-timings/${key}.json`);
+      const res = await fetch(dataUrl(`/data/meaning-timings/${key}.json`));
       if (!res.ok) return null;
       const json = (await res.json()) as SurahMeaningTimings;
       RESOLVED.set(key, json);
