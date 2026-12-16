@@ -1,0 +1,56 @@
+{
+  "pearl-tower": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "~/.pearl-tower/bin/pearl-tower hook-agy",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "~/.pearl-tower/bin/pearl-tower hook-agy",
+        "timeout": 10
+      }
+    ],
+    "PostInvocation": [
+      {
+        "type": "command",
+        "command": "~/.pearl-tower/bin/pearl-tower hook-agy",
+        "timeout": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "~/.pearl-tower/bin/pearl-tower hook-agy",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.pearl-tower/bin/pearl-tower hook-agy",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.pearl-tower/bin/pearl-tower hook-agy",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
