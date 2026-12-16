@@ -7,6 +7,8 @@ import { effectiveMeaningVoice, isMeaningLang, type MeaningVoice } from "./meani
 export type MeaningWordTuple = [word: string, begin: number, end: number];
 export type SurahMeaningTimings = Record<string, MeaningWordTuple[]>;
 
+/** Languages with meaning audio (and so word timings). */
+const MEANING_TIMING_LANGS: TranslationLang[] = ["ta", "en"];
 const TIMING_CACHE = new Map<string, Promise<SurahMeaningTimings | null>>();
 /** Settled results, readable on the first render (no frame of the plain text). */
 const RESOLVED = new Map<string, SurahMeaningTimings | null>();
@@ -118,6 +120,9 @@ export function useMeaningTimings(
       // Surah opens with its Bismillah, whose meaning comes from 1:1).
       if (surah < 114) loadMeaningTimings(voice, lang, surah + 1);
       loadMeaningTimings(voice, lang, 1);
+      // The other meaning languages for this Surah too: switching language
+      // mid-ayah then shows its words at once (they were hidden ~0.3 s).
+      for (const other of MEANING_TIMING_LANGS) if (other !== lang) loadMeaningTimings(voice, other, surah);
     });
     return () => {
       cancelled = true;
@@ -133,6 +138,13 @@ export function useMeaningTimings(
   const words = getAyahMeaningTimings(timings, ayah);
   // Still loading: the caller keeps the meaning out of sight, so it never
   // shows one text and then swaps to another.
-  const pending = Boolean(key) && loaded?.key !== key && !RESOLVED.has(key);
+  // A slow network: after a while the book's text shows rather than nothing.
+  const [gaveUp, setGaveUp] = useState("");
+  useEffect(() => {
+    if (!key || RESOLVED.has(key)) return;
+    const timer = window.setTimeout(() => setGaveUp(key), 2500);
+    return () => window.clearTimeout(timer);
+  }, [key]);
+  const pending = Boolean(key) && loaded?.key !== key && !RESOLVED.has(key) && gaveUp !== key;
   return { timings, words, pending };
 }

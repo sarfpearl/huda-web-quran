@@ -2273,6 +2273,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
         script={quranScript}
         meaningSpeaking={Boolean(player.meaningClip)}
         meaningOn={meaningOn}
+        onSeekToMeaningWord={(key, offset) => void player.playMeaningFrom(key, offset)}
         meaningVoice={meaningVoice}
         meaningCurrentTime={player.meaningCurrentTime}
       />
