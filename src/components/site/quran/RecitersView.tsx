@@ -219,7 +219,7 @@ export function RecitersView({ reciters }: { reciters: SiteReciter[] }) {
         )}
         <section aria-label={t.eyebrow} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3.5 min-[901px]:grid-cols-3 min-[1025px]:grid-cols-4">
           {list.map((r, i) => (
-            <Link
+            <Link prefetch={false}
               key={r.id}
               href={`/app?reciter=${encodeURIComponent(r.id)}`}
               className="flex flex-row items-center gap-3.5 rounded-[20px] border border-sand-200 bg-white p-3.5 text-left text-inherit no-underline transition hover:-translate-y-0.5 hover:border-[#aed7c1] hover:shadow-[0_12px_28px_rgba(15,46,37,.10)] active:scale-[.98] sm:flex-col sm:gap-3 sm:px-[18px] sm:py-[22px] sm:text-center"

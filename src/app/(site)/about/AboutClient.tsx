@@ -118,7 +118,7 @@ export default function AboutClient({ ayahTexts }: { ayahTexts: string[] }) {
               </span>
               <p className="m-0 text-[14px] leading-[1.65] text-[#2c322f]">
                 {t.appNote}{" "}
-                <Link href="/mobile-app" className="font-semibold text-primary-700 hover:text-primary-900">
+                <Link prefetch={false} href="/mobile-app" className="font-semibold text-primary-700 hover:text-primary-900">
                   {t.appLink}
                 </Link>
               </p>
@@ -194,7 +194,7 @@ export default function AboutClient({ ayahTexts }: { ayahTexts: string[] }) {
             <Eyebrow tone="green">{t.creditEyebrow}</Eyebrow>
             <h2 className="m-0 mt-2.5 text-[clamp(22px,2.6vw,28px)] font-semibold text-primary-900">{t.creditTitle}</h2>
             <p className="m-0 mt-2.5 text-[15px] leading-[1.7] text-[#5a625e]">{t.creditBody}</p>
-            <Link href="/credits" className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary-700 hover:text-primary-900">
+            <Link prefetch={false} href="/credits" className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary-700 hover:text-primary-900">
               {t.creditLink}
             </Link>
             <p className="m-0 mt-1.5 text-[14px] leading-[1.6] text-[#5a625e]">

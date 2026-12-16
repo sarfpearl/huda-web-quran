@@ -251,7 +251,7 @@ export function SupportPage() {
                   {linkCopied ? t.linkCopied : cta}
                 </button>
               ) : (
-                <Link href={href} className="mt-auto inline-flex min-h-11 items-center text-sm font-semibold text-primary-700">
+                <Link prefetch={false} href={href} className="mt-auto inline-flex min-h-11 items-center text-sm font-semibold text-primary-700">
                   {cta}
                 </Link>
               )}

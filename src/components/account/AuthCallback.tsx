@@ -56,7 +56,7 @@ export function AuthCallback() {
           <p role="alert" className="mt-6 max-w-sm text-base">
             {t(lang, MESSAGE[state])}
           </p>
-          <Link
+          <Link prefetch={false}
             href="/app"
             className="mt-8 inline-flex h-11 items-center rounded-full bg-primary-700 px-6 font-semibold text-sand-50 hover:bg-primary-600"
           >

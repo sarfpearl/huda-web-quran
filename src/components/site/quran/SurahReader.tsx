@@ -227,11 +227,11 @@ export function SurahReader(p: SurahReaderProps) {
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,27,22,.45)_0%,rgba(15,46,37,.7)_55%,rgba(8,27,22,.96)_100%)]" />
         <Wrap className="relative pb-[clamp(40px,6vw,58px)] pt-6">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[14px] leading-none text-sand-300">
-            <Link href="/quran" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
+            <Link prefetch={false} href="/quran" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
               {t.crumbQuran}
             </Link>
             <SiteIcon name="chevronRight" size={15} className="flex-none opacity-70" />
-            <Link href="/quran" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
+            <Link prefetch={false} href="/quran" className="inline-flex min-h-7 items-center text-sand-200 no-underline hover:text-white">
               {t.crumbSurahs}
             </Link>
             <SiteIcon name="chevronRight" size={15} className="flex-none opacity-70" />
@@ -356,7 +356,7 @@ export function SurahReader(p: SurahReaderProps) {
                     </div>
                     <div className="min-w-0">
                       {p.famous[a.ayah]?.map((f) => (
-                        <Link
+                        <Link prefetch={false}
                           key={f.slug}
                           href={`/ayah/${f.slug}`}
                           className={`mb-3 mr-2 inline-flex min-h-9 items-center rounded-full bg-gold-400/20 px-3 text-[13px] font-semibold text-gold-600 no-underline hover:underline ${site === "ta" ? "font-site-tamil" : ""}`}
@@ -389,7 +389,7 @@ export function SurahReader(p: SurahReaderProps) {
             {/* Prev / next */}
             <nav aria-label={t.otherSurahs} className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {p.prev ? (
-                <Link
+                <Link prefetch={false}
                   href={readHref(p.prev.n)}
                   className="flex min-h-11 items-center gap-3 rounded-[18px] border border-sand-200 bg-white px-[18px] py-4 text-primary-900 no-underline transition hover:border-[#aed7c1] active:scale-[.98]"
                 >
@@ -410,7 +410,7 @@ export function SurahReader(p: SurahReaderProps) {
                 <span className="hidden sm:block" />
               )}
               {p.next && (
-                <Link
+                <Link prefetch={false}
                   href={readHref(p.next.n)}
                   className="flex min-h-11 items-center gap-3 rounded-[18px] border border-sand-200 bg-white px-[18px] py-4 text-primary-900 no-underline transition hover:border-[#aed7c1] active:scale-[.98]"
                 >
@@ -432,7 +432,7 @@ export function SurahReader(p: SurahReaderProps) {
 
             <p className="m-0 mt-[22px] text-center text-xs leading-[1.7] text-[#5a625e]">
               {t.arabicCredit} · <span dir="auto">{creditLine(lang, site)}</span> ·{" "}
-              <Link href="/credits" className="text-primary-700">
+              <Link prefetch={false} href="/credits" className="text-primary-700">
                 {t.allCredits}
               </Link>
             </p>
