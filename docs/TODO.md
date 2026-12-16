@@ -20,6 +20,16 @@ recitation moves again. (`?debug=audio` shows the on-phone log.)
       (~50 GB) stay only on the Mac in `../huda-media/4-unused/unused-items/`.
       Don't upload them to R2; don't delete them without the owner's OK.
 
+### Added 2026-12-16 (Vercel paused until 2027-01-15 — check after it resumes)
+Vercel paused team hu-da-right-guidance (Hobby) on 2026-12-16 over free limits. PRs #340–#344 fix it. Once the site is back:
+- [ ] Open a language reading page (e.g. /surah/36/read/ml): first visit builds it (~2 s), next visit is instant (#343).
+- [ ] Record a short video on the live site: scene, audio and meaning audio come through (R2 direct, #344).
+- [ ] App on the live site: meaning timings, word highlight and translation switching work (data from R2, #342).
+- [ ] Vercel Usage after a few days: Fast Origin Transfer, ISR Reads and Deployment Storage well under the limits.
+- [ ] A docs-only push builds nothing (#340).
+- [ ] Before previews are used again: add their origin in Cloudflare → R2 → CORS (owner's dashboard; the R2 token can't).
+- Rule: a PR that changes public/data runs `node scripts/tools/upload-to-r2.mjs --category=data --execute` before merge.
+
 ### Added 2026-11-20 (Support HuDa — after Ko-fi verification)
 - [ ] Ko-fi live: once the PayPal behind ko-fi.com/sarfpearl is verified and the page shows a Donate box, set `NEXT_PUBLIC_SUPPORT_KOFI_URL=https://ko-fi.com/sarfpearl` in Vercel (Production + Preview) and redeploy — the India / Other countries switch then appears with no code change.
 - [x] Ko-fi gifts on the admin dashboard (done 2026-11-21, PR #279 — webhook live, test tip showed on the card): Ko-fi webhook → a small `/api/kofi` route (checks Ko-fi's verification token, kept only in Vercel env) → Supabase table → list of real gifts (name given, amount, time, message) on /admin/dashboard. UPI stays tries-only (support_taps); UPI payments themselves are only in GPay / the bank app.
