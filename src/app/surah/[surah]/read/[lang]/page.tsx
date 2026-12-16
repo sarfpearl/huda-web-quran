@@ -9,7 +9,6 @@ import { QURAN_SURAHS } from "@/lib/data/quran";
 import { parseSurahLink } from "@/lib/deepLink";
 import {
   OG_LOCALE,
-  READ_LANGUAGES,
   hasMeaningAudioAnyVoice,
   readAlternateLanguages,
   readCopy,
@@ -30,10 +29,17 @@ import { absoluteUrl, notFoundMetadata, shareMetadata, siteConfig } from "@/lib/
 
 type Props = { params: Promise<{ surah: string; lang: string }> };
 
-export const dynamicParams = false;
+/*
+ * Built on first visit, then cached (ISR, never re-rendered): prerendering
+ * all 114 × 47 pages put ~2.2 GB into every deployment (Vercel Hobby storage).
+ * Unknown Surahs / languages still 404 (resolve() → notFound()). The text is
+ * read from R2 at that point (src/lib/dataFile.ts).
+ */
+export const dynamicParams = true;
+export const revalidate = false;
 
 export function generateStaticParams() {
-  return Array.from({ length: 114 }, (_, i) => READ_LANGUAGES.map((l) => ({ surah: String(i + 1), lang: l.id }))).flat();
+  return [];
 }
 
 function pageInfo(n: number, langId: string) {
