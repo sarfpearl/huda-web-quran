@@ -14,6 +14,7 @@
 
 /** [glyph code, Mushaf page, Uthmani text] */
 export type GlyphWord = [code: string, page: number, text: string];
+import { dataUrl } from "@/lib/media";
 
 export interface GlyphVerse {
   a: number;
@@ -133,7 +134,7 @@ const surahCache = new Map<number, Promise<GlyphVerse[] | null>>();
 export function fetchSurahGlyphs(surahNumber: number): Promise<GlyphVerse[] | null> {
   let p = surahCache.get(surahNumber);
   if (!p) {
-    p = fetch(`/data/quran-glyphs/${surahNumber}.json`)
+    p = fetch(dataUrl(`/data/quran-glyphs/${surahNumber}.json`))
       .then((r) => (r.ok ? (r.json() as Promise<GlyphVerse[]>) : null))
       .then((v) => v && v.map((x) => withoutSajdahMark(withoutHizbMark(x))))
       .catch(() => null);
@@ -157,7 +158,7 @@ const plainIndoPak = (t: string) => t.replace(/^\u06DE\s*/, "").replace(/\s*\u06
 export function fetchSurahIndoPak(surahNumber: number): Promise<GlyphVerse[] | null> {
   let p = indoPakCache.get(surahNumber);
   if (!p) {
-    const words = fetch(`/data/quran-indopak/${surahNumber}.json`)
+    const words = fetch(dataUrl(`/data/quran-indopak/${surahNumber}.json`))
       .then((r) => (r.ok ? (r.json() as Promise<{ a: number; w: string[] }[]>) : null))
       .catch(() => null);
     p = Promise.all([fetchSurahGlyphs(surahNumber), words]).then(([glyphs, ip]) => {
