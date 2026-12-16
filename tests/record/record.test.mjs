@@ -3,7 +3,8 @@
  *
  *   1. Frame sizes: the short side is the quality, shapes are exact.
  *   2. corsUrl sends R2 files through the same-origin /media-cors rewrite
- *      (R2 has no CORS) and leaves CORS hosts, data: and blob: alone.
+ *      off the live site, loads them from R2 directly on it (R2's CORS
+ *      allows www + apex), and leaves CORS hosts, data: and blob: alone.
  *   3. Every Record label has all nine translations.
  *
  *   node --test tests/record/record.test.mjs
@@ -40,6 +41,18 @@ test("corsUrl proxies R2 only", () => {
     "blob:http://localhost/abc",
     "/huda-logo.webp",
   ]) assert.equal(corsUrl(u), u);
+});
+
+test("corsUrl loads R2 directly on the live site", () => {
+  const base = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL || "").replace(/\/+$/, "");
+  const url = `${base}/videos/juz/juz-01.mp4`;
+  for (const origin of ["https://www.hudaguidance.com", "https://hudaguidance.com"]) {
+    globalThis.location = { origin };
+    if (base) assert.equal(corsUrl(url), url);
+  }
+  globalThis.location = { origin: "http://localhost:3000" };
+  if (base) assert.equal(corsUrl(url), "/media-cors/videos/juz/juz-01.mp4");
+  delete globalThis.location;
 });
 
 test("Record labels are translated", () => {
