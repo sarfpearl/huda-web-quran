@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import istiadhahMeanings from "./istiadhahMeanings.json";
+import surahNameMeanings from "./surahNameMeanings.json";
+import translitData from "./surahNameTranslit.json";
+import { SURAH_NAMES } from "./surahNames";
 import { dataUrl } from "@/lib/media";
 
 /*
@@ -207,6 +210,34 @@ export interface PlaceDetail {
 // line shown is the line read aloud (hi/id/ur/bn). Languages not listed there
 // show the English line.
 const ISTIADHAH = istiadhahMeanings as Partial<Record<TranslationLang, string>>;
+
+/**
+ * The meaning of a Surah's name, for the line shown on the meaning side while
+ * the name is announced. The announcement reads the Arabic name and then its
+ * meaning ("The Cow", "பசு மாடு"), so the screen shows that same meaning: one
+ * file, surahNameMeanings.json, for the screen and
+ * scripts/generation/build-surah-name-audio.mjs. Null in the file (and here)
+ * = a letter or a person's name with no meaning to add (Yunus, Ya-Sin, Hud…):
+ * the caller shows the Arabic name, as the announcement does.
+ */
+const NAME_MEANINGS = (surahNameMeanings as { meanings: Record<string, (string | null)[]> }).meanings;
+export function surahNameMeaning(lang: TranslationLang, surah: number): string | null {
+  return NAME_MEANINGS[lang]?.[surah - 1] ?? null;
+}
+
+/**
+ * A Surah name with no meaning (a letter, a prophet) is read aloud as the
+ * Arabic name only. This is that name in the language's own letters, for the
+ * line shown beside it ("குறைஷ்", "Quraysh"); null = no spelling here (Urdu and
+ * languages not listed), so the caller shows the Arabic name.
+ */
+export function surahNameTranslit(lang: TranslationLang, surah: number): string | null {
+  const t = translitData as unknown as Record<string, Record<string, string>>;
+  const key = String(surah);
+  if (lang === "ta") return SURAH_NAMES[surah - 1]?.[2] || null;
+  if (lang === "en" || lang === "id") return t.latin?.[key] ?? null;
+  return t[lang]?.[key] ?? null;
+}
 
 // One request per language × Surah, shared by every caller.
 const cache = new Map<string, Promise<string[] | null>>();
