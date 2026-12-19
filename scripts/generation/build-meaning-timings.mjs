@@ -41,11 +41,13 @@
 //                            (engine comparisons)
 //    --concurrency=N         Parallel aligner workers (default: 8 aeneas, 1 whisper)
 //    --force                 Overwrite existing timings (default: resume / skip done)
+//    --stale-only            Re-time only ayahs whose clip is newer than the Surah's
+//                            timing file (clips remade after timing); keep the rest
 //    --estimate              Print counts and estimated time without running
 // ─────────────────────────────────────────────────────────────────────────
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -108,6 +110,7 @@ if (args.engine && !["aeneas", "whisper"].includes(String(args.engine))) {
 const engineFor = (lang) => (args.engine ? String(args.engine) : ENGINE[lang]);
 const voicesFor = (lang) => (MALE_ONLY.has(lang) ? VOICES.filter((v) => v === "cruz") : VOICES);
 const FORCE = Boolean(args.force);
+const STALE_ONLY = Boolean(args["stale-only"]);
 
 function parseSurahList() {
   if (args.surah) {
@@ -355,7 +358,7 @@ async function main() {
           const outFile = path.join(outVoiceLangDir, `${surah}.json`);
 
           // Check resume
-          if (!FORCE && existsSync(outFile)) {
+          if (!FORCE && !STALE_ONLY && existsSync(outFile)) {
             try {
               const existing = JSON.parse(readFileSync(outFile, "utf8"));
               const allPresent = verses.every((v) => existing[String(v.ayahNumber ?? v.verseNumber)]?.length > 0);
@@ -366,7 +369,24 @@ async function main() {
             } catch {}
           }
 
-          process.stdout.write(`Aligning Surah ${surah} (${voice}/${lang}, ${verses.length} ayahs)... `);
+          // --stale-only: keep every ayah whose clip is not newer than this file.
+          let keep = null;
+          if (STALE_ONLY) {
+            if (!existsSync(outFile)) continue;
+            const existing = JSON.parse(readFileSync(outFile, "utf8"));
+            const fileTime = statSync(outFile).mtimeMs;
+            const local = (a) => path.join(LOCAL_AUDIO_DIR, voice, lang, `${pad3(surah)}${pad3(a)}.mp3`);
+            keep = {};
+            for (const v of verses) {
+              const a = v.ayahNumber ?? v.verseNumber;
+              const f = local(a);
+              const newer = existsSync(f) && statSync(f).mtimeMs > fileTime;
+              if (!newer && existing[String(a)]?.length > 0) keep[String(a)] = existing[String(a)];
+            }
+            if (Object.keys(keep).length === verses.length) continue;
+          }
+
+          process.stdout.write(`Aligning Surah ${surah} (${voice}/${lang}, ${verses.length} ayahs${keep ? `, ${verses.length - Object.keys(keep).length} stale` : ""})... `);
           const t0 = performance.now();
           const pool = poolFor(engineFor(lang));
 
@@ -375,6 +395,7 @@ async function main() {
           const results = await Promise.all(
             verses.map(async (v) => {
               const ayah = v.ayahNumber ?? v.verseNumber;
+              if (keep && keep[String(ayah)]) return { ayah: String(ayah), words: keep[String(ayah)] };
               const text = isNew ? shownTexts[ayah - 1] : lang === "ta" ? v.textTamil : v.textEnglish;
               if (!text || !text.trim()) return null;
 
