@@ -46,7 +46,7 @@ Rules: ₹0, no new voice, no music, only existing app audio (Shuraim recitation
   - `export/` itself has no new video yet.
   - `src/` — build tooling (`build.py`, `make_page.py`, `page.html`, `render.sh`, `check_audio.py`, `rec/` recording scripts, `audio/`, `data/`, `assets/`, `README.md`). Reusable. Raw screen recordings were not kept; re-recording takes about 15 minutes.
 - Known weak points of the old builds: no laughter/sigh check was possible on the 8 meaning clips (ta/en for 1:2, 1:3, 1:4, 1:6): Whisper is not installed, only a timing/energy check ran, nobody has listened; the audio was never listened to by a person; 16:9 not built.
-- **Leftover cleanup was blocked and is still to do:** when the agent failed, a dev server was left running from the recording worktree (`next dev` pid 30755 and `next-server` pid 30794, port 3111) and the worktree `/private/tmp/claude-502/s/386726186016/scratchpad/huda-rec` still exists. Stop those two processes and run `git worktree remove --force` on it. Do NOT touch the server on port 3944 (pid 28463): it belongs to another worktree (`word-sync-4langs`).
+- **Leftover cleanup: DONE** (2026-12-19, with the owner's permission). The recording dev server (port 3111) is stopped and the scratch worktree `huda-rec` is removed. Do not kill any process by an old pid. The server on port 3944 belongs to another worktree (`word-sync-4langs`): leave it alone.
 
 ## 6. Pending with the owner
 - **Shuraim recitation rights:** the owner must confirm the quranicaudio Shuraim recitation may be used on Instagram and YouTube. Still open. Keep the video local until then (and until the site is back).
@@ -69,9 +69,8 @@ Rules: ₹0, no new voice, no music, only existing app audio (Shuraim recitation
 - `office/decisions.md`, `office/bin/` and most of `office/grow/` are still untracked.
 
 ## 9. Next steps, in order
-1. Clean up the leftover dev server and worktree (section 5).
-2. Update `video/storyboard.md` to L45–L48 (recitation in, one bilingual video with the English→Tamil switch inside the popup, calm pacing). Estimate the real timings first; if one video would be too long or rushed, plan two separate videos (Tamil, English) and write the reason in the storyboard.
-3. Resume or restart the video-producer with that storyboard: record from a fresh localhost worktree (latest `origin/main`, `nice -n 15`, one heavy job at a time), build, run readcheck, pacing, loudness (about -14 LUFS), frame and audio checks, and confirm every recitation clip starts and ends cleanly and is Shuraim only. Move earlier builds into `export/v1/`.
-4. Delivery-manager check, then look at the frames yourself, then show the owner in Tamil. Send the videos only as small copies (the file send limit is 30 MB); the originals are visible in the desktop app.
-5. Ask the owner for: the Shuraim rights check, the Yunus reel feedback, and a yes/no for the sitemap/SEO and analytics requirements.
-6. Hold all posting until the site is back (2027-01-15), then follow the calendar in `marketing.md` from 2027-01-16.
+1. Update `video/storyboard.md` to L45–L48 (recitation in, one bilingual video with the English→Tamil switch inside the popup, calm pacing). Estimate the real timings first; if one video would be too long or rushed, plan two separate videos (Tamil, English) and write the reason in the storyboard.
+2. Resume or restart the video-producer with that storyboard: record from a fresh localhost worktree (latest `origin/main`, `nice -n 15`, one heavy job at a time), build, run readcheck, pacing, loudness (about -14 LUFS), frame and audio checks, and confirm every recitation clip starts and ends cleanly and is Shuraim only. Move earlier builds into `export/v1/`.
+3. Delivery-manager check, then look at the frames yourself, then show the owner in Tamil. Send the videos only as small copies (the file send limit is 30 MB); the originals are visible in the desktop app.
+4. Ask the owner for: the Shuraim rights check, the Yunus reel feedback, and a yes/no for the sitemap/SEO and analytics requirements.
+5. Hold all posting until the site is back (2027-01-15), then follow the calendar in `marketing.md` from 2027-01-16.
