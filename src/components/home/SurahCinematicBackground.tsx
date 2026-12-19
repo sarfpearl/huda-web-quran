@@ -17,6 +17,14 @@ interface SurahCinematicBackgroundProps {
   currentTime?: number;
   duration?: number;
   isPlaying?: boolean;
+  /** The wanted clip can play (once per mount): "Play video" stops loading. */
+  onFirstFrame?: () => void;
+  /** A clip failed to load (the Surah artwork stays). */
+  onVideoError?: () => void;
+  /** "Play video" tapped: load the clip fully even while paused, and count
+   *  the first decoded frame (loadeddata) as ready — WebKit stops at
+   *  metadata when paused, so canplay may never come. */
+  eager?: boolean;
 }
 
 /**
@@ -56,7 +64,11 @@ export function SurahCinematicBackground({
   currentTime = 0,
   duration = 0,
   isPlaying = false,
+  onFirstFrame,
+  onVideoError,
+  eager = false,
 }: SurahCinematicBackgroundProps) {
+  const firstFrameSent = useRef(false);
   // 1. Resolve active video source (see resolveSurahClip)
   const resolvedVideo = useMemo(
     () => (propVideoSrc ? clipUrl(propVideoSrc) : resolveSurahClip(surahNumber, ayahNumber, currentTime, duration)),
@@ -136,6 +148,10 @@ export function SurahCinematicBackground({
       (slotIndex === 0 ? setSlotA : setSlotB)((prev) => ({ ...prev, loaded: true }));
     }
     if (slot.src !== wantedSrcRef.current) return;
+    if (!firstFrameSent.current) {
+      firstFrameSent.current = true;
+      onFirstFrame?.();
+    }
     // The wanted clip starts here (there is no autoplay attribute) — also when
     // it is already the active slot, e.g. a clip dropped in after none.
     if (isPlaying && video) video.play().catch(() => {});
@@ -234,8 +250,10 @@ export function SurahCinematicBackground({
           disableRemotePlayback
           // Paused (the open screen): buffer just enough for the first frame
           // (~3 MB of Al-Fatihah's 20 MB clip, not ~15) — fully once playing.
-          preload={isPlaying ? "auto" : "metadata"}
+          preload={isPlaying || eager ? "auto" : "metadata"}
           onCanPlay={() => handleSlotCanPlay(0)}
+          onLoadedData={() => eager && handleSlotCanPlay(0)}
+          onError={() => onVideoError?.()}
           onPause={() => resumeIfActive(0)}
           className={`absolute inset-0 h-full w-full object-cover object-center ${
             // active: fades in on top · loaded outgoing: stays opaque beneath
@@ -259,8 +277,10 @@ export function SurahCinematicBackground({
           playsInline
           disablePictureInPicture
           disableRemotePlayback
-          preload={isPlaying ? "auto" : "metadata"}
+          preload={isPlaying || eager ? "auto" : "metadata"}
           onCanPlay={() => handleSlotCanPlay(1)}
+          onLoadedData={() => eager && handleSlotCanPlay(1)}
+          onError={() => onVideoError?.()}
           onPause={() => resumeIfActive(1)}
           className={`absolute inset-0 h-full w-full object-cover object-center ${
             // active: fades in on top · loaded outgoing: stays opaque beneath

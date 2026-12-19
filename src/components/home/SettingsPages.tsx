@@ -1,10 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { CheckIcon, ChevronRightIcon, MessageIcon } from "@/components/ui/Icon";
+import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { CheckIcon, ChevronRightIcon, MessageIcon, VideoCameraIcon } from "@/components/ui/Icon";
 import { SELECTED, SELECTED_BADGE, SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_TAB } from "@/components/ui/selection";
 import { cn } from "@/lib/utils";
-import { UI_LANGS, t, useUiLang } from "@/lib/uiLang";
+import { UI_LANGS, isRtl, t, useUiLang } from "@/lib/uiLang";
+import { BG_VIDEO_PREFS, connectionClass, useBgVideoPref, type BgVideoPref } from "@/lib/dataSaver";
 import { TRANSLATIONS, matchesTranslation, translationInfo, type TranslationLang } from "@/lib/data/translations";
 import type { QuranScript } from "@/lib/data/quranGlyphs";
 import { isMeaningLang } from "@/lib/data/meaningAudio";
@@ -85,6 +86,77 @@ function Row({ label, value, onClick, valueLang }: { label: string; value?: stri
         <ChevronRightIcon className="h-4 w-4 shrink-0" />
       </span>
     </button>
+  );
+}
+
+const BG_VIDEO_LABEL: Record<BgVideoPref, string> = { always: "Always", wifi: "Wi-Fi only", off: "Off" };
+const BG_VIDEO_HELP: Record<BgVideoPref, string> = {
+  always: "Video plays on every connection, even on mobile data.",
+  wifi: "Saves mobile data: video plays on Wi-Fi, a still picture shows otherwise.",
+  off: "A still picture always, no video data used.",
+};
+
+/**
+ * Background video: Always / Wi-Fi only / Off (REQ-006, use less mobile
+ * data). Per device, applies at once. Arrow keys move the choice (radio group).
+ */
+function BackgroundVideoGroup() {
+  const lang = useUiLang();
+  const [pref, setPref] = useBgVideoPref();
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Read after mount: the server has no navigator. Unknown = no API
+  // (iPhone, Safari, Firefox) or an API without a type (desktop Chrome).
+  const [noDetect, setNoDetect] = useState(false);
+  useEffect(() => setNoDetect(connectionClass() === "unknown"), []);
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    // Right-to-left (Urdu): the row is mirrored, so left/right swap.
+    const rtl = (e.key === "ArrowLeft" || e.key === "ArrowRight") && isRtl(lang);
+    const i = BG_VIDEO_PREFS.indexOf(pref);
+    const next = BG_VIDEO_PREFS[(i + (rtl ? -step : step) + BG_VIDEO_PREFS.length) % BG_VIDEO_PREFS.length];
+    setPref(next);
+    refs.current[BG_VIDEO_PREFS.indexOf(next)]?.focus();
+  };
+
+  return (
+    <div className={GROUP}>
+      <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
+        <VideoCameraIcon className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden="true" />
+        {t(lang, "Background video")}
+      </p>
+      <div role="radiogroup" aria-label={t(lang, "Background video")} onKeyDown={onKeyDown} className={TAB_TRACK}>
+        {BG_VIDEO_PREFS.map((p, i) => (
+          <button
+            key={p}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            type="button"
+            role="radio"
+            aria-checked={pref === p}
+            tabIndex={pref === p ? 0 : -1}
+            onClick={() => setPref(p)}
+            className={cn(TAB, "min-h-[44px] text-xs leading-tight", pref === p ? SELECTED_TAB : UNSELECTED_TAB)}
+          >
+            {t(lang, BG_VIDEO_LABEL[p])}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite" className="mt-2 text-xs text-sand-200/80">
+        {t(lang, BG_VIDEO_HELP[pref])}
+      </p>
+      {noDetect && pref === "wifi" && (
+        <p className="mt-1.5 text-xs text-amber-300/90">
+          {t(lang, "This browser cannot tell Wi-Fi from mobile data, so a still picture shows. Tap Play video on the picture, or choose Always.")}
+        </p>
+      )}
+      <p className="mt-1.5 text-xs text-sand-200/70">
+        {t(lang, "Recitation you have heard is kept on this device, so replaying uses no data.")}
+      </p>
+    </div>
   );
 }
 
@@ -212,6 +284,7 @@ export function SettingsList({ onOpen, onLeave }: { onOpen: (page: SettingsPage)
               );
             })}
           </div>
+          <BackgroundVideoGroup />
           <Row label={tourT(lang, "App tour")} value={tourT(lang, "Show again")} onClick={() => onLeave(OPEN_TOUR_EVENT)} />
         </>
       )}
