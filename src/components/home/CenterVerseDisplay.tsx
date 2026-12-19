@@ -27,7 +27,8 @@ import {
   type GlyphVerse,
   type QuranScript,
 } from "@/lib/data/quranGlyphs";
-import { translationInfo, useExtraMeaning, type MeaningTarget, type TranslationLang } from "@/lib/data/translations";
+import { surahNameMeaning, surahNameTranslit, translationInfo, useExtraMeaning, type MeaningTarget, type TranslationLang } from "@/lib/data/translations";
+import { SURAH_PRELUDE_TIMINGS } from "@/lib/data/surahPreludeTimings";
 import { isMeaningLang, type MeaningVoice } from "@/lib/data/meaningAudio";
 import { getActiveMeaningWordIndex, useMeaningTimings } from "@/lib/data/meaningTimings";
 import { TOUR_STATE_EVENT } from "@/lib/tour/steps";
@@ -343,7 +344,7 @@ export function CenterVerseDisplay({
   onSeekToWord,
   tajweed = false,
   script = "uthmani",
-  meaningSpeaking = false,
+  meaningSpeaking: meaningSpeakingProp = false,
   meaningOn = false,
   onSeekToMeaningWord,
   meaningVoice = "cruz",
@@ -523,6 +524,18 @@ export function CenterVerseDisplay({
     targetAyahNum,
     showTranslation && isMeaningLang(translationLang)
   );
+  // The Surah name is announced as the Arabic name, a pause, then its meaning
+  // in this language. When the meaning part sounds it counts as "the meaning is
+  // being read": the same hand-over as for an ayah (the meaning steps up and
+  // brightens, the Arabic steps down and dims). The start is measured on the
+  // clips: ~0.38 s after the Arabic timing's end.
+  const nameClipSurah =
+    preludeKind === "name" && activeItemForFit && "surahNumber" in activeItemForFit ? activeItemForFit.surahNumber ?? 0 : 0;
+  const nameTimings = nameClipSurah ? SURAH_PRELUDE_TIMINGS[nameClipSurah - 1] : null;
+  const nameMeaningSounding =
+    Boolean(nameClipSurah && isPlaying && showTranslation && surahNameMeaning(translationLang, nameClipSurah)) &&
+    (currentTime ?? 0) > (nameTimings?.[nameTimings.length - 1]?.[1] ?? 0) + 0.38;
+  const meaningSpeaking = meaningSpeakingProp || nameMeaningSounding;
   const meaningSpeakingRef = useRef(meaningSpeaking);
   meaningSpeakingRef.current = meaningSpeaking;
   const meaningOnRef = useRef(meaningOn);
@@ -1258,6 +1271,53 @@ export function CenterVerseDisplay({
   const wordIdPrefix =
     !isPrelude && surahNum && ayahNum > 0 ? `${surahNum}:${ayahNum}` : "id" in activeItem ? activeItem.id : fitKey;
 
+  // Surah-name announcement: the line beside the Arabic name, word by word.
+  // A name with a meaning is read in two parts (the Arabic name, a pause, the
+  // meaning), so its words are lit by an estimate over the spoken part; a name
+  // without one (Quraysh, Ya-Sin) is spelled in this language's letters and
+  // follows the Arabic name's own word timings. Urdu and languages with no
+  // spelling show the Arabic name itself.
+  let nameLine: { words: string[]; arabic: boolean; active: (n: number) => boolean } | null = null;
+  if (isNamePrelude) {
+    const nSurah = activeItem.surahNumber ?? 0;
+    const arabicWords = (activeItem.textArabic ?? "").replace(/^سُورَةُ\s*/, "").split(/\s+/).filter(Boolean);
+    const spoken = surahNameMeaning(translationLang, nSurah);
+    const spelled = spoken ? null : surahNameTranslit(translationLang, nSurah);
+    const words = (spoken ?? spelled ?? "").split(/\s+/).filter(Boolean);
+    const lineWords = words.length ? words : arabicWords;
+    const k = Math.max(1, arabicWords.length);
+    const timings = SURAH_PRELUDE_TIMINGS[nSurah - 1];
+    const arabicEnd = timings?.[timings.length - 1]?.[1] ?? 0;
+    const clipEnd = Math.max(activeItem.endTime ?? 0, arabicEnd + 1);
+    // Measured on the clips (silence detection, 8 Surahs): the meaning is
+    // heard from ~0.38 s after the Arabic timing's end to ~0.33 s before the
+    // clip's end (it has a short silence at the tail).
+    const start = arabicEnd + 0.38;
+    const weights = lineWords.map((w) => Math.max(1, w.length));
+    const total = weights.reduce((a, b) => a + b, 0);
+    const spanFrac = (currentTime ?? 0) <= start ? -1 : Math.min(1, ((currentTime ?? 0) - start) / Math.max(0.4, clipEnd - 0.33 - start));
+    nameLine = {
+      words: lineWords,
+      arabic: !words.length,
+      active: (j) => {
+        if (!isPlaying) return false;
+        if (spoken) {
+          if (spanFrac < 0) return false;
+          let acc = 0;
+          for (let i = 0; i < lineWords.length; i++) {
+            acc += weights[i] / total;
+            if (spanFrac <= acc + 1e-6) return i === j;
+          }
+          return j === lineWords.length - 1;
+        }
+        const a = typeof propWordIndex === "number" ? propWordIndex - 1 : -1; // index 0 is "Surah"
+        if (a < 0) return false;
+        const n = lineWords.length;
+        return n >= k ? Math.floor((j * k) / n) === a : j === Math.floor((a * n) / k);
+      },
+    };
+  }
+
   const activeMeaningWordIdx = meaningSpeaking
     ? getActiveMeaningWordIndex(meaningWords, meaningCurrentTime + MEANING_LIGHT_LEAD)
     : -1;
@@ -1407,7 +1467,7 @@ export function CenterVerseDisplay({
               data-pane
               // Dim while the Arabic is recited; full strength (and the larger
               // fitted size) when the meaning itself is read aloud.
-              style={{ opacity: meaningSpeaking ? 1 : 0.6 }}
+              style={{ opacity: meaningSpeaking || isNamePrelude ? 1 : 0.6 }}
               className="transition-opacity duration-500 flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:pr-6 lg:pr-10 relative md:[background:linear-gradient(to_bottom,transparent,rgb(255_255_255/0.22)_50%,transparent)_right/1px_100%_no-repeat]"
             >
             <p
@@ -1456,6 +1516,24 @@ export function CenterVerseDisplay({
                     </span>
                   );
                 })
+              ) : nameLine ? (
+                nameLine.words.map((w, j) => (
+                  <span
+                    key={j}
+                    lang={nameLine.arabic ? "ar" : undefined}
+                    dir={nameLine.arabic ? "rtl" : undefined}
+                    // Urdu's Nastaliq draws small at the same size as Tamil or
+                    // Arabic and a name is a word or two: a step up (owner,
+                    // 2026-12-19).
+                    style={!nameLine.arabic && translationLang === "ur" ? { fontSize: "1.3em" } : undefined}
+                    className={`inline transition-[color,text-shadow] duration-100 ${nameLine.arabic ? "font-arabic" : ""} ${
+                      nameLine.active(j) ? "text-amber-300 quran-word-glow" : "text-sand-100/75"
+                    }`}
+                  >
+                    {w}
+                    {j < nameLine.words.length - 1 ? " " : ""}
+                  </span>
+                ))
               ) : (
                 translationLang === "ta"
                   ? activeItem.textTamil || activeItem.textEnglish

@@ -107,15 +107,11 @@ const ORIGINAL_LANGS = ["en", "ta"];
 
 /**
  * The Isti'adhah's meaning for the translation languages (CANONICAL_ISTIADHAH
- * in quranVerses.ts has English + Tamil only). Worded like each translation's
- * own 16:98 ("…seek refuge in Allah from Satan, the accursed").
+ * in quranVerses.ts has English + Tamil only): src/lib/data/istiadhahMeanings.json,
+ * the same line the screen shows (translations.ts) and the aligners time.
+ * Worded like each translation's own 16:98 ("…seek refuge in Allah from Satan, the accursed").
  */
-const ISTIADHAH_MEANING = {
-  hi: "मैं धिक्कारे हुए शैतान से अल्लाह की शरण माँगता हूँ।",
-  id: "Aku berlindung kepada Allah dari syaitan yang terkutuk.",
-  ur: "میں شیطان مردود سے اللہ کی پناہ مانگتا ہوں۔",
-  bn: "আমি বিতাড়িত শয়তান থেকে আল্লাহর কাছে আশ্রয় চাই।",
-};
+const ISTIADHAH_MEANINGS = JSON.parse(readFileSync(path.join(ROOT, "src/lib/data/istiadhahMeanings.json"), "utf8"));
 
 // Gemini 3.8 Flash TTS list prices (USD per 1M tokens) as of 2026-10 —
 // recheck on Google's pricing page; they double on 2027-01-01.
@@ -185,7 +181,10 @@ function istiadhah() {
   const field = (name) => /"(.*)"/.exec(new RegExp(`${name}:.*`).exec(block)?.[0] ?? "")?.[1];
   const v = { ayahNumber: 0, textEnglish: field("textEnglish"), textTamil: field("textTamil") };
   if (!v.textEnglish || !v.textTamil) fail("CANONICAL_ISTIADHAH not found in quranVerses.ts.");
-  for (const [lang, text] of Object.entries(ISTIADHAH_MEANING)) v[`meaning_${lang}`] = text;
+  for (const lang of Object.keys(LANGS).filter((l) => LANGS[l].translation)) {
+    if (!ISTIADHAH_MEANINGS[lang]) fail(`No Isti'adhah meaning for ${lang} in src/lib/data/istiadhahMeanings.json.`);
+    v[`meaning_${lang}`] = ISTIADHAH_MEANINGS[lang];
+  }
   return v;
 }
 
