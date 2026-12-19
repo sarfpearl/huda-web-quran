@@ -201,8 +201,18 @@ function translation(lang, surah) {
  * The text a clip reads: the verse's own field (en, ta: word for word) or the
  * translation as spoken (spokenText: cleaned, honorifics in full).
  */
+// Read differently from the shown text, same word count (the timings stay
+// shown-word for shown-word). Tamil 26:1, 28:1: the voice said "தாங்" or a
+// short "த" for "தா, ஸீன்"; the owner wants a long "தா" (2026-12-14).
+const SPOKEN_AS = {
+  "ta/26:1": "தா... சீன்... மீம்.",
+  "ta/28:1": "தா... சீன்... மீம்.",
+};
+
 function textOf(v, lang, surah) {
   const L = LANGS[lang];
+  const as = SPOKEN_AS[`${lang}/${surah}:${v.ayahNumber}`];
+  if (as) return as;
   if (!L.translation) return v[L.field] ?? "";
   if (v.ayahNumber === 0) return v[`meaning_${lang}`] ?? "";
   return spokenText(lang, translation(lang, surah)[v.ayahNumber - 1] ?? "", `${surah}:${v.ayahNumber}`).text;

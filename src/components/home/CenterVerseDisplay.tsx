@@ -59,6 +59,10 @@ interface CenterVerseDisplayProps {
   script?: QuranScript;
   /** The meaning is being read aloud: it lights up in gold. */
   meaningSpeaking?: boolean;
+  /** Meaning audio is on: each ayah's meaning will be read aloud after it. */
+  meaningOn?: boolean;
+  /** Tap a meaning word → its ayah's meaning read from there ("2:255", s). */
+  onSeekToMeaningWord?: (key: string, offset: number) => void;
   /** Active meaning voice (always Cruz since REQ-005). */
   meaningVoice?: MeaningVoice;
   /** Audio clock for the meaning clip (seconds). */
@@ -308,6 +312,12 @@ export const VISIBLE_AREA_EVENT = "huda:visible-area";
 const TOUR_RELEASE_MS = 1900;
 // Arabic ⇄ meaning size hand-over, and the outgoing ayah's fade (ms).
 const SIZE_GLIDE_MS = 520;
+/** A meaning word lights this much before its timed start: a tap or a
+ *  language change starts the clip 50 ms early (so the word's first sound
+ *  is heard), and the word before it lit in between (review, 2026-12-15). */
+const MEANING_LIGHT_LEAD = 0.06;
+/** A bottom margin as a length ("" = none), so it can be eased. */
+const px0 = (m: string) => m || "0px";
 // Ayah change, in turn and never overlapping (owner, 2026-12-13): the finished
 // ayah shoots up and out first; only once it has left does the next one shoot
 // up from below into place.
@@ -334,6 +344,8 @@ export function CenterVerseDisplay({
   tajweed = false,
   script = "uthmani",
   meaningSpeaking = false,
+  meaningOn = false,
+  onSeekToMeaningWord,
   meaningVoice = "cruz",
   meaningCurrentTime = 0,
 }: CenterVerseDisplayProps) {
@@ -504,13 +516,28 @@ export function CenterVerseDisplay({
           : activeItemForFit && "ayahNumber" in activeItemForFit
             ? activeItemForFit.ayahNumber
             : currentVerse?.ayahNumber;
-  const { words: meaningWords } = useMeaningTimings(
+  const { words: meaningWords, pending: meaningPending } = useMeaningTimings(
     meaningVoice,
     translationLang,
     targetSurahNum,
     targetAyahNum,
     showTranslation && isMeaningLang(translationLang)
   );
+  const meaningSpeakingRef = useRef(meaningSpeaking);
+  meaningSpeakingRef.current = meaningSpeaking;
+  const meaningOnRef = useRef(meaningOn);
+  meaningOnRef.current = meaningOn;
+  const isPlayingRef = useRef(isPlaying);
+  isPlayingRef.current = isPlaying;
+  const wordIdxRef = useRef(propWordIndex);
+  wordIdxRef.current = propWordIndex;
+  const heldRef = useRef<{ key: string; word: number | undefined } | null>(null);
+  const fitRef = useRef<((animate?: boolean) => void) | null>(null);
+  // Meaning words can be tapped (read from there) on an ayah, with meaning audio on.
+  const meaningTapKey =
+    meaningOn && onSeekToMeaningWord && !preludeKind && targetSurahNum && targetAyahNum
+      ? `${targetSurahNum}:${targetAyahNum}`
+      : null;
   const fitKey = currentSegment
     ? `${currentSegment.id}-${currentSegment.type}`
     : `${currentVerse?.surahNumber}-${currentVerse?.verseKey}`;
@@ -532,6 +559,10 @@ export function CenterVerseDisplay({
       const prevArTransform = arText?.style.transform ?? "";
       const prevArMargin = arText?.style.marginBottom ?? "";
       if (arText) arText.style.marginBottom = "";
+      const mnText = meaningPaneRef.current?.querySelector<HTMLElement>("[data-fit-text]") ?? null;
+      const prevMnTransform = mnText?.style.transform ?? "";
+      const prevMnMargin = mnText?.style.marginBottom ?? "";
+      if (mnText) mnText.style.marginBottom = "";
       allTexts.forEach((t) => (t.style.transition = "none"));
       // Scale font-size (not CSS zoom — zoom changes don't relayout synchronously
       // in every Chromium build, so measurements would be stale). Each text has
@@ -621,7 +652,8 @@ export function CenterVerseDisplay({
       // Owner, 2026-11-25: whichever language is being read aloud is the larger
       // one. While the meaning (Tamil…) is spoken, the Arabic steps down and the
       // meaning steps up; when the recitation is back, the default sizes return.
-      const meaningFocus = Boolean(mnPane) && meaningSpeakingRef.current;
+      // Held: the meaning was just read and the ayah is about to go (below).
+      const meaningFocus = Boolean(mnPane) && (meaningSpeakingRef.current || heldRef.current?.key === fitKey);
       const arScale = meaningFocus ? 0.78 : 1;
       const mnScale = meaningFocus ? 1.25 : 1;
       const mnCap = () => (meaningFocus ? undefined : arPx() * MEANING_RATIO);
@@ -632,7 +664,71 @@ export function CenterVerseDisplay({
       let arTransform = "";
       let arMargin = "";
       let arOrigin = "center";
-      if (cs.flexDirection.startsWith("row")) {
+      let mnTransform = "";
+      let mnMargin = "";
+      let mnOrigin = "center";
+      // Owner, 2026-12-15 (way 1): with meaning audio on, the meaning keeps
+      // the same lines whether it is being read or not, like the Arabic. It is
+      // laid out once at its read-aloud size (the same font in both states)
+      // and steps back by scaling as a whole while the recitation plays.
+      const MN_REST = 0.8;
+      const steady = Boolean(mnPane && mnText) && meaningOnRef.current;
+      const mnRtl = mnText?.dir === "rtl";
+      if (steady) {
+        const side = cs.flexDirection.startsWith("row");
+        const gap = side ? 0 : parseFloat(cs.rowGap) || 0;
+        const arBudget = side ? avail : avail * 0.68;
+        if (arPane) fitGroup(textsIn(arPane), () => blockH(arPane) <= arBudget, undefined, 1);
+        const arBlock = side || !arPane ? 0 : blockH(arPane);
+        // Phone landscape sets one fixed size: no room to grow there, so the
+        // meaning keeps that size in both states (the Arabic still steps back).
+        const phoneLand =
+          window.matchMedia(landscapeQuery()).matches && Math.min(1.7, Math.max(1, window.innerHeight / 400)) <= 1;
+        const restScale = phoneLand ? 1 : MN_REST;
+        // A word wider than the column was cut in two (overflow-wrap) at the
+        // larger size: a size only fits when every word stays whole.
+        const wordsWhole = () =>
+          Array.from(mnText!.querySelectorAll<HTMLElement>("[data-mword-idx]")).every(
+            (w) =>
+              // (Its trailing space is a box of its own: count the lines its
+              // boxes sit on, not the boxes.)
+              new Set(
+                Array.from(w.getClientRects())
+                  .filter((r) => r.width > 0.5)
+                  .map((r) => Math.round(r.top))
+              ).size <= 1 || /\s/.test((w.textContent ?? "").trim())
+          );
+        const arGive = side || !arText ? 0 : arText.offsetHeight * (1 - 0.78);
+        // At rest it reads at the old resting size (MEANING_RATIO of the
+        // Arabic); read aloud it is 1/MN_REST of that. Both states must fit.
+        fitGroup(
+          textsIn(mnPane!),
+          () => {
+            const h = blockH(mnPane!);
+            return (
+              wordsWhole() &&
+              (side ? h <= avail : Math.max(arBlock - arGive + gap + h, arBlock + gap + h * restScale) <= avail)
+            );
+          },
+          arPx() ? (arPx() * MEANING_RATIO) / restScale : undefined,
+          1 / restScale
+        );
+        if (meaningFocus) {
+          arTransform = `scale(${arScale})`;
+          if (!side && arText) {
+            arMargin = `${-arGive}px`;
+            arText.style.marginBottom = arMargin;
+          }
+        } else if (restScale < 1) {
+          mnTransform = `scale(${MN_REST})`;
+          if (!side) {
+            mnMargin = `${-mnText!.offsetHeight * (1 - MN_REST)}px`;
+            mnText!.style.marginBottom = mnMargin;
+          }
+        }
+        if (!side) arOrigin = "top center";
+        mnOrigin = side ? (mnRtl ? "right center" : "left center") : "top center";
+      } else if (cs.flexDirection.startsWith("row")) {
         // Side by side: each column gets the full height; the meaning column is
         // capped relative to the Arabic.
         // Owner, 2026-12-13: when the meaning takes over, the Arabic shrinks as
@@ -680,16 +776,28 @@ export function CenterVerseDisplay({
       }
       const nextSizes = allTexts.map((t) => t.style.fontSize);
       if (arText) arText.style.transformOrigin = arOrigin;
+      if (mnText) mnText.style.transformOrigin = mnOrigin;
       if (
         animate &&
         !prefersReducedMotion() &&
         prevSizes.every(Boolean) &&
-        (prevSizes.some((v, i) => v !== nextSizes[i]) || prevArTransform !== arTransform || prevArMargin !== arMargin)
+        (prevSizes.some((v, i) => v !== nextSizes[i]) ||
+          prevArTransform !== arTransform ||
+          px0(prevArMargin) !== px0(arMargin) ||
+          prevMnTransform !== mnTransform ||
+          px0(prevMnMargin) !== px0(mnMargin))
       ) {
         allTexts.forEach((t, i) => (t.style.fontSize = prevSizes[i]));
+        // Margins glide from and to 0px: the texts carry m-auto, and a
+        // margin can't ease out of "auto" — it jumped to its end value at
+        // once while the scale eased, cutting the Arabic / meaning (2026-12-15).
         if (arText) {
           arText.style.transform = prevArTransform;
-          arText.style.marginBottom = prevArMargin;
+          arText.style.marginBottom = px0(prevArMargin);
+        }
+        if (mnText) {
+          mnText.style.transform = prevMnTransform;
+          mnText.style.marginBottom = px0(prevMnMargin);
         }
         void content.offsetHeight; // commit the old sizes before easing away
         allTexts.forEach((t, i) => {
@@ -698,7 +806,11 @@ export function CenterVerseDisplay({
         });
         if (arText) {
           arText.style.transform = arTransform;
-          arText.style.marginBottom = arMargin;
+          arText.style.marginBottom = px0(arMargin);
+        }
+        if (mnText) {
+          mnText.style.transform = mnTransform;
+          mnText.style.marginBottom = px0(mnMargin);
         }
         glidingUntil = performance.now() + SIZE_GLIDE_MS + 40;
         // Resizes seen mid-glide are skipped; settle once it has finished.
@@ -711,6 +823,10 @@ export function CenterVerseDisplay({
         if (arText) {
           arText.style.transform = arTransform;
           arText.style.marginBottom = arMargin;
+        }
+        if (mnText) {
+          mnText.style.transform = mnTransform;
+          mnText.style.marginBottom = mnMargin;
         }
       }
     };
@@ -731,7 +847,14 @@ export function CenterVerseDisplay({
     const leavingMeaning = last.key === fitKey && last.speaking && !meaningSpeaking;
     lastFitRef.current = { key: fitKey, speaking: meaningSpeaking };
     let growTimer = 0;
-    if (leavingMeaning) {
+    fitRef.current = fit;
+    if (leavingMeaning && isPlayingRef.current) {
+      // Owner, 2026-12-15: still playing, so the next ayah is on its way —
+      // however long the pause before it. The meaning stays as it was read
+      // and leaves that way; only a pause (or this ayah recited again, a
+      // tapped word) brings the recitation sizes back (effects below).
+      heldRef.current = { key: fitKey, word: wordIdxRef.current };
+    } else if (leavingMeaning) {
       growTimer = window.setTimeout(() => {
         if (!cancelled) fit(true);
       }, SIZE_GLIDE_MS);
@@ -760,7 +883,23 @@ export function CenterVerseDisplay({
     };
     // showGreeting: the first item (e.g. the Isti'adhah) can arrive while the
     // greeting is still up, so the stage mounts later with the same fitKey.
-  }, [fitKey, showTranslation, language, translationLang, extraMeaning, reciterWordSync, Boolean(activeItemForFit), showGreeting, meaningSpeaking]);
+  }, [fitKey, showTranslation, language, translationLang, extraMeaning, reciterWordSync, Boolean(activeItemForFit), showGreeting, meaningSpeaking, meaningPending, meaningOn]);
+
+  // The held read-aloud sizes go back to the recitation's when the listener
+  // pauses, or when this same ayah is recited again (a tapped word).
+  useEffect(() => {
+    const held = heldRef.current;
+    if (!held) return;
+    if (held.key !== fitKey) {
+      heldRef.current = null;
+      return;
+    }
+    const recitedAgain = typeof propWordIndex === "number" && propWordIndex >= 0 && propWordIndex !== held.word;
+    if (!isPlaying || recitedAgain) {
+      heldRef.current = null;
+      fitRef.current?.(true);
+    }
+  }, [isPlaying, propWordIndex, fitKey]);
 
   // A new ayah crossfades (owner, 2026-12-12): the outgoing stage — the DOM
   // React just unmounted, left as it was — fades up and out above the new one,
@@ -810,8 +949,7 @@ export function CenterVerseDisplay({
     lastScrollsRef.current = [arabicPaneRef.current?.scrollTop ?? 0, meaningPaneRef.current?.scrollTop ?? 0];
   });
 
-  const meaningSpeakingRef = useRef(meaningSpeaking);
-  meaningSpeakingRef.current = meaningSpeaking;
+
   const meaningWordsRef = useRef(meaningWords);
   meaningWordsRef.current = meaningWords;
 
@@ -842,7 +980,7 @@ export function CenterVerseDisplay({
   }, []);
 
   // Meaning audio: the pane keeps the spoken (highlighted) meaning word in view.
-  const followMeaningIdx = meaningSpeaking ? getActiveMeaningWordIndex(meaningWords, meaningCurrentTime) : -1;
+  const followMeaningIdx = meaningSpeaking ? getActiveMeaningWordIndex(meaningWords, meaningCurrentTime + MEANING_LIGHT_LEAD) : -1;
   useEffect(() => {
     if (followMeaningIdx < 0) return;
     const mn = meaningPaneRef.current;
@@ -923,6 +1061,16 @@ export function CenterVerseDisplay({
       if (verse) qpcCache.set(tjKey, verse);
       if (verse && !cancelled) setQpcVerse({ key: tjKey, verse });
     });
+    // The next ayah draws final on its first frame too (owner, 2026-12-15:
+    // it showed a plain-text frame, then its words, which moved the lines).
+    if (tjRef.surah > 0) {
+      const nextKey = `${script}:${tjRef.surah}:${tjRef.ayah + 1}`;
+      if (!qpcCache.has(nextKey))
+        fetchSurahWords(tjRef.surah, script).then((vs) => {
+          const v = vs?.find((x) => x.a === tjRef.ayah + 1);
+          if (v) qpcCache.set(nextKey, v);
+        });
+    }
     return () => {
       cancelled = true;
     };
@@ -939,6 +1087,17 @@ export function CenterVerseDisplay({
       if (!cancelled && ok.every(Boolean)) setGlyphVerse({ key: tjKey, verse });
       // Warm the next page's font: recitation runs forward.
       loadPageFont(Math.min(604, Math.max(...pages) + 1));
+      // And the next ayah's glyphs, so it mounts final (no fallback frame).
+      if (tjRef.surah > 0) {
+        const nextKey = `${script}:${tjRef.surah}:${tjRef.ayah + 1}`;
+        if (!glyphCache.has(nextKey)) {
+          const next = (await fetchSurahGlyphs(tjRef.surah))?.find((x) => x.a === tjRef.ayah + 1);
+          if (next) {
+            const np = [...new Set([...next.w.map((w) => w[1]), ...(next.e ? [next.e[1]] : [])])];
+            if ((await Promise.all(np.map((p) => loadPageFont(p)))).every(Boolean)) glyphCache.set(nextKey, next);
+          }
+        }
+      }
     });
     return () => {
       cancelled = true;
@@ -1100,7 +1259,7 @@ export function CenterVerseDisplay({
     !isPrelude && surahNum && ayahNum > 0 ? `${surahNum}:${ayahNum}` : "id" in activeItem ? activeItem.id : fitKey;
 
   const activeMeaningWordIdx = meaningSpeaking
-    ? getActiveMeaningWordIndex(meaningWords, meaningCurrentTime)
+    ? getActiveMeaningWordIndex(meaningWords, meaningCurrentTime + MEANING_LIGHT_LEAD)
     : -1;
 
   return (
@@ -1249,7 +1408,7 @@ export function CenterVerseDisplay({
               // Dim while the Arabic is recited; full strength (and the larger
               // fitted size) when the meaning itself is read aloud.
               style={{ opacity: meaningSpeaking ? 1 : 0.6 }}
-              className="transition-opacity duration-500 flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:border-r md:border-white/15 md:pr-6 lg:pr-10"
+              className="transition-opacity duration-500 flex flex-col min-h-0 max-h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain no-scrollbar pb-[20px] md:pt-[20px] md:flex-1 md:basis-0 md:min-w-0 md:pr-6 lg:pr-10 relative md:[background:linear-gradient(to_bottom,transparent,rgb(255_255_255/0.22)_50%,transparent)_right/1px_100%_no-repeat]"
             >
             <p
               data-fit-text
@@ -1262,18 +1421,31 @@ export function CenterVerseDisplay({
               lang={meaning.id}
               dir={meaning.dir}
               style={meaning.font && meaning.id !== "ta" ? { fontFamily: meaning.font } : undefined}
-              className={`${meaning.id === "ta" ? "font-tamil" : meaning.font ? "" : "font-serif sm:font-sans"} ${meaning.dir === "rtl" ? "md:text-right" : "md:text-left tracking-wide"} font-normal ${meaningSpeaking && !meaningWords ? "text-amber-200" : "text-sand-50"} text-center leading-[1.8] sm:leading-[2.1] md:leading-[2.1] lg:leading-[2.1] quran-translation-shadow [overflow-wrap:anywhere] px-4 sm:px-6 md:px-2 max-w-3xl md:max-w-none m-auto transition-[opacity,color] duration-300 ${translationSizeClass}`}
+              className={`${meaning.id === "ta" ? "font-tamil" : meaning.font ? "" : "font-serif sm:font-sans"} ${meaning.dir === "rtl" ? "md:text-right" : "md:text-left tracking-wide"} font-normal ${meaningSpeaking && !meaningWords ? "text-amber-200" : "text-sand-50"} text-center leading-[1.8] sm:leading-[2.1] md:leading-[2.1] lg:leading-[2.1] quran-translation-shadow [overflow-wrap:anywhere] px-4 sm:px-6 md:px-2 max-w-3xl md:max-w-none m-auto transition-[opacity,color] duration-300 ${meaningPending ? "opacity-0" : ""} ${translationSizeClass}`}
             >
               {meaningWords && meaningWords.length > 0 ? (
-                meaningWords.map(([w], idx) => {
+                meaningWords.map(([w, begin], idx) => {
                   const isActive = meaningSpeaking && idx === activeMeaningWordIdx;
                   return (
                     <span
                       key={idx}
                       data-mword-idx={idx}
-                      className={`inline transition-[color,text-shadow] duration-100 ${
+                      // Owner, 2026-12-15: like an Arabic word, a tapped
+                      // meaning word is read aloud from there.
+                      onClick={
+                        meaningTapKey
+                          ? () => {
+                              if (window.getSelection()?.toString()) return;
+                              onSeekToMeaningWord?.(meaningTapKey, Math.max(0, begin - 0.05));
+                            }
+                          : undefined
+                      }
+                      className={`inline transition-[color,text-shadow] duration-100 ${meaningTapKey ? "cursor-pointer" : ""} ${
+                        // No bolder weight on the spoken word: a wider word
+                        // re-wrapped the meaning while it was read (owner,
+                        // 2026-12-15). Colour and glow don't move anything.
                         isActive
-                          ? "text-amber-300 quran-word-glow font-medium"
+                          ? "text-amber-300 quran-word-glow"
                           : meaningSpeaking
                             ? "text-sand-100/75"
                             : "text-sand-50"
@@ -1292,6 +1464,19 @@ export function CenterVerseDisplay({
                     : extraMeaning ?? ""
               )}
             </p>
+            {/* Owner, 2026-12-15: the meaning's words still loading (a slow
+                network) — a shimmer where they will be, not an empty column. */}
+            {meaningPending && (
+              <div
+                aria-hidden
+                dir={meaning.dir}
+                className="pointer-events-none absolute inset-x-0 top-0 bottom-[20px] md:top-[20px] md:right-6 lg:right-10 min-h-[104px] flex flex-col justify-center gap-4 px-6 md:px-2"
+              >
+                {[92, 100, 84, 60].map((w, k) => (
+                  <div key={k} className="skeleton !bg-white/[0.16] h-3.5 shrink-0 rounded-full mx-auto md:mx-0" style={{ width: `${w}%` }} />
+                ))}
+              </div>
+            )}
             </div>
           )}
         </div>

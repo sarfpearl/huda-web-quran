@@ -207,7 +207,7 @@ export function LanguagesView({ langs, withPages, heroImage }: { langs: MeaningL
                 {list.map((l) => {
                   const a = audio[l.id];
                   return (
-                    <Link
+                    <Link prefetch={false}
                       key={l.id}
                       href={href(l.id)}
                       className="flex min-h-11 min-w-0 flex-col gap-1 rounded-[18px] border border-sand-200 bg-white p-3 text-inherit no-underline transition hover:-translate-y-0.5 hover:border-[#aed7c1] hover:shadow-[0_12px_28px_rgba(15,46,37,.10)] active:scale-[.98] sm:p-4"
@@ -235,11 +235,11 @@ export function LanguagesView({ langs, withPages, heroImage }: { langs: MeaningL
         )}
         <p className={`m-0 mt-1.5 text-[13px] text-[#5a625e] ${ta ? "font-site-tamil" : ""}`}>
           {t.foot1}{" "}
-          <Link href="/credits" className="text-primary-700">
+          <Link prefetch={false} href="/credits" className="text-primary-700">
             {t.credits}
           </Link>
           {t.foot2}{" "}
-          <Link href="/contact" className="text-primary-700">
+          <Link prefetch={false} href="/contact" className="text-primary-700">
             {t.tellUs}
           </Link>
           .

@@ -9,6 +9,7 @@ import { SiteIcon, type SiteIconName } from "@/components/site/icons";
 import { useSiteLang } from "@/lib/site/lang";
 import { useMeaningLang as useSharedMeaningLang } from "@/lib/site/meaningLang";
 import { isTranslationLang } from "@/lib/data/translations";
+import { dataUrl } from "@/lib/media";
 
 /*
  * Shared pieces of the website's reading pages (/surah/<n>/read[/<lang>],
@@ -179,7 +180,7 @@ export function useMeanings(surah: number, initial: MeaningMap) {
       if (map[lang] || busy.current.has(lang)) return;
       busy.current.add(lang);
       const builtIn = lang === "en" || lang === "ta";
-      const url = builtIn ? `/data/quran-verses/${surah}.json` : `/data/quran-translations/${lang}/${surah}.json`;
+      const url = dataUrl(builtIn ? `/data/quran-verses/${surah}.json` : `/data/quran-translations/${lang}/${surah}.json`);
       fetch(url)
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .then((data: unknown) => {

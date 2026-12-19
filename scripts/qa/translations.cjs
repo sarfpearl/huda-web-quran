@@ -91,7 +91,12 @@ const PATCHED = {
   si: { from: 228, ayahs: ["2:162", "4:10", "18:16"] },
 };
 // Ayahs moved back into place by build-quran-translations.mjs FIXES.
-const FIXED = { ha: ["27:48", "27:49", "27:50", "27:51", "27:52", "27:53", "27:54", "27:55"] };
+// Tamil: the source skips 26:126; build-quran-verses.mjs moves 26:126–205
+// back one ayah (2026-12-13).
+const FIXED = {
+  ha: ["27:48", "27:49", "27:50", "27:51", "27:52", "27:53", "27:54", "27:55"],
+  ta: Array.from({ length: 80 }, (_, i) => `26:${126 + i}`),
+};
 // Hand fixes to broken characters ([broken, fixed] per "surah:ayah"), as
 // build-quran-translations.mjs applies them.
 const TEXT_FIXES = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/generation/translation-text-fixes.json"), "utf8"));
@@ -123,12 +128,19 @@ const REVIEWED = new Set([
   ...["17:70", "17:71", "17:72", "17:73", "17:74", "17:75", "17:76", "17:77", "91:12", "91:13", "91:14"].map((k) => `te:${k}`),
   ...["37:68", "37:69", "37:70", "37:71", "37:73"].map((k) => `ja:${k}`),
   ...["27:49", "27:50", "27:51", "27:52", "27:53", "27:54", "27:55"].map((k) => `ha:${k}`),
+  // 2026-12-13: Tamil 26:126–205, moved back one ayah (FIXED); Quran.com's
+  // copy of Jan Trust skips 26:126 as the source does.
+  ...Array.from({ length: 80 }, (_, i) => `ta:26:${126 + i}`),
   ...("3:72 11:55 20:93 26:50 26:209 27:30 35:28 35:29 36:2 37:9 37:88 37:144 39:17 43:2 48:1 48:14 48:15 50:17 50:29 51:10 52:30 " +
     "53:14 53:37 54:20 56:14 69:12 69:38 75:7 77:30 83:25 83:31 83:32 89:1 89:3 94:6").split(" ").map((k) => `ug:${k}`),
   // Refrains and short ayahs, or another translator on Quran.com (kn, fa).
   "te:82:18", "te:94:5", "te:102:4", "ja:94:6", "it:45:37", "it:99:8", "az:69:2", "az:79:2", "az:82:18", "az:101:2",
   "as:78:5", "bs:113:4", "si:69:39", "tl:25:19", "tl:37:2", "gu:15:5", "gu:37:166", "gu:39:13", "gu:112:3",
   "kn:27:2", "kn:40:71", "kn:69:28", "kn:80:21", "kn:88:14", "kn:109:3",
+  // 2026-12-13: QuranEnc's Yoruba v1.0.11 (2026-12-02) rewords 79:4 ("the
+  // angels who go ahead to Allah's command"); Quran.com still has the older
+  // wording, so the short oath looks closer to 79:3. Ours is right.
+  "yo:79:4",
   "fa:37:117", "fa:52:1", "fa:89:2", "fa:91:7", "fa:100:1", "fa:109:4",
 ]);
 

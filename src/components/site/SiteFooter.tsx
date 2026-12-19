@@ -41,7 +41,7 @@ export function SiteFooter() {
           {/* Below desktop: brand text left, numbers + button right whenever both fit (they wrap under it only on narrow phones). Desktop: one column beside the links. */}
           <div className="flex flex-wrap items-end justify-between gap-x-10 lg:max-w-[320px] lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-start lg:gap-0">
            <div className="min-w-[250px] max-w-[380px] flex-[1_1_250px] lg:flex-none">
-            <Link href="/" className="inline-flex items-center gap-2.5 text-sand-50 no-underline">
+            <Link prefetch={false} href="/" className="inline-flex items-center gap-2.5 text-sand-50 no-underline">
               <Image src="/brand-logo-96.png" alt="" width={36} height={36} />
               <span className="text-lg font-semibold">HuDa</span>
             </Link>
@@ -57,7 +57,7 @@ export function SiteFooter() {
                 </div>
               ))}
             </dl>
-            <Link href="/app" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-400/60 px-4 text-[13px] font-semibold text-gold-300 no-underline hover:bg-white/5 hover:text-gold-200">
+            <Link prefetch={false} href="/app" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-400/60 px-4 text-[13px] font-semibold text-gold-300 no-underline hover:bg-white/5 hover:text-gold-200">
               {t.open} →
             </Link>
            </div>
@@ -67,7 +67,7 @@ export function SiteFooter() {
               <div key={c.h} className="flex flex-col gap-1">
                 <span className="mb-1.5 text-[12px] font-semibold uppercase tracking-[1.5px] text-gold-300">{c.h}</span>
                 {c.links.map(([label, href]) => (
-                  <Link key={href} href={href} className="inline-flex min-h-10 items-center text-sand-300 no-underline hover:text-white">
+                  <Link prefetch={false} key={href} href={href} className="inline-flex min-h-10 items-center text-sand-300 no-underline hover:text-white">
                     {label}
                   </Link>
                 ))}

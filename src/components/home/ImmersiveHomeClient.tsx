@@ -16,6 +16,7 @@ import { ReadingView, type ReadingRange } from "./ReadingView";
 import { MushafPagePicker } from "./MushafPagePicker";
 import { MUSHAF_PAGE_COUNT, MUSHAF_PAGE_STARTS, mushafPageOf } from "@/lib/data/mushafPages";
 import { reciterHasSurah } from "@/lib/data/quranReciters";
+import { hasAyahTimings } from "@/lib/data/ayahTimings";
 import { InstallGuide, InstallGuideButton } from "./InstallGuide";
 import { SupportSheet } from "@/components/support/SupportSheet";
 import { SupportGift } from "@/components/support/SupportGift";
@@ -126,7 +127,6 @@ import {
 } from "@/lib/data/quranVerses";
 import { SURAH_NAMES } from "@/lib/data/surahNames";
 import { SURAH_PRELUDE_TIMINGS } from "@/lib/data/surahPreludeTimings";
-import { SURAH_DURATIONS } from "@/lib/data/surahDurations";
 import { isWebKit } from "@/lib/data/quranGlyphs";
 import { SyncQADebugHUD } from "./SyncQADebugHUD";
 import { useIsMobile } from "@/components/ui/ActionSheet";
@@ -488,14 +488,18 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
 
     const isPlayingJuz = Boolean(activeBayan && isQuranTrackId(activeBayan.id));
 
-    // Rule: switching to a WORD SYNC reciter carries on WORD by word — the
+    // Rule (owner, 2026-12-15): a reciter change never goes back to the
+    // start. Switching to a WORD SYNC reciter carries on WORD by word — the
     // word being recited is said again from its start in the new voice, or,
     // once its voice has finished, the next word (the next ayah after the
-    // ayah's last word). Switching to an AUDIO ONLY reciter restarts the
-    // Surah / Juz from its first ayah — without timings its ayah positions are
-    // only estimates, so resuming "the same ayah" would land somewhere else.
-    const keepAyah = reciterHasWordTiming(reciter);
-    if (!keepAyah) {
+    // ayah's last word). Switching to an AUDIO ONLY reciter carries on by
+    // AYAH — the ayah being recited again from its start (the next one once
+    // it has finished): a Juz plays per-ayah clips, a Surah has the reciter's
+    // measured ayah windows (ayahTimings.ts). Only an Audio Only reciter
+    // without those restarts the Surah, and says so.
+    const wordSync = reciterHasWordTiming(reciter);
+    const keepAyah = wordSync || isPlayingJuz || hasAyahTimings(reciter.id);
+    const noticeRestart = () => {
       const what = isPlayingJuz
         ? `${word("juz", language)} ${activeJuz?.id ?? ""}`.trim()
         : activeSurah
@@ -505,7 +509,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
         t(language, "{reciter} is Audio Only — {what} will play again from the beginning.", { reciter: reciter.displayName, what }),
         <RotateLeftIcon className={NI} />
       );
-    }
+    };
+    if (!keepAyah) noticeRestart();
 
     try {
       localStorage.setItem(RECITER_STORAGE_KEY, reciter.id);
@@ -530,7 +535,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       const k = at === null ? null : resumeWordAt(verse, at);
       if (k === null) return { index: seq.index, word: null };
       const total = verse?.words?.length ?? 0;
-      if (k < total) return { index: seq.index, word: k };
+      // Audio Only: no word timing in the new voice — the ayah from its start.
+      if (k < total) return { index: seq.index, word: wordSync ? k : null };
       const count = getJuzAyahPairs(activeJuz.id).length;
       return seq.index + 1 < count ? { index: seq.index + 1, word: null } : { index: seq.index, word: Math.max(0, total - 1) };
     })();
@@ -600,8 +606,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       const k = hasWordTiming ? resumeWordAt(seg, player.currentTime) : null;
       if (k === null) return { ayah: cur, word: 0 };
       const total = seg?.words?.length ?? 0;
-      if (k < total) return { ayah: cur, word: k };
-      return cur < (targetSurah.verses || cur) ? { ayah: cur + 1, word: 0 } : { ayah: cur, word: Math.max(0, total - 1) };
+      if (k < total) return { ayah: cur, word: wordSync ? k : 0 };
+      return cur < (targetSurah.verses || cur) ? { ayah: cur + 1, word: 0 } : { ayah: cur, word: wordSync ? Math.max(0, total - 1) : 0 };
     })();
     const resumeAyah = surahPos.ayah;
     const wasPlaying = player.isPlaying;
@@ -624,6 +630,12 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     }
     fetchSurahVerses(targetSurah.number, reciter.id)
       .then((newVerses) => {
+        // Audio Only whose ayah timings didn't load: from the start, said so.
+        if (!wordSync && !newVerses.every((v) => v.ayahTimed)) {
+          noticeRestart();
+          start();
+          return;
+        }
         // +50ms: an ayah's start equals the previous ayah's end, so landing
         // exactly on it briefly resolved to the previous ayah. A word: its
         // own start (+20ms, as a tapped word).
@@ -635,10 +647,17 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
           const w = surahPos.word > 0 ? wordStartTime(seg, surahPos.word) : null;
           return w !== null ? Math.max(w, seg.startTime) + 0.02 : seg.startTime + 0.05;
         };
-        // Word-sync reciter: absolute timestamps from its own timings.
-        start(startFor(SURAH_DURATIONS[targetSurah.number] ?? 0));
+        // Absolute timestamps from the new reciter's own timings. No length
+        // cap: SURAH_DURATIONS is Sudais's — a slower voice (Al-Husary's
+        // Aal-Imran runs ~25% longer) had its later ayahs cut off as "past the
+        // end", so the switch fell back to the Surah's start (owner,
+        // 2026-12-15).
+        start(startFor(0));
       })
-      .catch(() => start());
+      .catch(() => {
+        if (!wordSync) noticeRestart();
+        start();
+      });
   };
 
   // Keyboard shortcuts (home player):
@@ -1710,8 +1729,10 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     : pageRequest && pageRequest.keys.includes(readingKey)
     ? pageRequest.page
     : visiblePage ??
-      (readingAyah
-        ? mushafPageOf(readingAyah.surah, readingAyah.ayah)
+      // Audio Only: the followed ayah's page (a reciter change resumes
+      // mid-Surah — « Page » showed the Surah's first page until it scrolled).
+      ((readingAyah ?? readingFollow)
+        ? mushafPageOf((readingAyah ?? readingFollow)!.surah, (readingAyah ?? readingFollow)!.ayah)
         : readingRanges[0]
         ? mushafPageOf(readingRanges[0].surah, readingRanges[0].from)
         : 1);
@@ -1977,6 +1998,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   // The browser refused to start by itself (a « Listen » link on Safari / iOS
   // without an unlocked element): one tap to play, not silence.
   const refusedPill = player.playRefused && !player.isPlaying;
+  // The home pills fade away (keeping their room) while the recitation plays.
+  const pillsQuiet = player.isPlaying || player.isLoading;
 
   // By a link, the tour is only offered (FirstVisitTour's chip) once the
   // recitation has been heard: its first ayah has ended, or 15 s of playing.
@@ -2249,6 +2272,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
         tajweed={tajweedShown}
         script={quranScript}
         meaningSpeaking={Boolean(player.meaningClip)}
+        meaningOn={meaningOn}
+        onSeekToMeaningWord={(key, offset) => void player.playMeaningFrom(key, offset)}
         meaningVoice={meaningVoice}
         meaningCurrentTime={player.meaningCurrentTime}
       />
@@ -2374,7 +2399,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
           keep the greeting / ayah below the pills. */}
       <div
         data-home-pills
-        className={`${landFocusOn ? "hidden " : ""}pointer-events-none absolute inset-x-0 top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+5.75rem)] z-30`}
+        className={`${landFocusOn || readingActive ? "hidden " : ""}pointer-events-none absolute inset-x-0 top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+5.75rem)] z-30`}
       >
       <AnimatePresence>
         {!readingActive && refusedPill && !engagement.composerOpen && (
@@ -2402,14 +2427,20 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
             </button>
           </motion.div>
         )}
-        {!readingActive && !refusedPill && (showBookmarkPill || showContinuePill || juzLink || deepLinkTapAt) && !player.isPlaying && !player.isLoading && !engagement.composerOpen && (
+        {/* Owner, 2026-12-15: play / pause must not re-wrap the ayah. The
+            pills show only while stopped, but their room stays taken while it
+            plays (faded out, not removed): the stage keeps one height, so the
+            ayah keeps its size and line breaks. */}
+        {!readingActive && !refusedPill && (showBookmarkPill || showContinuePill || juzLink || deepLinkTapAt) && !engagement.composerOpen && (
           <motion.div
             key="main-bookmark"
             initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={pillsQuiet ? { opacity: 0, y: -8 } : { opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.3 }}
-            className="flex flex-wrap justify-center gap-2 px-4"
+            inert={pillsQuiet}
+            aria-hidden={pillsQuiet || undefined}
+            className={`flex flex-wrap justify-center gap-2 px-4${pillsQuiet ? " [&_*]:!pointer-events-none" : ""}`}
           >
             {deepLinkTapAt && (
               <button

@@ -178,7 +178,7 @@ export function WhatsNewPage() {
         </div>
         <p className="mb-0 mt-9 text-sm text-[#5a625e]">
           {t.older}
-          <Link href="/contact" className="font-semibold text-primary-700">
+          <Link prefetch={false} href="/contact" className="font-semibold text-primary-700">
             {t.tell}
           </Link>
         </p>

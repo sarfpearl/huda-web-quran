@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchIstiadhahWords, fetchSurahGlyphs, fetchSurahWords, glyphStyle, isWebKit, loadPageFont, unloadPageFont, type GlyphVerse } from "@/lib/data/quranGlyphs";
 import { useQuranScript, arNum } from "@/components/site/quran/MushafReader";
 import { TAJWEED_SVG_KEYS } from "@/lib/data/tajweedSvgKeys";
+import { dataUrl } from "@/lib/media";
 
 /**
  * One ayah drawn exactly like the app's player: the King Fahd QPC v4 Tajweed
@@ -54,7 +55,7 @@ function fetchTajweedSvg(surah: number, ayah: number): Promise<SvgAyah | null> {
   const key = `${surah}-${ayah}`;
   let p = svgCache.get(key);
   if (!p) {
-    p = fetch(`/data/tajweed-svg/${key}.json`)
+    p = fetch(dataUrl(`/data/tajweed-svg/${key}.json`))
       .then((r) => (r.ok ? (r.json() as Promise<SvgAyah>) : null))
       .catch(() => null);
     svgCache.set(key, p);

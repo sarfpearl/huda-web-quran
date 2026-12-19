@@ -51,7 +51,7 @@ export function ButtonLink({ href, children, tone = "gold", className = "" }: { 
       {children}
     </a>
   ) : (
-    <Link href={href} className={cls}>
+    <Link prefetch={false} href={href} className={cls}>
       {children}
     </Link>
   );
