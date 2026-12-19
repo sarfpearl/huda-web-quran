@@ -43,6 +43,7 @@
 //    --force                 Overwrite existing timings (default: resume / skip done)
 //    --stale-only            Re-time only ayahs whose clip is newer than the Surah's
 //                            timing file (clips remade after timing); keep the rest
+//    --ayahs=N,M             With one --surah: re-time only these ayahs, keep the rest
 //    --estimate              Print counts and estimated time without running
 // ─────────────────────────────────────────────────────────────────────────
 
@@ -111,6 +112,7 @@ const engineFor = (lang) => (args.engine ? String(args.engine) : ENGINE[lang]);
 const voicesFor = (lang) => (MALE_ONLY.has(lang) ? VOICES.filter((v) => v === "cruz") : VOICES);
 const FORCE = Boolean(args.force);
 const STALE_ONLY = Boolean(args["stale-only"]);
+const ONLY_AYAHS = args.ayahs ? new Set(String(args.ayahs).split(",").map((x) => x.trim())) : null;
 
 function parseSurahList() {
   if (args.surah) {
@@ -358,7 +360,7 @@ async function main() {
           const outFile = path.join(outVoiceLangDir, `${surah}.json`);
 
           // Check resume
-          if (!FORCE && !STALE_ONLY && existsSync(outFile)) {
+          if (!FORCE && !STALE_ONLY && !ONLY_AYAHS && existsSync(outFile)) {
             try {
               const existing = JSON.parse(readFileSync(outFile, "utf8"));
               const allPresent = verses.every((v) => existing[String(v.ayahNumber ?? v.verseNumber)]?.length > 0);
@@ -371,7 +373,7 @@ async function main() {
 
           // --stale-only: keep every ayah whose clip is not newer than this file.
           let keep = null;
-          if (STALE_ONLY) {
+          if (STALE_ONLY || ONLY_AYAHS) {
             if (!existsSync(outFile)) continue;
             const existing = JSON.parse(readFileSync(outFile, "utf8"));
             const fileTime = statSync(outFile).mtimeMs;
@@ -380,7 +382,7 @@ async function main() {
             for (const v of verses) {
               const a = v.ayahNumber ?? v.verseNumber;
               const f = local(a);
-              const newer = existsSync(f) && statSync(f).mtimeMs > fileTime;
+              const newer = ONLY_AYAHS ? ONLY_AYAHS.has(String(a)) : existsSync(f) && statSync(f).mtimeMs > fileTime;
               if (!newer && existing[String(a)]?.length > 0) keep[String(a)] = existing[String(a)];
             }
             if (Object.keys(keep).length === verses.length) continue;
