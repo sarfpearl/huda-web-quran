@@ -10,7 +10,10 @@
  *   - bookmarks: the list that changed last (`huda:bookmarks-at`);
  *   - settings: per key, the newer change. Changes are noticed by comparing
  *     with what the last sync saw (SNAPSHOT_KEY), so the setters stay as
- *     they are. Before this browser ever synced, the account's value wins.
+ *     they are. Before this browser ever synced, the account's value wins —
+ *     except the two languages (FIRST_SYNC_KEEP): what is on screen when the
+ *     reader signs in stays, so the app doesn't switch language under them
+ *     (and matches the sign-in email, sent in the app language).
  * Settings brought from another device are applied by reloading the page
  * (not while something plays, at most once a minute); where listening
  * stopped and the reading place apply live.
@@ -59,6 +62,10 @@ const SYNCED_SETTINGS = [
   "huda-tour-done",
   LISTEN_KEY,
 ] as const;
+/** Settings this browser keeps at its first sync, when it has its own value
+ *  (owner, 2026-12-02): the app and translation languages on screen win over
+ *  the account's, and go up to it. */
+const FIRST_SYNC_KEEP = new Set<string>(["huda-ui-lang", "huda-translation-lang"]);
 /** Kept apart for phones and for larger screens: a phone's size suits no desktop. */
 const PER_SCREEN = "huda:reader-scale-v2";
 
@@ -181,6 +188,12 @@ function mergeSettings(remote: Settings, snap: Settings | null, now: number) {
     if (!r) {
       // The account has never had it: this browser's value starts it.
       if (local !== null) {
+        merged[acc] = { v: local, at: now };
+        push = true;
+      }
+    } else if (!snap && FIRST_SYNC_KEEP.has(localKey) && local !== null) {
+      // First sync here: the language on screen stays and goes to the account.
+      if (r.v !== local) {
         merged[acc] = { v: local, at: now };
         push = true;
       }

@@ -11,11 +11,15 @@
 //      shifted or swapped ayah fails.
 //   3. No meaning of ayah 1 (Surahs 2–114) starts with the Bismillah: the app
 //      shows the Bismillah as its own prelude, so it would appear twice.
+//   4. Script: the languages with meaning audio (SCRIPT) hold only their own
+//      letters and common punctuation — no broken entities ("কতৃꦣ2453;"),
+//      footnote marks ("[2!]") or stray characters, which TTS would read.
 //
 // Responses are cached in .qa-cache/translations/ (git-ignored).
 // Writes scripts/qa/results/translations.json; exit code 1 on any failure.
 //
-// Usage: node scripts/qa/translations.cjs [--refresh]
+// Usage: node scripts/qa/translations.cjs [--refresh] [lang…]   (default: every language;
+//        with languages named, results/translations.json is left alone)
 const fs = require("fs");
 const path = require("path");
 const { ROOT, nativeFetch } = require("./lib/load.cjs");
@@ -24,6 +28,7 @@ const { TRANSLATIONS } = require(path.join(ROOT, "src/lib/data/translations.ts")
 const CACHE = path.join(ROOT, ".qa-cache/translations");
 const OUT = path.join(ROOT, "scripts/qa/results/translations.json");
 const REFRESH = process.argv.includes("--refresh");
+const ONLY = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 fs.mkdirSync(CACHE, { recursive: true });
 
 // Quran.com translation ids. `same` = the same translator as ours; otherwise
@@ -86,7 +91,27 @@ const PATCHED = {
   si: { from: 228, ayahs: ["2:162", "4:10", "18:16"] },
 };
 // Ayahs moved back into place by build-quran-translations.mjs FIXES.
-const FIXED = { ha: ["27:48", "27:49", "27:50", "27:51", "27:52", "27:53", "27:54", "27:55"] };
+// Tamil: the source skips 26:126; build-quran-verses.mjs moves 26:126–205
+// back one ayah (2026-12-13).
+const FIXED = {
+  ha: ["27:48", "27:49", "27:50", "27:51", "27:52", "27:53", "27:54", "27:55"],
+  ta: Array.from({ length: 80 }, (_, i) => `26:${126 + i}`),
+};
+// Hand fixes to broken characters ([broken, fixed] per "surah:ayah"), as
+// build-quran-translations.mjs applies them.
+const TEXT_FIXES = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/generation/translation-text-fixes.json"), "utf8"));
+const textFix = (lang, key, t) => (TEXT_FIXES[lang]?.[key] ?? []).reduce((x, [from, to]) => x.replace(from, to), t);
+
+// Characters allowed per language (4.): letters of the script, joiners,
+// plain spaces (no no-break space) and common punctuation. Hindi keeps "(9)"
+// in 27:48.
+const PUNCT = " ,.;:!?()'\"‘’“”\\-–—";
+const SCRIPT = {
+  bn: new RegExp(`[^\\u0980-\\u09FF\\u200C\\u200D${PUNCT}।]`, "u"),
+  hi: new RegExp(`[^\\u0900-\\u097F\\u200C\\u200D0-9${PUNCT}]`, "u"),
+  id: new RegExp(`[^A-Za-z0-9${PUNCT}/]`, "u"),
+  ur: new RegExp(`[^\\u0600-\\u06FF\\uFDF2\\uFDFA\\u200C\\u200D${PUNCT}]`, "u"),
+};
 
 // Alignment flags checked by hand (2026-10-06) and found right: refrains that
 // repeat the next / previous ayah word for word (94:5–6, 74:19–20, 75:34–35)
@@ -103,12 +128,19 @@ const REVIEWED = new Set([
   ...["17:70", "17:71", "17:72", "17:73", "17:74", "17:75", "17:76", "17:77", "91:12", "91:13", "91:14"].map((k) => `te:${k}`),
   ...["37:68", "37:69", "37:70", "37:71", "37:73"].map((k) => `ja:${k}`),
   ...["27:49", "27:50", "27:51", "27:52", "27:53", "27:54", "27:55"].map((k) => `ha:${k}`),
+  // 2026-12-13: Tamil 26:126–205, moved back one ayah (FIXED); Quran.com's
+  // copy of Jan Trust skips 26:126 as the source does.
+  ...Array.from({ length: 80 }, (_, i) => `ta:26:${126 + i}`),
   ...("3:72 11:55 20:93 26:50 26:209 27:30 35:28 35:29 36:2 37:9 37:88 37:144 39:17 43:2 48:1 48:14 48:15 50:17 50:29 51:10 52:30 " +
     "53:14 53:37 54:20 56:14 69:12 69:38 75:7 77:30 83:25 83:31 83:32 89:1 89:3 94:6").split(" ").map((k) => `ug:${k}`),
   // Refrains and short ayahs, or another translator on Quran.com (kn, fa).
   "te:82:18", "te:94:5", "te:102:4", "ja:94:6", "it:45:37", "it:99:8", "az:69:2", "az:79:2", "az:82:18", "az:101:2",
   "as:78:5", "bs:113:4", "si:69:39", "tl:25:19", "tl:37:2", "gu:15:5", "gu:37:166", "gu:39:13", "gu:112:3",
   "kn:27:2", "kn:40:71", "kn:69:28", "kn:80:21", "kn:88:14", "kn:109:3",
+  // 2026-12-13: QuranEnc's Yoruba v1.0.11 (2026-12-02) rewords 79:4 ("the
+  // angels who go ahead to Allah's command"); Quran.com still has the older
+  // wording, so the short oath looks closer to 79:3. Ours is right.
+  "yo:79:4",
   "fa:37:117", "fa:52:1", "fa:89:2", "fa:91:7", "fa:100:1", "fa:109:4",
 ]);
 
@@ -182,7 +214,7 @@ const sim = (a, b) => {
   }
 
   const summary = {};
-  for (const t of TRANSLATIONS) {
+  for (const t of TRANSLATIONS.filter((x) => !ONLY.length || ONLY.includes(x.id))) {
     const lang = t.id;
     const mine = shipped[lang];
     const stat = { edition: t.edition, ayahs: mine.length, sourceDiffs: 0, alignmentChecked: 0, weak: 0 };
@@ -210,6 +242,9 @@ const sim = (a, b) => {
     mine.forEach((m, i) => {
       const [s, a] = keys[i];
       if (String(m ?? "").trim() === src[i] || String(m ?? "") === clean(String(src[i] ?? ""), a)) return;
+      const fixed = textFix(lang, `${s}:${a}`, clean(String(src[i] ?? ""), a));
+      if (TEXT_FIXES[lang]?.[`${s}:${a}`] && String(m ?? "") === fixed)
+        return notes.push({ lang, key: `${s}:${a}`, note: "hand fix (translation-text-fixes.json)", shipped: m, source: src[i] });
       if (FIXED[lang]?.includes(`${s}:${a}`)) return notes.push({ lang, key: `${s}:${a}`, note: "moved back into place (FIXES)", shipped: m, source: src[i] });
       // Surah 1's verse file is hand-tuned (English / Tamil).
       if (s === 1 && (lang === "en" || lang === "ta")) return notes.push({ lang, key: `${s}:${a}`, note: "Surah 1 hand-tuned", shipped: m, source: src[i] });
@@ -239,6 +274,13 @@ const sim = (a, b) => {
       }
     }
 
+    // 4. Script.
+    if (SCRIPT[lang])
+      mine.forEach((m, i) => {
+        const bad = SCRIPT[lang].exec(String(m ?? ""));
+        if (bad) fail("script", lang, keys[i].join(":"), { char: `U+${bad[0].codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`, at: String(m).slice(Math.max(0, bad.index - 15), bad.index + 15) });
+      });
+
     // 3. Bismillah repeated in ayah 1.
     const bism = [...W[0]];
     for (let i = 0; i < W.length; i++) {
@@ -252,7 +294,7 @@ const sim = (a, b) => {
 
   const byCat = {};
   for (const f of failures) byCat[`${f.category}:${f.lang}`] = (byCat[`${f.category}:${f.lang}`] ?? 0) + 1;
-  fs.writeFileSync(OUT, JSON.stringify({ summary, failuresByCategory: byCat, failures, notes }, null, 2) + "\n");
+  if (!ONLY.length) fs.writeFileSync(OUT, JSON.stringify({ summary, failuresByCategory: byCat, failures, notes }, null, 2) + "\n");
   console.log(JSON.stringify({ summary, failures: failures.length, failuresByCategory: byCat, notes: notes.length }, null, 2));
   for (const f of failures.slice(0, 30)) console.log("FAIL", JSON.stringify(f).slice(0, 300));
   process.exit(failures.length ? 1 : 0);

@@ -797,7 +797,7 @@ export const SURAH_CHAPTERS_REGISTRY: Record<number, SurahVisualData> = {
         toVerse: 32,
         theme: "The Heart of Quran, Revelation and Signs of Life",
         mood: "profound, resonant, luminous",
-        visualConcept: "Star-lit night transitioning to illuminated spring valleys and awakening landscapes.",
+        visualConcept: "Desert dusk: the sun setting to its resting place as a thin crescent moon rises (36:37-40).",
         videoPath: "/videos/surah/036-ya-sin.mp4",
         timeRange: [0, 0.5],
       },

@@ -86,7 +86,9 @@ export function ensureAudioTap(): Tap {
   const { ctx, dest, meter, els } = tap;
   void ctx.resume().catch(() => {});
   document.querySelectorAll("audio").forEach((el) => {
-    if (els.has(el)) return;
+    // The player's hold (a near-silent loop that keeps iOS audio up): not
+    // part of the recording, and reloading it would stop it.
+    if (el.hasAttribute("data-hold") || els.has(el)) return;
     els.add(el);
     const had = el.getAttribute("src");
     patch(el);

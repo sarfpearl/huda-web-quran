@@ -12,7 +12,9 @@ import { SURAH_NAMES } from "./surahNames";
 import { SURAH_PRELUDE_TIMINGS } from "./surahPreludeTimings";
 import { getAyahVideo } from "./surahVerseVideos";
 import { fetchSurahGlyphs } from "./quranGlyphs";
+import { fetchAyahTimings, hasAyahTimings } from "./ayahTimings";
 import { type QuranReciter, getReciterTimingCapability, reciterHasWordTiming, reciterHasWordTimingFor, reciterEmbedsOwnBismillah, getReciterById } from "./quranReciters";
+import { dataUrl } from "@/lib/media";
 
 export interface QuranWordTiming {
   word: string;
@@ -202,6 +204,12 @@ export interface AyahVerse {
    * so it maps a Juz clip's time onto the Surah-time word segments.
    */
   datasetWindow?: { from: number; to: number };
+  /**
+   * Audio Only reciter: timestampFrom / timestampTo are this ayah's measured
+   * window in the streamed Surah file (mp3quran.net ayah timings, see
+   * ayahTimings.ts) — ayah-level only, no word timing.
+   */
+  ayahTimed?: boolean;
 }
 
 /** Pre-seeded instant verses for zero-latency initial render & offline reliability */
@@ -841,7 +849,7 @@ async function applyReciterTimings(
 ): Promise<AyahVerse[] | null | undefined> {
   if (typeof fetch === "undefined") return null;
   try {
-    const res = await fetch(`/data/quran-timings/${reciterId}/${surahNumber}.json`);
+    const res = await fetch(dataUrl(`/data/quran-timings/${reciterId}/${surahNumber}.json`));
     if (!res.ok) return null;
     const data = await res.json();
     const timings = data?.verseTimings;
@@ -1031,7 +1039,27 @@ export async function fetchSurahVerses(
     retryLater = overlaid === undefined;
   }
 
-  // 4. No per-reciter word timing: use base verses (ayah-level glow). Not
+  // 4. Audio Only reciter whose streamed file has measured ayah windows
+  //    (mp3quran.net): each ayah at its real place in the audio.
+  if (!reciterHasWordTiming(reciter) && hasAyahTimings(rid)) {
+    const timings = await fetchAyahTimings(rid, surahNumber);
+    if (timings && baseVerses.every((v) => timings.has(v.ayahNumber))) {
+      const timed = baseVerses.map((v, i) => {
+        const w = timings.get(v.ayahNumber)!;
+        // The opening before ayah 1 (Isti'adhah / Bismillah, "ayah 0") shows
+        // ayah 1, as before.
+        return { ...v, timestampFrom: i === 0 && surahNumber !== 1 ? 0 : w.from, timestampTo: w.to, ayahTimed: true };
+      });
+      memoryCache.set(key, timed);
+      return timed;
+    }
+    if (!timings) {
+      // Timings didn't load (network): the estimate for now, retried next fetch.
+      return baseVerses;
+    }
+  }
+
+  // 5. No per-reciter word timing: use base verses (ayah-level glow). Not
   //    cached when the timings failed to load (network blip, server restart):
   //    that pinned the Surah to the whole-ayah glow for the session; the next
   //    fetch (the next ayah) tries the timings again.
@@ -1105,7 +1133,7 @@ async function loadBaseVerses(surahNumber: number): Promise<AyahVerse[]> {
     dropLegacyVerseCaches();
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const localRes = await fetch(`/data/quran-verses/${surahNumber}.json`);
+        const localRes = await fetch(dataUrl(`/data/quran-verses/${surahNumber}.json`));
         if (!localRes.ok) break;
         const localVerses = (await localRes.json()) as AyahVerse[];
         if (Array.isArray(localVerses) && localVerses.length > 0) {
@@ -1600,6 +1628,9 @@ function buildRecitationTimeline(
   // falls back to proportional ayah-level glow so that borrowed timings never
   // desync a differently paced voice.
   const hasOwnTiming = reciterHasWordTimingFor(reciter, surahNumber);
+  // Audio Only reciter with measured ayah windows (no words): ayahs sit at
+  // their real place in the audio instead of a letter-count estimate.
+  const ayahTimed = !hasOwnTiming && verses.every((v) => v.ayahTimed && typeof v.timestampFrom === "number");
 
   // 1. JUZ TRACKS (e.g. Para 01.mp3)
   if (isJuz) {
@@ -1694,7 +1725,8 @@ function buildRecitationTimeline(
       });
     }
 
-    const hasTimestamps = hasOwnTiming && verses.some((v) => typeof v.timestampFrom === "number" && v.timestampFrom > 0);
+    const hasTimestamps =
+      ayahTimed || (hasOwnTiming && verses.some((v) => typeof v.timestampFrom === "number" && v.timestampFrom > 0));
     const preludeEnd = segments.length > 0 ? segments[segments.length - 1].endTime : 0;
     const availableDur = totalDuration > preludeEnd ? totalDuration - preludeEnd : verses.length * 15;
     const totalWeight = verses.reduce((sum, v) => sum + Math.max((v.textArabic || "").length, 10), 0);
@@ -1768,6 +1800,29 @@ function buildRecitationTimeline(
       return segments;
     }
 
+    // Audio Only reciter with measured ayah windows: each ayah at its own
+    // place (the opening before 1:1 shows 1:1).
+    if (ayahTimed) {
+      return ayahVerses.map((v, idx) => {
+        const ayahNum = v.ayahNumber ?? (idx + 1);
+        const vVideo = getAyahVideo(1, ayahNum);
+        return {
+          id: `ayah-1:${ayahNum}`,
+          type: "ayah" as const,
+          startTime: idx === 0 ? 0 : v.timestampFrom!,
+          endTime: v.timestampTo ?? v.timestampFrom! + 10,
+          textArabic: v.textArabic,
+          textEnglish: v.textEnglish,
+          textTamil: v.textTamil,
+          surahNumber: 1,
+          ayahNumber: ayahNum,
+          verseKey: `1:${ayahNum}`,
+          words: [],
+          video: vVideo ? { source: vVideo.videoPath } : null,
+        };
+      });
+    }
+
     // Any other reciter on Surah 1 (no paired word timing):
     const effDur = totalDuration > 0 ? totalDuration : 35;
     const totalWeight = ayahVerses.reduce((sum, v) => sum + Math.max((v.textArabic || "").length, 10), 0);
@@ -1804,7 +1859,8 @@ function buildRecitationTimeline(
   // Prelude was already played during isPrelude on our dedicated audio element.
   // Reciter stream has been trimmed to start at Ayah 1 (at 0.00s).
   // All Ayahs start directly from 0.00s!
-  const hasTimestamps = hasOwnTiming && verses.some((v) => typeof v.timestampFrom === "number" && v.timestampFrom >= 0);
+  const hasTimestamps =
+    ayahTimed || (hasOwnTiming && verses.some((v) => typeof v.timestampFrom === "number" && v.timestampFrom >= 0));
   const availableDur = totalDuration > 0 ? totalDuration : verses.length * 15;
   const totalWeight = verses.reduce((sum, v) => sum + Math.max((v.textArabic || "").length, 10), 0);
   let currentStart = 0;

@@ -7,7 +7,7 @@ import Image from "next/image";
 import type { BayanWithRelations } from "@/types/bayan";
 import { useAudioPlayer, END_MODES } from "@/contexts/AudioPlayerContext";
 import { CoverArt } from "@/components/ui/CoverArt";
-import { DotLoader } from "@/components/ui/DotLoader";
+import { HudaLoader } from "@/components/ui/HudaLoader";
 import { PlayIcon, PauseIcon, NextIcon, PrevIcon, PlaylistAddIcon, ShareIcon, ShuffleIcon, RepeatOneIcon, PlayNextIcon, EqualizerIcon, ChevronDownIcon, VolumeIcon, MuteIcon, BookmarkIcon, BookmarkAddIcon, ArrowLeftDoubleIcon, ArrowRightDoubleIcon } from "@/components/ui/Icon";
 import { formatClock } from "@/lib/utils";
 import {
@@ -37,7 +37,8 @@ import { surahNameIn, t, useUiLang, word, type UiLang } from "@/lib/uiLang";
 import { HoverTooltips } from "@/components/player/HoverTooltips";
 import { VoiceBars } from "@/components/player/VoiceBars";
 import { useOnline } from "@/lib/useOnline";
-import { TOUR_STATE_EVENT } from "@/lib/tour/steps";
+import { TOUR_EXPAND_PLAYER_EVENT, TOUR_STATE_EVENT } from "@/lib/tour/steps";
+import { onTourClip } from "@/lib/tour/clip";
 
 interface CompactBayanPlayerProps {
   bayan: BayanWithRelations;
@@ -168,6 +169,9 @@ export function CompactBayanPlayer({
   const player = useAudioPlayer();
   const isCurrentTrack = player.current?.id === bayan.id;
   const isPlaying = isCurrentTrack && player.isPlaying;
+  /** The tour's Play step clip is playing: the button shows ⏸ meanwhile. */
+  const [tourClipOn, setTourClipOn] = useState(false);
+  useEffect(() => onTourClip(setTourClipOn), []);
   const isLoading = isCurrentTrack && player.isLoading;
   // Offline, a new Surah just spins (iOS doesn't even report an error): say why.
   const online = useOnline();
@@ -309,17 +313,26 @@ export function CompactBayanPlayer({
         toggleRef.current(true, false);
         tourCollapsedRef.current = true;
       } else if (tourCollapsedRef.current) {
-        // 2s after the tour has gone, the big player comes back.
+        // 1s after the tour has gone, the big player comes back (owner,
+        // 2026-12-02: 2s felt slow).
         reopen = window.setTimeout(() => {
           tourCollapsedRef.current = false;
           if (collapsedRef.current) toggleRef.current(false, false);
-        }, 2000);
+        }, 1000);
       }
     };
+    // OK on the tour's last card: open into the full player, as a tap would.
+    const onExpand = () => {
+      window.clearTimeout(reopen);
+      tourCollapsedRef.current = false;
+      if (collapsedRef.current) toggleRef.current(false);
+    };
     window.addEventListener(TOUR_STATE_EVENT, onTour);
+    window.addEventListener(TOUR_EXPAND_PLAYER_EVENT, onExpand);
     return () => {
       window.clearTimeout(reopen);
       window.removeEventListener(TOUR_STATE_EVENT, onTour);
+      window.removeEventListener(TOUR_EXPAND_PLAYER_EVENT, onExpand);
     };
   }, []);
 
@@ -413,8 +426,9 @@ export function CompactBayanPlayer({
   const fullTitle = useArabicFits([displayTitle, surah?.arabicName]);
   const stripTitle = useArabicFits([displayTitle, surah?.arabicName, footerSlot]);
   const currentSurah = activeSurah ?? (isSurahTrackId(bayan.id) ? getSurahByTrackId(bayan.id) : undefined);
-  const currentTime = isCurrentTrack ? player.currentTime : 0;
-  const totalDuration = isCurrentTrack && player.duration > 0 && Number.isFinite(player.duration)
+  // The recitation's own clock (the voice bars follow it).
+  const recitationTime = isCurrentTrack ? player.currentTime : 0;
+  const recitationDuration = isCurrentTrack && player.duration > 0 && Number.isFinite(player.duration)
     ? player.duration
     : (bayan.durationSeconds || (currentSurah ? SURAH_DURATIONS[currentSurah.number] : 300));
 
@@ -422,6 +436,13 @@ export function CompactBayanPlayer({
   // fraction) instead of resetting every ayah, and shows "Ayah X / Y".
   const ayahSeq = isCurrentTrack ? player.ayahSequence : null;
   const isAyahSeq = Boolean(ayahSeq && isQuranTrackId(bayan.id));
+  // With meaning audio the bar is all that is heard — the recitation and each
+  // ayah's meaning (meaning only: the meanings) — the lock screen's too.
+  const timeline = isCurrentTrack ? player.timeline : null;
+  const surahTimeline = isAyahSeq ? null : timeline;
+  const currentTime = surahTimeline ? surahTimeline.position : recitationTime;
+  const totalDuration = surahTimeline ? surahTimeline.total : recitationDuration;
+  const juzTime = isAyahSeq && timeline ? { elapsed: timeline.position, total: timeline.total } : juzTiming;
 
   // Ayat pill position; « is off on the first ayah (and the Isti'adhah /
   // Bismillah before it), » is off on the last.
@@ -437,8 +458,8 @@ export function CompactBayanPlayer({
   const atLastAyah = !inPrelude && (isAyahSeq && ayahSeq ? ayahSeq.index >= ayahSeq.total - 1 : surahAyah >= surahAyahTotal);
   const ayahFraction = totalDuration > 0 ? Math.min(currentTime / totalDuration, 1) : 0;
   const juzProgressPct = isAyahSeq && ayahSeq
-    ? juzTiming && juzTiming.total > 0
-      ? Math.min(100, (juzTiming.elapsed / juzTiming.total) * 100)
+    ? juzTime && juzTime.total > 0
+      ? Math.min(100, (juzTime.elapsed / juzTime.total) * 100)
       : ((ayahSeq.index + ayahFraction) / ayahSeq.total) * 100
     : (totalDuration > 0 ? (currentTime / totalDuration) * 100 : 0);
 
@@ -576,6 +597,11 @@ export function CompactBayanPlayer({
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => seekToTime(Number(e.target.value));
 
   const seekToTime = (val: number) => {
+    // On the whole timeline (recitation + meanings): there.
+    if (surahTimeline) {
+      player.seekTimeline(val);
+      return;
+    }
     const ayah = ayahAtTime(val);
     if (ayah != null && ayah !== lastScrubAyahRef.current) {
       if (lastScrubAyahRef.current != null) haptic(8);
@@ -784,8 +810,8 @@ export function CompactBayanPlayer({
             )}
             <span className="absolute inset-0 grid place-items-center rounded-full bg-black/20 text-emerald-400 [&>*]:[filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.9))]">
               {isLoading ? (
-                <DotLoader className="text-base" />
-              ) : isPlaying ? (
+                <HudaLoader bold className="text-[30px]" />
+              ) : isPlaying || tourClipOn ? (
                 <PauseIcon className="text-2xl" fill="currentColor" />
               ) : (
                 <PlayIcon className="text-2xl ml-0.5" fill="currentColor" />
@@ -889,7 +915,7 @@ export function CompactBayanPlayer({
             <div className="absolute inset-0 flex items-center justify-center bg-black/45 backdrop-blur-[1px]">
               <VoiceBars
                 playing={isPlaying}
-                time={currentTime}
+                time={recitationTime}
                 rate={player.playbackRate}
                 segments={segments}
                 className={isQuran ? "bg-amber-300" : "bg-emerald-400"}
@@ -1044,10 +1070,10 @@ export function CompactBayanPlayer({
         </div>
 
         <div className="mt-2 flex items-center justify-between text-xs font-mono font-medium text-sand-300/60">
-          {isAyahSeq && juzTiming ? (
+          {isAyahSeq && juzTime ? (
             <>
-              <span>{formatClock(juzTiming.elapsed)}</span>
-              <span>{formatClock(juzTiming.total)}</span>
+              <span>{formatClock(juzTime.elapsed)}</span>
+              <span>{formatClock(juzTime.total)}</span>
             </>
           ) : isAyahSeq && ayahSeq ? (
             <>
@@ -1111,8 +1137,8 @@ export function CompactBayanPlayer({
             )}
             <span className="absolute inset-0 grid place-items-center rounded-full bg-black/20 text-emerald-400 [&>*]:[filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.9))]">
               {isLoading ? (
-                <DotLoader className="text-base" />
-              ) : isPlaying ? (
+                <HudaLoader bold className="text-[30px]" />
+              ) : isPlaying || tourClipOn ? (
                 <PauseIcon className="text-2xl" fill="currentColor" />
               ) : (
                 <PlayIcon className="text-2xl ml-0.5" fill="currentColor" />

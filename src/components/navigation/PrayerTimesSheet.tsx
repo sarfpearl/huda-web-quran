@@ -91,6 +91,7 @@ export function PrayerTimesSheet({
       open={open}
       onClose={onClose}
       label={t(lang, "Prayer times")}
+      tourSheet="prayer"
       scrollAll
       header={
         <div className="px-5 pt-1 pb-2">

@@ -2,6 +2,8 @@
 /.next
 /.next-prod
 /.next-dev-alt
+/.next-site
+/.next-sitebuild
 /out
 /build
 .DS_Store
@@ -54,3 +56,4 @@ __pycache__/
 *.pyc
 /.next-qa
 /.next-qa-prod
+.learn-media/

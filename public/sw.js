@@ -2,16 +2,17 @@
  * HuDa service worker: the site opens and reads offline.
  *
  * - Pages: network first; offline → the same page from cache, else the
- *   cached home ("/"), else a small "You're offline" page.
+ *   cached app ("/app"), else a small "You're offline" page.
  * - /_next/static (hashed) and the Mushaf page fonts (versioned): cache first.
- * - /data (verses, translations, timings, glyphs): network first, so a fix
+ * - /data (verses, translations, timings, glyphs; same origin in dev, R2
+ *   media.hudaguidance.com/data on the live site): network first, so a fix
  *   reaches everyone at once; offline → the cached copy.
  * - Images (scenes, thumbnails, icons): cache first, the newest IMAGE_MAX kept.
  * - Audio, video, Supabase, location: not touched (streams with ranges, live data).
  *
  * Bump VERSION to drop every cache on the next visit.
  */
-const VERSION = "v3";
+const VERSION = "v4"; // v4: the app moved from / to /app (the website is at /)
 const PAGES = `huda-pages-${VERSION}`;
 const STATIC = `huda-static-${VERSION}`;
 const DATA = `huda-data-${VERSION}`;
@@ -23,9 +24,13 @@ const IMAGE_MAX = 80;
 const PAGE_MAX = 40;
 
 // The home page (it can open any Surah) and what its first paint needs.
-const PRECACHE_PAGES = ["/", "/manifest.webmanifest"];
+const PRECACHE_PAGES = ["/app", "/manifest.webmanifest"];
 const PRECACHE_STATIC = ["/fonts/UthmanicHafs1Ver18.woff2"];
 const PRECACHE_IMAGES = ["/huda-logo.webp?v=3", "/icon-192.png", "/notification-badge.png"];
+
+// App JSON data: /data/… here (dev) or on R2 (live site, src/lib/media.ts dataUrl).
+const isData = (url) =>
+  url.pathname.startsWith("/data/") && (url.origin === self.location.origin || url.hostname === "media.hudaguidance.com");
 
 const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · HuDa</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e100f;color:#f3eee4;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}button{margin-top:16px;height:44px;padding:0 24px;border-radius:999px;border:0;background:#1a5140;color:#fff;font:inherit;font-weight:600}</style></head><body><div><h1 style="font-size:20px;margin:0 0 8px">You're offline</h1><p style="margin:0;opacity:.8">Connect to the internet to open HuDa.<br>இணையத்துடன் இணைந்து HuDa-வைத் திறக்கவும்.</p><button onclick="location.reload()">Try again</button></div></body></html>`;
 
@@ -92,7 +97,7 @@ async function offlinePage(request) {
   const url = new URL(request.url);
   const cache = await caches.open(PAGES);
   // The page itself, ignoring ?query; then the home, which can open any Surah.
-  const page = (await cache.match(url.pathname, { ignoreSearch: true })) || (await cache.match("/"));
+  const page = (await cache.match(url.pathname, { ignoreSearch: true })) || (await cache.match("/app"));
   if (page) return page;
   return new Response(OFFLINE_HTML, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
@@ -108,8 +113,8 @@ self.addEventListener("message", (event) => {
       for (const href of data.urls.slice(0, 300)) {
         try {
           const url = new URL(href, self.location.origin);
-          if (url.origin !== self.location.origin) continue;
-          const name = url.pathname.startsWith("/data/")
+          if (url.origin !== self.location.origin && !isData(url)) continue;
+          const name = isData(url)
             ? DATA
             : url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/fonts/")
               ? STATIC
@@ -120,7 +125,7 @@ self.addEventListener("message", (event) => {
           const key = page ? url.origin + url.pathname : url.href;
           const cache = await caches.open(cacheName);
           if (await cache.match(key)) continue;
-          const response = await fetch(key, page ? undefined : { credentials: "same-origin" });
+          const response = await fetch(key, page ? undefined : isData(url) && url.origin !== self.location.origin ? { mode: "cors", credentials: "omit" } : { credentials: "same-origin" });
           if (response.ok) await cache.put(key, response);
         } catch {
           /* offline or blocked: skip */
@@ -166,14 +171,15 @@ self.addEventListener("fetch", (event) => {
       event.respondWith(cacheFirst(event, STATIC, STATIC_MAX));
       return;
     }
-    if (url.pathname.startsWith("/data/")) {
-      event.respondWith(networkFirst(event, DATA, DATA_MAX));
-      return;
-    }
     if (url.pathname === "/manifest.webmanifest") {
       event.respondWith(networkFirst(event, PAGES, PAGE_MAX));
       return;
     }
+  }
+
+  if (isData(url)) {
+    event.respondWith(networkFirst(event, DATA, DATA_MAX));
+    return;
   }
 
   if (request.destination === "image" && (sameOrigin || url.hostname === "media.hudaguidance.com")) {
@@ -209,7 +215,7 @@ self.addEventListener("push", (event) => {
       vibrate: [200, 100, 200],
       lang: data.lang || "en",
       dir: data.lang === "ur" ? "rtl" : "auto",
-      data: { url: data.url || "/" },
+      data: { url: data.url || "/app" },
     }),
   );
 });
@@ -217,7 +223,7 @@ self.addEventListener("push", (event) => {
 // Tap: focus an open HuDa window, else open one.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href;
+  const url = new URL((event.notification.data && event.notification.data.url) || "/app", self.location.origin).href;
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

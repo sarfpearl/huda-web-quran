@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import type { BayanWithRelations } from "@/types/bayan";
-import { AndroidIcon, AppleIcon, CheckIcon, ChevronRightIcon, CloseIcon, CopyIcon, FavouriteIcon, KeyboardMicIcon, SearchIcon, SearchIcon02, VoiceSearchIcon, VoiceWaveIcon } from "@/components/ui/Icon";
+import { AndroidIcon, AppleIcon, CheckIcon, ChevronRightIcon, CloseIcon, CopyIcon, FavouriteIcon, InfoCircleIcon, SettingsIcon, KeyboardMicIcon, SearchIcon, SearchIcon02, VoiceSearchIcon, VoiceWaveIcon } from "@/components/ui/Icon";
 import { playClick } from "@/lib/clickSound";
 import { cn } from "@/lib/utils";
 import { useDialogFocus } from "@/lib/useDialogFocus";
@@ -33,6 +33,7 @@ import { ABOUT } from "@/lib/data/about";
 import { ContentListCard } from "./ContentListCard";
 import { RemindersPage } from "./RemindersPage";
 import { AccountPage } from "./AccountPage";
+import { HoverTooltips } from "@/components/player/HoverTooltips";
 import { OPEN_ACCOUNT_EVENT } from "@/lib/settingsEvents";
 import { QuranTextPage, SETTINGS_PAGES, SETTINGS_PAGE_TITLE, ProfileList, SettingsList, TextSizePage, TranslationPage, useHomeSettings, type SettingsPage } from "./SettingsPages";
 import { fetchSurahWords, type QuranScript } from "@/lib/data/quranGlyphs";
@@ -40,7 +41,7 @@ import { compactCount } from "./QuranEngagement";
 import { juzQuarters, type AyahRef } from "@/lib/data/juzQuarters";
 import { getSupabaseRpcClient } from "@/lib/supabase/rpc";
 import { getSessionId } from "@/lib/audio/session";
-import { SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_TAB } from "@/components/ui/selection";
+import { SELECTED, SELECTED_BADGE, SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_EDGE, UNSELECTED_TAB } from "@/components/ui/selection";
 import { UI_LANGS, surahNameIn, t, uiLocale, useSetUiLang, useUiLang, word } from "@/lib/uiLang";
 
 type ModalTab = "surah" | "quran";
@@ -208,6 +209,10 @@ export function TopicPickerModal({
   // A ring (MORPH_RING) traces the shape's edge, as the glass alone barely
   // shows; the clip comes off once open so the panel's shadow isn't cut.
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // Opened from the header profile picture: the panel grows out of that
+  // picture (and sits under it), not out of 🔍 (owner, 2026-12-02).
+  const originRef = useRef<HTMLElement | null>(null);
+  const origin = () => originRef.current ?? triggerRef.current;
   const searchInputRef = useRef<HTMLInputElement>(null);
   const isMobile = useIsMobile();
   // Phones, browse list: the whole panel scrolls (header, tabs, topics, list),
@@ -266,7 +271,7 @@ export function TopicPickerModal({
     let settle: ReturnType<typeof setTimeout> | undefined;
     const pin = () => {
       const el = panelRef.current;
-      const btn = triggerRef.current;
+      const btn = origin();
       if (el && btn) pinToTrigger(el, btn.getBoundingClientRect());
     };
     // Again once the header buttons' size transition has settled.
@@ -283,18 +288,32 @@ export function TopicPickerModal({
   }, [isOpen, isFavourites]);
   // Stable, so it runs when the panel mounts — not on every re-render (the
   // player's clock re-renders this), which would put the clip back once open.
+  const morphSizeRo = useRef<ResizeObserver | null>(null);
   const setPanelRef = useCallback((el: HTMLDivElement | null) => {
     panelRef.current = el;
-    const btn = triggerRef.current;
+    morphSizeRo.current?.disconnect();
+    morphSizeRo.current = null;
+    const btn = origin();
     if (!el || !btn || isMobile) return;
     el.style.clipPath = MORPH_CLIP;
     const r = btn.getBoundingClientRect();
     if (!isFavourites) pinToTrigger(el, r);
     const inset = (v: number) => `${Math.max(0, v)}px`;
-    el.style.setProperty("--it", inset(r.top - el.offsetTop));
-    el.style.setProperty("--ir", inset(el.offsetLeft + el.offsetWidth - r.right));
-    el.style.setProperty("--ib", inset(el.offsetTop + el.offsetHeight - r.bottom));
-    el.style.setProperty("--il", inset(r.left - el.offsetLeft));
+    // The insets from the button to the panel's edges. Kept up to date as the
+    // panel takes its size (the Profile panel fits its content, which comes in
+    // after the first frame — measured then, the shape opened as a tall strip
+    // sweeping right to left instead of out of the button's corner).
+    const measure = () => {
+      el.style.setProperty("--it", inset(r.top - el.offsetTop));
+      el.style.setProperty("--ir", inset(el.offsetLeft + el.offsetWidth - r.right));
+      el.style.setProperty("--ib", inset(el.offsetTop + el.offsetHeight - r.bottom));
+      el.style.setProperty("--il", inset(r.left - el.offsetLeft));
+    };
+    measure();
+    if (typeof ResizeObserver !== "undefined") {
+      morphSizeRo.current = new ResizeObserver(measure);
+      morphSizeRo.current.observe(el);
+    }
     el.style.setProperty("--r0", `${r.width / 2}px`);
     el.style.setProperty("--r1", getComputedStyle(el).borderTopLeftRadius);
   }, [isFavourites, isMobile]);
@@ -313,6 +332,9 @@ export function TopicPickerModal({
     if (isFavourites) return;
     const open = () => {
       startViewRef.current = "profile";
+      // The visible picture (the header has one per layout).
+      originRef.current =
+        [...document.querySelectorAll<HTMLElement>('[data-tour="account"]')].find((b) => b.offsetParent !== null) ?? null;
       setView("profile");
       setIsOpen(true);
     };
@@ -334,6 +356,22 @@ export function TopicPickerModal({
     }, 750);
     return () => clearTimeout(timer);
   }, [isOpen, activeTab]);
+
+  // A new search: its results from the first one — the list kept where it
+  // was scrolled to, and a match (114) sat above, out of sight.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    list.scrollTop = 0;
+    const wrap = scrollWrapRef.current;
+    if (!wholeScroll || !wrap) return;
+    // Phones: the panel scrolls as one, the search row stuck at its top.
+    const sticky = 72;
+    const above = list.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
+    if (above < sticky) wrap.scrollTop = Math.max(0, wrap.scrollTop + above - sticky);
+    // Only on a new query.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery]);
 
   // Listener counts per Surah / Juz for the list (one request per tab, while
   // the browser is open). Stays null — icons only — without Supabase.
@@ -783,7 +821,10 @@ export function TopicPickerModal({
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          originRef.current = null;
+          setIsOpen(true);
+        }}
         data-tour={isFavourites ? "favourites" : "browse"}
         className={
           triggerClassName ??
@@ -827,6 +868,7 @@ export function TopicPickerModal({
               ref={setPanelRef}
               role="dialog"
               aria-modal="true"
+              data-tour-sheet="browse account"
               aria-labelledby={titleId}
               style={
                 isMobile && kb.bottom > 0
@@ -858,9 +900,10 @@ export function TopicPickerModal({
               // Floating card in the player's glass. Top and right match the
               // header's padding (ImmersiveHeader), so the panel's corner is the
               // trigger button's corner and the morph opens from it.
-              className={`pointer-events-auto fixed z-50 flex flex-col ${PLAYER_GLASS} outline-none ${isMobile ? `inset-x-2 bottom-0 mx-auto ${fitHeight ? "h-auto max-h-[86dvh]" : "h-[86dvh]"} max-w-[520px] ${kb.bottom > 0 ? "rounded-[28px] border-b" : "rounded-t-[28px] border-b-0"} px-4 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]` : `top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+var(--header-gap,1rem))] ${fitHeight ? "max-h-[calc(100dvh-max(env(safe-area-inset-top),var(--vv-top,0px))-var(--header-gap,1rem)-1rem)]" : "bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] md:bottom-4"} right-2 sm:right-8 w-[88vw] max-w-md rounded-[28px] sm:rounded-[40px] p-4 md:p-6`} [&>*:not([data-ring])]:[opacity:calc((var(--reveal,1)-0.4)/0.6)]`}
+              className={`pointer-events-auto fixed z-50 flex flex-col ${PLAYER_GLASS} outline-none ${isMobile ? `inset-x-2 bottom-0 mx-auto ${fitHeight ? "h-auto max-h-[86dvh]" : "h-[86dvh]"} max-w-[520px] ${kb.bottom > 0 ? "rounded-[28px] border-b" : "rounded-t-[28px] border-b-0"} px-4 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]` : `top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+var(--header-gap,1rem))] ${fitHeight ? "max-h-[calc(100dvh-max(env(safe-area-inset-top),var(--vv-top,0px))-var(--header-gap,1rem)-1rem)]" : "bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] md:bottom-4"} right-2 sm:right-8 w-[88vw] max-w-md rounded-[28px] sm:rounded-[40px] p-4 md:p-6`} ${showSettings || showProfile || showAbout ? "!pb-0" : ""} [&>*:not([data-ring])]:[opacity:calc((var(--reveal,1)-0.4)/0.6)]`}
             >
               <span data-ring aria-hidden="true" style={MORPH_RING} className="pointer-events-none absolute" />
+              <HoverTooltips container={panelRef} placement="bottom" selector="[data-tooltip]" />
               {/* 1. Shared Header — phones: a dark backing fades in behind it once
                   the panel's content scrolls (joined to a stuck search row). */}
               <div className="relative isolate flex items-center justify-between gap-3 pb-3 border-b border-white/10">
@@ -917,6 +960,26 @@ export function TopicPickerModal({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
+                {/* Profile: Settings and About as round icons left of ✕ (owner, 2026-12-02). */}
+                {showProfile &&
+                  ([
+                    ["settings", t(lang, "Settings"), SettingsIcon],
+                    ["about", t(lang, "About HuDa Web Quran"), InfoCircleIcon],
+                  ] as const).map(([to, label, Glyph]) => (
+                    <button
+                      key={to}
+                      type="button"
+                      onClick={() => {
+                        if (to === "about") setAboutFromProfile(true);
+                        setView(to);
+                      }}
+                      aria-label={label}
+                      data-tooltip={label}
+                      className="tap-44 pointer-events-auto grid h-10 w-10 place-items-center rounded-full bg-white/10 text-sand-200 hover:bg-white/20 hover:text-white transition-colors cursor-pointer active:scale-90"
+                    >
+                      <Glyph className="text-lg" />
+                    </button>
+                  ))}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -1345,7 +1408,7 @@ function AboutView() {
   const copyLabel = t(lang, "Copy");
   const copiedLabel = t(lang, "Copied");
   return (
-    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 space-y-4 text-sand-100">
+    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 text-sand-100">
       {/* Logo left, name right — the pair centred over the intro */}
       <div className="flex items-center justify-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1512,26 +1575,36 @@ function LanguageView() {
   const lang = useUiLang();
   const setUiLang = useSetUiLang();
   return (
-    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 space-y-4 text-sand-100">
+    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 text-sand-100">
       <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
         <p className="text-[11px] text-sand-200/70">
           {t(lang, "Ayah meanings are chosen separately, from the translation button.")}
         </p>
-        <div role="radiogroup" aria-label={t(lang, "App language")} className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-          {UI_LANGS.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              role="radio"
-              aria-checked={lang === l.id}
-              lang={l.id}
-              dir={l.id === "ur" ? "rtl" : undefined}
-              onClick={() => setUiLang(l.id)}
-              className={cn(TAB, "leading-5", lang === l.id ? SELECTED_TAB : "border-white/10 text-white hover:bg-white/5")}
-            >
-              {l.label}
-            </button>
-          ))}
+        {/* One language per line (owner, 2026-12-01: a list, not pills). */}
+        <div role="radiogroup" aria-label={t(lang, "App language")} className="-mx-1 mt-2 flex flex-col">
+          {UI_LANGS.map((l) => {
+            const on = lang === l.id;
+            return (
+              <button
+                key={l.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setUiLang(l.id)}
+                className={cn(
+                  "flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors cursor-pointer",
+                  on ? cn(SELECTED, "font-semibold") : cn(UNSELECTED_EDGE, "text-white hover:bg-white/5"),
+                )}
+              >
+                <span lang={l.id} dir={l.id === "ur" ? "rtl" : undefined}>{l.label}</span>
+                {on && (
+                  <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full", SELECTED_BADGE)}>
+                    <CheckIcon className="h-3.5 w-3.5" />
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

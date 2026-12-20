@@ -3,7 +3,7 @@ import { SURAH_NAMES } from "@/lib/data/surahNames";
 
 /**
  * Deep links: /surah/36, /surah/36/3 (an ayah), /juz/30. They open the app on
- * that Surah / Juz; "/" still lands on Al-Fatihah. While something plays the
+ * that Surah / Juz; "/app" still lands on Al-Fatihah. While something plays the
  * address follows it (DeepLinkSync in ImmersiveHomeClient), so a refresh or a
  * shared link comes back to the same place.
  */

@@ -1,0 +1,4 @@
+ATM 032 Bold (AzhaguThamizh ATM series) — Bharathi Puthakalayam with Chalkpiece Foundation,
+released free for public use under Creative Commons with attribution (31/12/2018),
+distributed via https://github.com/neechalkaran/neechalkaran.github.io/tree/master/tamilfonts .
+Subset to the Tamil block for HuDa's highlighted Tamil words.

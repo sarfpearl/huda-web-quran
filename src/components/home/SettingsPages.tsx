@@ -70,7 +70,7 @@ export const SETTINGS_PAGE_TITLE: Record<SettingsPage, string> = {
 const ROW =
   "flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-left hover:bg-white/10 transition-colors cursor-pointer active:scale-[0.99]";
 const GROUP = "rounded-2xl border border-white/10 bg-white/5 px-4 py-3";
-const SCROLL = "no-scrollbar flex-1 overflow-y-auto pt-4 pr-1 space-y-2.5 text-sand-100";
+const SCROLL = "no-scrollbar flex-1 overflow-y-auto pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-2.5 text-sand-100";
 
 function Row({ label, value, onClick, valueLang }: { label: string; value?: string; onClick: () => void; valueLang?: string }) {
   return (
@@ -106,13 +106,20 @@ function savedPlace(): string {
  */
 export function ProfileList({ onSettings, onAbout }: { onSettings: () => void; onAbout: () => void }) {
   const lang = useUiLang();
+  // Settings and About sit between the account and Sign out / Delete account.
+  const rows = (
+    <>
+      <Row label={t(lang, "Settings")} onClick={onSettings} />
+      <Row label={t(lang, "About HuDa Web Quran")} onClick={onAbout} />
+    </>
+  );
   return (
     <div className={SCROLL}>
       {/* Optional login (lib/auth/account): previews now, production once
           switched on — shown right here, not a page behind a row. */}
-      {loginEnabled() && <AccountPage embedded />}
-      <Row label={t(lang, "Settings")} onClick={onSettings} />
-      <Row label={t(lang, "About HuDa Web Quran")} onClick={onAbout} />
+      {/* Settings and About are icons in the header (owner, 2026-12-02);
+          rows only while login is off and the menu would be empty. */}
+      {loginEnabled() ? <AccountPage embedded /> : rows}
     </div>
   );
 }

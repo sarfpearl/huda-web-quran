@@ -14,11 +14,11 @@ export const ABOUT = {
   /** Platforms the mobile app is coming to, shown as chips under the app note. */
   appPlatforms: ["Android", "iOS"],
   /** Who made HuDa (e.g. a name or team). Empty → row hidden. */
-  maker: "Sarf Pearl",
+  maker: "Sarfras (Sarf Pearl)",
   /** Paragraphs under the maker's logo; **text** is highlighted in gold. */
   makerNote: [
-    "I’m **Sarf Pearl**, a Product Designer who loves turning thoughtful ideas into simple, meaningful experiences.",
-    "Behind this journey are my wife **Afreen** and my daughter **Huda**, whose love, support, and inspiration keep me moving forward.",
+    "I’m **Sarfras (Sarf Pearl)**, a Product Designer who loves turning thoughtful ideas into simple, meaningful experiences.",
+    "Behind this journey are my wife **Afreen Parveen** and my daughter **Huda**, whose love, support, and inspiration keep me moving forward.",
     "After years of designing digital products, I’m now bringing that experience into **HuDa Web Quran** — a personal labour of love that brings design, technology, and the Quran together in one meaningful place.",
   ],
   /** The AI tools HuDa was built with, shown at the foot of the maker card. Empty → hidden. */

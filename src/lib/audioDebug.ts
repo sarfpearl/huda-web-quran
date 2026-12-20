@@ -1,29 +1,62 @@
 /**
- * On-phone audio log, for checks only a real iPhone can do (a call ending,
- * another app's sound). Open any page with `?debug=audio` — it stays on for
- * the tab until `?debug=off` — and a panel lists what the player saw: the
- * audio session's state, pauses, resumes and the play() calls iOS refused.
- * "Copy" puts the whole log on the clipboard to send back. Off by default;
- * nothing is stored or sent anywhere.
+ * On-phone audio log, for checks only a real iPhone can do (the phone
+ * locked, another app open, a call). Open any page with `?debug=audio` — it
+ * stays on (also after the page reloads or iOS closes it) until
+ * `?debug=off` — and a panel lists what the player saw: the audio
+ * session's state, the page hiding and showing, pauses, resumes and the
+ * play() calls iOS refused. The last lines are kept on the phone across
+ * reloads, so a stop that happened while it was locked is still there
+ * afterwards. "Copy" puts the whole log on the clipboard to send back.
+ * Off by default; nothing is sent anywhere.
  */
 const KEY = "huda:debug-audio";
-const MAX = 300;
+const LOG_KEY = "huda:debug-audio-log";
+const MAX = 400;
 
 type Line = { t: string; msg: string };
 const lines: Line[] = [];
 const listeners = new Set<() => void>();
 let on: boolean | null = null;
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+function save() {
+  saveTimer = undefined;
+  try {
+    localStorage.setItem(LOG_KEY, JSON.stringify(lines));
+  } catch {
+    /* full or blocked: the panel still has it */
+  }
+}
 
 export function audioDebugOn(): boolean {
   if (on !== null) return on;
   if (typeof window === "undefined") return false;
   try {
     const q = new URLSearchParams(window.location.search).get("debug");
-    if (q === "audio") sessionStorage.setItem(KEY, "1");
-    else if (q === "off") sessionStorage.removeItem(KEY);
-    on = sessionStorage.getItem(KEY) === "1";
+    if (q === "audio") localStorage.setItem(KEY, "1");
+    else if (q === "off") {
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(LOG_KEY);
+    }
+    on = localStorage.getItem(KEY) === "1";
   } catch {
     on = false;
+  }
+  if (on) {
+    try {
+      const kept = JSON.parse(localStorage.getItem(LOG_KEY) ?? "[]") as Line[];
+      if (Array.isArray(kept)) lines.push(...kept.slice(-MAX));
+    } catch {
+      /* ignore */
+    }
+    // What the page itself goes through, whatever the player does.
+    const page = (what: string) => () => alog(`page: ${what} (visibility=${document.visibilityState})`);
+    document.addEventListener("visibilitychange", () => alog(`page: ${document.visibilityState}`));
+    window.addEventListener("pagehide", page("pagehide"));
+    window.addEventListener("pageshow", page("pageshow"));
+    document.addEventListener("freeze", page("frozen"));
+    document.addEventListener("resume", page("resumed"));
+    alog(`page: loaded ${location.pathname} · ${navigator.userAgent.replace(/^Mozilla\/5\.0 /, "")}`);
   }
   return on;
 }
@@ -35,6 +68,9 @@ export function alog(msg: string) {
   lines.push({ t, msg });
   if (lines.length > MAX) lines.shift();
   listeners.forEach((fn) => fn());
+  // Written soon, and at once when the page hides (it may not come back).
+  if (document.visibilityState === "hidden") save();
+  else if (!saveTimer) saveTimer = setTimeout(save, 1000);
 }
 
 export function audioDebugLines(): readonly Line[] {
@@ -43,6 +79,7 @@ export function audioDebugLines(): readonly Line[] {
 
 export function clearAudioDebug() {
   lines.length = 0;
+  save();
   listeners.forEach((fn) => fn());
 }
 
@@ -57,5 +94,5 @@ export function onAudioDebug(fn: () => void) {
 export function elInfo(name: string, el: HTMLAudioElement | null | undefined) {
   if (!el) return `${name}=none`;
   const src = (el.getAttribute("src") || "").split("/").pop()?.split("?")[0] || "-";
-  return `${name}{${el.paused ? "paused" : "playing"} t=${el.currentTime.toFixed(1)} rs=${el.readyState} ${src}}`;
+  return `${name}{${el.paused ? "paused" : "playing"} t=${el.currentTime.toFixed(1)} rs=${el.readyState} ${src.length > 40 ? `${src.slice(0, 12)}…` : src}}`;
 }

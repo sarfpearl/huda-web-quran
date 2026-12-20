@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isTourActive } from "@/lib/tour/session";
+
+/** In the tour: an opened panel left alone closes after this long. */
+export const TOUR_IDLE_CLOSE_MS = 4000;
 
 /**
  * An open popup closes itself after a spell of no interaction (owner,
@@ -28,7 +32,9 @@ export function useAutoCloseIdle(open: boolean, onClose: () => void, delayMs = 1
     let timer: ReturnType<typeof setTimeout>;
     const arm = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => (isEditing() ? arm() : closeRef.current()), delayMs);
+      // In the tap-to-try tour a panel the visitor opened closes sooner (owner,
+      // 2026-12-13: 16 s felt too slow there); the step then starts over.
+      timer = setTimeout(() => (isEditing() ? arm() : closeRef.current()), isTourActive() ? TOUR_IDLE_CLOSE_MS : delayMs);
     };
     arm();
 

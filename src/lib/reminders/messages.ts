@@ -21,5 +21,5 @@ export const REMINDER_MESSAGES: Record<ReminderLang, { title: string; body: stri
 /** The push payload the service worker shows (public/sw.js, "push"). */
 export function reminderPayload(lang: string): { title: string; body: string; url: string; tag: string; lang: string } {
   const l = (lang in REMINDER_MESSAGES ? lang : "en") as ReminderLang;
-  return { ...REMINDER_MESSAGES[l], url: "/", tag: "huda-reading-reminder", lang: l };
+  return { ...REMINDER_MESSAGES[l], url: "/app", tag: "huda-reading-reminder", lang: l };
 }

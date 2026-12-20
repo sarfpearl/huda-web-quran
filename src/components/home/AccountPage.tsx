@@ -2,18 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AtIcon, CloudSavedIcon, GoogleIcon, LogoutIcon, MailIcon, TrashIcon, UserCircleIcon } from "@/components/ui/Icon";
+import { AtIcon, GoogleIcon, LogoutIcon, MailIcon, SyncIcon, TrashIcon, UserCircleIcon } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
 import { t, uiLocale, useUiLang } from "@/lib/uiLang";
 import {
   authWays,
   deleteAccount,
   getAccount,
-  googleRedirectOnly,
   onAccountChange,
   renderGoogleButton,
   sendEmailLink,
-  signInWithGoogle,
   signOut,
   type Account,
   type AuthWays,
@@ -29,7 +27,7 @@ import { flushBeforeSignOut, forgetThisDevice, startSync, useSyncState } from "@
  */
 
 const GROUP = "rounded-2xl border border-white/10 bg-white/5 px-4 py-3";
-const SCROLL = "no-scrollbar flex-1 overflow-y-auto pt-4 pr-1 space-y-2.5 text-sand-100";
+const SCROLL = "no-scrollbar flex-1 overflow-y-auto pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-2.5 text-sand-100";
 /** The Profile menu's round sign-in buttons (Google's "G", the @): white, 40px, like Google's own round button. */
 const ROUND_BTN =
   "tap-44 grid h-10 w-10 place-items-center rounded-full border border-[#dadce0] bg-white text-slate-800 transition-colors hover:bg-sand-50 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-default";
@@ -82,22 +80,11 @@ function SignedOut({ wrap }: { wrap: string }) {
     void authWays().then(setWays);
   }, []);
 
-  const google = async () => {
-    setError("");
-    setBusy("google");
-    const r = await signInWithGoogle();
-    // On success the browser is already on its way to Google.
-    if (r !== "redirecting") {
-      setBusy(null);
-      setError(TRY_AGAIN);
-    }
-  };
-
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setBusy("email");
-    const r = await sendEmailLink(email);
+    const r = await sendEmailLink(email, lang);
     setBusy(null);
     if (r === "sent") setSentTo(email.trim());
     else setError(EMAIL_ERROR[r] ?? TRY_AGAIN);
@@ -106,15 +93,14 @@ function SignedOut({ wrap }: { wrap: string }) {
   // Unknown (offline / settings unreadable): offer both and let the call report.
   const googleOn = ways === undefined || ways === null || ways.google;
 
-  // Google's own button (this site's name on Google's screen); the redirect
-  // button where it can't work: Home-Screen app on iPhone, script blocked.
+  // Google's own button (this site's name on Google's screen), everywhere —
+  // on the iPhone Home-Screen app it goes to Google and back instead of a
+  // pop-up (lib/auth/account). Google's script blocked: email only.
   const gisRef = useRef<HTMLDivElement>(null);
-  const [redirect, setRedirect] = useState(false);
   const [gisFailed, setGisFailed] = useState(false);
-  useEffect(() => setRedirect(googleRedirectOnly()), []);
   useEffect(() => {
     const el = gisRef.current;
-    if (!el || !googleOn || redirect || sentTo) return;
+    if (!el || !googleOn || sentTo) return;
     let live = true;
     void renderGoogleButton(el, {
       locale: uiLocale(lang),
@@ -130,7 +116,7 @@ function SignedOut({ wrap }: { wrap: string }) {
     return () => {
       live = false;
     };
-  }, [googleOn, redirect, sentTo, lang]);
+  }, [googleOn, sentTo, lang]);
 
   return (
     <div className={wrap}>
@@ -143,10 +129,10 @@ function SignedOut({ wrap }: { wrap: string }) {
           {t(lang, "Listen to half a Surah on your phone, then carry on from the same ayah on your computer — everything stays in step.")}
         </p>
         <p className="mt-1.5 text-xs leading-relaxed text-emerald-200/80">{t(lang, "Optional — HuDa works fully without an account.")}</p>
-      </div>
 
+      {/* One card (owner, 2026-12-02): the why and the way in together. */}
       {sentTo ? (
-        <div className={cn(GROUP, "py-4")} role="status">
+        <div className="mt-4 border-t border-white/10 pt-4" role="status">
           <div className="flex items-center gap-2 text-white">
             <MailIcon className="text-lg text-emerald-300" />
             <p className="text-sm font-semibold">{t(lang, "Check your email")}</p>
@@ -163,7 +149,7 @@ function SignedOut({ wrap }: { wrap: string }) {
           </button>
         </div>
       ) : (
-        <div className={cn(GROUP, "space-y-3 py-4")}>
+        <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
           {/* Two round buttons: Google's "G" and an @ that opens the email form.
               (Google's round button is sized for content-box, not this app's
               border-box everywhere — its G sank and shrank to nothing.) */}
@@ -171,19 +157,24 @@ function SignedOut({ wrap }: { wrap: string }) {
               read as a sign-in): a title above, each circle named below. */}
           <p className="text-center text-sm font-semibold text-white">{t(lang, "Sign in with")}</p>
           <div className="flex items-start justify-center gap-8">
-            <div className="flex flex-col items-center gap-1.5">
-              {googleOn && !redirect && (
+            <div className={cn("flex flex-col items-center gap-1.5", gisFailed && "hidden")}>
+              {googleOn && (
                 <div
                   ref={gisRef}
                   aria-busy={busy === "google"}
-                  className={cn("grid h-10 w-10 place-items-center [color-scheme:light] [&_*]:[box-sizing:content-box]", gisFailed && "hidden", busy === "google" && "pointer-events-none opacity-50")}
+                  // Google's personalised button (signed in to Google) is an
+                  // iframe drawn after the plain G: laid over it, not under it,
+                  // or the two showed one above the other for a moment. Centred,
+                  // not pinned top-left: its frame is larger than the circle
+                  // (room for the hover shadow), so top-left put the G ~20px
+                  // down and right of its label.
+                  className={cn("relative grid h-10 w-10 place-items-center [color-scheme:light] [&_*]:[box-sizing:content-box] [&_iframe]:!absolute [&_iframe]:!left-1/2 [&_iframe]:!top-1/2 [&_iframe]:![transform:translate(-50%,-50%)]", busy === "google" && "pointer-events-none opacity-50")}
                 />
               )}
-              {(!googleOn || redirect || gisFailed) && (
+              {!googleOn && (
                 <button
                   type="button"
-                  onClick={google}
-                  disabled={!googleOn || busy !== null}
+                  disabled
                   aria-label={t(lang, "Continue with Google")}
                   data-tooltip={t(lang, "Continue with Google")}
                   className={ROUND_BTN}
@@ -207,7 +198,7 @@ function SignedOut({ wrap }: { wrap: string }) {
               <span aria-hidden="true" className="text-[11px] text-sand-200/75">{t(lang, "Email")}</span>
             </div>
           </div>
-          {busy === "google" && !redirect && !gisFailed && (
+          {busy === "google" && !gisFailed && (
             <p role="status" className="text-center text-xs text-sand-200/80">
               {t(lang, "Signing you in…")}
             </p>
@@ -242,14 +233,37 @@ function SignedOut({ wrap }: { wrap: string }) {
           )}
         </div>
       )}
+      </div>
 
       <p className="px-2 pb-2 text-center text-[11px] leading-relaxed text-sand-200/60">
         {t(lang, "We save only your last read, bookmarks and settings. No ads, nothing sold.")}{" "}
-        <Link href="/privacy" className="whitespace-nowrap font-semibold text-sand-100 underline underline-offset-2 hover:text-white">
+        <Link prefetch={false} href="/privacy" className="whitespace-nowrap font-semibold text-sand-100 underline underline-offset-2 hover:text-white">
           {t(lang, "Privacy policy")}
         </Link>
       </p>
     </div>
+  );
+}
+
+/** The account's own picture (Google's), or the plain person icon. */
+function Avatar({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  if (url && !failed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- Google's picture, any size host
+      <img
+        src={url}
+        alt=""
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="h-11 w-11 shrink-0 rounded-full border border-emerald-300/30 object-cover"
+      />
+    );
+  }
+  return (
+    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-emerald-300/30 bg-emerald-300/10 text-2xl text-emerald-200">
+      <UserCircleIcon />
+    </span>
   );
 }
 
@@ -281,20 +295,21 @@ function SignedIn({ account, wrap }: { account: Account; wrap: string }) {
   return (
     <div className={wrap}>
       <div className={cn(GROUP, "flex items-center gap-3 py-4")}>
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-emerald-300/30 bg-emerald-300/10 text-2xl text-emerald-200">
-          <UserCircleIcon />
-        </span>
+        <Avatar url={account.avatarUrl} />
         <div className="min-w-0">
           {account.name && <p className="truncate text-sm font-semibold text-white">{account.name}</p>}
           <p className={cn("truncate", account.name ? "text-xs text-sand-200/80" : "text-sm font-semibold text-white")}>{account.email}</p>
-          <p className="mt-0.5 text-[11px] text-emerald-200/80">
-            {t(lang, account.provider === "google" ? "Signed in with Google" : "Signed in with email")}
-          </p>
         </div>
       </div>
 
       <div className={cn(GROUP, "flex gap-3 py-3.5")}>
-        <CloudSavedIcon className={cn("mt-0.5 shrink-0 text-lg", sync === "synced" ? "text-emerald-300" : "text-sand-200/70")} />
+        <SyncIcon
+          className={cn(
+            "mt-0.5 shrink-0 text-lg",
+            sync === "synced" ? "text-emerald-300" : "text-sand-200/70",
+            sync !== "synced" && sync !== "offline" && "animate-spin motion-reduce:animate-none",
+          )}
+        />
         <div className="min-w-0" aria-live="polite">
           <p className="text-sm font-semibold text-white">
             {t(lang, sync === "offline" ? "Not synced yet — will try again." : sync === "synced" ? "Synced" : "Syncing…")}
@@ -385,7 +400,7 @@ function SignedIn({ account, wrap }: { account: Account; wrap: string }) {
       )}
 
       <p className="px-2 pb-2 text-center text-[11px]">
-        <Link href="/privacy" className="font-semibold text-sand-200/70 underline underline-offset-2 hover:text-white">
+        <Link prefetch={false} href="/privacy" className="font-semibold text-sand-200/70 underline underline-offset-2 hover:text-white">
           {t(lang, "Privacy policy")}
         </Link>
       </p>

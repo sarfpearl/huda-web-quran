@@ -1,5 +1,6 @@
 "use client";
 
+import { setCornerOrigin, useLingering } from "@/lib/useLingering";
 import { useState, useEffect, useRef, isValidElement, cloneElement, type ReactElement } from "react";
 import Image from "next/image";
 import { useAudioPlayer } from "@/contexts/AudioPlayerContext";
@@ -20,6 +21,7 @@ import { ReciterPickerModal } from "./ReciterPickerModal";
 import { MeaningAudioGroup, Switch, type MeaningAudioSettings } from "./MeaningAudioGroup";
 import { isMeaningLang } from "@/lib/data/meaningAudio";
 import { OPEN_RECITERS_EVENT } from "@/lib/settingsEvents";
+import { TOUR_SESSION_EVENT, type TourSessionDetail } from "@/lib/tour/session";
 import { TAJWEED_LEGEND } from "@/lib/data/quranGlyphs";
 import { WaqfLegend } from "./WaqfLegend";
 import { AccountAvatar } from "./AccountAvatar";
@@ -127,6 +129,8 @@ export function ImmersiveHeader({
     return () => window.clearTimeout(timer);
   }, [activePopover, tajweedHeld, showTajweed]);
   const isReciterSelectorOpen = activePopover === "reciter";
+  // Tajweed popover: opens out of / folds back into its top-right corner.
+  const tajweedPop = useLingering(activePopover === "tajweed");
   // Settings › Reciter opens the same picker.
   useEffect(() => {
     const open = () => setActivePopover("reciter");
@@ -139,6 +143,17 @@ export function ImmersiveHeader({
   useEffect(() => {
     if (!translationSheetOpen) setLangQuery("");
   }, [translationSheetOpen]);
+  // The tap-to-try tour: whatever it opened here closes when its step ends
+  // (Next, Back, Skip, OK; a keyboard Next makes no outside press).
+  useEffect(() => {
+    const onTour = (e: Event) => {
+      if ((e as CustomEvent<TourSessionDetail>).detail?.phase === "begin") return;
+      setActivePopover(null);
+      setTranslationSheetOpen(false);
+    };
+    window.addEventListener(TOUR_SESSION_EVENT, onTour);
+    return () => window.removeEventListener(TOUR_SESSION_EVENT, onTour);
+  }, []);
   const q = langQuery.trim().toLowerCase();
   const langChoices = q ? TRANSLATIONS.filter((c) => matchesTranslation(c, q)) : TRANSLATIONS;
   // Picking a language shows the meaning in it (the title bar switch turns it off).
@@ -159,13 +174,15 @@ export function ImmersiveHeader({
     (isQuranActive || (bayan ? isSurahTrackId(bayan.id) : false)) && player.isPlaying;
 
   // Translation language toggle is meaningful for Word Sync reciters whenever
-  // verse text is on screen — that's every Surah, and now also a Juz played
-  // per-ayah in a Word Sync reciter's voice (player.ayahSequence is set then).
+  // verse text is (or, once Play is pressed, will be) on screen — every Surah,
+  // and a Juz in a Word Sync reciter's voice, which always plays per ayah. Shown
+  // from the moment the Juz is cued, like a Surah (owner, 2026-11-25), not only
+  // after Play sets player.ayahSequence.
   // A Surah whose streamed recording doesn't match the reciter's timings plays
   // audio-only (no verse text), so no toggle there either.
   const surahOnAir = bayan && isSurahTrackId(bayan.id) ? Number(bayan.id.replace(/\D+/g, "")) : null;
   const showLanguageToggle = isJuz
-    ? reciterHasWordTiming(selectedReciter) && Boolean(player.ayahSequence)
+    ? reciterHasWordTiming(selectedReciter)
     : reciterHasWordTimingFor(selectedReciter, surahOnAir);
 
   const handleToggleReciterSelector = (e: React.MouseEvent) => {
@@ -261,6 +278,7 @@ export function ImmersiveHeader({
           open={translationSheetOpen}
           onClose={() => setTranslationSheetOpen(false)}
           label={t(language, "Choose the translation language")}
+          tourSheet="translation"
           scrollAll
           header={
             <>
@@ -394,13 +412,15 @@ export function ImmersiveHeader({
                 {t(language, "Tajweed")}
               </span>
             </button>
-            {activePopover === "tajweed" && (
+            {tajweedPop.shown && (
               <div
+                ref={(el) => setCornerOrigin(el, '[data-tour="tajweed"]')}
                 role="dialog"
+                data-tour-sheet="tajweed"
                 aria-label={t(language, "Tajweed colours")}
                 // Capped to the screen. IndoPak: the script tabs and the waqf
                 // chips stay put, only the signs scroll; otherwise all scrolls.
-                className={`pointer-events-auto absolute right-2 sm:right-8 top-[calc(100%-0.5rem)] z-50 w-[min(18rem,calc(100vw-1rem))] max-h-[calc(100dvh-max(env(safe-area-inset-top),var(--vv-top,0px))-5.5rem)] ${script === "indopak" ? "flex flex-col" : "overflow-y-auto overscroll-contain no-scrollbar"} rounded-2xl bg-black/70 backdrop-blur-xl border border-white/15 shadow-2xl p-3 text-sand-50 animate-in fade-in duration-150`}
+                className={`pointer-events-auto absolute right-2 sm:right-8 top-[calc(100%-0.5rem)] z-50 w-[min(18rem,calc(100vw-1rem))] max-h-[calc(100dvh-max(env(safe-area-inset-top),var(--vv-top,0px))-5.5rem)] ${script === "indopak" ? "flex flex-col" : "overflow-y-auto overscroll-contain no-scrollbar"} rounded-2xl bg-black/70 backdrop-blur-xl border border-white/15 shadow-2xl p-3 text-sand-50 ${tajweedPop.closing ? "huda-corner-out" : "huda-corner-in"}`}
               >
                 {/* Mushaf script: Uthmani (Madani) or IndoPak */}
                 {onChooseScript && (

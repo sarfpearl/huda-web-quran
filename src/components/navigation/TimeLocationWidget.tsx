@@ -492,6 +492,8 @@ export function TimeLocationWidget({
           <button
             type="button"
             onClick={askFromPill}
+            // The app tour doesn't let this be tried: it would ask for the location.
+            data-tour-no-try="location"
             aria-label={`${timeStr}${location ? `, ${location}` : ""} — ${t(lang, "use my location for prayer times")}`}
             className={`${pill} cursor-pointer hover:bg-black/20 active:scale-95 transition-all`}
           >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { t, isRtl, useUiLang } from "@/lib/uiLang";
@@ -397,15 +397,21 @@ function ChatDots() {
 
 /** A small brass fanoos: ring, domed cap, arched glass panes, a flame. Hook at the top centre. */
 export function LanternArt({ glow }: { glow: boolean }) {
+  // Ids of its own: with a shared id, a lantern whose first copy is hidden
+  // (the edge lantern in text-only mode) drew the tour's lantern without its
+  // brass and glass — only the flame was left.
+  const uid = useId().replace(/:/g, "");
+  const glowId = `fl-glow-${uid}`;
+  const brassId = `fl-brass-${uid}`;
   return (
     <svg viewBox="0 0 34 64" width={LANTERN_W} height="64" aria-hidden="true" className="block overflow-visible">
       <defs>
-        <radialGradient id="fl-glow" cx="50%" cy="58%" r="60%">
+        <radialGradient id={glowId} cx="50%" cy="58%" r="60%">
           <stop offset="0%" stopColor="#ffe9a8" stopOpacity="0.95" />
           <stop offset="55%" stopColor="#f5b84a" stopOpacity="0.55" />
           <stop offset="100%" stopColor="#c27a1a" stopOpacity="0.15" />
         </radialGradient>
-        <linearGradient id="fl-brass" x1="0" x2="1">
+        <linearGradient id={brassId} x1="0" x2="1">
           <stop offset="0%" stopColor="#a9792c" />
           <stop offset="50%" stopColor="#f0cf7a" />
           <stop offset="100%" stopColor="#a9792c" />
@@ -414,20 +420,20 @@ export function LanternArt({ glow }: { glow: boolean }) {
       {/* Halo */}
       <circle cx="17" cy="36" r="17" fill="#f5b84a" opacity={glow ? 0.3 : 0.12} style={{ filter: "blur(5px)" }} />
       {/* Ring on the hook */}
-      <circle cx="17" cy="2.6" r="2.2" fill="none" stroke="url(#fl-brass)" strokeWidth="1.4" />
+      <circle cx="17" cy="2.6" r="2.2" fill="none" stroke={`url(#${brassId})`} strokeWidth="1.4" />
       {/* Dome cap with finial */}
-      <path d="M8 16 Q17 3 26 16 Z" fill="url(#fl-brass)" />
-      <rect x="6.5" y="15.5" width="21" height="3" rx="1.2" fill="url(#fl-brass)" />
+      <path d="M8 16 Q17 3 26 16 Z" fill={`url(#${brassId})`} />
+      <rect x="6.5" y="15.5" width="21" height="3" rx="1.2" fill={`url(#${brassId})`} />
       {/* Glass body */}
-      <path d="M8 19 L26 19 L28.5 46 L5.5 46 Z" fill="url(#fl-glow)" stroke="url(#fl-brass)" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M8 19 L26 19 L28.5 46 L5.5 46 Z" fill={`url(#${glowId})`} stroke={`url(#${brassId})`} strokeWidth="1.3" strokeLinejoin="round" />
       {/* Arched panes */}
       <path d="M12 44 V28 Q12 23 14.6 23 Q17 23 17 28 V44" fill="none" stroke="#c9963e" strokeWidth="0.9" opacity="0.85" />
       <path d="M17 44 V28 Q17 23 19.4 23 Q22 23 22 28 V44" fill="none" stroke="#c9963e" strokeWidth="0.9" opacity="0.85" />
       {/* Flame */}
       <path d="M17 40.5 C14.6 37.8 15.4 35 17 32 C18.6 35 19.4 37.8 17 40.5 Z" fill="#fff4cf" opacity={glow ? 1 : 0.8} />
       {/* Base */}
-      <rect x="4.5" y="46" width="25" height="3.2" rx="1.4" fill="url(#fl-brass)" />
-      <path d="M11 49.2 L23 49.2 L19.5 54 L14.5 54 Z" fill="url(#fl-brass)" />
+      <rect x="4.5" y="46" width="25" height="3.2" rx="1.4" fill={`url(#${brassId})`} />
+      <path d="M11 49.2 L23 49.2 L19.5 54 L14.5 54 Z" fill={`url(#${brassId})`} />
       <circle cx="17" cy="56.5" r="1.6" fill="#e8c877" />
     </svg>
   );
