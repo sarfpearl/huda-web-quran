@@ -1,0 +1,28 @@
+#!/bin/bash
+# Pearl Tower kit v2 — usage: office/bin/office-log <agent-id> <status> "<message>" ["<REQ-ID>"]
+# status: idle | working | blocked | review | done | handoff
+# Appends one JSON line to office/activity.jsonl (read by Pearl Tower and the delivery-manager).
+# Hooks already log sessions, subagent start/stop and file edits; use this for meaning: start, blocked (with the question), done.
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+if [ $# -lt 3 ]; then
+  echo "usage: office-log <agent-id> <idle|working|blocked|review|done|handoff> \"message\" [REQ-ID]" >&2; exit 1
+fi
+/usr/bin/python3 - "$DIR/activity.jsonl" "$@" <<'PY'
+import json, sys, datetime, os
+path, agent, status, msg = sys.argv[1:5]
+task = sys.argv[5] if len(sys.argv) > 5 else ""
+allowed = {"idle","working","blocked","review","done","handoff"}
+if status not in allowed:
+    sys.exit("status must be one of: " + ", ".join(sorted(allowed)))
+is_agy = any(os.environ.get(k) for k in ("ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID", "ANTIGRAVITY_ROOT_CONVERSATION_ID", "ANTIGRAVITY_TRAJECTORY_ID", "ANTIGRAVITY_APP_DATA_DIR"))
+is_claude = any(os.environ.get(k) for k in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_PROJECT_DIR"))
+rec = {"ts": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+       "agent": agent, "status": status, "task": task, "msg": msg, "src": "agent"}
+if is_agy and not is_claude:
+    rec["source"] = "antigravity"
+elif is_claude and not is_agy:
+    rec["source"] = "claude"
+with open(path, "a", encoding="utf-8") as f:
+    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+print("logged:", agent, status)
+PY

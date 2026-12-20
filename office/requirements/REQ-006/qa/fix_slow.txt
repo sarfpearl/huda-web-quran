@@ -1,0 +1,8 @@
+pass 1 (first listen): time to first sound ms = 2165
+pass 2 (second listen): time to first sound ms = 379
+206 NET home/audio/alafasy-1-2.mp3 bytes=0-
+206 NET home/audio/prev-55-1.mp3 bytes=0-
+206 NET home/audio/prev-55-2.mp3 bytes=0-
+206 NET home/audio/prev-55-3.mp3 bytes=0-
+206 NET home/audio/faq-13-28.mp3 bytes=0-
+206 SW  data/Alafasy_128kbps/002282.mp3 bytes=0-

@@ -1,0 +1,10 @@
+One focused step: fix scenes 4 and 5 of the `main` take in rec/takes.mjs, re-record, verify. (Serving the local audio files through ctx.route is fine, keep it.)
+
+I checked your new take (../work/takes/v4-main/meta.json). Surah 1 is right now (good). Two problems remain:
+A. Scene 5 is broken. After you pick Tamil (mark s5_pickTa 59.85 s) the Tamil meaning clip `cruz/ta/001005.mp3` is heard only from ct 4.69 s to 5.72 s (about 1 s of a 5.72 s clip), Shuraim 1:5 is NOT replayed, and the take ends 2.6 s later. Required instead: after the Tamil text has been on screen about 2.5 s, replay 1:5 (go back to the 1:5 ayah with the app's own control, e.g. tap that ayah or the previous-ayah control, whatever is real in the app) so that Shuraim 1:5 plays and then `cruz/ta/001005.mp3` plays COMPLETELY (ct from about 0 to 5.72 s), then hold the screen 2.5 s, then stop.
+B. Scene 4: after "Read the meaning aloud" is switched ON, the log shows `cruz/en/001004.mp3` (the 1:4 meaning, 3 s) playing at 40.9 s before Shuraim 1:5. The storyboard wants only: Shuraim 1:5, then `cruz/en/001005.mp3` complete. Try to avoid the 1:4 clip, for example switch the toggle ON while playback is paused at the very start of 1:5, not after the end of 1:4. If the app always plays the previous ayah's meaning, leave it and report it clearly (that decision is the owner's).
+
+Add to the guard at the end of the take: for every cruz clip print the clip name, first ct, last ct, and fail (exit 1, `TAKE INVALID: clip cut`) if the last ct is under (clip length - 0.3 s) or the first ct is over 0.3 s. Clip lengths: en 1:5 = 3.68 s, ta 1:5 = 5.72 s (see ../src/audio, ffprobe). Never stop playback before a clip has ended.
+Run `node rec/takes.mjs main` (one command, wait). At most 3 attempts. If a command is denied, skip it and go on with what you can.
+
+ANSWER in at most 10 lines: what you changed, guard result, order of audio clips (name, start time, first and last ct), marks with seconds, take length, and whether the 1:4 clip is still there.

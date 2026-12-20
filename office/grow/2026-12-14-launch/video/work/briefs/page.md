@@ -1,0 +1,2 @@
+One simple step. Run exactly this one command in the foreground: python3 make_page.py
+Then answer in 6 lines: did it finish, which files it wrote (names, sizes), how many scenes and captions it put in the page, whether the end card (scene 9) shows the Master logo, hudaguidance.com and the tagline (English "Guidance for every moment" and Tamil "ஒவ்வொரு தருணத்துக்கும் வழிகாட்டல்"), and each caption's two lines (English top, Tamil below). Do not edit any file in this step. If a command is denied or fails, skip it, say so, and give the exact error text.
