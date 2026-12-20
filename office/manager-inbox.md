@@ -1,0 +1,13 @@
+- 2026-12-13 — போன் சோதனை லிங்க்குகள் (Vercel உள்நுழைவு தேவை):
+  - REQ-006 (ஓதல் ஒலி சேமிப்பு): https://huda-web-quran-git-req-006-sw-audio-cache-hu-da-right-guidance.vercel.app
+  - REQ-006 (பின்னணி வீடியோ / Play video): https://huda-web-quran-git-feat-req-006-bac-d3a498-hu-da-right-guidance.vercel.app
+  - REQ-007 (தொட்டுப் பார் சுற்றுலா): https://huda-web-quran-git-feat-req-007-tap-2e9291-hu-da-right-guidance.vercel.app
+  - REQ-007 லிங்கில் இன்னும் 3 iPhone திருத்தங்கள் (இயக்கு படியில் அரபி வரிகள், தஜ்வீத் பெட்டி மூலைகள், ஓதுபவர் தேடல் பெட்டி) இல்லை. டெவலப்பர் சரிசெய்கிறார்; push ஆனதும் இதே லிங்க் தானாகப் புதுப்பிக்கப்படும். தயாரானதும் இங்கே தனி வரியில் சொல்வேன்.
+- 2026-12-13 — REQ-007 லிங்க் இப்போது iPhone திருத்தங்களுடன் (இயக்கு படி வரிகள், தஜ்வீத் பெட்டி மூலைகள், ஓதுபவர் தேடல், எழுத்து மட்டும் இருள், தாள் நகர்வு) புதுப்பிக்கப்பட்டது; code review சரி, design review சரி: https://huda-web-quran-git-feat-req-007-tap-2e9291-hu-da-right-guidance.vercel.app
+- 2026-12-13 — REQ-007 QA PASSED (117/117, build சரி). உரிமையாளர் iPhone-இல் மீண்டும் பார்க்கலாம்: https://huda-web-quran-git-feat-req-007-tap-2e9291-hu-da-right-guidance.vercel.app
+- 2026-12-13 — REQ-007 QA PASSED (b2d8d305, 118/118). ஸலாம் ஒலி (friendly 3), கடைசியில் பெரிய பிளேயர், அகலத் திரை அட்டை எல்லாம் சேர்ந்தது. iPhone லிங்க்: https://huda-web-quran-git-feat-req-007-tap-2e9291-hu-da-right-guidance.vercel.app
+- 2026-12-13 — REQ-007 QA PASSED (8dfc7ace, 136/136): அட்டை அசையாமை, அடுத்து நேர் நகர்வு, ஸலாம்+வழிகாட்டல் ஒலி 10 மொழிகளில். லிங்க்: https://huda-web-quran-git-feat-req-007-tap-2e9291-hu-da-right-guidance.vercel.app
+- 2026-12-13 — REQ-007 main-இல் சேர்ந்தது (PR #322, live hudaguidance.com). "வழிகாட்டல்" வரி இப்போது ஆங்கிலத்தில் மட்டும்; மற்ற மொழிகள் பிறகு. நினைவூட்டல்: website-இல் சுற்றுலா பற்றிய வரிகள், What's new புதுப்பிக்க வேண்டும்.
+- 2026-12-13 — Website: Getting started (சுற்றுலா படிகள்) + What's new 13 Dec 'A tour you can try' live (PR #324).
+- 2026-12-13 — பொருள் ஒப்பீடு (6,236 ஆயத், 6 மொழி): புதிய 4 மொழிகள் சரி; 4 ஒலிகள் கேட்டுப் பார்க்க வேண்டும்; தமிழ் சூரா 26:126–205 ஒரு ஆயத் முன்னே (மூலத்திலேயே பிழை) — திருத்த OK தேவை. office/reports/meaning-check-2026-12-13.md
+- 2026-12-13: தமிழ் சூரா 26:126–205 பொருள் (உரை + ஒலி) ஒரு ஆயத் தள்ளி இருந்தது சரிசெய்யப்பட்டது, live-இல் உள்ளது.
