@@ -1,0 +1,8 @@
+One step. Write a new file `render.mjs` in this folder (src) and run it with exactly one command: node render.mjs
+`bash` is not allowed for you, so render.mjs must do what render.sh does, from Node (child_process.spawnSync, no shell strings from outside):
+1. Environment: set NODE_GLOBAL="/Users/pearl-9744/Claude/Projects/HuDa-Web/huda-reels/.node", REEL_CHROME="/Users/pearl-9744/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell" (read /Users/pearl-9744/Claude/Projects/HuDa-Web/huda-reels/.engine/env.sh and render.sh for any other variable the capture script needs; copy only those).
+2. D = /Users/pearl-9744/Claude/Projects/HuDa-Web/huda-web-quran/office/grow/2026-12-14-launch/video/work/reel. Remove only D/frames-out (fs.rmSync) and recreate it. Run: node /Users/pearl-9744/Claude/Projects/HuDa-Web/huda-reels/.engine/scripts/capture.mjs D frames D/frames-out
+3. Encode: ffmpeg -loglevel error -y -framerate 30 -i D/frames-out/%05d.jpg -i D/audio.wav -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart D/intro-9x16.mp4
+4. Make the folder /Users/pearl-9744/Claude/Projects/HuDa-Web/huda-web-quran/office/grow/2026-12-14-launch/video/export/v4 and copy intro-9x16.mp4 there with fs.copyFileSync. Print the final file size and `ffprobe` duration, width, height, fps.
+Run `node render.mjs` once and wait (it may take several minutes). If it fails, fix render.mjs and run again, at most 3 runs. If a command is denied, skip it and report. Do not edit any other file.
+ANSWER in at most 8 lines: finished or not, output path, size, duration, resolution, fps, errors fixed.
