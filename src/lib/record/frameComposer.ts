@@ -576,11 +576,14 @@ export class FrameComposer {
     ctx.shadowBlur = 0;
     // Frosted glass: a pale body, a soft shade below-right and a thin light
     // edge above-left, so it reads as raised glass rather than a print.
-    ctx.globalAlpha = 0.08;
+    // Fainter than the first version (0.08 / 0.045 / 0.035): the big logo sat
+    // right behind the ayah and blended with its letters (owner, 2026-12-22).
+    // One canvas draws both the preview and the recorded video, so both match.
+    ctx.globalAlpha = 0.03;
     ctx.drawImage(this.glass.dark, x + 3 * u, y + 3 * u);
-    ctx.globalAlpha = 0.045;
+    ctx.globalAlpha = 0.018;
     ctx.drawImage(this.glass.light, x, y);
-    ctx.globalAlpha = 0.035;
+    ctx.globalAlpha = 0.012;
     ctx.drawImage(this.glass.light, x - 1.5 * u, y - 1.5 * u);
     ctx.restore();
   }

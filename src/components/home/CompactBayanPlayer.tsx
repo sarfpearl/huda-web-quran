@@ -370,7 +370,11 @@ export function CompactBayanPlayer({
   useEffect(() => {
     const was = wasPlayingRef.current;
     wasPlayingRef.current = isPlaying;
-    if (!isPlaying || was || collapsed || userExpandedRef.current) return;
+    if (!isPlaying || was || collapsed) return;
+    // A fresh start of playback shrinks the card even if the listener had
+    // opened it earlier (owner, 2026-12-22: once it plays it must go small).
+    // Opening it while it plays still keeps it open: no start, no shrink.
+    userExpandedRef.current = false;
     toggleCollapsed(true, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPlaying]);
@@ -380,7 +384,10 @@ export function CompactBayanPlayer({
     if (prevBayanIdRef.current !== bayan.id) {
       prevBayanIdRef.current = bayan.id;
       // On mobile screens (< 768px), auto-collapse when changing tracks so the Quran text has full room
-      if (typeof window !== "undefined" && window.innerWidth < 768 && !collapsed && !userExpandedRef.current) {
+      // A new track is a new start: an earlier manual opening no longer holds
+      // it open (it stayed big after picking a Surah from the search panel).
+      if (typeof window !== "undefined" && window.innerWidth < 768 && !collapsed) {
+        userExpandedRef.current = false;
         toggleCollapsed(true, false);
       }
     }

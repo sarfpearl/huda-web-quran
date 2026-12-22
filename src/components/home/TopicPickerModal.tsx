@@ -272,7 +272,18 @@ export function TopicPickerModal({
     const pin = () => {
       const el = panelRef.current;
       const btn = origin();
-      if (el && btn) pinToTrigger(el, btn.getBoundingClientRect());
+      if (!el || !btn) return;
+      // The phone sheet is anchored by its own classes (inset-x-2 bottom-0).
+      // Pinning it too put a `top` and a `right` on it: when the keyboard
+      // closed (or the browser bar moved) iOS fired `resize`, and the sheet
+      // came out 54pt short on the right, cut off, with the player showing
+      // behind it. Clear any pin left from a wider layout instead.
+      if (isMobile) {
+        el.style.removeProperty("top");
+        el.style.removeProperty("right");
+        return;
+      }
+      pinToTrigger(el, btn.getBoundingClientRect());
     };
     // Again once the header buttons' size transition has settled.
     const onResize = () => {
@@ -285,7 +296,7 @@ export function TopicPickerModal({
       window.removeEventListener("resize", onResize);
       clearTimeout(settle);
     };
-  }, [isOpen, isFavourites]);
+  }, [isOpen, isFavourites, isMobile]);
   // Stable, so it runs when the panel mounts — not on every re-render (the
   // player's clock re-renders this), which would put the clip back once open.
   const morphSizeRo = useRef<ResizeObserver | null>(null);
@@ -1252,8 +1263,9 @@ export function TopicPickerModal({
                           <div className="h-16 animate-pulse rounded-2xl bg-white/5" aria-busy="true" />
                         )}
                         {!verseLoading && verseHits?.map(renderVerseCard)}
+                        {/* pr-20 below: the gold mic floats at the right edge; keep the words clear of it. */}
                         {!verseLoading && !verseRef && verseHits !== null && verseHits.length === 0 && (
-                          <p className="px-2 py-6 text-center text-xs text-sand-200/60">
+                          <p className="py-6 pl-2 pr-20 text-center text-xs text-sand-200/60">
                             {t(lang, "No verses found. Try another word or spelling.")}
                           </p>
                         )}

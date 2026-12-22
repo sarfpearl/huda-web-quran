@@ -12,7 +12,7 @@
  *
  * Bump VERSION to drop every cache on the next visit.
  */
-const VERSION = "v4"; // v4: the app moved from / to /app (the website is at /)
+const VERSION = "v5"; // v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app)
 const PAGES = `huda-pages-${VERSION}`;
 const STATIC = `huda-static-${VERSION}`;
 const DATA = `huda-data-${VERSION}`;
