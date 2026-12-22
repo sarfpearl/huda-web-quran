@@ -603,6 +603,34 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const [meaningClip, setMeaningClip] = useState<MeaningClipState | null>(null);
   const [meaningCurrentTime, setMeaningCurrentTime] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+  // The spinner is only for a real wait. A clip hand-over, a new clip's first
+  // few-ms "waiting" or a play() that is a moment late must not flash it, and
+  // a stalled clip that went on playing must not leave it up (iPhone Safari
+  // does not always fire `playing` again after a stall — owner's recording,
+  // 2026-12-22: spinner over Al-Fatihah ayahs 4-5 while the audio ran).
+  // `showLoadingIfStalled` shows it only when the clip has not moved after
+  // STALL_MS; `settleIfMoving` (timeupdate / canplay) clears it as soon as
+  // the clip really plays.
+  const STALL_MS = 400;
+  const showLoadingIfStalled = (getEl: () => HTMLAudioElement | null) => {
+    clearTimeout(waitingTimerRef.current);
+    const t0 = getEl()?.currentTime ?? 0;
+    waitingTimerRef.current = setTimeout(() => {
+      const el = getEl();
+      if (!el || userPausedRef.current) return;
+      if (!el.paused && !el.ended && el.readyState >= 3 && el.currentTime > t0 + 0.05) return;
+      setIsLoading(true);
+    }, STALL_MS);
+  };
+  const lastMovedRef = useRef<{ el: HTMLAudioElement | null; t: number }>({ el: null, t: -1 });
+  const settleIfMoving = (el: HTMLAudioElement) => {
+    const prev = lastMovedRef.current;
+    const moved = prev.el === el && el.currentTime > prev.t + 0.05;
+    if (prev.el !== el || moved) lastMovedRef.current = { el, t: el.currentTime };
+    if (el.paused || el.ended || !moved) return;
+    clearTimeout(waitingTimerRef.current);
+    setIsLoading(false);
+  };
   const [error, setError] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -2410,11 +2438,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       pel.src = nextStage.url;
       pel.currentTime = 0;
       pel.load();
-      setIsLoading(true);
+      showLoadingIfStalled(() => preludeAudioRef.current);
       pel.play().then(() => {
         setIsPlaying(true);
         kickIfStuck(pel);
       }).catch((e) => {
+        clearTimeout(waitingTimerRef.current);
         setIsPlaying(false);
         setIsLoading(false);
         noteRefusal(e);
@@ -2442,11 +2471,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       meaningOnlyFromRef.current(0);
       return;
     }
-    setIsLoading(true); // handoff gap: spinner until the reciter stream starts
+    // Handoff gap: spinner only if the reciter stream has not started shortly.
+    showLoadingIfStalled(() => audioRef.current);
     el.play().then(() => {
       setIsPlaying(true);
       kickIfStuck(el);
     }).catch((e) => {
+      clearTimeout(waitingTimerRef.current);
       setIsPlaying(false);
       setIsLoading(false);
       noteRefusal(e);
@@ -2553,6 +2584,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     return () => cancelAnimationFrame(raf);
   }, [isPlaying]);
 
+  const warmedNextRef = useRef<string | null>(null);
   const onTimeUpdate = useCallback(() => {
     const el = audioRef.current;
     if (!el || !current) return;
@@ -2584,6 +2616,19 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (seq) {
       if (seq.preStep < 0 && Number.isFinite(el.duration) && el.duration > 0) ayahDurRef.current.set(seq.index, el.duration);
       return;
+    }
+
+    // Close to the Surah's end: warm the next Surah's opening clips (name
+    // announcement, Bismillah) so the switch isn't ~3 s of silence while they
+    // are fetched (owner's recording, 2026-12-22). Small files, once per track.
+    if (isSurahTrackId(current.id) && warmedNextRef.current !== current.id && Number.isFinite(el.duration) && el.duration - el.currentTime < 25) {
+      warmedNextRef.current = current.id;
+      const nextNum = Number(current.id.replace(SURAH_TRACK_ID_PREFIX, "")) + 1;
+      if (nextNum <= 114) {
+        const rc = resolveActiveReciter(current);
+        const urls = [getSurahNameClip(nextNum, rc), getSurahPreludeConfig(nextNum, rc)?.url].filter((u): u is string => Boolean(u));
+        for (const u of urls) fetch(u).catch(() => {});
+      }
     }
 
     const now = Math.floor(effectiveTime);
@@ -3254,6 +3299,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }
     }),
     onCanPlay: fromActive((e) => {
+      // Playing and able to go on: a spinner left from a stall is stale.
+      if (!isPreludeRef.current && !meaningRef.current && !e.currentTarget.paused && e.currentTarget.readyState >= 3) {
+        clearTimeout(waitingTimerRef.current);
+        setIsLoading(false);
+      }
       if (pendingSeekRef.current !== null && e.currentTarget.readyState >= 1) {
         try {
           e.currentTarget.currentTime = pendingSeekRef.current;
@@ -3266,14 +3316,17 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     onWaiting: fromActive(() => {
       // Only a real stall shows the spinner — each ayah clip reports a
       // few-ms "waiting" as it starts, which flashed it at every ayah.
-      if (isPreludeRef.current) return;
+      if (isPreludeRef.current || meaningRef.current) return;
       clearTimeout(waitingTimerRef.current);
       waitingTimerRef.current = setTimeout(() => {
         const el = audioRef.current;
         if (el && !el.paused && el.readyState < 3) setIsLoading(true);
-      }, 300);
+      }, STALL_MS);
     }),
-    onTimeUpdate: fromActive(onTimeUpdate),
+    onTimeUpdate: fromActive((e) => {
+      if (!isPreludeRef.current && !meaningRef.current) settleIfMoving(e.currentTarget);
+      onTimeUpdate();
+    }),
     onSeeked: fromActive(onTimeUpdate),
     onDurationChange: fromActive((e) => {
       // A pending forced start applies duration + time together on
@@ -3352,12 +3405,18 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             setPreludeDuration(e.currentTarget.duration);
           }
         }}
-        onTimeUpdate={onPreludeTimeUpdate}
-        onWaiting={() => { if (isPreludeRef.current) setIsLoading(true); }}
+        onTimeUpdate={(e) => {
+          if (isPreludeRef.current) settleIfMoving(e.currentTarget);
+          onPreludeTimeUpdate();
+        }}
+        onWaiting={() => { if (isPreludeRef.current) showLoadingIfStalled(() => preludeAudioRef.current); }}
         onPlaying={(e) => {
           alog(`playing ${elInfo("prelude", e.currentTarget)}`);
           applyMediaMetadata();
-          if (isPreludeRef.current) setIsLoading(false);
+          if (isPreludeRef.current) {
+            clearTimeout(waitingTimerRef.current);
+            setIsLoading(false);
+          }
           pushLockPositionRef.current();
         }}
         // Paused from outside (another app's sound, a call): show play. Not
@@ -3375,7 +3434,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         onPlay={(e) => {
           if (!isPreludeRef.current) e.currentTarget.pause();
         }}
-        onCanPlay={() => { if (isPreludeRef.current) setIsLoading(false); }}
+        onCanPlay={() => { if (isPreludeRef.current) { clearTimeout(waitingTimerRef.current); setIsLoading(false); } }}
         onEnded={onPreludeEnded}
         onError={onPreludeError}
       />
@@ -3385,6 +3444,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         ref={meaningAudioRef}
         preload="auto"
         onTimeUpdate={(e) => {
+          if (meaningRef.current) settleIfMoving(e.currentTarget);
           // (Still to be moved to its start place: its 0 isn't the place.)
           if (meaningRef.current && meaningStartAtRef.current?.key !== meaningRef.current.key) {
             setMeaningCurrentTime(e.currentTarget.currentTime);
@@ -3414,9 +3474,16 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           // After the clip took over the lock screen: the Surah's (Juz's) bar again.
           pushLockPositionRef.current();
           setIsPlaying(true);
+          clearTimeout(waitingTimerRef.current);
           setIsLoading(false);
         }}
-        onWaiting={() => { if (meaningRef.current) setIsLoading(true); }}
+        onCanPlay={(e) => {
+          if (meaningRef.current && !e.currentTarget.paused && e.currentTarget.readyState >= 3) {
+            clearTimeout(waitingTimerRef.current);
+            setIsLoading(false);
+          }
+        }}
+        onWaiting={() => { if (meaningRef.current) showLoadingIfStalled(() => meaningAudioRef.current); }}
         // Paused from outside (a call, another app's sound): show play.
         onPause={(e) => {
           const el = e.currentTarget;
