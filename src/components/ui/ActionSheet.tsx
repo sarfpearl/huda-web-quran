@@ -94,7 +94,7 @@ export function StickySearch({ children, className }: { children: ReactNode; cla
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 -bottom-5 -z-10 hidden transition-opacity duration-200 phoneland:block",
+          "pointer-events-none absolute inset-x-0 top-0 -bottom-5 -z-10 transition-opacity duration-200",
           BACKING,
           FADE_MASK,
           stuck ? "opacity-100" : "opacity-0",
