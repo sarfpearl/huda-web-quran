@@ -26,6 +26,8 @@ import { cbrMasterUrl, reciterHasSurah } from "@/lib/data/quranReciters";
 import { getSurahByTrackId } from "@/lib/data/quran";
 import { alog, elInfo } from "@/lib/audioDebug";
 import { loadMeaningTimings, type SurahMeaningTimings } from "@/lib/data/meaningTimings";
+import { fetchSurahVerses } from "@/lib/data/quranVerses";
+import { fetchSurahGlyphs } from "@/lib/data/quranGlyphs";
 import type { MeaningVoice } from "@/lib/data/meaningAudio";
 import type { TranslationLang } from "@/lib/data/translations";
 import AudioDebugPanel from "@/components/player/AudioDebugPanel";
@@ -358,6 +360,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const standbyUnlockedRef = useRef(false);
   const waitingTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const preludeAudioRef = useRef<HTMLAudioElement | null>(null);
+  // Hidden muted element that warms only metadata + initial bytes of the next
+  // Surah's recitation MP3 in the last ~25 s (never played).
+  const warmAudioRef = useRef<HTMLAudioElement | null>(null);
   const lastSaveRef = useRef<number>(0);
   const retryCountRef = useRef<number>(0);
   // Stream recovery (onError): the raw position to come back to, the attempt
@@ -612,25 +617,51 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // STALL_MS; `settleIfMoving` (timeupdate / canplay) clears it as soon as
   // the clip really plays.
   const STALL_MS = 400;
-  const showLoadingIfStalled = (getEl: () => HTMLAudioElement | null) => {
+  const lastMovedRef = useRef<{ el: HTMLAudioElement | null; t: number }>({ el: null, t: -1 });
+  // True after the last lock-screen push sent held (rate 0.01), so
+  // settleIfMoving pushes running as soon as playback moves again.
+  const lockHeldRef = useRef(false);
+  const showLoadingIfStalled = (getEl: () => HTMLAudioElement | null, allowPaused = false) => {
     clearTimeout(waitingTimerRef.current);
-    const t0 = getEl()?.currentTime ?? 0;
+    const el0 = getEl();
+    const t0 = el0?.currentTime ?? 0;
+    // Start a fresh movement baseline for this wait so an older clip's time
+    // never makes the new wait look like it already moved.
+    if (el0) lastMovedRef.current = { el: el0, t: t0 };
     waitingTimerRef.current = setTimeout(() => {
       const el = getEl();
       if (!el || userPausedRef.current) return;
+      if (!allowPaused && (el.paused || el.ended)) return;
       if (!el.paused && !el.ended && el.readyState >= 3 && el.currentTime > t0 + 0.05) return;
       setIsLoading(true);
     }, STALL_MS);
   };
-  const lastMovedRef = useRef<{ el: HTMLAudioElement | null; t: number }>({ el: null, t: -1 });
   const settleIfMoving = (el: HTMLAudioElement) => {
     const prev = lastMovedRef.current;
-    const moved = prev.el === el && el.currentTime > prev.t + 0.05;
-    if (prev.el !== el || moved) lastMovedRef.current = { el, t: el.currentTime };
-    if (el.paused || el.ended || !moved) return;
+    // Reset when the element changes OR time jumped backwards (new Surah / seek)
+    // so e.g. Surah 1 ending at 45 s doesn't block Surah 2 from settling.
+    if (prev.el !== el || el.currentTime < prev.t) {
+      lastMovedRef.current = { el, t: el.currentTime };
+      return;
+    }
+    const moved = el.currentTime > prev.t + 0.05;
+    if (!moved) return;
+    lastMovedRef.current = { el, t: el.currentTime };
+    if (el.paused || el.ended) return;
     clearTimeout(waitingTimerRef.current);
     setIsLoading(false);
+    if (lockHeldRef.current) pushLockPositionRef.current();
   };
+  // Release any warmed MP3 buffer when the provider unmounts.
+  useEffect(() => {
+    return () => {
+      const w = warmAudioRef.current;
+      if (w) {
+        w.removeAttribute("src");
+        w.load();
+      }
+    };
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -649,6 +680,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // Per-ayah Juz sequence position (for the progress bar & current-ayah verse).
   const [ayahSequence, setAyahSequence] = useState<AyahSequenceState | null>(null);
   const [endMode, setEndModeState] = useState<EndMode>("next");
+  const endModeRef = useRef<EndMode>("next");
+  endModeRef.current = endMode;
   const sequenceEndHandlerRef = useRef<((mode: EndMode) => boolean) | null>(null);
 
   const current = queue[currentIndex] ?? null;
@@ -774,6 +807,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // True when one was playing.
   const cancelMeaning = useCallback((): boolean => {
     if (!meaningRef.current) return false;
+    clearTimeout(waitingTimerRef.current);
     meaningRef.current = null;
     setMeaningClip(null);
     setMeaningCurrentTime(0);
@@ -941,11 +975,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             pel.currentTime = 0;
             pel.load();
             if (autoplay) {
-              setIsLoading(true); // show spinner while the prelude buffers
+              showLoadingIfStalled(() => preludeAudioRef.current);
               pel.play().then(() => {
                 setIsPlaying(true);
                 kickIfStuck(pel);
               }).catch((e) => {
+                clearTimeout(waitingTimerRef.current);
                 setIsPlaying(false);
                 setIsLoading(false);
                 noteRefusal(e);
@@ -991,10 +1026,14 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         const el = audioRef.current;
         if (!el) return;
 
-        setIsLoading(true);
+        // Only show the stall spinner when playback was actually requested
+        // (cueBayan preloads silently without spinning before Play is tapped).
+        const meaningOnlyStart = autoplay && meaningOnlyRef.current && isSurah;
         el.preload = "auto";
         el.src = localAudioUrl;
         el.load();
+        // Armed after src/load so the baseline is the new clip (0), not the old Surah's time.
+        if (autoplay && !meaningOnlyStart) showLoadingIfStalled(() => audioRef.current);
 
         const isQuran = isQuranTrack(bayan.id);
         const saved = isQuran ? 0 : (readPositions()[bayan.id] ?? 0);
@@ -1011,10 +1050,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
         // Start playback ASAP — meaning only: its first meaning once the
         // start is placed (onLoaded), the recitation itself not played.
-        const meaningOnlyStart = autoplay && meaningOnlyRef.current && isSurah;
         if (autoplay && !meaningOnlyStart) {
           el.play().then(() => kickIfStuck(el)).catch((e) => {
+            clearTimeout(waitingTimerRef.current);
             setIsPlaying(false);
+            setIsLoading(false);
             noteRefusal(e);
           });
         }
@@ -1053,7 +1093,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           setDuration(
             Number.isFinite(el.duration) ? Math.max(0, el.duration - trimOffset) : bayan.durationSeconds
           );
-          setIsLoading(false);
+          // On a slow network, metadata arrives before playable audio bytes
+          // (readyState === 1). Only clear the spinner when not waiting to play.
+          if (!autoplay || meaningOnlyStart || userPausedRef.current || (!el.paused && el.readyState >= 3)) {
+            clearTimeout(waitingTimerRef.current);
+            setIsLoading(false);
+          }
           if (meaningOnlyStart) meaningOnlyFromRef.current(Math.max(0, el.currentTime - trimOffset));
         };
         el.addEventListener("loadedmetadata", onLoaded, { once: true });
@@ -1337,7 +1382,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // and the time frozen (a Bismillah / ayah that silently never advances).
       // The whole-Surah path already recovers this; the per-ayah Juz engine did
       // not, so a stuck prelude/ayah stalled the sequence. Reload it in place.
-      sb.play().then(() => kickIfStuck(sb)).catch(noteRefusal);
+      showLoadingIfStalled(() => audioRef.current);
+      sb.play().then(() => kickIfStuck(sb)).catch((e) => {
+        clearTimeout(waitingTimerRef.current);
+        setIsLoading(false);
+        noteRefusal(e);
+      });
     } else if (cur) {
       cur.muted = muted;
       cur.src = ayahSrc(url);
@@ -1345,8 +1395,14 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       cur.load();
       startClipAt(cur, startAt);
       setDuration(0);
-      cur.play().then(() => kickIfStuck(cur)).catch(noteRefusal);
+      showLoadingIfStalled(() => audioRef.current);
+      cur.play().then(() => kickIfStuck(cur)).catch((e) => {
+        clearTimeout(waitingTimerRef.current);
+        setIsLoading(false);
+        noteRefusal(e);
+      });
     }
+    pushLockPositionRef.current();
     // The previous clip's time must not be read against the new ayah's words
     // (it flashed the new ayah's last word and jerked the scroll).
     setCurrentTime(0);
@@ -1466,6 +1522,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         el.pause();
       }
     }
+    clearTimeout(waitingTimerRef.current);
+    setIsLoading(false);
     setIsPlaying(false);
   }, [markCall, stopHold]);
 
@@ -1478,16 +1536,19 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     const mel = meaningAudioRef.current;
     if (meaningRef.current && mel) {
       alog(`resume() ${elInfo("meaning", mel)}`);
+      showLoadingIfStalled(() => meaningAudioRef.current);
       mel.play().then(() => setIsPlaying(true)).catch((e) => {
+        clearTimeout(waitingTimerRef.current);
+        setIsLoading(false);
         alog(`play() refused (meaning): ${e?.name} ${e?.message ?? ""}`);
         setIsPlaying(false);
       });
       return;
     }
     if (isPreludeRef.current && preludeAudioRef.current) {
-      setIsLoading(true); // spinner while the prelude resumes/buffers
       const pel = preludeAudioRef.current;
       alog(`resume() ${elInfo("prelude", pel)}`);
+      showLoadingIfStalled(() => preludeAudioRef.current);
       pel
         .play()
         .then(() => {
@@ -1495,6 +1556,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           kickIfStuck(pel);
         })
         .catch((e) => {
+          clearTimeout(waitingTimerRef.current);
           alog(`play() refused (prelude): ${e?.name} ${e?.message ?? ""}`);
           setIsLoading(false);
         });
@@ -1530,6 +1592,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // Wait for loadCurrent's onLoaded (registered first, so it runs first).
       if (forcedSeekPendingRef.current && el.readyState < 1) {
         alog("meaning only: waits for the cued ayah's start");
+        showLoadingIfStalled(() => audioRef.current, true);
         el.addEventListener(
           "loadedmetadata",
           () => {
@@ -1542,7 +1605,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       meaningOnlyFromRef.current(meaningOnlyClock(el));
       return;
     }
+    showLoadingIfStalled(() => audioRef.current);
     el.play().then(() => setIsPlaying(true)).catch((e) => {
+      clearTimeout(waitingTimerRef.current);
+      setIsLoading(false);
       alog(`play() refused (main): ${e?.name} ${e?.message ?? ""}`);
       setIsPlaying(false);
     });
@@ -1595,11 +1661,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (wasInPrelude || wasInMeaning || isPlaying || !userPausedRef.current) {
       userPausedRef.current = false;
       startHold();
-      setIsLoading(true);
+      // Keep the spinner until audio actually advances at the seeked position
+      // (play() can resolve before the new byte range arrives on Slow 3G).
+      showLoadingIfStalled(() => audioRef.current);
       el.play().then(() => {
         setIsPlaying(true);
-        setIsLoading(false);
       }).catch((e) => {
+        clearTimeout(waitingTimerRef.current);
         setIsPlaying(false);
         setIsLoading(false);
         noteRefusal(e);
@@ -2130,7 +2198,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     const mel = meaningAudioRef.current;
     const el = audioRef.current;
     const only = meaningOnlyRef.current;
-    const sounding = (a: HTMLAudioElement | null) => Boolean(a && !a.paused && a.readyState >= 3);
+    const sounding = (a: HTMLAudioElement | null) => Boolean(a && !a.paused && !a.ended && a.readyState >= 3);
     const opening = Boolean((m && m.then === "prelude") || isPreludeRef.current || (seq && seq.preStep >= 0 && !m));
     const inMeaning = Boolean(m && !opening);
     const reciting = !m && !opening && sounding(el);
@@ -2142,7 +2210,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     let total: number;
     if (seq) {
       const jt = juzTimingRef.current;
-      if (!only && !(jt && jt.total > 0)) return null;
+      if (!only && !(jt && Number.isFinite(jt.total) && jt.total > 0)) return null;
       const ask = ayahMeaningRef.current;
       let meanings = 0;
       let before = 0;
@@ -2156,18 +2224,29 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       total = (only ? 0 : jt!.total) + meanings;
       position = (only ? 0 : jt!.elapsed) + before + melTime;
     } else {
-      if (!(duration > 0) || !Number.isFinite(duration)) return null;
+      // Use the active element's own metadata when available; otherwise fall
+      // back to the current track's own durationSeconds (minus trim) — never
+      // the previous track's React `duration` state.
+      const nominalDur = currentRef.current?.durationSeconds ?? 0;
+      const recDur = el && el.readyState >= 1 && Number.isFinite(el.duration) && el.duration > 0
+        ? Math.max(0, el.duration - currentTrimOffsetRef.current)
+        : nominalDur > 0
+          ? Math.max(0, nominalDur - currentTrimOffsetRef.current)
+          : 0;
+      if (!(recDur > 0)) return null;
       const cues = meaningCuesRef.current;
       const lastClip = cues.length ? ayahMeaningRef.current?.(null) : null;
       const meanings = cues.reduce((a, c) => a + meaningLen(c), 0) + meaningLen(lastClip);
-      total = (only ? 0 : duration) + meanings;
-      if (opening) position = 0;
-      else if (m) {
+      total = (only ? 0 : recDur) + meanings;
+      if (opening) {
+        // Opening prelude holds the Surah timeline at 0:00 until Ayah 1 begins.
+        return { position: 0, total, rate: 0.01, held: true };
+      } else if (m) {
         // An ayah's meaning: after the recitation up to its stop and the
         // meanings before it.
         const i = cues.findIndex((c) => c.key === m.key);
         const before = (i < 0 ? cues : cues.slice(0, i)).reduce((a, c) => a + meaningLen(c), 0);
-        position = (only ? 0 : i < 0 ? duration : cues[i].at) + before + melTime;
+        position = (only ? 0 : i < 0 ? recDur : cues[i].at) + before + melTime;
       } else if (only && cues.length) {
         // Between two meanings, not started yet, or over: the meanings read
         // so far (from where the Surah is — so a setting changed meanwhile
@@ -2175,28 +2254,43 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         if (meaningOnlyOverRef.current) return { position: total, total, rate: 0.01, held: true };
         const readTo = meaningOnlyAtRef.current;
         const done = readTo === null ? 0 : cues.filter((c) => c.at <= readTo + 0.01).reduce((a, c) => a + meaningLen(c), 0);
-        return { position: Math.min(total, done), total, rate: 0.01, held: true };
+        return { position: Math.min(total, Math.max(0, done)), total, rate: 0.01, held: true };
       } else {
         // (The element's own clock: the screen's can still be a meaning's
         // held time just after the recitation went on.)
         const r = el && el.readyState >= 1 ? Math.max(0, el.currentTime - currentTrimOffsetRef.current) : currentTime;
         position = r + cues.filter((c) => c.at <= r + 0.05).reduce((a, c) => a + meaningLen(c), 0);
         // The Surah read to its end, its last ayah's meaning too: all of it.
-        if (lastClip && r >= duration - 0.25 && meaningCueReadRef.current === lastClip.key) position += meaningLen(lastClip);
+        if (lastClip && r >= recDur - 0.25 && meaningCueReadRef.current === lastClip.key) position += meaningLen(lastClip);
       }
     }
-    total = Math.max(total, position);
-    position = Math.max(0, position);
-    return { position, total, rate, held: false };
+    if (!Number.isFinite(total) || total <= 0) return null;
+    const safePos = Number.isFinite(position) ? Math.min(total, Math.max(0, position)) : 0;
+    return { position: safePos, total, rate, held: !running };
   };
   pushLockPositionRef.current = () => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
     const tl = timelineNow();
-    if (!tl) return;
+    if (!tl || !Number.isFinite(tl.total) || tl.total <= 0) {
+      // Never send duration 0 / NaN / Infinity (throws or freezes lock screen at 0:00).
+      // Only clear when nothing is loaded; otherwise keep the last valid state until
+      // loadedmetadata / durationchange supplies the real duration.
+      if (!currentRef.current) {
+        try {
+          navigator.mediaSession.setPositionState();
+        } catch {
+          /* clearing not supported here */
+        }
+      }
+      return;
+    }
+    const position = Math.min(tl.total, Math.max(0, Number.isFinite(tl.position) ? tl.position : 0));
+    const rate = tl.held ? 0.01 : Number.isFinite(tl.rate) && tl.rate > 0 ? tl.rate : 1;
+    lockHeldRef.current = tl.held;
     try {
-      navigator.mediaSession.setPositionState({ duration: tl.total, playbackRate: tl.held ? 0.01 : tl.rate, position: tl.position });
+      navigator.mediaSession.setPositionState({ duration: tl.total, playbackRate: rate, position });
     } catch {
-      /* ignore */
+      /* ignore unsupported values */
     }
   };
   // Meaning audio on: the timeline above is the player's own (in-app bar,
@@ -2473,6 +2567,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }
     // Handoff gap: spinner only if the reciter stream has not started shortly.
     showLoadingIfStalled(() => audioRef.current);
+    pushLockPositionRef.current();
     el.play().then(() => {
       setIsPlaying(true);
       kickIfStuck(el);
@@ -2585,6 +2680,45 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   }, [isPlaying]);
 
   const warmedNextRef = useRef<string | null>(null);
+  // Warm everything the next Surah auto-advance needs (prelude clips, verse +
+  // timing + glyph JSON through the shared loaders, and metadata/first bytes of
+  // the next recitation MP3). Skipped when offline or when Save-Data is on.
+  const warmNextSurah = useCallback((track: BayanWithRelations) => {
+    if (endModeRef.current !== "next") return;
+    if (!isSurahTrackId(track.id) || warmedNextRef.current === track.id) return;
+    if (typeof navigator !== "undefined") {
+      if (navigator.onLine === false) return;
+      const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+      if (conn?.saveData) return;
+    }
+    const curNum = Number(track.id.replace(SURAH_TRACK_ID_PREFIX, ""));
+    if (curNum >= 114) return;
+    const rc = resolveActiveReciter(track);
+    const nextNum = stepAvailableSurah(rc, curNum, 1);
+    if (nextNum <= curNum) return;
+    warmedNextRef.current = track.id;
+
+    // 1. Opening prelude clips (name announcement, Bismillah)
+    const urls = [getSurahNameClip(nextNum, rc), getSurahPreludeConfig(nextNum, rc)?.url].filter((u): u is string => Boolean(u));
+    for (const u of urls) fetch(u).catch(() => {});
+
+    // 2. Verses + reciter timings + glyph JSON via the SAME loaders the switch
+    //    uses (fills their in-memory caches; no second cache).
+    void fetchSurahVerses(nextNum, rc.id);
+    void fetchSurahGlyphs(nextNum);
+
+    // 3. First bytes / metadata of the next recitation MP3 on a hidden muted
+    //    <audio> (never played). Chosen over <link rel="preload" as="audio">
+    //    because Safari does not support audio preload links.
+    const nextTrack = getSurahTracksForReciter(rc)[nextNum - 1];
+    const warmEl = warmAudioRef.current;
+    if (warmEl && nextTrack?.audioUrl && warmEl.getAttribute("src") !== nextTrack.audioUrl) {
+      warmEl.preload = "metadata";
+      warmEl.src = nextTrack.audioUrl;
+      warmEl.load();
+    }
+  }, []);
+
   const onTimeUpdate = useCallback(() => {
     const el = audioRef.current;
     if (!el || !current) return;
@@ -2618,17 +2752,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       return;
     }
 
-    // Close to the Surah's end: warm the next Surah's opening clips (name
-    // announcement, Bismillah) so the switch isn't ~3 s of silence while they
-    // are fetched (owner's recording, 2026-12-22). Small files, once per track.
+    // Close to the Surah's end: warm the next Surah's opening clips, JSON data
+    // (verses/timings/glyphs) and recitation metadata/first bytes.
     if (isSurahTrackId(current.id) && warmedNextRef.current !== current.id && Number.isFinite(el.duration) && el.duration - el.currentTime < 25) {
-      warmedNextRef.current = current.id;
-      const nextNum = Number(current.id.replace(SURAH_TRACK_ID_PREFIX, "")) + 1;
-      if (nextNum <= 114) {
-        const rc = resolveActiveReciter(current);
-        const urls = [getSurahNameClip(nextNum, rc), getSurahPreludeConfig(nextNum, rc)?.url].filter((u): u is string => Boolean(u));
-        for (const u of urls) fetch(u).catch(() => {});
-      }
+      warmNextSurah(current);
     }
 
     const now = Math.floor(effectiveTime);
@@ -2637,7 +2764,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       writePosition(current.id, effectiveTime);
       persistLast(current, effectiveTime);
     }
-  }, [current, persistLast]);
+  }, [current, persistLast, warmNextSurah]);
 
   // The meaning clip finished (or failed): the recitation goes on — from
   // where it waited, or with the sequence's next ayah.
@@ -2759,7 +2886,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       meaningOnlyFromRef.current(meaningOnlyClock(el));
       return;
     }
-    el?.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+    pushLockPositionRef.current();
+    el?.play().then(() => setIsPlaying(true)).catch(() => {
+      clearTimeout(waitingTimerRef.current);
+      setIsLoading(false);
+      setIsPlaying(false);
+    });
     // meaningOnlyNext reads only refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cancelMeaning]);
@@ -2819,12 +2951,23 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         }
         meaningStartAtRef.current = null;
       }
+      // Meaning-only mode doesn't run onTimeUpdate near the end of the Surah:
+      // warm the next Surah once we reach the final two meaning cues.
+      if (meaningOnlyRef.current && currentRef.current && !ayahSeqRef.current) {
+        const cues = meaningCuesRef.current;
+        const idx = cues.findIndex((c) => c.key === key);
+        if (then === "advance" || (idx >= 0 && cues.length - idx <= 2)) warmNextSurah(currentRef.current);
+      }
+      // Show the spinner only if the meaning clip hasn't started advancing after STALL_MS.
+      showLoadingIfStalled(() => meaningAudioRef.current);
       // Can't start (no tap yet on iOS, say): carry on without it — or, with
       // meaning only (nothing else to hear), wait for play.
       mel.play().catch((e: unknown) => {
         if (meaningRef.current?.key !== key) return;
         // Not refused by the browser (a load that failed or was cut off): once more.
         if (!(e instanceof DOMException && e.name === "NotAllowedError") && retryMeaning()) return;
+        clearTimeout(waitingTimerRef.current);
+        setIsLoading(false);
         if (!meaningOnlyRef.current) return finishMeaning();
         // Aborted by the next clip's load: that one plays.
         if (e instanceof DOMException && e.name === "AbortError") return;
@@ -2852,7 +2995,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         }
       }
     },
-    [finishMeaning, retryMeaning]
+    [finishMeaning, retryMeaning, warmNextSurah]
   );
   startMeaningRef.current = startMeaning;
   finishMeaningRef.current = finishMeaning;
@@ -2988,6 +3131,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (sequenceEndHandlerRef.current?.(endMode)) return;
       ayahSeqRef.current = null;
       setAyahSequence(null);
+      clearTimeout(waitingTimerRef.current);
+      setIsLoading(false);
       setIsPlaying(false);
       stopHold("the Juz is over");
       return;
@@ -3031,6 +3176,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         next();
         return;
       }
+      clearTimeout(waitingTimerRef.current);
+      setIsLoading(false);
       setIsPlaying(false);
       stopHold("the last Surah is over");
       meaningOnlyOverRef.current = meaningOnlyRef.current;
@@ -3039,6 +3186,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (endMode === "repeat") playFromQueue(currentIndex);
     else if (currentIndex < queue.length - 1) next();
     else {
+      clearTimeout(waitingTimerRef.current);
+      setIsLoading(false);
       setIsPlaying(false);
       stopHold("the queue is over");
       meaningOnlyOverRef.current = meaningOnlyRef.current;
@@ -3254,7 +3403,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const mainAudioEvents = {
     onPlay: (e: React.SyntheticEvent<HTMLAudioElement>) => {
       if (strayStarted(e.currentTarget)) return;
-      if (!isPreludeRef.current) setIsPlaying(true);
+      if (!isPreludeRef.current) {
+        setIsPlaying(true);
+        pushLockPositionRef.current();
+      }
     },
     onPause: fromActive((e) => {
       // Paused for its meaning clip: still playing.
@@ -3265,10 +3417,21 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       alog(`pause event ${elInfo("main", e.currentTarget)} userPaused=${userPausedRef.current} prelude=${isPreludeRef.current}`);
       // Not the listener: the system (a call) — see the audio-session effect.
       if (!userPausedRef.current && !e.currentTarget.ended && !isPreludeRef.current) interruptedRef.current = Date.now();
-      if (!isPreludeRef.current) setIsPlaying(false);
+      if (!isPreludeRef.current) {
+        clearTimeout(waitingTimerRef.current);
+        setIsLoading(false);
+        setIsPlaying(false);
+      }
+      pushLockPositionRef.current();
     }),
     onPlaying: fromActive((e) => {
       alog(`playing ${elInfo("main", e.currentTarget)}`);
+      // Release the hidden warmer once the real element plays this URL.
+      const warmEl = warmAudioRef.current;
+      if (warmEl && warmEl.getAttribute("src") && warmEl.getAttribute("src") === e.currentTarget.getAttribute("src")) {
+        warmEl.removeAttribute("src");
+        warmEl.load();
+      }
       applyMediaMetadata();
       // The new clip took over the lock screen: the Juz's (Surah's) bar again.
       pushLockPositionRef.current();
@@ -3297,16 +3460,21 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           /* ignore */
         }
       }
+      pushLockPositionRef.current();
     }),
     onCanPlay: fromActive((e) => {
-      // Playing and able to go on: a spinner left from a stall is stale.
-      if (!isPreludeRef.current && !meaningRef.current && !e.currentTarget.paused && e.currentTarget.readyState >= 3) {
+      // Clear a stale spinner after a Safari stall once the element has enough
+      // data OR has actually moved past the stall point (an early canplay at t0
+      // on Slow 3G must not cancel the 400 ms stall timer before sound moves).
+      const el = e.currentTarget;
+      const movedPastWait = lastMovedRef.current.el === el && el.currentTime > lastMovedRef.current.t + 0.05;
+      if (!isPreludeRef.current && !meaningRef.current && !el.paused && (el.readyState >= 4 || movedPastWait)) {
         clearTimeout(waitingTimerRef.current);
         setIsLoading(false);
       }
-      if (pendingSeekRef.current !== null && e.currentTarget.readyState >= 1) {
+      if (pendingSeekRef.current !== null && el.readyState >= 1) {
         try {
-          e.currentTarget.currentTime = pendingSeekRef.current;
+          el.currentTime = pendingSeekRef.current;
           pendingSeekRef.current = null;
         } catch {
           /* ignore */
@@ -3317,17 +3485,27 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // Only a real stall shows the spinner — each ayah clip reports a
       // few-ms "waiting" as it starts, which flashed it at every ayah.
       if (isPreludeRef.current || meaningRef.current) return;
-      clearTimeout(waitingTimerRef.current);
-      waitingTimerRef.current = setTimeout(() => {
-        const el = audioRef.current;
-        if (el && !el.paused && el.readyState < 3) setIsLoading(true);
-      }, STALL_MS);
+      showLoadingIfStalled(() => audioRef.current);
+      pushLockPositionRef.current();
+    }),
+    onStalled: fromActive((e) => {
+      if (isPreludeRef.current || meaningRef.current) return;
+      if (!e.currentTarget.paused && !e.currentTarget.ended && !userPausedRef.current) {
+        showLoadingIfStalled(() => audioRef.current);
+      }
+      pushLockPositionRef.current();
     }),
     onTimeUpdate: fromActive((e) => {
       if (!isPreludeRef.current && !meaningRef.current) settleIfMoving(e.currentTarget);
       onTimeUpdate();
     }),
-    onSeeked: fromActive(onTimeUpdate),
+    onSeeked: fromActive(() => {
+      onTimeUpdate();
+      pushLockPositionRef.current();
+    }),
+    onRateChange: fromActive(() => {
+      pushLockPositionRef.current();
+    }),
     onDurationChange: fromActive((e) => {
       // A pending forced start applies duration + time together on
       // loadedmetadata; updating duration alone first flashed a wrong ayah.
@@ -3339,6 +3517,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const rawDur = e.currentTarget.duration || 0;
       const offset = currentTrimOffsetRef.current;
       setDuration(Math.max(0, rawDur - offset));
+      pushLockPositionRef.current();
     }),
     onEnded: fromActive((e) => {
       const el = e.currentTarget;
@@ -3404,12 +3583,24 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           if (isPreludeRef.current && Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
             setPreludeDuration(e.currentTarget.duration);
           }
+          if (isPreludeRef.current) pushLockPositionRef.current();
         }}
         onTimeUpdate={(e) => {
           if (isPreludeRef.current) settleIfMoving(e.currentTarget);
           onPreludeTimeUpdate();
         }}
-        onWaiting={() => { if (isPreludeRef.current) showLoadingIfStalled(() => preludeAudioRef.current); }}
+        onWaiting={() => {
+          if (isPreludeRef.current) {
+            showLoadingIfStalled(() => preludeAudioRef.current);
+            pushLockPositionRef.current();
+          }
+        }}
+        onStalled={(e) => {
+          if (isPreludeRef.current && !e.currentTarget.paused && !e.currentTarget.ended && !userPausedRef.current) {
+            showLoadingIfStalled(() => preludeAudioRef.current);
+            pushLockPositionRef.current();
+          }
+        }}
         onPlaying={(e) => {
           alog(`playing ${elInfo("prelude", e.currentTarget)}`);
           applyMediaMetadata();
@@ -3427,14 +3618,25 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           // (Paused for the Isti'adhah's meaning: not that.)
           if (isPreludeRef.current && !meaningRef.current && el.paused && !el.ended && el.getAttribute("src")) {
             if (!userPausedRef.current) interruptedRef.current = Date.now();
+            clearTimeout(waitingTimerRef.current);
+            setIsLoading(false);
             setIsPlaying(false);
           }
+          if (isPreludeRef.current) pushLockPositionRef.current();
         }}
         // Started by the system after the prelude was over: not again.
         onPlay={(e) => {
           if (!isPreludeRef.current) e.currentTarget.pause();
+          else pushLockPositionRef.current();
         }}
-        onCanPlay={() => { if (isPreludeRef.current) { clearTimeout(waitingTimerRef.current); setIsLoading(false); } }}
+        onCanPlay={(e) => {
+          const el = e.currentTarget;
+          const movedPastWait = lastMovedRef.current.el === el && el.currentTime > lastMovedRef.current.t + 0.05;
+          if (isPreludeRef.current && !el.paused && (el.readyState >= 4 || movedPastWait)) {
+            clearTimeout(waitingTimerRef.current);
+            setIsLoading(false);
+          }
+        }}
         onEnded={onPreludeEnded}
         onError={onPreludeError}
       />
@@ -3453,17 +3655,22 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         onSeeked={(e) => {
           if (meaningRef.current) {
             setMeaningCurrentTime(e.currentTarget.currentTime);
+            pushLockPositionRef.current();
           }
         }}
         onLoadedMetadata={(e) => {
           const startAt = meaningStartAtRef.current;
-          if (!startAt || meaningRef.current?.key !== startAt.key) return;
+          if (!startAt || meaningRef.current?.key !== startAt.key) {
+            if (meaningRef.current) pushLockPositionRef.current();
+            return;
+          }
           meaningStartAtRef.current = null;
           try {
             e.currentTarget.currentTime = startAt.at;
           } catch {
             /* ignore */
           }
+          pushLockPositionRef.current();
         }}
         onPlaying={(e) => {
           alog(`playing ${elInfo("meaning", e.currentTarget)}`);
@@ -3478,20 +3685,36 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           setIsLoading(false);
         }}
         onCanPlay={(e) => {
-          if (meaningRef.current && !e.currentTarget.paused && e.currentTarget.readyState >= 3) {
+          const el = e.currentTarget;
+          const movedPastWait = lastMovedRef.current.el === el && el.currentTime > lastMovedRef.current.t + 0.05;
+          if (meaningRef.current && !el.paused && (el.readyState >= 4 || movedPastWait)) {
             clearTimeout(waitingTimerRef.current);
             setIsLoading(false);
           }
         }}
-        onWaiting={() => { if (meaningRef.current) showLoadingIfStalled(() => meaningAudioRef.current); }}
+        onWaiting={() => {
+          if (meaningRef.current) {
+            showLoadingIfStalled(() => meaningAudioRef.current);
+            pushLockPositionRef.current();
+          }
+        }}
+        onStalled={(e) => {
+          if (meaningRef.current && !e.currentTarget.paused && !e.currentTarget.ended && !userPausedRef.current) {
+            showLoadingIfStalled(() => meaningAudioRef.current);
+            pushLockPositionRef.current();
+          }
+        }}
         // Paused from outside (a call, another app's sound): show play.
         onPause={(e) => {
           const el = e.currentTarget;
           alog(`pause event ${elInfo("meaning", el)} userPaused=${userPausedRef.current}`);
           if (meaningRef.current && !el.ended && el.getAttribute("src")) {
             if (!userPausedRef.current) interruptedRef.current = Date.now();
+            clearTimeout(waitingTimerRef.current);
+            setIsLoading(false);
             setIsPlaying(false);
           }
+          if (meaningRef.current) pushLockPositionRef.current();
         }}
         // Started by the system when no meaning is due: not again.
         onPlay={(e) => {
@@ -3516,6 +3739,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           {...mainAudioEvents}
         />
       ))}
+
+      {/* Hidden muted warmer for next Surah metadata / initial bytes (never played). */}
+      <audio ref={warmAudioRef} data-warm="" preload="metadata" muted aria-hidden="true" />
 
       {children}
     </AudioPlayerContext.Provider>

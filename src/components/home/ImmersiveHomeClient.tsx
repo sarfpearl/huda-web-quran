@@ -190,8 +190,15 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   // The app's own labels: English unless picked otherwise — never follows
   // the meaning language (picking a Tamil meaning keeps an English app).
   const [language, setLanguage] = useState<UiLang>("en");
+  // Avoid overwriting the head script's <html lang> before savedUi is read.
+  const uiLangReadyRef = useRef(false);
+  useEffect(() => {
+    if (!uiLangReadyRef.current) return;
+    document.documentElement.lang = language;
+  }, [language]);
   const chooseLanguage = (l: UiLang) => {
     setLanguage(l);
+    document.documentElement.lang = l;
     try {
       localStorage.setItem(UI_LANG_KEY, l);
     } catch {
@@ -239,7 +246,12 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       const savedLang = localStorage.getItem("huda-translation-lang");
       setTranslationLang(isTranslationLang(savedLang) ? savedLang : detectTranslationLang());
       const savedUi = localStorage.getItem(UI_LANG_KEY);
-      if (isUiLang(savedUi)) setLanguage(savedUi);
+      if (isUiLang(savedUi)) {
+        setLanguage(savedUi);
+        document.documentElement.lang = savedUi;
+      } else {
+        document.documentElement.lang = "en";
+      }
       // Reciter is NOT restored: every page load lands on Al-Fatihah with the
       // default reciter (Sheikh Mishari Al-afasi), Surah tab.
       // …unless the link names one: /?reciter=<id> (the website's reciter cards).
@@ -254,6 +266,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     } catch {
       /* ignore */
     }
+    uiLangReadyRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -24,11 +24,14 @@ export function JuzCinematicBackground({
     setHasError(false);
   }, [videoSrc]);
 
+  const isPlayingRef = useRef(isPlaying);
+  isPlayingRef.current = isPlaying;
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video || hasError) return;
 
-    if (isPlaying) {
+    if (isPlaying && !document.hidden) {
       video.play().catch(() => {
         /* autoplay handled */
       });
@@ -36,6 +39,17 @@ export function JuzCinematicBackground({
       video.pause();
     }
   }, [isPlaying, hasError, videoLoaded]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      const video = videoRef.current;
+      if (!video) return;
+      if (document.hidden) video.pause();
+      else if (isPlayingRef.current) video.play().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   if (!videoSrc || hasError) {
     return null;
@@ -55,7 +69,7 @@ export function JuzCinematicBackground({
         playsInline
         disablePictureInPicture
         disableRemotePlayback
-        preload="auto"
+        preload={isPlaying ? "auto" : "metadata"}
         onCanPlay={() => setVideoLoaded(true)}
         onError={() => setHasError(true)}
         className={`h-full w-full object-cover object-center transition-opacity duration-700 ease-in-out ${

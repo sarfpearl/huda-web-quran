@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { CheckIcon, ChevronRightIcon, MessageIcon } from "@/components/ui/Icon";
 import { SELECTED, SELECTED_BADGE, SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_TAB } from "@/components/ui/selection";
 import { cn } from "@/lib/utils";
-import { UI_LANGS, t, useUiLang } from "@/lib/uiLang";
+import { UI_LANGS, isRtl, t, useUiLang } from "@/lib/uiLang";
 import { TRANSLATIONS, matchesTranslation, translationInfo, type TranslationLang } from "@/lib/data/translations";
 import type { QuranScript } from "@/lib/data/quranGlyphs";
 import { isMeaningLang } from "@/lib/data/meaningAudio";
@@ -68,7 +68,7 @@ export const SETTINGS_PAGE_TITLE: Record<SettingsPage, string> = {
 };
 
 const ROW =
-  "flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-left hover:bg-white/10 transition-colors cursor-pointer active:scale-[0.99]";
+  "flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-start hover:bg-white/10 transition-colors cursor-pointer active:scale-[0.99]";
 const GROUP = "rounded-2xl border border-white/10 bg-white/5 px-4 py-3";
 const SCROLL = "no-scrollbar flex-1 overflow-y-auto pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-2.5 text-sand-100";
 
@@ -82,7 +82,7 @@ function Row({ label, value, onClick, valueLang }: { label: string; value?: stri
             {value}
           </span>
         )}
-        <ChevronRightIcon className="h-4 w-4 shrink-0" />
+        <ChevronRightIcon className="h-4 w-4 shrink-0 rtl:-scale-x-100" />
       </span>
     </button>
   );
@@ -114,7 +114,7 @@ export function ProfileList({ onSettings, onAbout }: { onSettings: () => void; o
     </>
   );
   return (
-    <div className={SCROLL}>
+    <div dir={isRtl(lang) ? "rtl" : undefined} className={SCROLL}>
       {/* Optional login (lib/auth/account): previews now, production once
           switched on — shown right here, not a page behind a row. */}
       {/* Settings and About are icons in the header (owner, 2026-12-02);
@@ -134,7 +134,7 @@ export function SettingsList({ onOpen, onLeave }: { onOpen: (page: SettingsPage)
   const tajweedOn = Boolean(s?.showTajweed && s.script !== "indopak");
   const scriptLabel = s ? t(lang, SCRIPT_CHOICES.find((c) => c.id === s.script)?.label ?? "Uthmani") : "";
   return (
-    <div className={SCROLL}>
+    <div dir={isRtl(lang) ? "rtl" : undefined} className={SCROLL}>
       <Row label={t(lang, "App language")} value={ui?.label} valueLang={ui?.id} onClick={() => onOpen("language")} />
       {s && (
         <>
@@ -243,7 +243,7 @@ export function TranslationPage() {
     if (!s.showMeaning) s.onToggleMeaning();
   };
   return (
-    <div className={SCROLL}>
+    <div dir={isRtl(lang) ? "rtl" : undefined} className={SCROLL}>
       <div className={GROUP}>
         <Switch on={s.showMeaning} label={t(lang, "Show translation")} onToggle={s.onToggleMeaning} />
       </div>
@@ -273,7 +273,7 @@ export function TranslationPage() {
               aria-checked={selected}
               onClick={() => choose(c.id)}
               className={cn(
-                "flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-left transition-colors",
+                "flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-start transition-colors",
                 selected
                   ? s.showMeaning
                     ? SELECTED
@@ -329,12 +329,12 @@ export function TextSizePage() {
   const btn =
     "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 font-semibold text-white transition-all active:scale-90 hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none";
   return (
-    <div className={SCROLL}>
+    <div dir={isRtl(lang) ? "rtl" : undefined} className={SCROLL}>
       <div className={GROUP}>
         <p className="mb-3 text-[11px] text-sand-200/70">{t(lang, "For the whole Surah in reading mode.")}</p>
         <div className="flex items-center gap-3">
           <button type="button" className={`${btn} text-sm`} onClick={() => step(-1)} disabled={i === 0} aria-label={t(lang, "Smaller text")}>
-            A−
+            <span dir="ltr">A−</span>
           </button>
           <div className="flex flex-1 items-center justify-between gap-1" role="radiogroup" aria-label={t(lang, "Text size")}>
             {READER_SCALES.map((v, k) => (
@@ -358,7 +358,7 @@ export function TextSizePage() {
             disabled={i === READER_SCALES.length - 1}
             aria-label={t(lang, "Larger text")}
           >
-            A+
+            <span dir="ltr">A+</span>
           </button>
         </div>
         <div className="mt-4 flex items-center justify-between text-xs text-sand-200/70">
@@ -381,7 +381,7 @@ export function QuranTextPage() {
   if (!s) return null;
   const indoPak = s.script === "indopak";
   return (
-    <div className={SCROLL}>
+    <div dir={isRtl(lang) ? "rtl" : undefined} className={SCROLL}>
       {s.onChooseScript && (
         <div className={GROUP}>
           <p className="mb-2 text-sm font-semibold text-white">{t(lang, "Script")}</p>

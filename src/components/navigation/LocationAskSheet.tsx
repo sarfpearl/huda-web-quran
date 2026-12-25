@@ -1,7 +1,7 @@
 "use client";
 
 import { ActionSheet } from "@/components/ui/ActionSheet";
-import { t, useUiLang } from "@/lib/uiLang";
+import { isRtl, t, useUiLang } from "@/lib/uiLang";
 import { LocationIcon } from "@/components/ui/Icon";
 
 /**
@@ -25,7 +25,7 @@ export function LocationAskSheet({
   const title = t(lang, "Use your location for prayer times?");
   return (
     <ActionSheet open={open} onClose={onLater} label={title}>
-      <div className="px-5 pt-1">
+      <div dir={isRtl(lang) ? "rtl" : undefined} className="px-5 pt-1">
         <div className="flex items-center gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-emerald-400/15 text-emerald-300" aria-hidden="true">
             <PinIcon />

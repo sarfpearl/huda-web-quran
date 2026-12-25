@@ -205,6 +205,7 @@ export function SupportGift({ playing, suppressed, hidden = false }: { playing: 
     const scene = rootRef.current?.parentElement;
     if (!scene) return;
     const measure = () => {
+      if (document.hidden) return;
       const a = findAnchor();
       const s = scene.getBoundingClientRect();
       const r = a?.getBoundingClientRect();
@@ -219,9 +220,11 @@ export function SupportGift({ playing, suppressed, hidden = false }: { playing: 
     const ro = new ResizeObserver(measure);
     ro.observe(scene);
     const tick = setInterval(measure, 700);
+    document.addEventListener("visibilitychange", measure);
     return () => {
       ro.disconnect();
       clearInterval(tick);
+      document.removeEventListener("visibilitychange", measure);
     };
   }, [ready, enabled]);
 

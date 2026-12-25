@@ -108,7 +108,7 @@ export function SurahCinematicBackground({
     if (idle.src === stableVideo) {
       if (idle.loaded || (idleVideo && idleVideo.readyState >= 3)) {
         if (!idle.loaded) (activeSlot === 0 ? setSlotB : setSlotA)((prev) => ({ ...prev, loaded: true }));
-        if (isPlaying && idleVideo) idleVideo.play().catch(() => {});
+        if (isPlaying && !document.hidden && idleVideo) idleVideo.play().catch(() => {});
         setActiveSlot(activeSlot === 0 ? 1 : 0);
       }
       return;
@@ -138,7 +138,7 @@ export function SurahCinematicBackground({
     if (slot.src !== wantedSrcRef.current) return;
     // The wanted clip starts here (there is no autoplay attribute) — also when
     // it is already the active slot, e.g. a clip dropped in after none.
-    if (isPlaying && video) video.play().catch(() => {});
+    if (isPlaying && !document.hidden && video) video.play().catch(() => {});
     if (activeSlot !== slotIndex) setActiveSlot(slotIndex);
   };
 
@@ -183,22 +183,37 @@ export function SurahCinematicBackground({
   activeSlotRef.current = activeSlot;
   const resumeIfActive = (slotIndex: 0 | 1) => {
     const v = slotIndex === 0 ? videoRefA.current : videoRefB.current;
-    if (v && isPlayingRef.current && activeSlotRef.current === slotIndex) {
+    if (v && isPlayingRef.current && !document.hidden && activeSlotRef.current === slotIndex) {
       v.play().catch(() => {});
     }
   };
 
-  // Sync play/pause with master audio player
+  // Sync play/pause with master audio player (and stay paused in hidden tabs
+  // so background tabs do not keep decoding looping HD clips).
   useEffect(() => {
     const activeVideo = activeSlot === 0 ? videoRefA.current : videoRefB.current;
     if (!activeVideo) return;
 
-    if (isPlaying) {
+    if (isPlaying && !document.hidden) {
       activeVideo.play().catch(() => {});
     } else {
       activeVideo.pause();
     }
   }, [isPlaying, activeSlot]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) {
+        videoRefA.current?.pause();
+        videoRefB.current?.pause();
+        return;
+      }
+      const activeVideo = activeSlotRef.current === 0 ? videoRefA.current : videoRefB.current;
+      if (activeVideo && isPlayingRef.current) activeVideo.play().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   return (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none bg-slate-950">
