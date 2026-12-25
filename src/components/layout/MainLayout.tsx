@@ -196,8 +196,12 @@ function iPhoneAppCorner(): number {
   return radii[`${w}x${h}`] ?? 62; // 16 Pro and later, Air
 }
 
-/** Website routes: full-width info pages with their own nav and footer. */
-const SITE_ROOTS = ["home", "web", "app", "features", "quran", "reciters", "languages", "learn", "faq", "blog", "about", "contact", "support", "whats-new", "credits", "legal", "press", "ayah"];
+/** Website routes: full-width info pages with their own nav and footer.
+ *  Never "app": it must get the same frame as /surah/N and /juz/N, which the
+ *  address moves to on Play. In another frame React rebuilt the whole home
+ *  screen there, which opened the location sheet again, whose Back entry led to
+ *  /app and back until Safari stopped the page (100 address changes in 10 s). */
+const SITE_ROOTS = ["home", "web", "features", "quran", "reciters", "languages", "learn", "faq", "blog", "about", "contact", "support", "whats-new", "credits", "legal", "press", "ayah"];
 export function isSitePage(pathname: string | null): boolean {
   if (!pathname) return false;
   if (/^\/surah\/\d+\/read(\/[a-z]{2,3})?\/?$/.test(pathname)) return true;
