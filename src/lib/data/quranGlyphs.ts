@@ -27,10 +27,12 @@ export interface GlyphVerse {
  * WebKit: Safari, and every iOS / iPadOS browser (CriOS / FxiOS / EdgiOS are
  * WebKit too). A real iPhone crashed its web content process ("A problem
  * repeatedly occurred") with the page fonts loaded on every visit; the iOS
- * Simulator renders them fine, so the cause is device-side. On WebKit the page
- * fonts therefore load only while Tajweed is switched on (Tajweed off keeps
- * the Uthmani text font), and Tajweed isn't remembered between visits, so a
- * crash reloads into the safe text view instead of looping.
+ * Simulator renders them fine, so the cause is device-side. On iPhone, iPad,
+ * and other non-Mac WebKit the page fonts therefore load only while Tajweed is
+ * switched on (Tajweed off keeps the Uthmani text font), and Tajweed isn't
+ * remembered between visits, so a crash reloads into the safe text view
+ * instead of looping. Mac Safari draws them with Tajweed off too (see
+ * isMacSafari).
  * Client-only: false during server rendering.
  */
 export function isWebKit(): boolean {
@@ -42,9 +44,25 @@ export function isWebKit(): boolean {
   return ios || webkit;
 }
 
-/** Whether to draw the ayah with the page fonts (see isWebKit). */
+/**
+ * Mac Safari (desktop WebKit without touch points). Strict === 0 ensures
+ * iPadOS (Macintosh UA with touch points) and an unknown (undefined)
+ * maxTouchPoints fall back to the safe text view.
+ * Client-only: false during server rendering.
+ */
+export function isMacSafari(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  return isWebKit() && /Macintosh/.test(ua) && !/iPhone|iPad|iPod/.test(ua) && navigator.maxTouchPoints === 0;
+}
+
+/**
+ * Whether to draw the ayah with the page fonts. On non-Mac WebKit (iPhone /
+ * iPad) they load only while Tajweed is on; Mac Safari draws them with Tajweed
+ * off too (see isWebKit, isMacSafari).
+ */
 export function glyphFontsFor(tajweed: boolean): boolean {
-  return typeof FontFace !== "undefined" && (tajweed || !isWebKit());
+  return typeof FontFace !== "undefined" && (tajweed || !isWebKit() || isMacSafari());
 }
 
 const fontFamily = (page: number) => `qpc-v4-p${page}`;
