@@ -221,6 +221,14 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+
+    /* The 0.01ms above turns every element's default "transition: all 0s" into
+       a real transition, so the player's words took each new font-size a frame
+       late: CenterVerseDisplay measured old sizes and swung 22px <-> 84px. */
+    [data-fit-text],
+    [data-fit-text] * {
+      transition-property: none !important;
+    }
   }
 }
 
