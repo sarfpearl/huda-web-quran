@@ -488,7 +488,7 @@ export function ImmersiveHeader({
             type="button"
             onClick={handleToggleReciterSelector}
             data-tour="reciter"
-            className="pointer-events-auto relative grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer overflow-hidden"
+            className="pointer-events-auto relative grid before:absolute before:-inset-1 before:content-[''] h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer overflow-hidden tap-44"
             data-tooltip={t(language, "Reciter · {name}", { name: selectedReciter.displayName })}
             aria-label={t(language, "Choose Quran Reciter (Current: {name})", { name: selectedReciter.displayName })}
             aria-expanded={isReciterSelectorOpen}
@@ -579,7 +579,7 @@ export function ImmersiveHeader({
 }
 
 const FOCUS_BTN =
-  "pointer-events-auto grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer";
+  "tap-44 pointer-events-auto grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer";
 
 /** Three rule-coloured dots (Tajweed on) or muted outlines (off). */
 function TajweedIcon({ on, className }: { on: boolean; className?: string }) {
