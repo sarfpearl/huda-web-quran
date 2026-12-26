@@ -9,6 +9,7 @@ import { hasVideo } from "@/lib/data/videoManifest";
 import { clipUrl } from "@/lib/data/videoVersions";
 import { refreshBackdrops } from "@/lib/refreshBackdrops";
 import { hideBrokenImage, showLoadedImage } from "@/lib/brokenImage";
+import { useClipSrc } from "@/lib/useClipSrc";
 
 interface SurahCinematicBackgroundProps {
   surahNumber: number;
@@ -84,6 +85,8 @@ export function SurahCinematicBackground({
   // activeSlot: 0 = Slot A is active, 1 = Slot B is active
   const [activeSlot, setActiveSlot] = useState<0 | 1>(0);
 
+  const { src: playableA, onError: onErrorA } = useClipSrc(slotA.src);
+  const { src: playableB, onError: onErrorB } = useClipSrc(slotB.src);
   const videoRefA = useRef<HTMLVideoElement | null>(null);
   const videoRefB = useRef<HTMLVideoElement | null>(null);
 
@@ -149,7 +152,7 @@ export function SurahCinematicBackground({
     if (slotA.src && !slotA.loaded && (videoRefA.current?.readyState ?? 0) >= 3) handleSlotCanPlay(0);
     if (slotB.src && !slotB.loaded && (videoRefB.current?.readyState ?? 0) >= 3) handleSlotCanPlay(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slotA.src, slotA.loaded, slotB.src, slotB.loaded, activeSlot]);
+  }, [slotA.src, slotA.loaded, slotB.src, slotB.loaded, playableA, playableB, activeSlot]);
 
   // iOS Safari: the player's glass keeps a backdrop captured before this clip
   // painted (dark, flat glass until a repaint). Recapture as the clip shows
@@ -223,10 +226,10 @@ export function SurahCinematicBackground({
           autoplay video it won't start — Low Power Mode on battery — and no
           CSS hides it. play() is called from code instead (owner's video,
           2026-11-24: a play glyph sat over the verse until the clip ended). */}
-      {slotA.src && (
+      {slotA.src && playableA && (
         <video
           ref={videoRefA}
-          src={slotA.src}
+          src={playableA}
           loop
           muted
           playsInline
@@ -236,6 +239,7 @@ export function SurahCinematicBackground({
           // (~3 MB of Al-Fatihah's 20 MB clip, not ~15) — fully once playing.
           preload={isPlaying ? "auto" : "metadata"}
           onCanPlay={() => handleSlotCanPlay(0)}
+          onError={onErrorA}
           onPause={() => resumeIfActive(0)}
           className={`absolute inset-0 h-full w-full object-cover object-center ${
             // active: fades in on top · loaded outgoing: stays opaque beneath
@@ -250,10 +254,10 @@ export function SurahCinematicBackground({
       )}
 
       {/* 3. Video Slot B */}
-      {slotB.src && (
+      {slotB.src && playableB && (
         <video
           ref={videoRefB}
-          src={slotB.src}
+          src={playableB}
           loop
           muted
           playsInline
@@ -261,6 +265,7 @@ export function SurahCinematicBackground({
           disableRemotePlayback
           preload={isPlaying ? "auto" : "metadata"}
           onCanPlay={() => handleSlotCanPlay(1)}
+          onError={onErrorB}
           onPause={() => resumeIfActive(1)}
           className={`absolute inset-0 h-full w-full object-cover object-center ${
             // active: fades in on top · loaded outgoing: stays opaque beneath
