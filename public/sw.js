@@ -12,7 +12,7 @@
  *
  * Bump VERSION to drop every cache on the next visit.
  */
-const VERSION = "v7"; // v7: debounced SW trim + fetch timeouts for /data and pages (v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app)))
+const VERSION = "v7"; // v7: debounced SW trim + fetch timeouts for /data and pages, Dec 25 fixes, Arabic word sync timings, 480p phone clips, search list and text size polish (v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app)))
 const PAGES = `huda-pages-${VERSION}`;
 const STATIC = `huda-static-${VERSION}`;
 const DATA = `huda-data-${VERSION}`;
