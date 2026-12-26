@@ -1,11 +1,11 @@
 {
  "summary": {
-  "generated": "2026-11-15T06:07:58.518Z",
-  "secs": 23,
+  "generated": "2026-12-25T14:55:31.624Z",
+  "secs": 33,
   "totals": {
    "ayahs": 6236,
    "words": 77430,
-   "timingSegments": 717700,
+   "timingSegments": 720605,
    "wordTextMatch": 77430,
    "wordTextMismatch": 0
   },
@@ -33,20 +33,15 @@
     "shatri": [],
     "tunaiji": []
    },
-   "wordsSyncedMeasured": 695185,
-   "wordsSyncedEstimated": 1596,
-   "wordsUnsynced": 91,
-   "unsyncedReasons": {
-    "timed after the recording ends": 2,
-    "word boundaries line up with the recording only at Xs": 60,
-    "no word segments in source": 6,
-    "too few word segments (under half the words)": 23
-   },
-   "ayahsWithoutWordTiming": 9,
+   "wordsSyncedMeasured": 696865,
+   "wordsSyncedEstimated": 5,
+   "wordsUnsynced": 0,
+   "unsyncedReasons": {},
+   "ayahsWithoutWordTiming": 0,
    "voiceMatchPct": 100,
    "invalidTimingRanges": 0,
    "transitions": {
-    "checks": 56115,
+    "checks": 56124,
     "failures": 0
    },
    "seek": {
@@ -59,17 +54,18 @@
    "mismatches": 0
   },
   "timingRepairsApplied": {
-   "forced-alignment-ayah": 263,
-   "forced-alignment": 24,
-   "lead-shift": 613,
+   "word-sync-ayah": 35709,
+   "forced-alignment-ayah": 151,
+   "forced-alignment": 38,
+   "lead-shift": 597,
    "displaced-shift": 43,
    "zero-based-index": 1,
    "embedded-prelude": 77,
-   "misaligned": 6
+   "misaligned-cleared": 6
   },
   "juz": {
    "ayahsCovered": 6236,
-   "ayahsWithWordSync": 49880,
+   "ayahsWithWordSync": 49888,
    "voiceMatchPct": 100,
    "reciterJuzSupport": {
     "sudais": true,
@@ -176,11 +172,11 @@
     "ayahs": 6236,
     "ayahsNoWordTiming": 0,
     "words": 77430,
-    "measured": 77392,
-    "estimated": 38,
+    "measured": 77427,
+    "estimated": 3,
     "unsynced": 0,
-    "voiceSamples": 3698490,
-    "voiceMatch": 3698490
+    "voiceSamples": 3607360,
+    "voiceMatch": 3607360
    },
    "alafasy": {
     "surahs": 114,
@@ -188,11 +184,11 @@
     "ayahs": 6236,
     "ayahsNoWordTiming": 0,
     "words": 77430,
-    "measured": 77212,
-    "estimated": 218,
+    "measured": 77430,
+    "estimated": 0,
     "unsynced": 0,
-    "voiceSamples": 5274887,
-    "voiceMatch": 5274887
+    "voiceSamples": 5178367,
+    "voiceMatch": 5178367
    },
    "dosari": {
     "surahs": 114,
@@ -200,11 +196,11 @@
     "ayahs": 6236,
     "ayahsNoWordTiming": 0,
     "words": 77430,
-    "measured": 77413,
-    "estimated": 17,
+    "measured": 77430,
+    "estimated": 0,
     "unsynced": 0,
-    "voiceSamples": 4488084,
-    "voiceMatch": 4488084
+    "voiceSamples": 4415017,
+    "voiceMatch": 4415017
    },
    "abdulbaset": {
     "surahs": 114,
@@ -212,11 +208,11 @@
     "ayahs": 6236,
     "ayahsNoWordTiming": 0,
     "words": 77430,
-    "measured": 77186,
-    "estimated": 244,
-    "unsynced": 2,
-    "voiceSamples": 5399412,
-    "voiceMatch": 5399412
+    "measured": 77430,
+    "estimated": 0,
+    "unsynced": 0,
+    "voiceSamples": 5003774,
+    "voiceMatch": 5003774
    },
    "minshawi": {
     "surahs": 114,
@@ -224,11 +220,11 @@
     "ayahs": 6236,
     "ayahsNoWordTiming": 0,
     "words": 77430,
-    "measured": 77361,
-    "estimated": 69,
+    "measured": 77430,
+    "estimated": 0,
     "unsynced": 0,
-    "voiceSamples": 4969920,
-    "voiceMatch": 4969920
+    "voiceSamples": 4581673,
+    "voiceMatch": 4581673
    },
    "hussary": {
     "surahs": 114,
@@ -236,127 +232,54 @@
     "ayahs": 6236,
     "ayahsNoWordTiming": 0,
     "words": 77430,
-    "measured": 77406,
-    "estimated": 24,
+    "measured": 77429,
+    "estimated": 1,
     "unsynced": 0,
-    "voiceSamples": 7098176,
-    "voiceMatch": 7098176
+    "voiceSamples": 6468171,
+    "voiceMatch": 6468171
    },
    "shuraim": {
     "surahs": 114,
     "wordSyncSurahs": 114,
     "ayahs": 6236,
-    "ayahsNoWordTiming": 1,
+    "ayahsNoWordTiming": 0,
     "words": 77430,
-    "measured": 77363,
-    "estimated": 52,
-    "unsynced": 15,
-    "voiceSamples": 3075934,
-    "voiceMatch": 3075934
+    "measured": 77430,
+    "estimated": 0,
+    "unsynced": 0,
+    "voiceSamples": 3074405,
+    "voiceMatch": 3074405
    },
    "shatri": {
     "surahs": 114,
     "wordSyncSurahs": 114,
     "ayahs": 6236,
-    "ayahsNoWordTiming": 7,
+    "ayahsNoWordTiming": 0,
     "words": 77430,
-    "measured": 77019,
-    "estimated": 353,
-    "unsynced": 58,
-    "voiceSamples": 4281532,
-    "voiceMatch": 4281532
+    "measured": 77430,
+    "estimated": 0,
+    "unsynced": 0,
+    "voiceSamples": 4338056,
+    "voiceMatch": 4338056
    },
    "tunaiji": {
     "surahs": 114,
     "wordSyncSurahs": 114,
     "ayahs": 6236,
-    "ayahsNoWordTiming": 1,
+    "ayahsNoWordTiming": 0,
     "words": 77430,
-    "measured": 76833,
-    "estimated": 581,
-    "unsynced": 16,
-    "voiceSamples": 4832412,
-    "voiceMatch": 4832412
+    "measured": 77429,
+    "estimated": 1,
+    "unsynced": 0,
+    "voiceSamples": 4687578,
+    "voiceMatch": 4687578
    }
   },
   "failuresBySeverity": {
-   "INFO ayah-no-word-timing": 9,
    "INFO juz-unavailable": 1
   }
  },
  "failures": [
-  {
-   "category": "ayah-no-word-timing",
-   "severity": "INFO",
-   "reciter": "shuraim",
-   "surah": 57,
-   "ayah": 7,
-   "detail": "word boundaries line up with the recording only at +1.3s"
-  },
-  {
-   "category": "ayah-no-word-timing",
-   "severity": "INFO",
-   "reciter": "shatri",
-   "surah": 10,
-   "ayah": 42,
-   "detail": "word boundaries line up with the recording only at -1.38s"
-  },
-  {
-   "category": "ayah-no-word-timing",
-   "severity": "INFO",
-   "reciter": "shatri",
-   "surah": 10,
-   "ayah": 43,
-   "detail": "word boundaries line up with the recording only at -1.38s"
-  },
-  {
-   "category": "ayah-no-word-timing",
-   "severity": "INFO",
-   "reciter": "shatri",
-   "surah": 17,
-   "ayah": 48,
-   "detail": "word boundaries line up with the recording only at -1.48s"
-  },
-  {
-   "category": "ayah-no-word-timing",
-   "severity": "INFO",
-   "reciter": "shatri",
-   "surah": 17,
-   "ayah": 49,
-   "detail": "word boundaries line up with the recording only at -1.48s"
-  },
-  {
-   "category": "ayah-no-word-timing",
-   "severity": "INFO",
-   "reciter": "shatri",
-   "surah": 17,
-   "ayah": 50,
-   "detail": "word boundaries line up with the recording only at -1.48s"
-  },
-  {
-   "category": "ayah-no-word-timing",
-   "severity": "INFO",
-   "reciter": "shatri",
-   "surah": 37,
-   "ayah": 66,
-   "detail": "no word segments in source"
-  },
-  {
-   "category": "ayah-no-word-timing",
-   "severity": "INFO",
-   "reciter": "shatri",
-   "surah": 37,
-   "ayah": 67,
-   "detail": "too few word segments (under half the words)"
-  },
-  {
-   "category": "ayah-no-word-timing",
-   "severity": "INFO",
-   "reciter": "tunaiji",
-   "surah": 34,
-   "ayah": 50,
-   "detail": "too few word segments (under half the words)"
-  },
   {
    "category": "juz-unavailable",
    "severity": "INFO",

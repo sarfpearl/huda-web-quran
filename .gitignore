@@ -57,3 +57,6 @@ __pycache__/
 /.next-qa
 /.next-qa-prod
 .learn-media/
+
+# Local copies of the R2 CBR streams (hundreds of MB)
+/public/audio/quran-cbr/

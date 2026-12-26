@@ -5,7 +5,7 @@
  * seeks VBR MP3s only approximately). Listed only once uploaded and verified.
  */
 export const CBR_AUDIO: Record<string, number[]> = {
-  "abdulbaset": [2],
+  "abdulbaset": [2, 4, 5, 6, 9, 16, 17, 21, 23, 24, 25, 27, 30, 40, 44],
   "alafasy": [1, 37, 59, 78, 82],
   "hussary": [6, 26],
   "minshawi": [13],
