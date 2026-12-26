@@ -6,7 +6,7 @@ import { PLACE_EVENT, type PlaceDetail } from "@/lib/data/translations";
 import { clock, currentWaqt, prayerLabel, regionDefaults, type AsrMadhab, type MethodId } from "@/lib/prayerTimes";
 import { PrayerTimesSheet, readPrayerPrefs, type PrayerPrefs } from "./PrayerTimesSheet";
 import { LocationAskSheet } from "./LocationAskSheet";
-import { t, useUiLang } from "@/lib/uiLang";
+import { isRtl, t, useUiLang } from "@/lib/uiLang";
 import { OPEN_PRAYER_TIMES_EVENT } from "@/lib/settingsEvents";
 
 // Place names as plain letters: "Gūduvāncheri" → "Guduvancheri" — the macrons
@@ -97,8 +97,13 @@ export function TimeLocationWidget({
     setMounted(true);
 
     setPrefs(readPrayerPrefs());
+    let lastMinute = "";
     const updateTime = () => {
+      if (document.hidden) return;
       const now = new Date();
+      const key = `${now.getHours()}:${now.getMinutes()}`;
+      if (key === lastMinute) return;
+      lastMinute = key;
       const formatted = now.toLocaleTimeString("en-US", {
         hour: "numeric",
         minute: "2-digit",
@@ -107,13 +112,17 @@ export function TimeLocationWidget({
       setTimeStr(formatted);
       // The waqt is worked out again once a minute (a new Date each second
       // would redo it every second).
-      setNow((prev) => (prev && prev.getMinutes() === now.getMinutes() && prev.getHours() === now.getHours() ? prev : now));
+      setNow(now);
     };
 
     updateTime();
     const interval = setInterval(updateTime, 1000);
+    document.addEventListener("visibilitychange", updateTime);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", updateTime);
+    };
   }, []);
 
   // Where the device is → prayer times; its place name → the pill (Google's,
@@ -514,13 +523,13 @@ export function TimeLocationWidget({
   // "from" may sit after the time ("5:12 முதல்"): split around {time}.
   const [fromPre, fromPost] = t(lang, "from {time}").split("{time}");
   const range = waqt.upcoming ? (
-    <>
+    <bdi dir={isRtl(lang) ? "rtl" : undefined}>
       {fromPre}
-      <Clock d={waqt.start} />
+      <bdi dir="ltr"><Clock d={waqt.start} /></bdi>
       {fromPost}
-    </>
+    </bdi>
   ) : (
-    <TimeRange a={waqt.start} b={waqt.end} />
+    <bdi dir="ltr"><TimeRange a={waqt.start} b={waqt.end} /></bdi>
   );
   return (
     <>
@@ -540,17 +549,17 @@ export function TimeLocationWidget({
             md+: prayer + times, then the place. */}
         {/* Other languages' names run wider ("சூரிய உதயம்", "Matahari terbit"):
             a size smaller below sm, and cut short if still too long. */}
-        <span className="whitespace-nowrap text-sm sm:text-base text-white tracking-tight leading-tight drop-shadow-sm font-sans">
-          <span
+        <span dir={isRtl(lang) ? "rtl" : undefined} className="whitespace-nowrap text-sm sm:text-base text-white tracking-tight leading-tight drop-shadow-sm font-sans">
+          <bdi
             className={
               lang === "en" ? "font-extrabold" : "font-bold max-sm:inline-block max-sm:max-w-[7.5rem] max-sm:truncate max-sm:align-bottom max-sm:text-xs"
             }
           >
             {name}
-          </span>
+          </bdi>
           <span className="max-md:hidden font-semibold text-sand-100/95"> {range}</span>
         </span>
-        <span className="md:hidden text-[11px] sm:text-xs font-semibold text-sand-100/90 tabular-nums leading-tight mt-0.5 whitespace-nowrap">
+        <span dir={isRtl(lang) ? "rtl" : undefined} className="md:hidden text-[11px] sm:text-xs font-semibold text-sand-100/90 tabular-nums leading-tight mt-0.5 whitespace-nowrap">
           {range}
         </span>
         {location && (

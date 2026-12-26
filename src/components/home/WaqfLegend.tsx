@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { WAQF_LEGEND, type WaqfGroup } from "@/lib/data/quranGlyphs";
 import { cn } from "@/lib/utils";
-import { t, useUiLang, type UiLang } from "@/lib/uiLang";
+import { isRtl, t, useUiLang, type UiLang } from "@/lib/uiLang";
 
 /*
  * A waqf letter centred on the disc by its INK, not its font box. Arabic
@@ -95,7 +95,7 @@ export function WaqfLegend({ lang: langProp, scrollList = false }: { lang?: UiLa
   const lang = langProp ?? uiLang;
   const [sel, setSel] = useState<WaqfGroup>("stop");
   return (
-    <div className={cn("mt-2 border-t border-white/10 pt-3", scrollList && "flex min-h-0 flex-col")}>
+    <div dir={isRtl(lang) ? "rtl" : undefined} className={cn("mt-2 border-t border-white/10 pt-3", scrollList && "flex min-h-0 flex-col")}>
       {/* Group filter chips */}
       <div className="no-scrollbar -mx-1 mb-3 flex shrink-0 gap-2 overflow-x-auto px-1">
         {GROUPS.map((g) => (

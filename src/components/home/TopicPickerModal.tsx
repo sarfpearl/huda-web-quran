@@ -42,7 +42,7 @@ import { juzQuarters, type AyahRef } from "@/lib/data/juzQuarters";
 import { getSupabaseRpcClient } from "@/lib/supabase/rpc";
 import { getSessionId } from "@/lib/audio/session";
 import { SELECTED, SELECTED_BADGE, SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_EDGE, UNSELECTED_TAB } from "@/components/ui/selection";
-import { UI_LANGS, surahNameIn, t, uiLocale, useSetUiLang, useUiLang, word } from "@/lib/uiLang";
+import { UI_LANGS, isRtl, surahNameIn, t, uiLocale, useSetUiLang, useUiLang, word } from "@/lib/uiLang";
 
 type ModalTab = "surah" | "quran";
 
@@ -917,7 +917,10 @@ export function TopicPickerModal({
               <HoverTooltips container={panelRef} placement="bottom" selector="[data-tooltip]" />
               {/* 1. Shared Header — phones: a dark backing fades in behind it once
                   the panel's content scrolls (joined to a stuck search row). */}
-              <div className="relative isolate flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+              <div
+                dir={isRtl(lang) && (showProfile || showSettings) ? "rtl" : undefined}
+                className="relative isolate flex items-center justify-between gap-3 pb-3 border-b border-white/10"
+              >
                 {isMobile && <TitleBacking show={panelScrolled} joined={searchStuck} className="-inset-x-4 -top-4 bottom-0" />}
                 <div className="flex min-w-0 items-center gap-2">
                   {(showAbout || showSettings) && (
@@ -941,7 +944,7 @@ export function TopicPickerModal({
                             : t(lang, "Profile")
                       }
                     >
-                      <ChevronRightIcon className="h-4 w-4 rotate-180" />
+                      <ChevronRightIcon className="h-4 w-4 rotate-180 rtl:-scale-x-100" />
                     </button>
                   )}
                   <div className="min-w-0">
@@ -1587,7 +1590,7 @@ function LanguageView() {
   const lang = useUiLang();
   const setUiLang = useSetUiLang();
   return (
-    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 text-sand-100">
+    <div dir={isRtl(lang) ? "rtl" : undefined} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 text-sand-100">
       <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
         <p className="text-[11px] text-sand-200/70">
           {t(lang, "Ayah meanings are chosen separately, from the translation button.")}
@@ -1604,7 +1607,7 @@ function LanguageView() {
                 aria-checked={on}
                 onClick={() => setUiLang(l.id)}
                 className={cn(
-                  "flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors cursor-pointer",
+                  "flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-start text-sm transition-colors cursor-pointer",
                   on ? cn(SELECTED, "font-semibold") : cn(UNSELECTED_EDGE, "text-white hover:bg-white/5"),
                 )}
               >

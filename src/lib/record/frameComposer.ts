@@ -221,7 +221,8 @@ class BackgroundMirror {
     if (this.loading && now - this.loading.at > 12000) this.fail(this.loading.src, this.loading.el);
     if (src && src.currentSrc !== this.cur?.src && src.currentSrc !== this.loading?.src && this.canTry(src.currentSrc)) this.load(src);
     // Drift: the page's clip is the clock (it loops and follows the scene).
-    if (src instanceof HTMLVideoElement && this.cur?.el instanceof HTMLVideoElement && this.cur.src === src.currentSrc && now - this.lastSync > 1000) {
+    // Skip while paused (e.g. hidden tab) so the recording doesn't repeat one second.
+    if (src instanceof HTMLVideoElement && !src.paused && this.cur?.el instanceof HTMLVideoElement && this.cur.src === src.currentSrc && now - this.lastSync > 1000) {
       this.lastSync = now;
       const m = this.cur.el;
       if (Math.abs(m.currentTime - src.currentTime) > 0.6 && !m.seeking) {

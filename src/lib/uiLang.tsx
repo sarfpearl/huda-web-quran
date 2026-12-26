@@ -13,6 +13,9 @@ import record from "@/lib/i18n/record";
 import reminders from "@/lib/i18n/reminders";
 import support from "@/lib/i18n/support";
 import account from "@/lib/i18n/account";
+import { UI_LANG_KEY } from "@/lib/uiLangInit";
+
+export { UI_LANG_KEY };
 
 /**
  * The app's own labels: English by default, any of these when picked (About
@@ -37,9 +40,6 @@ export const isUiLang = (v: unknown): v is UiLang => UI_LANGS.some((l) => l.id =
 export const uiLocale = (lang: UiLang) => UI_LANGS.find((l) => l.id === lang)?.locale ?? "en-GB";
 /** Written right to left (Urdu): text direction for its labels. */
 export const isRtl = (lang: UiLang) => lang === "ur";
-
-/** Where the picked app language is kept (localStorage). */
-export const UI_LANG_KEY = "huda-ui-lang";
 
 export const UiLangContext = createContext<UiLang>("en");
 export const useUiLang = () => useContext(UiLangContext);
