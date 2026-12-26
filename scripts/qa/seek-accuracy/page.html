@@ -1,0 +1,298 @@
+<!doctype html>
+<!--
+  Browser capture page for scripts/qa/seek-accuracy/run.mjs.
+  Uses one shared AudioContext, parallel fresh Audio elements, and ScriptProcessor(1024)
+  routed through a zero-gain node. Records 1.6 s from the first sounding block (|x| > 0.003),
+  downsamples to 16 kHz by area averaging, and POSTs binary Int16 PCM with a JSON header to /result.
+-->
+<meta charset="utf-8">
+<title>seek-accuracy</title>
+<pre id="log">starting...</pre>
+<script>
+const TARGET_SR = 16000;
+const SOUND_THR = 0.003;
+const REC_SEC = 1.6;
+const GIVE_UP_MS = 6000;
+const LOAD_TIMEOUT_MS = 15000;
+const SEEK_TIMEOUT_MS = 15000;
+
+const logEl = document.getElementById('log');
+function log(msg) {
+  logEl.textContent = msg;
+}
+
+function downsampleAverage(input, srcRate, dstRate) {
+  if (srcRate <= dstRate) {
+    return { pcm: input, sr: srcRate, ratio: 1 };
+  }
+  const ratio = srcRate / dstRate;
+  const outLen = Math.floor(input.length / ratio);
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const start = i * ratio;
+    const end = start + ratio;
+    const i0 = Math.floor(start);
+    const i1 = Math.min(input.length - 1, Math.floor(end));
+    let sum = 0;
+    let weight = 0;
+    for (let j = i0; j <= i1; j++) {
+      const w = Math.min(end, j + 1) - Math.max(start, j);
+      if (w > 0) {
+        sum += input[j] * w;
+        weight += w;
+      }
+    }
+    out[i] = weight > 0 ? sum / weight : 0;
+  }
+  return { pcm: out, sr: dstRate, ratio };
+}
+
+function toInt16(f32) {
+  const out = new Int16Array(f32.length);
+  for (let i = 0; i < f32.length; i++) {
+    const s = Math.max(-1, Math.min(1, f32[i]));
+    out[i] = Math.round(s * 32767);
+  }
+  return out;
+}
+
+async function postResult(meta, int16) {
+  const header = new TextEncoder().encode(JSON.stringify(meta));
+  const payload = new Uint8Array(4 + header.byteLength + int16.byteLength);
+  new DataView(payload.buffer).setUint32(0, header.byteLength, true);
+  payload.set(header, 4);
+  if (int16.byteLength > 0) {
+    payload.set(new Uint8Array(int16.buffer, int16.byteOffset, int16.byteLength), 4 + header.byteLength);
+  }
+  const res = await fetch('/result', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: payload,
+  });
+  if (!res.ok) {
+    throw new Error('POST /result failed: ' + res.status);
+  }
+}
+
+function waitEvent(el, okEvent, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('timeout waiting for ' + okEvent));
+    }, timeoutMs);
+    const onOk = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve();
+    };
+    const onErr = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('media error while waiting for ' + okEvent));
+    };
+    const cleanup = () => {
+      clearTimeout(timer);
+      el.removeEventListener(okEvent, onOk);
+      el.removeEventListener('error', onErr);
+    };
+    el.addEventListener(okEvent, onOk, { once: true });
+    el.addEventListener('error', onErr, { once: true });
+  });
+}
+
+async function capturePoint(ctx, zeroGain, engine, key, url, point) {
+  const el = new Audio();
+  el.preload = 'auto';
+  el.src = url + '?r=' + Math.random().toString(36).slice(2);
+  let src = null;
+  let proc = null;
+
+  try {
+    await waitEvent(el, 'loadedmetadata', LOAD_TIMEOUT_MS);
+    const duration = Number.isFinite(el.duration) ? el.duration : 0;
+
+    src = ctx.createMediaElementSource(el);
+    proc = ctx.createScriptProcessor(1024, 1, 1);
+    src.connect(proc);
+    proc.connect(zeroGain);
+
+    const srcRate = ctx.sampleRate;
+    const targetSamples = Math.ceil(REC_SEC * srcRate);
+    const chunks = [];
+    const tm = [];
+    let totalSamples = 0;
+    let started = false;
+    let finished = false;
+    let playStartMs = 0;
+    let soundStartMs = 0;
+    let finishResolve;
+    const donePromise = new Promise((r) => { finishResolve = r; });
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      finishResolve();
+    };
+
+    proc.onaudioprocess = (e) => {
+      if (finished || el.paused || el.seeking) return;
+      const ch = e.inputBuffer.getChannelData(0);
+      if (!started) {
+        for (let i = 0; i < ch.length; i++) {
+          if (Math.abs(ch[i]) > SOUND_THR) {
+            started = true;
+            soundStartMs = performance.now();
+            break;
+          }
+        }
+        if (!started) return;
+      }
+      tm.push([totalSamples, el.currentTime]);
+      chunks.push(new Float32Array(ch));
+      totalSamples += ch.length;
+      if (totalSamples >= targetSamples) {
+        finish();
+      }
+    };
+
+    if (point.T > 0) {
+      const seeked = waitEvent(el, 'seeked', SEEK_TIMEOUT_MS);
+      el.currentTime = point.T;
+      await seeked;
+    }
+
+    playStartMs = performance.now();
+    await el.play();
+
+    await new Promise((resolve) => {
+      const poll = setInterval(() => {
+        const now = performance.now();
+        if (finished || el.ended) {
+          clearInterval(poll);
+          finish();
+          resolve();
+          return;
+        }
+        if (!started && now - playStartMs >= GIVE_UP_MS) {
+          clearInterval(poll);
+          finish();
+          resolve();
+          return;
+        }
+        if (started && now - soundStartMs >= GIVE_UP_MS) {
+          clearInterval(poll);
+          finish();
+          resolve();
+        }
+      }, 50);
+      donePromise.then(() => {
+        clearInterval(poll);
+        resolve();
+      });
+    });
+
+    el.pause();
+    proc.onaudioprocess = null;
+
+    const merged = new Float32Array(totalSamples);
+    let offset = 0;
+    for (const c of chunks) {
+      merged.set(c, offset);
+      offset += c.length;
+    }
+
+    const { pcm, sr, ratio } = downsampleAverage(merged, srcRate, TARGET_SR);
+    const int16 = toInt16(pcm);
+    const tmScaled = tm.map(([s, ct]) => [+(s / ratio).toFixed(3), ct]);
+
+    await postResult({
+      key,
+      label: point.label,
+      T: point.T,
+      engine,
+      sampleRate: sr,
+      duration,
+      tm: tmScaled,
+      samples: int16.length,
+      err: started ? null : 'silent',
+    }, int16);
+  } catch (err) {
+    await postResult({
+      key,
+      label: point.label,
+      T: point.T,
+      engine,
+      sampleRate: TARGET_SR,
+      duration: 0,
+      tm: [],
+      samples: 0,
+      err: String(err),
+    }, new Int16Array(0));
+  } finally {
+    if (proc) {
+      proc.onaudioprocess = null;
+      try { proc.disconnect(); } catch {}
+    }
+    if (src) {
+      try { src.disconnect(); } catch {}
+    }
+    try { el.pause(); } catch {}
+    el.removeAttribute('src');
+    el.load();
+  }
+}
+
+(async () => {
+  const res = await fetch('/jobs');
+  const spec = await res.json();
+  const engine = spec.engine;
+  const keys = spec.keys || [];
+  const concurrency = Math.max(1, spec.concurrency || 8);
+
+  if (keys.length === 0) {
+    log('no jobs');
+    document.title = 'DONE';
+    return;
+  }
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AudioCtx();
+  await ctx.resume();
+  const zeroGain = ctx.createGain();
+  zeroGain.gain.value = 0;
+  zeroGain.connect(ctx.destination);
+
+  let nextIdx = 0;
+  let doneKeys = 0;
+
+  async function worker() {
+    while (true) {
+      const idx = nextIdx++;
+      if (idx >= keys.length) return;
+      const item = keys[idx];
+      for (const point of item.points) {
+        await capturePoint(ctx, zeroGain, engine, item.key, item.url, point);
+      }
+      doneKeys++;
+      log(`${engine}: ${doneKeys}/${keys.length} keys done`);
+    }
+  }
+
+  const workers = [];
+  for (let i = 0; i < Math.min(concurrency, keys.length); i++) {
+    workers.push(worker());
+  }
+  await Promise.all(workers);
+  try { await ctx.close(); } catch {}
+  log(`${engine}: DONE (${doneKeys}/${keys.length})`);
+  document.title = 'DONE';
+})().catch((e) => {
+  log('FATAL: ' + String(e));
+  document.title = 'ERROR';
+});
+</script>
