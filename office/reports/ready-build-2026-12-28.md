@@ -33,3 +33,4 @@ See the chat summary. Existing strict timing notes in cruz/ta and lora are the s
 - Build, tsc, eslint (0 errors) and all unit tests pass. The three clips on the media server have the same length as the new times.
 - Lock screen opening another copy: NOT fixed. The manifest id change did not help in the iPhone recordings (relayed, not seen here). Cause not proven.
 - Open: the reciter button on a phone still has a 40x40 px tap area, not 44 (its overflow-hidden cuts the added area).
+- About page (owner OK 2026-12-28): new first line, "Your language first" card text, and the four "Draft text" lines removed, English and Tamil. Checked on phone and desktop width.

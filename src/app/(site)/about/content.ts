@@ -8,11 +8,10 @@ export const ABOUT = {
       "storyEyebrow": "Our story",
       "storyA": "Why HuDa ",
       "storyB": "exists",
-      "story1": "HuDa Web Quran brings reading, listening and understanding together — 114 Surahs with beautiful recitations, word-by-word highlighting and the meaning beside the Arabic.",
+      "story1": "HuDa Web Quran brings reading, listening and understanding together — 114 Surahs with beautiful recitations, word-by-word highlighting with selected reciters, and the meaning beside the Arabic. With other reciters, the full Surah opens in Reading mode and moves along as you listen.",
       "story2": "It was made to help you connect with the Quran, one verse at a time, in a calm, distraction-free space.",
       "appNote": "In shā’ Allāh, the HuDa experience is coming to your pocket — with prayer times, prayer tracking, Qada, Quran and Tasbih.",
       "appLink": "About the app →",
-      "draft": "Draft text — not final.",
       "careEyebrow": "What we care about",
       "careTitle": "Four promises",
       "notEyebrow": "To be clear",
@@ -46,7 +45,7 @@ export const ABOUT = {
       },
       {
         "title": "Your language first",
-        "body": "The meaning in 47 languages, and spoken, one language at a time.",
+        "body": "The meaning in 47 languages, and spoken aloud in six, with more on the way, in shā’ Allāh.",
         "icon": "globe"
       },
       {
@@ -78,11 +77,10 @@ export const ABOUT = {
       "storyEyebrow": "எங்கள் கதை",
       "storyA": "HuDa ஏன் ",
       "storyB": "உருவானது",
-      "story1": "HuDa Web Quran ஓதுதல், கேட்டல், புரிந்துகொள்ளுதல் மூன்றையும் ஒன்றாகக் கொண்டுவருகிறது — அழகான ஓதுதலுடன் 114 சூராக்கள், வார்த்தைக்கு வார்த்தை ஒளிரும் வசதி, அரபியின் அருகிலேயே பொருள்.",
+      "story1": "HuDa Web Quran ஓதுதல், கேட்டல், புரிந்துகொள்ளுதல் மூன்றையும் ஒன்றாகக் கொண்டுவருகிறது — அழகான ஓதுதலுடன் 114 சூராக்கள், தேர்ந்தெடுத்த காரிகளுக்கு வார்த்தைக்கு வார்த்தை ஒளிரும் வசதி, அரபியின் அருகிலேயே பொருள். மற்ற காரிகளுக்கு முழு சூராவும் வாசிப்பு முறையில் திறந்து, கேட்கக் கேட்க நகரும்.",
       "story2": "அமைதியான, கவனச்சிதறல் இல்லாத இடத்தில், ஒவ்வொரு வசனமாக குர்ஆனுடன் இணைய உதவுவதற்காக இது உருவாக்கப்பட்டது.",
       "appNote": "இன் ஷா அல்லாஹ், HuDa விரைவில் உங்கள் கைபேசிக்கு வருகிறது — தொழுகை நேரம், தொழுகை கண்காணிப்பு, கழா, குர்ஆன், தஸ்பீஹ் ஆகியவற்றுடன்.",
       "appLink": "App பற்றி →",
-      "draft": "வரைவு உரை — இறுதியானது அல்ல.",
       "careEyebrow": "நாங்கள் முக்கியமாகக் கருதுவது",
       "careTitle": "நான்கு வாக்குறுதிகள்",
       "notEyebrow": "தெளிவாகச் சொன்னால்",
@@ -116,7 +114,7 @@ export const ABOUT = {
       },
       {
         "title": "முதலில் உங்கள் மொழி",
-        "body": "47 மொழிகளில் பொருள்; ஒலியாகவும் — ஒவ்வொரு மொழியாக.",
+        "body": "47 மொழிகளில் பொருள்; ஆறு மொழிகளில் குரலாகவும். இன் ஷா அல்லாஹ், இன்னும் மொழிகள் சேரும்.",
         "icon": "globe"
       },
       {
