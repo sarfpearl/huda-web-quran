@@ -471,7 +471,7 @@ export function CompactBayanPlayer({
       : ((ayahSeq.index + ayahFraction) / ayahSeq.total) * 100
     : (totalDuration > 0 ? (currentTime / totalDuration) * 100 : 0);
 
-  const barPct = Math.min(Math.max(juzProgressPct, 0), 100);
+  const barPct = Number.isFinite(juzProgressPct) ? Math.min(Math.max(juzProgressPct, 0), 100) : 0;
 
   // « Ayat x/y » — in the full card's pill and in the compact footer strip.
   const hasAyahPill = Boolean(
@@ -759,7 +759,12 @@ export function CompactBayanPlayer({
     else seekToTime(Math.min(Math.max(currentTime + dir * 5, 0), totalDuration || 0));
   };
 
-  const ringPct = dragPct ?? Math.min(Math.max(juzProgressPct, 0), 100);
+  const ringPct =
+    dragPct !== null && Number.isFinite(dragPct)
+      ? dragPct
+      : Number.isFinite(juzProgressPct)
+        ? Math.min(Math.max(juzProgressPct, 0), 100)
+        : 0;
   const thumbAngle = (ringPct / 100) * 2 * Math.PI;
   // Compact pill hugs its controls, spaced exactly like the full card's
   // transport row — except on a phone held upright, where it takes the
@@ -816,6 +821,7 @@ export function CompactBayanPlayer({
           onPointerMove={onRingPointerMove}
           onPointerUp={endScrub}
           onPointerCancel={endScrub}
+          onLostPointerCapture={endScrub}
           className="group relative h-16 w-16 max-[369px]:h-14 max-[369px]:w-14 phoneland:h-14 phoneland:w-14 shrink-0 rounded-full touch-none cursor-grab active:cursor-grabbing shadow-[0_0_24px_rgba(16,185,129,0.35)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
         >
           <div

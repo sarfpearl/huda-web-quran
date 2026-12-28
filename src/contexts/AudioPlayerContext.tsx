@@ -35,6 +35,12 @@ import { READING_SYNCED_EVENT } from "@/lib/lastRead";
 import { shouldPersistPlayback } from "@/lib/tour/session";
 import { nextMeaningUrl } from "@/lib/player/nextMeaning";
 import { createOneCopyCoordinator, type OneCopyHandle } from "@/lib/player/oneCopy";
+import { makeHoldWav } from "@/lib/player/hold";
+import { computeLockMuted, type LockElementState } from "@/lib/player/lock-eligible";
+import { decideLockPosition } from "@/lib/player/lock-rate";
+import { createCallSensor, type CallSensor, type AudioContextLike } from "@/lib/player/call-sensor";
+import { guessCallFromStateChange, OWN_ACTION_GUARD_MS } from "@/lib/player/call-guess";
+import { placeMeaningOnTimeline } from "@/lib/player/timeline-place";
 
 /*
  * ─────────────────────────────────────────────────────────────────────────
@@ -313,19 +319,18 @@ function isAppleTouch(): boolean {
 }
 
 /**
- * The hold: a near-silent clip looped on its own <audio> for as long as the
- * listener is listening (iPhone / iPad only). Root cause of the recitation
- * stopping with the phone locked or another app open: every step of the
- * player — Surah name → Isti'adhah / Bismillah → reciter → each ayah's
- * meaning → the next ayah / Surah — hands over from one clip to the next,
- * and the next one often has to load first. On a real iPhone in the
- * background, the moment nothing plays iOS winds the page's audio session
- * down and suspends the page, and a session that is not mixable may not
- * start again from the background: the next clip never starts. (The
- * Simulator has no such rule — everything played on there.) With the hold
- * playing, the page never goes quiet between clips.
+ * The hold: a 300 s near-silent (+1/0, inaudible) local WAV looped on its own
+ * <audio> (iPhone / iPad only) so iOS keeps the audio session up between clips.
+ * Two WebKit rules shape how we manage it and the five real elements:
+ * 1. On lock (MediaElementSession::visibilityChanged), WebKit interrupts any
+ *    muted/volume-0/paused element; so the hold is never muted and never sought
+ *    while playing (a muted playing hold was paused on lock and mistaken for a call).
+ * 2. Every `seeked`/`ended` overwrites the media session clock with that
+ *    element's time, so capture listeners push our real clock back at once, and
+ *    `syncLockEligible()` mutes every inactive real element (never paused standby).
  */
 const HOLD_SRC = "/audio/hold-silence.mp3";
+const HOLD_SECONDS = 300;
 /** Nothing but the hold heard for this long: the listening is over. */
 const HOLD_IDLE_MS = 60_000;
 
@@ -461,9 +466,22 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // One-shot start position for the next loadCurrent (see playBayan opts).
   const pendingStartAtRef = useRef<StartAt | null>(null);
   const pendingSeekRef = useRef<number | null>(null);
+  // True while loadCurrent's own onLoaded owns pendingSeekRef on the main element.
+  const onLoadedPendingRef = useRef(false);
   // True between loading a track with a forced start and applying it — the
   // element reports t=0 meanwhile, which would flash ayah 1 on screen.
   const forcedSeekPendingRef = useRef(false);
+  // Preserves the current load's initial start across onError retries.
+  const initialLoadStartRef = useRef<{
+    startFn: ((dur: number) => number) | null;
+    rawStartAt: number;
+    hasForcedStart: boolean;
+    trimOffset: number;
+    meaningOnlyStart: boolean;
+    fallbackDur: number;
+  } | null>(null);
+  // Tracks main/standby elements unlocked with an unmuted SILENT_WAV play inside a tap.
+  const unlockedMainRef = useRef<WeakSet<HTMLAudioElement>>(new WeakSet());
   // Per-ayah prefetch: the next ayahs are downloaded into memory (blob URLs)
   // while the current one plays, so each ayah starts instantly instead of
   // waiting ~0.5s on the network after the previous one ends.
@@ -478,12 +496,30 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // coming out never do that) while the recitation was on. Unlike
   // interruptedRef it survives a resume that iOS refused; 0 = not.
   const callAtRef = useRef(0);
+  // True only after a real "interrupted" state was seen on the AudioContext
+  // call sensor (so a guess without an interruption never resumes during ringing).
+  const callSeenRef = useRef(false);
+  // When a ringing/statechange guess silenced or marked a call: lets
+  // onInterrupted confirm it even if the listener took up to 90 s to answer.
+  const callGuessAtRef = useRef(0);
+  // When the call sensor last left "interrupted": stop retrying 60 s later.
+  const callEndedAtRef = useRef(0);
+  const callSensorRef = useRef<CallSensor | null>(null);
+  const callCallbacksRef = useRef<{ onInterrupted: () => void; onOver: (mayResume: boolean) => void }>({
+    onInterrupted: () => {},
+    onOver: () => {},
+  });
   // iOS 18 has navigator.audioSession without its `state`: a call shows only
   // as a lock-screen "pause" action and a statechange event within a few ms
   // of each other (owner's log, 2026-10-29). When each was last seen.
   const sysPauseAtRef = useRef(0);
   const stateChangeAtRef = useRef(0);
   const lastPlayAtRef = useRef(0);
+  const lastOwnPauseAtRef = useRef(0);
+  const playingSinceRef = useRef<WeakMap<HTMLAudioElement, number>>(new WeakMap());
+  const markOwnPlay = () => {
+    lastPlayAtRef.current = Date.now();
+  };
   // When the recitation last played on by itself after a "call" (0 = never).
   // A lock-screen / Control Centre pause soon after that is the listener
   // stopping it, never another call — otherwise pause → "call" → plays on
@@ -499,6 +535,14 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const holdWantedRef = useRef(false);
   const holdHeardAtRef = useRef(0);
   const holdOwnAtRef = useRef(0);
+  const holdBlobUrlRef = useRef<string | null>(null);
+  const unlockingElsRef = useRef<Set<HTMLAudioElement>>(new Set());
+  const playingElsRef = useRef<Set<HTMLAudioElement>>(new Set());
+  const syncLockEligibleRef = useRef<() => void>(() => {});
+  const lastRunningRateRef = useRef<number | null>(null);
+  const heldSinceRef = useRef<number | null>(null);
+  const lastLockSentRef = useRef<{ trackId: string | null; position: number } | null>(null);
+  const lockHoldGraceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Measured length of each ayah clip of the Juz in play (index → seconds),
   // for the lock screen's whole-Juz progress bar (see juzPosition).
   const ayahDurRef = useRef<Map<number, number>>(new Map());
@@ -582,6 +626,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           } catch {
             /* ignore */
           }
+          syncLockEligibleRef.current();
+          markOwnPlay();
           el.play().then(() => kickIfStuck(el, true)).catch(() => {});
         },
         { once: true },
@@ -591,21 +637,64 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Long hold WAV created once synchronously inside a tap; falls back to the
+  // static file if Blob / ObjectURL fails.
+  const getHoldSrc = useCallback((): string => {
+    if (holdBlobUrlRef.current) return holdBlobUrlRef.current;
+    try {
+      const wav = makeHoldWav(HOLD_SECONDS);
+      const url = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+      holdBlobUrlRef.current = url;
+      return url;
+    } catch {
+      return HOLD_SRC;
+    }
+  }, []);
+
+  // iOS 27 has no navigator.audioSession.state: start an unconnected
+  // AudioContext inside the tap to observe "interrupted" during calls.
+  const startCallSensor = useCallback(() => {
+    if (!isAppleTouch() || typeof window === "undefined") return;
+    const session = (navigator as Navigator & { audioSession?: { state?: string } }).audioSession;
+    if (session?.state !== undefined) return;
+    if (!callSensorRef.current) {
+      callSensorRef.current = createCallSensor({
+        create: () => {
+          const Ctx =
+            window.AudioContext ||
+            (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+          return Ctx ? (new Ctx() as unknown as AudioContextLike) : null;
+        },
+        onInterrupted: () => callCallbacksRef.current.onInterrupted(),
+        onOver: (mayResume) => callCallbacksRef.current.onOver(mayResume),
+        log: (msg) => alog(msg),
+      });
+    }
+    callSensorRef.current.start();
+  }, []);
+
   // The hold on (see HOLD_SRC). Inside a tap the first time (iOS starts an
   // element without one only after a tap has started it); a no-op when it
   // already plays.
   const startHold = useCallback(() => {
+    startCallSensor();
     const h = holdAudioRef.current;
     if (!h || !isAppleTouch() || pageClosedRef.current) return;
     holdWantedRef.current = true;
     holdHeardAtRef.current = Date.now();
     if (!h.paused) return;
     holdOwnAtRef.current = Date.now();
-    if (!h.getAttribute("src")) h.src = HOLD_SRC;
+    if (!h.getAttribute("src")) h.src = getHoldSrc();
+    markOwnPlay();
     h.play().then(() => alog("hold: on")).catch((e) => alog(`hold: play() refused ${e?.name}`));
-  }, []);
+  }, [getHoldSrc, startCallSensor]);
   const stopHold = useCallback((why: string) => {
     holdWantedRef.current = false;
+    syncLockEligibleRef.current();
+    if (!why.startsWith("call") && why !== "system pause") {
+      lastOwnPauseAtRef.current = Date.now();
+      callSensorRef.current?.stop();
+    }
     const h = holdAudioRef.current;
     if (!h || h.paused) return;
     holdOwnAtRef.current = Date.now();
@@ -745,6 +834,65 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     return () => window.removeEventListener(READING_SYNCED_EVENT, reload);
   }, []);
 
+  // Single rule deciding which <audio> elements are muted so iOS WebKit's lock
+  // screen only ever follows the active clip (or the hold during gaps).
+  const syncLockEligible = useCallback(() => {
+    const activeEl = meaningRef.current
+      ? meaningAudioRef.current
+      : isPreludeRef.current
+        ? preludeAudioRef.current
+        : audioRef.current;
+
+    const specs: { id: string; el: HTMLAudioElement | null; isRealClip: boolean }[] = [
+      { id: "hold", el: holdAudioRef.current, isRealClip: false },
+      { id: "mainA", el: audioARef.current, isRealClip: true },
+      { id: "mainB", el: audioBRef.current, isRealClip: true },
+      { id: "prelude", el: preludeAudioRef.current, isRealClip: true },
+      { id: "meaningA", el: meaningARef.current, isRealClip: true },
+      { id: "meaningB", el: meaningBRef.current, isRealClip: true },
+    ];
+
+    const isSounding = (el: HTMLAudioElement) =>
+      !el.paused &&
+      !el.ended &&
+      el.readyState >= 3 &&
+      el.getAttribute("src") !== SILENT_WAV &&
+      playingElsRef.current.has(el);
+
+    const isUnlocking = (el: HTMLAudioElement) =>
+      unlockingElsRef.current.has(el) || (!el.paused && el.getAttribute("src") === SILENT_WAV);
+
+    const juzPrelude = Boolean(ayahSeqRef.current && ayahSeqRef.current.preStep >= 0);
+    const activeIsSilentMain =
+      activeEl === audioRef.current &&
+      !meaningRef.current &&
+      !isPreludeRef.current &&
+      meaningOnlyRef.current &&
+      !recitingRef.current &&
+      !juzPrelude;
+    const effectiveUserMuted = isMutedRef.current || activeIsSilentMain;
+
+    const input: LockElementState[] = [];
+    for (const s of specs) {
+      if (!s.el) continue;
+      input.push({
+        id: s.id,
+        isRealClip: s.isRealClip,
+        sounding: s.isRealClip ? isSounding(s.el) : !s.el.paused && !s.el.ended,
+        isActive: s.isRealClip && s.el === activeEl,
+        isUnlocking: isUnlocking(s.el),
+      });
+    }
+
+    const mutedMap = computeLockMuted(input, effectiveUserMuted);
+    for (const s of specs) {
+      if (!s.el || !(s.id in mutedMap)) continue;
+      const want = mutedMap[s.id];
+      if (s.el.muted !== want) s.el.muted = want;
+    }
+  }, []);
+  syncLockEligibleRef.current = syncLockEligible;
+
   // Sync volume, mute & playbackRate to HTML5 audio elements. Every new src
   // load() resets playbackRate to defaultPlaybackRate, so both are set — else
   // the next Surah (or the prelude) played at 1× while the button said 1.25×.
@@ -752,15 +900,14 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     for (const el of [audioARef.current, audioBRef.current, preludeAudioRef.current, meaningARef.current, meaningBRef.current]) {
       if (!el) continue;
       el.volume = volume;
-      // Meaning only: the recitation (and its prelude) silent, the meaning heard.
-      el.muted = isMuted || (meaningOnly && (el === audioARef.current || el === audioBRef.current) && !recitingRef.current);
       el.defaultPlaybackRate = playbackRate;
       el.playbackRate = playbackRate;
     }
     isMutedRef.current = isMuted;
     volumeRef.current = volume;
     cueFadingRef.current = false;
-  }, [volume, isMuted, playbackRate, meaningOnly]);
+    syncLockEligible();
+  }, [volume, isMuted, playbackRate, meaningOnly, syncLockEligible]);
 
   // Keep the screen awake while a recitation is playing (Screen Wake Lock API).
   // The browser drops the lock whenever the tab is hidden, so re-acquire on
@@ -854,7 +1001,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const src = mel.getAttribute("src");
       if (meaningRef.current && src && src !== SILENT_WAV && mel.paused && !mel.error) continue;
       meaningUnlockedRef.current.add(mel);
+      unlockingElsRef.current.add(mel);
+      // Unmute right before playing SILENT_WAV so a play without a tap is
+      // refused honestly and a tap-time play actually unlocks the element.
+      mel.muted = false;
       mel.src = SILENT_WAV;
+      markOwnPlay();
       // (Paused only while still on the silent clip: a meaning may have taken over.)
       mel
         .play()
@@ -863,6 +1015,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         })
         .catch(() => {
           meaningUnlockedRef.current.delete(mel);
+        })
+        .finally(() => {
+          unlockingElsRef.current.delete(mel);
+          syncLockEligibleRef.current();
         });
     }
   }, []);
@@ -874,26 +1030,39 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // on iOS (see unlockMeaning). Looping: no `ended` reaching the player's handlers.
       const { loop } = el;
       el.loop = true;
+      unlockingElsRef.current.add(el);
+      // Unmute right before playing SILENT_WAV so iOS counts it as a real gesture unlock.
+      el.muted = false;
       el.src = SILENT_WAV;
+      markOwnPlay();
       el.play()
         .then(() => {
+          unlockedMainRef.current.add(el);
+          if (el === audioBRef.current) standbyUnlockedRef.current = true;
           // Only while still on the silent clip: the recitation may have taken over.
           if (el.getAttribute("src") !== SILENT_WAV) return;
           // (Our own pause: not the system's, so nothing tries to resume it.)
           userPausedRef.current = true;
           el.pause();
         })
-        .catch(() => {})
+        .catch(() => {
+          unlockedMainRef.current.delete(el);
+          if (el === audioBRef.current) standbyUnlockedRef.current = false;
+        })
         .finally(() => {
           el.loop = loop;
+          unlockingElsRef.current.delete(el);
+          syncLockEligibleRef.current();
         });
     }
     // The hold too (see HOLD_SRC): started once here, so the app may start
     // it by itself with the recitation after the page change.
+    startCallSensor();
     const h = holdAudioRef.current;
     if (h && h.paused && isAppleTouch()) {
-      if (!h.getAttribute("src")) h.src = HOLD_SRC;
+      if (!h.getAttribute("src")) h.src = getHoldSrc();
       holdOwnAtRef.current = Date.now();
+      markOwnPlay();
       h.play()
         .then(() => {
           if (holdWantedRef.current) return;
@@ -902,9 +1071,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         })
         .catch(() => {});
     }
-    standbyUnlockedRef.current = true;
     unlockMeaning();
-  }, [unlockMeaning]);
+  }, [unlockMeaning, getHoldSrc, startCallSensor]);
 
   /**
    * Loads a track into the HTML5 audio element (with its Surah prelude when
@@ -919,6 +1087,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const missing = surahMissingFor(bayan);
       if (missing) {
         pendingStartAtRef.current = null;
+        // Clear any pending seek from the previous track so it never lands here.
+        pendingSeekRef.current = null;
+        onLoadedPendingRef.current = false;
+        forcedSeekPendingRef.current = false;
+        initialLoadStartRef.current = null;
         ayahSeqRef.current = null;
         setAyahSequence(null);
         if (audioRef.current) {
@@ -940,6 +1113,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         : (forcedStart as number | null);
       const hasForcedStart = Boolean(startFn || (forcedStartAt && forcedStartAt > 0));
       pendingStartAtRef.current = null;
+      // Clear any pending seek from the previous track so it never lands here.
+      pendingSeekRef.current = null;
+      onLoadedPendingRef.current = false;
+      initialLoadStartRef.current = null;
       // A forced start holds the shown time from here: the old track can
       // still tick while the new one's source resolves, and its time read
       // against the new track showed another ayah (owner, 2026-12-15).
@@ -1010,6 +1187,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             pel.load();
             if (autoplay) {
               showLoadingIfStalled(() => preludeAudioRef.current);
+              syncLockEligibleRef.current();
+              markOwnPlay();
               pel.play().then(() => {
                 setIsPlaying(true);
                 kickIfStuck(pel);
@@ -1022,23 +1201,39 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             }
           }
 
-          // Preload reciter stream in background
+          // Preload reciter stream in background — inside a tap, unlock the
+          // main element with an unmuted SILENT_WAV play first (never a real
+          // src, and never muted since muted starts do not unlock on iOS).
           const el = audioRef.current;
           if (el) {
-            el.preload = "auto";
-            el.src = localAudioUrl;
-            el.load();
-            // iOS refuses the handoff play() when the prelude ends unless this
-            // element was started from the tap too: start it muted now (it is
-            // paused at once as a stray while the prelude plays). Only inside
-            // a tap: the element stays unlocked after one, and the muted
-            // start + pause without a tap (the next Surah, by itself, the
-            // phone locked) is what Safari answered with a false `ended`.
+            const preludeLoadToken = retryTokenRef.current;
             const inTap = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation?.isActive ?? true;
-            if (autoplay && inTap) {
-              const muted = el.muted;
-              el.muted = true;
-              el.play().then(() => el.pause()).catch(() => {}).finally(() => { el.muted = muted; });
+            if (autoplay && inTap && !unlockedMainRef.current.has(el) && !unlockingElsRef.current.has(el)) {
+              unlockingElsRef.current.add(el);
+              el.muted = false;
+              el.src = SILENT_WAV;
+              markOwnPlay();
+              el.play()
+                .then(() => {
+                  unlockedMainRef.current.add(el);
+                  if (el.getAttribute("src") === SILENT_WAV) el.pause();
+                })
+                .catch(() => {
+                  unlockedMainRef.current.delete(el);
+                })
+                .finally(() => {
+                  unlockingElsRef.current.delete(el);
+                  if (retryTokenRef.current === preludeLoadToken && audioRef.current === el && el.getAttribute("src") === SILENT_WAV) {
+                    el.preload = "auto";
+                    el.src = localAudioUrl;
+                    el.load();
+                  }
+                  syncLockEligibleRef.current();
+                });
+            } else {
+              el.preload = "auto";
+              el.src = localAudioUrl;
+              el.load();
             }
           }
           return;
@@ -1085,6 +1280,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         // Start playback ASAP — meaning only: its first meaning once the
         // start is placed (onLoaded), the recitation itself not played.
         if (autoplay && !meaningOnlyStart) {
+          syncLockEligibleRef.current();
+          markOwnPlay();
           el.play().then(() => kickIfStuck(el)).catch((e) => {
             clearTimeout(waitingTimerRef.current);
             setIsPlaying(false);
@@ -1094,36 +1291,69 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         }
 
         // Once metadata arrives, apply duration
+        const loadToken = retryTokenRef.current;
+        onLoadedPendingRef.current = true;
+        initialLoadStartRef.current = {
+          startFn,
+          rawStartAt,
+          hasForcedStart,
+          trimOffset,
+          meaningOnlyStart,
+          fallbackDur: bayan.durationSeconds,
+        };
         const onLoaded = () => {
-          if (startFn) {
-            const realDur = Number.isFinite(el.duration) ? el.duration - trimOffset : nominalDur;
-            const t = Math.max(0, Math.min(startFn(realDur), realDur - 1));
+          if (retryTokenRef.current !== loadToken) return;
+          onLoadedPendingRef.current = false;
+          let effectiveStart: number | null = null;
+          if (pendingSeekRef.current !== null) {
+            // The listener moved (e.g. Next/skip) while metadata was loading:
+            // prefer their target over the initial start for this load.
+            const pending = pendingSeekRef.current;
+            pendingSeekRef.current = null;
+            const rawMax = Number.isFinite(el.duration) && el.duration > 1 ? el.duration - 1 : pending;
+            const clamped = Math.max(0, Math.min(pending, rawMax));
             try {
-              el.currentTime = t + trimOffset;
+              el.currentTime = clamped;
             } catch {
               /* ignore */
             }
-            setCurrentTime(t);
-          } else if (startAt > 0) {
-            try {
-              el.currentTime = rawStartAt;
-            } catch {
-              /* ignore */
-            }
-          } else {
-            try {
-              el.currentTime = 0;
-            } catch {
-              /* ignore */
-            }
-          }
-          // A link's ayah: the meanings before it count as passed (2:3 opened
-          // with 2:2's meaning, its stop lying just inside 2:3's start).
-          if (hasForcedStart) {
+            effectiveStart = Math.max(0, clamped - trimOffset);
+            setCurrentTime(effectiveStart);
             meaningCueReadRef.current = null;
-            meaningSeekFloorRef.current = Math.max(0, el.currentTime - trimOffset);
+            meaningSeekFloorRef.current = effectiveStart;
+          } else {
+            if (startFn) {
+              const realDur = Number.isFinite(el.duration) ? el.duration - trimOffset : nominalDur;
+              const t = Math.max(0, Math.min(startFn(realDur), realDur - 1));
+              try {
+                el.currentTime = t + trimOffset;
+              } catch {
+                /* ignore */
+              }
+              setCurrentTime(t);
+            } else if (startAt > 0) {
+              try {
+                el.currentTime = rawStartAt;
+              } catch {
+                /* ignore */
+              }
+            } else {
+              try {
+                el.currentTime = 0;
+              } catch {
+                /* ignore */
+              }
+            }
+            // A link's ayah: the meanings before it count as passed (2:3 opened
+            // with 2:2's meaning, its stop lying just inside 2:3's start).
+            if (hasForcedStart) {
+              meaningCueReadRef.current = null;
+              meaningSeekFloorRef.current = Math.max(0, el.currentTime - trimOffset);
+            }
           }
           forcedSeekPendingRef.current = false;
+          // Keep initialLoadStartRef until real playback starts (onPlaying) or
+          // all retries are exhausted, so an error after metadata keeps the start.
           setDuration(
             Number.isFinite(el.duration) ? Math.max(0, el.duration - trimOffset) : bayan.durationSeconds
           );
@@ -1133,9 +1363,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             clearTimeout(waitingTimerRef.current);
             setIsLoading(false);
           }
-          if (meaningOnlyStart) meaningOnlyFromRef.current(Math.max(0, el.currentTime - trimOffset));
+          if (meaningOnlyStart) meaningOnlyFromRef.current(effectiveStart ?? Math.max(0, el.currentTime - trimOffset));
         };
-        el.addEventListener("loadedmetadata", onLoaded, { once: true });
+        // Capture phase: run before React's mount-time onLoadedMetadata so pendingSeekRef is preserved.
+        el.addEventListener("loadedmetadata", onLoaded, { once: true, capture: true });
         return;
       }
 
@@ -1150,7 +1381,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       el.load();
       el.addEventListener("loadedmetadata", () => {
         setIsLoading(false);
-        if (autoplay) el.play().catch((e) => { setIsPlaying(false); noteRefusal(e); });
+        if (autoplay) {
+          syncLockEligibleRef.current();
+          markOwnPlay();
+          el.play().catch((e) => { setIsPlaying(false); noteRefusal(e); });
+        }
       }, { once: true });
     },
     [kickIfStuck, cancelMeaning]
@@ -1269,6 +1504,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       retryCountRef.current = 0;
       // A Surah stream's pending retry must not load it back over the Juz.
       retryTokenRef.current += 1;
+      onLoadedPendingRef.current = false;
+      forcedSeekPendingRef.current = false;
+      pendingSeekRef.current = null;
+      initialLoadStartRef.current = null;
       setError(null);
 
       standbyUrlRef.current = null;
@@ -1350,6 +1589,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     const url = nextClipUrl();
     if (!sb || !url || (!force && standbyUrlRef.current === url)) return;
     if (force && standbyUrlRef.current !== url) return;
+    // Wait until an in-flight SILENT_WAV unlock finishes before loading the next clip.
+    if (unlockingElsRef.current.has(sb) && sb.getAttribute("src") === SILENT_WAV) return;
     standbyUrlRef.current = url;
     sb.preload = "auto";
     sb.src = ayahSrc(url);
@@ -1367,15 +1608,29 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   };
 
   // iOS only lets an element play without a tap once it has been started from
-  // one: start the standby element (muted, on a silent clip) inside the tap.
+  // one with an unmuted clip: unlock standby with SILENT_WAV before loading real audio.
   const unlockStandby = () => {
     const sb = standbyAudio();
-    if (!sb || standbyUnlockedRef.current) return;
-    standbyUnlockedRef.current = true;
-    const muted = sb.muted;
-    sb.muted = true;
+    if (!sb || standbyUnlockedRef.current || unlockingElsRef.current.has(sb)) return;
+    if (sb.getAttribute("src") && sb.getAttribute("src") !== SILENT_WAV) return;
+    unlockingElsRef.current.add(sb);
+    sb.muted = false;
     sb.src = SILENT_WAV;
-    sb.play().then(() => sb.pause()).catch(() => {}).finally(() => { sb.muted = muted; });
+    markOwnPlay();
+    sb.play()
+      .then(() => {
+        standbyUnlockedRef.current = true;
+        // Only pause while still on the silent clip: never interrupt a real src.
+        if (sb.getAttribute("src") === SILENT_WAV) sb.pause();
+      })
+      .catch(() => {
+        standbyUnlockedRef.current = false;
+      })
+      .finally(() => {
+        unlockingElsRef.current.delete(sb);
+        syncLockEligibleRef.current();
+        if (ayahSeqRef.current && !standbyUrlRef.current) primeStandby();
+      });
   };
 
   // A clip started part-way (a tapped word): once its length is known.
@@ -1400,13 +1655,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const playClip = (url: string, startAt?: (dur: number) => number, prelude = false) => {
     const cur = audioRef.current;
     const sb = standbyAudio();
-    const muted = isMutedRef.current || (meaningOnlyRef.current && !prelude);
     if (cur && sb && standbyUrlRef.current === url && sb.getAttribute("src") && !sb.error) {
       audioRef.current = sb; // before pausing, so cur's events are ignored
       standbyUrlRef.current = null;
       cur.pause();
       sb.volume = cur.volume;
-      sb.muted = muted;
       sb.defaultPlaybackRate = cur.playbackRate;
       sb.playbackRate = cur.playbackRate;
       try { sb.currentTime = 0; } catch { /* ignore */ }
@@ -1417,25 +1670,29 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // The whole-Surah path already recovers this; the per-ayah Juz engine did
       // not, so a stuck prelude/ayah stalled the sequence. Reload it in place.
       showLoadingIfStalled(() => audioRef.current);
+      syncLockEligibleRef.current();
+      markOwnPlay();
       sb.play().then(() => kickIfStuck(sb)).catch((e) => {
         clearTimeout(waitingTimerRef.current);
         setIsLoading(false);
         noteRefusal(e);
       });
     } else if (cur) {
-      cur.muted = muted;
       cur.src = ayahSrc(url);
       cur.currentTime = 0;
       cur.load();
       startClipAt(cur, startAt);
       setDuration(0);
       showLoadingIfStalled(() => audioRef.current);
+      syncLockEligibleRef.current();
+      markOwnPlay();
       cur.play().then(() => kickIfStuck(cur)).catch((e) => {
         clearTimeout(waitingTimerRef.current);
         setIsLoading(false);
         noteRefusal(e);
       });
     }
+    void prelude;
     pushLockPositionRef.current();
     // The previous clip's time must not be read against the new ayah's words
     // (it flashed the new ayah's last word and jerked the scroll).
@@ -1514,11 +1771,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
   // A call paused the recitation: play on once it is over (see the
   // audio-session effect), not left paused as if the listener had stopped it.
-  const markCall = useCallback((why: string) => {
+  // An unconfirmed "after-pause" guess keeps userPaused as it was until the
+  // call sensor confirms a real interruption.
+  const markCall = useCallback((why: string, keepUserPaused = false) => {
     if (!currentRef.current || pageClosedRef.current) return;
     callAtRef.current = Date.now();
-    userPausedRef.current = false;
-    alog(`call detected (${why}) → resumes after the call`);
+    if (!keepUserPaused) userPausedRef.current = false;
+    alog(`call detected (${why}) → ${keepUserPaused ? "waits for sensor interruption" : "resumes after the call"}`);
   }, []);
 
   // from "system": the lock screen's / the system's pause action, which is
@@ -1534,18 +1793,34 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (from === "system") {
       sysPauseAtRef.current = Date.now();
       const session = (navigator as Navigator & { audioSession?: { state?: string } }).audioSession;
+      // Check the real interruption first so a second call within 5 min of an
+      // auto-resume still keeps its marker.
+      if (callSensorRef.current?.state() === "interrupted") {
+        markCall("pause during an interruption");
+        callSeenRef.current = true;
+      }
       // Played on by itself a moment ago: this pause is the listener's.
-      const afterAutoResume = Date.now() - autoResumeAtRef.current < 5 * 60_000;
-      if (afterAutoResume) alog("pause() system: soon after an auto-resume → the listener's stop");
+      else if (Date.now() - autoResumeAtRef.current < 5 * 60_000) alog("pause() system: soon after an auto-resume → the listener's stop");
       // The pause + statechange guess is only for iOS 18, whose session has no
       // `state`; where it has one, a call shows as "interrupted" and a plain
       // lock-screen pause changes the state too (it was taken for a call).
+      // Ignore statechanges caused by our own play() or button pause()/stopHold().
       else if (session && session.state === undefined
-        && Date.now() - stateChangeAtRef.current < 300) markCall("pause after statechange");
+        && Date.now() - stateChangeAtRef.current < 300
+        && Date.now() - lastPlayAtRef.current > OWN_ACTION_GUARD_MS
+        && Date.now() - lastOwnPauseAtRef.current > OWN_ACTION_GUARD_MS) {
+        callGuessAtRef.current = Date.now();
+        markCall("pause after statechange", true);
+      }
       // Still in the same call (a second pause action, iOS already silenced
       // it): keep the marker. Sound still on means the call is over and the
       // listener is stopping it.
-      else if (wasCall && !wasSounding) markCall("pause during a call");
+      else if (wasCall && !wasSounding) markCall("pause during a call", !callSeenRef.current);
+    } else {
+      lastOwnPauseAtRef.current = Date.now();
+      callSeenRef.current = false;
+      callGuessAtRef.current = 0;
+      callEndedAtRef.current = 0;
     }
     stopHold(from === "system" ? "system pause" : "pause");
     // Pause silences every element, not only the one in use: one still
@@ -1561,17 +1836,29 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     setIsPlaying(false);
   }, [markCall, stopHold]);
 
-  const resume = useCallback(() => {
+  const resume = useCallback((opts?: { auto?: boolean }) => {
     userPausedRef.current = false;
     interruptedRef.current = 0;
-    callAtRef.current = 0;
+    // Automatic post-call retries keep the call markers until `playing`
+    // actually arrives; a listener tap on Play clears them immediately.
+    if (!opts?.auto) {
+      callAtRef.current = 0;
+      callSeenRef.current = false;
+      callGuessAtRef.current = 0;
+      callEndedAtRef.current = 0;
+    }
     startHold();
     unlockMeaning();
     const mel = meaningAudioRef.current;
     if (meaningRef.current && mel) {
       alog(`resume() ${elInfo("meaning", mel)}`);
       showLoadingIfStalled(() => meaningAudioRef.current);
+      syncLockEligibleRef.current();
+      markOwnPlay();
       mel.play().then(() => setIsPlaying(true)).catch((e) => {
+        if (e instanceof DOMException && e.name === "NotAllowedError") {
+          meaningUnlockedRef.current.delete(mel);
+        }
         clearTimeout(waitingTimerRef.current);
         setIsLoading(false);
         alog(`play() refused (meaning): ${e?.name} ${e?.message ?? ""}`);
@@ -1583,6 +1870,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const pel = preludeAudioRef.current;
       alog(`resume() ${elInfo("prelude", pel)}`);
       showLoadingIfStalled(() => preludeAudioRef.current);
+      syncLockEligibleRef.current();
+      markOwnPlay();
       pel
         .play()
         .then(() => {
@@ -1600,15 +1889,37 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     const el = audioRef.current;
     if (!el) return alog("resume(): no audio element");
     alog(`resume() ${elInfo("main", el)}${el.error ? ` error=${el.error.code}` : ""}`);
+    // Preserve where to reload from: last played time, else a pending seek,
+    // else the load's forced start (so a failed first load doesn't reset to 0:00).
+    const preserveReloadStart = () => {
+      const at = lastRawTimeRef.current - currentTrimOffsetRef.current;
+      if (lastRawTimeRef.current > 0 && at > 0) {
+        pendingStartAtRef.current = at;
+        return;
+      }
+      if (pendingSeekRef.current !== null) {
+        const eff = Math.max(0, pendingSeekRef.current - currentTrimOffsetRef.current);
+        if (eff > 0) pendingStartAtRef.current = eff;
+        return;
+      }
+      const saved = initialLoadStartRef.current;
+      if (saved?.hasForcedStart) {
+        if (saved.startFn) pendingStartAtRef.current = saved.startFn;
+        else {
+          const eff = Math.max(0, saved.rawStartAt - saved.trimOffset);
+          if (eff > 0) pendingStartAtRef.current = eff;
+        }
+      }
+    };
     if (!el.src && current.audioUrl) {
+      preserveReloadStart();
       loadCurrent(current, true);
       return;
     }
     // Gave up after a stream error (see onError): play loads it again, from
-    // where it stopped.
+    // where it stopped (or the forced / pending start if nothing played yet).
     if (el.error && !ayahSeqRef.current) {
-      const at = lastRawTimeRef.current - currentTrimOffsetRef.current;
-      if (at > 0) pendingStartAtRef.current = at;
+      preserveReloadStart();
       loadCurrent(current, true);
       return;
     }
@@ -1640,6 +1951,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       return;
     }
     showLoadingIfStalled(() => audioRef.current);
+    syncLockEligibleRef.current();
+    markOwnPlay();
     el.play().then(() => setIsPlaying(true)).catch((e) => {
       clearTimeout(waitingTimerRef.current);
       setIsLoading(false);
@@ -1698,6 +2011,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // Keep the spinner until audio actually advances at the seeked position
       // (play() can resolve before the new byte range arrives on Slow 3G).
       showLoadingIfStalled(() => audioRef.current);
+      syncLockEligibleRef.current();
+      markOwnPlay();
       el.play().then(() => {
         setIsPlaying(true);
       }).catch((e) => {
@@ -1893,6 +2208,111 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (isPlaying && !wasPlayingOneCopyRef.current) oneCopyRef.current?.announcePlaying();
     wasPlayingOneCopyRef.current = isPlaying;
   }, [isPlaying]);
+  // Lock-screen eligibility & clock protection: native listeners attached once.
+  // - playing/pause/ended/waiting/emptied/error keep only the active element
+  //   (plus the hold, always unmuted) managed via syncLockEligible().
+  // - seeked/ended on document (capture phase) catch ANY media element —
+  //   including looping background <video>s, whose end/loop seek overwrites
+  //   the media session clock with 0:00 — and push our real clock back at once.
+  // - timeupdate on document also catches looping <video>s wrapping back
+  //   without firing ended or seeked.
+  useEffect(() => {
+    const h = holdAudioRef.current;
+    const realEls = [
+      meaningARef.current,
+      meaningBRef.current,
+      preludeAudioRef.current,
+      audioARef.current,
+      audioBRef.current,
+    ].filter((el): el is HTMLAudioElement => Boolean(el));
+
+    const cleanups: (() => void)[] = [];
+    for (const el of realEls) {
+      const onPlaying = () => {
+        if (el.getAttribute("src") !== SILENT_WAV) {
+          playingElsRef.current.add(el);
+          playingSinceRef.current.set(el, Date.now());
+          const activeEl = meaningRef.current
+            ? meaningAudioRef.current
+            : isPreludeRef.current
+              ? preludeAudioRef.current
+              : audioRef.current;
+          if (el === activeEl) {
+            // Real playback resumed: clear any pending post-call resume markers
+            // and any saved initial load start that has now started playing.
+            callAtRef.current = 0;
+            callSeenRef.current = false;
+            callGuessAtRef.current = 0;
+            callEndedAtRef.current = 0;
+            if (el === audioRef.current) initialLoadStartRef.current = null;
+          }
+        }
+        syncLockEligibleRef.current();
+      };
+      const onQuiet = () => {
+        playingElsRef.current.delete(el);
+        playingSinceRef.current.delete(el);
+        syncLockEligibleRef.current();
+      };
+      el.addEventListener("playing", onPlaying);
+      for (const evt of ["pause", "ended", "waiting", "emptied", "error"] as const) {
+        el.addEventListener(evt, onQuiet);
+      }
+      cleanups.push(() => {
+        el.removeEventListener("playing", onPlaying);
+        for (const evt of ["pause", "ended", "waiting", "emptied", "error"] as const) {
+          el.removeEventListener(evt, onQuiet);
+        }
+      });
+    }
+
+    if (h) {
+      const onHoldPlay = () => syncLockEligibleRef.current();
+      h.addEventListener("play", onHoldPlay);
+      cleanups.push(() => h.removeEventListener("play", onHoldPlay));
+    }
+
+    const onCaptureClock = (e: Event) => {
+      if (!(e.target instanceof HTMLMediaElement) || !currentRef.current) return;
+      pushLockPositionRef.current();
+    };
+    const videoLastTime = new WeakMap<HTMLVideoElement, number>();
+    const onCaptureTimeUpdate = (e: Event) => {
+      const target = e.target;
+      if (!(target instanceof HTMLVideoElement) || !target.loop) return;
+      const prev = videoLastTime.get(target);
+      const now = target.currentTime;
+      videoLastTime.set(target, now);
+      if (prev !== undefined && now < prev && currentRef.current) {
+        pushLockPositionRef.current();
+      }
+    };
+    document.addEventListener("seeked", onCaptureClock, true);
+    document.addEventListener("ended", onCaptureClock, true);
+    document.addEventListener("timeupdate", onCaptureTimeUpdate, true);
+    cleanups.push(() => {
+      document.removeEventListener("seeked", onCaptureClock, true);
+      document.removeEventListener("ended", onCaptureClock, true);
+      document.removeEventListener("timeupdate", onCaptureTimeUpdate, true);
+    });
+
+    const playingSet = playingElsRef.current;
+    return () => {
+      for (const fn of cleanups) fn();
+      playingSet.clear();
+      if (lockHoldGraceTimerRef.current !== null) {
+        clearTimeout(lockHoldGraceTimerRef.current);
+        lockHoldGraceTimerRef.current = null;
+      }
+      callSensorRef.current?.close();
+      callSensorRef.current = null;
+      const u = holdBlobUrlRef.current;
+      if (u) {
+        URL.revokeObjectURL(u);
+        holdBlobUrlRef.current = null;
+      }
+    };
+  }, []);
   // The hold stops once nothing but it has been heard for HOLD_IDLE_MS (a
   // stream that never came back, an end the player didn't see): silence
   // must not keep the phone's audio — and the lock screen's Pause — on.
@@ -1916,6 +2336,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       alog(`pagehide persisted=${e.persisted} → stop all audio`);
       pageClosedRef.current = true;
       callAtRef.current = 0;
+      callSeenRef.current = false;
+      callGuessAtRef.current = 0;
+      callEndedAtRef.current = 0;
       interruptedRef.current = 0;
       mediaActionsRef.current.pause();
       if ("mediaSession" in navigator) {
@@ -2029,7 +2452,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // ringing and stopped only once the call was answered — iOS no longer
     // pauses the page's sound for a ringing call, nor refuses a play() then.
     // Silence every element ourselves; not as the listener's pause, so the
-    // call marker stays (with a session state, it plays on after the call).
+    // call marker stays (plays on after the call when the session or the
+    // AudioContext call sensor reports it may resume).
     const silenceForCall = (why: string) => {
       stopHold(`call (${why})`);
       for (const x of [meaningARef.current, meaningBRef.current, preludeAudioRef.current, audioARef.current, audioBRef.current]) {
@@ -2053,30 +2477,86 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const at = callAtRef.current;
       if (pageClosedRef.current) {
         callAtRef.current = 0;
+        callSeenRef.current = false;
         return;
       }
-      if (!at || session.state === "interrupted" || userPausedRef.current) {
-        alog(`tryResume(${why}) skip: callAt=${at ? `${Math.round((Date.now() - at) / 1000)}s ago` : 0} state=${session.state} userPaused=${userPausedRef.current}`);
+      if (!at || session.state === "interrupted" || callSensorRef.current?.state() === "interrupted" || userPausedRef.current) {
+        alog(`tryResume(${why}) skip: callAt=${at ? `${Math.round((Date.now() - at) / 1000)}s ago` : 0} state=${session.state} sensor=${callSensorRef.current?.state()} userPaused=${userPausedRef.current}`);
         return;
       }
-      // No `state` (iOS 18 and iOS 27 alike): nothing says the call is over.
-      // Playing on by guess is what kept the recitation sounding through
-      // calls — the old 2 s retry played it again while the call went on
-      // (iOS no longer refuses that). It stays paused; Play (in the app or
-      // on the lock screen) carries on from the same place.
+      // Without audioSession.state (iOS 18/27): only resume when the
+      // AudioContext call sensor actually saw "interrupted" and is now
+      // "running" (no 10-minute cap there). A guess without "interrupted"
+      // stays paused so it can never sound while a call is ringing.
       if (session.state === undefined) {
-        alog(`tryResume(${why}) skip: no audio-session state → stays paused after the call`);
-        callAtRef.current = 0;
-        return;
-      }
-      if (Date.now() - at > 10 * 60_000) {
+        if (callSeenRef.current) {
+          if (callSensorRef.current?.state() === "interrupted") {
+            alog(`tryResume(${why}) skip: still interrupted`);
+            return;
+          }
+          if (callEndedAtRef.current > 0 && Date.now() - callEndedAtRef.current > 60_000) {
+            alog(`tryResume(${why}) skip: interruption ended > 60 s ago → clear markers`);
+            callAtRef.current = 0;
+            callSeenRef.current = false;
+            callGuessAtRef.current = 0;
+            callEndedAtRef.current = 0;
+            return;
+          }
+          if (callSensorRef.current?.state() !== "running") {
+            alog(`tryResume(${why}) skip: sensor=${callSensorRef.current?.state()}`);
+            return;
+          }
+        } else {
+          alog(`tryResume(${why}) skip: no audio-session state and no confirmed interruption → stays paused`);
+          callAtRef.current = 0;
+          return;
+        }
+      } else if (Date.now() - at > 10 * 60_000) {
         alog(`tryResume(${why}) skip: call over 10 min ago`);
         callAtRef.current = 0;
         return;
       }
       alog(`tryResume(${why}) → resume()`);
       autoResumeAtRef.current = Date.now();
-      mediaActionsRef.current.resume();
+      mediaActionsRef.current.resume({ auto: true });
+    };
+    callCallbacksRef.current = {
+      onInterrupted: () => {
+        const now = Date.now();
+        const realEls = [
+          meaningARef.current,
+          meaningBRef.current,
+          preludeAudioRef.current,
+          audioARef.current,
+          audioBRef.current,
+        ];
+        const wasOn =
+          realEls.some((el) => el && !el.paused) ||
+          now - interruptedRef.current < 3000 ||
+          now - sysPauseAtRef.current < 3000 ||
+          (callGuessAtRef.current > 0 && now - callGuessAtRef.current < 90_000);
+        const pausedByListener = userPausedRef.current && now - sysPauseAtRef.current >= 3000;
+        if (!wasOn || pausedByListener) return;
+        silenceForCall("interrupted (context)");
+        callSeenRef.current = true;
+        callEndedAtRef.current = 0;
+      },
+      onOver: (mayResume) => {
+        if (mayResume) {
+          callEndedAtRef.current = Date.now();
+          if (callAtRef.current && callSeenRef.current && !userPausedRef.current) {
+            timers.push(
+              setTimeout(() => tryResume("context +300ms"), 300),
+              setTimeout(() => tryResume("context +1.3s"), 1300),
+              setTimeout(() => tryResume("context +3.3s"), 3300),
+            );
+          }
+        } else {
+          callAtRef.current = 0;
+          callSeenRef.current = false;
+          callEndedAtRef.current = 0;
+        }
+      },
     };
     const onState = (why = "statechange") => {
       alog(`${why}: session=${session.state} visible=${document.visibilityState} ${elInfo("main", audioRef.current)} meaning=${!!meaningRef.current} prelude=${isPreludeRef.current} userPaused=${userPausedRef.current} sysPause=${interruptedRef.current ? `${Math.round((Date.now() - interruptedRef.current) / 1000)}s ago` : 0}`);
@@ -2090,29 +2570,50 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         if (on && !userPausedRef.current) silenceForCall("interrupted");
         return;
       }
-      // No `state` (iOS 18): a pause action just before this event is a call.
-      if (why === "statechange" && session.state === undefined && !callAtRef.current
-        && Date.now() - sysPauseAtRef.current < 300
-        && Date.now() - autoResumeAtRef.current >= 5 * 60_000) {
-        markCall("statechange after pause");
+      // Without audioSession.state (iOS 18/27): ignore statechanges within 2 s
+      // of our own play()/pause() intent, and only treat an unprompted one as
+      // a call after steady sound (> 2 s since `playing`).
+      const activeEl = meaningRef.current
+        ? meaningAudioRef.current
+        : isPreludeRef.current ? preludeAudioRef.current : audioRef.current;
+      const now = Date.now();
+      const guess = guessCallFromStateChange({
+        now,
+        why,
+        hasSessionState: session.state !== undefined,
+        alreadyInCall: Boolean(callAtRef.current),
+        userPaused: userPausedRef.current,
+        lastPlayAt: lastPlayAtRef.current,
+        lastOwnPauseAt: lastOwnPauseAtRef.current,
+        sysPauseAt: sysPauseAtRef.current,
+        autoResumeAt: autoResumeAtRef.current,
+        elementSounding: Boolean(activeEl && !activeEl.paused && !activeEl.ended),
+        elementPlayingSince: activeEl ? (playingSinceRef.current.get(activeEl) ?? 0) : 0,
+        elementCurrentTime: activeEl?.currentTime ?? 0,
+      });
+      if (guess === "after-pause") {
+        const guessedAt = now;
+        callGuessAtRef.current = guessedAt;
+        markCall("statechange after pause", true);
+        timers.push(setTimeout(() => {
+          if (!callSeenRef.current && callGuessAtRef.current === guessedAt) {
+            callAtRef.current = 0;
+            callGuessAtRef.current = 0;
+          }
+        }, 90_000));
         return;
       }
-      // No `state` (iOS 27, the owner's iPhone): a ringing call shows only as
-      // a statechange, with no pause action, and the sound went on through
-      // the ringing. The session changing on its own while the recitation
-      // has been sounding steadily (no play() of ours just now, which also
-      // changes it) is taken for a call: everything stops, and stays stopped
-      // until Play (nothing resumes by guess without a state).
-      if (why === "statechange" && session.state === undefined && !callAtRef.current && !userPausedRef.current
-        && Date.now() - lastPlayAtRef.current > 2000
-        && Date.now() - autoResumeAtRef.current >= 5 * 60_000) {
-        const el = meaningRef.current
-          ? meaningAudioRef.current
-          : isPreludeRef.current ? preludeAudioRef.current : audioRef.current;
-        if (el && !el.paused && !el.ended && el.currentTime > 0.5) {
-          silenceForCall("statechange while sounding");
-          return;
-        }
+      if (guess === "while-sounding") {
+        const guessedAt = now;
+        callGuessAtRef.current = guessedAt;
+        silenceForCall("statechange while sounding");
+        timers.push(setTimeout(() => {
+          if (!callSeenRef.current && callGuessAtRef.current === guessedAt) {
+            callAtRef.current = 0;
+            callGuessAtRef.current = 0;
+          }
+        }, 90_000));
+        return;
       }
       tryResume("now");
       // iOS can refuse play() for a moment after the call hangs up.
@@ -2151,6 +2652,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         alog(`stuck after the call ${elInfo("now", el)} → play again`);
         frozen = 0;
         el.pause();
+        syncLockEligibleRef.current();
+        markOwnPlay();
         el.play().catch((e) => alog(`play() refused (kick): ${e?.name}`));
       }
       lastT = el.currentTime;
@@ -2208,7 +2711,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // The lock screen's progress bar: set on play / pause / seek / length
   // changes (the OS runs it forward from there), not on every tick.
   const positionTick = Math.floor(currentTime / 15);
-  const pushLockPositionRef = useRef<() => void>(() => {});
+  const pushLockPositionRef = useRef<(forceHeld?: boolean) => void>(() => {});
   // Each meaning clip's length, measured on the files and published next to
   // the site (public/audio/meaning-lengths/…; scripts/generation/
   // build-meaning-lengths.mjs): the lock screen's total counts every meaning,
@@ -2248,7 +2751,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // opening clips (the Surah's name, the Bismillah) and between two clips;
   // placed from where the Surah is, from the playing element's own clock, so
   // it never steps back.
-  type Timeline = { position: number; total: number; rate: number; held: boolean };
+  type Timeline = { position: number; total: number; rate: number; held: boolean; opening: boolean };
   const timelineNow = (): Timeline | null => {
     const seq = ayahSeqRef.current;
     const m = meaningRef.current;
@@ -2297,21 +2800,22 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       total = (only ? 0 : recDur) + meanings;
       if (opening) {
         // Opening prelude holds the Surah timeline at 0:00 until Ayah 1 begins.
-        return { position: 0, total, rate: 0.01, held: true };
+        return { position: 0, total, rate: 0.01, held: true, opening: true };
       } else if (m) {
         // An ayah's meaning: after the recitation up to its stop and the
-        // meanings before it.
-        const i = cues.findIndex((c) => c.key === m.key);
-        const before = (i < 0 ? cues : cues.slice(0, i)).reduce((a, c) => a + meaningLen(c), 0);
-        position = (only ? 0 : i < 0 ? recDur : cues[i].at) + before + melTime;
+        // meanings before it (an unknown key never jumps to the end unless
+        // it is the Surah's final-ayah clip).
+        const placed = placeMeaningOnTimeline(m.key, cues, lastClip?.key ?? null, recDur);
+        const before = placed.before.reduce((a, c) => a + meaningLen(c), 0);
+        position = (only ? 0 : placed.at) + before + melTime;
       } else if (only && cues.length) {
         // Between two meanings, not started yet, or over: the meanings read
         // so far (from where the Surah is — so a setting changed meanwhile
         // shows its own length and place).
-        if (meaningOnlyOverRef.current) return { position: total, total, rate: 0.01, held: true };
+        if (meaningOnlyOverRef.current) return { position: total, total, rate: 0.01, held: true, opening: false };
         const readTo = meaningOnlyAtRef.current;
         const done = readTo === null ? 0 : cues.filter((c) => c.at <= readTo + 0.01).reduce((a, c) => a + meaningLen(c), 0);
-        return { position: Math.min(total, Math.max(0, done)), total, rate: 0.01, held: true };
+        return { position: Math.min(total, Math.max(0, done)), total, rate: 0.01, held: true, opening: false };
       } else {
         // (The element's own clock: the screen's can still be a meaning's
         // held time just after the recitation went on.)
@@ -2323,16 +2827,26 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }
     if (!Number.isFinite(total) || total <= 0) return null;
     const safePos = Number.isFinite(position) ? Math.min(total, Math.max(0, position)) : 0;
-    return { position: safePos, total, rate, held: !running };
+    return { position: safePos, total, rate, held: !running, opening };
   };
-  pushLockPositionRef.current = () => {
+  pushLockPositionRef.current = (forceHeld = false) => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
+    const clearGrace = () => {
+      if (lockHoldGraceTimerRef.current !== null) {
+        clearTimeout(lockHoldGraceTimerRef.current);
+        lockHoldGraceTimerRef.current = null;
+      }
+    };
     const tl = timelineNow();
     if (!tl || !Number.isFinite(tl.total) || tl.total <= 0) {
+      clearGrace();
+      heldSinceRef.current = null;
       // Never send duration 0 / NaN / Infinity (throws or freezes lock screen at 0:00).
       // Only clear when nothing is loaded; otherwise keep the last valid state until
       // loadedmetadata / durationchange supplies the real duration.
       if (!currentRef.current) {
+        lastLockSentRef.current = null;
+        lastRunningRateRef.current = null;
         try {
           navigator.mediaSession.setPositionState();
         } catch {
@@ -2341,11 +2855,42 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }
       return;
     }
-    const position = Math.min(tl.total, Math.max(0, Number.isFinite(tl.position) ? tl.position : 0));
-    const rate = tl.held ? 0.01 : Number.isFinite(tl.rate) && tl.rate > 0 ? tl.rate : 1;
+    const trackId = currentRef.current?.id ?? null;
+    const decision = decideLockPosition({
+      now: Date.now(),
+      trackId,
+      position: tl.position,
+      total: tl.total,
+      rate: tl.rate,
+      held: tl.held,
+      opening: tl.opening,
+      forceHeld,
+      userPaused: userPausedRef.current,
+      inCall: callAtRef.current > 0,
+      lastRunningRate: lastRunningRateRef.current,
+      heldSince: heldSinceRef.current,
+      lastSent: lastLockSentRef.current,
+    });
+    lastRunningRateRef.current = decision.lastRunningRate;
+    heldSinceRef.current = decision.heldSince;
     lockHeldRef.current = tl.held;
+    if (decision.scheduleMs !== null) {
+      if (lockHoldGraceTimerRef.current === null) {
+        lockHoldGraceTimerRef.current = setTimeout(() => {
+          lockHoldGraceTimerRef.current = null;
+          pushLockPositionRef.current(true);
+        }, decision.scheduleMs);
+      }
+    } else {
+      clearGrace();
+    }
+    lastLockSentRef.current = { trackId, position: decision.position };
     try {
-      navigator.mediaSession.setPositionState({ duration: tl.total, playbackRate: rate, position });
+      navigator.mediaSession.setPositionState({
+        duration: tl.total,
+        playbackRate: decision.rate,
+        position: decision.position,
+      });
     } catch {
       /* ignore unsupported values */
     }
@@ -2590,6 +3135,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       pel.currentTime = 0;
       pel.load();
       showLoadingIfStalled(() => preludeAudioRef.current);
+      syncLockEligibleRef.current();
+      markOwnPlay();
       pel.play().then(() => {
         setIsPlaying(true);
         kickIfStuck(pel);
@@ -2625,6 +3172,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // Handoff gap: spinner only if the reciter stream has not started shortly.
     showLoadingIfStalled(() => audioRef.current);
     pushLockPositionRef.current();
+    syncLockEligibleRef.current();
+    markOwnPlay();
     el.play().then(() => {
       setIsPlaying(true);
       kickIfStuck(el);
@@ -2640,6 +3189,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const onPreludeTimeUpdate = useCallback(() => {
     const pel = preludeAudioRef.current;
     if (!pel || !isPreludeRef.current) return;
+    if (!isMutedRef.current && pel.muted) syncLockEligibleRef.current();
     // Surah 1: the reciter's own audio already recites Bismillah, so we play
     // only the Isti'adhah portion of the prelude and then hand off to the
     // reciter's voice — avoiding a duplicated Bismillah while still opening with
@@ -2786,6 +3336,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       setCurrentTime(0);
       return;
     }
+    if (
+      !isMutedRef.current &&
+      el.muted &&
+      !(meaningOnlyRef.current && !recitingRef.current && !(ayahSeqRef.current && ayahSeqRef.current.preStep >= 0))
+    ) {
+      syncLockEligibleRef.current();
+    }
     const offset = currentTrimOffsetRef.current;
     // Meaning only, the Surah's cues not loaded yet: wait at its start.
     if (meaningOnlyRef.current && !ayahSeqRef.current && !meaningCuesRef.current.length && !el.paused && el.currentTime > offset + 0.3) {
@@ -2845,16 +3402,20 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (cue?.recite && t < cue.at - MEANING_CUE_LEAD) {
       if (!recitingRef.current) {
         recitingRef.current = true;
-        el.muted = isMutedRef.current;
+        syncLockEligibleRef.current();
       }
-      if (el.paused) el.play().catch(() => {});
+      if (el.paused) {
+        syncLockEligibleRef.current();
+        markOwnPlay();
+        el.play().catch(() => {});
+      }
       return false;
     }
     if (cue) {
       meaningCueReadRef.current = cue.key;
       if (recitingRef.current) {
         recitingRef.current = false;
-        el.muted = true;
+        syncLockEligibleRef.current();
       }
       startMeaningRef.current(cue.url, cue.key, "resume", cue.at, cue.showAt);
       return true;
@@ -2879,7 +3440,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (meaningCuesRef.current.length) {
       if (recitingRef.current) {
         recitingRef.current = false;
-        el.muted = true;
+        syncLockEligibleRef.current();
       }
       el.pause();
       // The screen on the last ayah while its meaning is read: the paused
@@ -2944,6 +3505,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       return;
     }
     pushLockPositionRef.current();
+    syncLockEligibleRef.current();
+    markOwnPlay();
     el?.play().then(() => setIsPlaying(true)).catch(() => {
       clearTimeout(waitingTimerRef.current);
       setIsLoading(false);
@@ -2971,6 +3534,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       meaningRetryRef.current = 2;
       mel.src = url;
       mel.load();
+      syncLockEligibleRef.current();
+      markOwnPlay();
       mel.play().catch(() => { if (meaningRef.current === m) finishMeaningRef.current(); });
     }, 400);
     return true;
@@ -3034,7 +3599,6 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         swappedFrom = cur;
         cur.pause();
         sb.volume = cur.volume;
-        sb.muted = cur.muted;
         sb.defaultPlaybackRate = cur.defaultPlaybackRate;
         sb.playbackRate = cur.playbackRate;
         if (sb.currentTime > 0) {
@@ -3045,6 +3609,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           }
         }
         mel = sb;
+        syncLockEligibleRef.current();
       }
 
       // (A clip fetched ahead whose load failed — a dropped connection — is
@@ -3075,7 +3640,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }
       // Show the spinner only if the meaning clip hasn't started advancing after STALL_MS.
       showLoadingIfStalled(() => meaningAudioRef.current);
-      const handlePlayError = (e: unknown) => {
+      syncLockEligibleRef.current();
+      markOwnPlay();
+      const handlePlayError = (e: unknown, failedEl: HTMLAudioElement) => {
+        if (e instanceof DOMException && e.name === "NotAllowedError") {
+          // Allow the next tap to unlock this meaning element again.
+          meaningUnlockedRef.current.delete(failedEl);
+        }
         if (meaningRef.current?.key !== key) return;
         // Not refused by the browser (a load that failed or was cut off): once more.
         if (!(e instanceof DOMException && e.name === "NotAllowedError") && retryMeaning()) return;
@@ -3102,6 +3673,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             meaningRef.current?.key === key &&
             meaningAudioRef.current === mel
           ) {
+            meaningUnlockedRef.current.delete(mel);
             const prev = swappedFrom;
             meaningAudioRef.current = prev;
             prev.src = url;
@@ -3122,13 +3694,15 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
                 { once: true },
               );
             }
+            syncLockEligibleRef.current();
+            markOwnPlay();
             prev
               .play()
               .then(() => kickIfStuck(prev))
-              .catch(handlePlayError);
+              .catch((err: unknown) => handlePlayError(err, prev));
             return;
           }
-          handlePlayError(e);
+          handlePlayError(e, mel);
         });
       // Only now the recitation waits: iOS lets a clip start by itself more
       // readily while the page's audio is still playing.
@@ -3184,7 +3758,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         mel.src = url;
         mel.load();
         setMeaningCurrentTime(at);
-        if (sounding) mel.play().catch(() => { if (meaningRef.current === m) finishMeaningRef.current(); });
+        if (sounding) {
+          syncLockEligibleRef.current();
+          markOwnPlay();
+          mel.play().catch(() => { if (meaningRef.current === m) finishMeaningRef.current(); });
+        }
       };
       // Owner, 2026-12-15: on from the same place in the new language, a
       // little before rather than past it (the two languages' words don't
@@ -3219,7 +3797,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }
       setMeaningCurrentTime(at);
       userPausedRef.current = false;
-      if (mel.paused) mel.play().then(() => setIsPlaying(true)).catch(() => {});
+      if (mel.paused) {
+        syncLockEligibleRef.current();
+        markOwnPlay();
+        mel.play().then(() => setIsPlaying(true)).catch(() => {});
+      }
       return true;
     }
     const cue = meaningCuesRef.current.find((c) => c.key === key);
@@ -3396,13 +3978,79 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           "loadedmetadata",
           () => {
             if (retryTokenRef.current !== token) return;
-            try {
-              if (resumeAt > 0) el.currentTime = resumeAt;
-            } catch {
-              /* ignore */
+            const pendingStart = initialLoadStartRef.current;
+            const trimOffset = pendingStart?.trimOffset ?? currentTrimOffsetRef.current;
+            let effectiveStart: number | null = null;
+            if (pendingSeekRef.current !== null) {
+              const pending = pendingSeekRef.current;
+              pendingSeekRef.current = null;
+              const rawMax = Number.isFinite(el.duration) && el.duration > 1 ? el.duration - 1 : pending;
+              const clamped = Math.max(0, Math.min(pending, rawMax));
+              try {
+                el.currentTime = clamped;
+              } catch {
+                /* ignore */
+              }
+              effectiveStart = Math.max(0, clamped - trimOffset);
+              setCurrentTime(effectiveStart);
+              meaningCueReadRef.current = null;
+              meaningSeekFloorRef.current = effectiveStart;
+              // Keep this target across subsequent retries until playback starts.
+              initialLoadStartRef.current = {
+                startFn: null,
+                rawStartAt: clamped,
+                hasForcedStart: true,
+                trimOffset,
+                meaningOnlyStart: Boolean(pendingStart?.meaningOnlyStart),
+                fallbackDur: pendingStart?.fallbackDur ?? current.durationSeconds,
+              };
+            } else if (resumeAt > 0) {
+              try {
+                el.currentTime = resumeAt;
+              } catch {
+                /* ignore */
+              }
+            } else if (pendingStart) {
+              if (pendingStart.startFn) {
+                const realDur = Number.isFinite(el.duration) ? el.duration - trimOffset : pendingStart.fallbackDur;
+                const t = Math.max(0, Math.min(pendingStart.startFn(realDur), realDur - 1));
+                try {
+                  el.currentTime = t + trimOffset;
+                } catch {
+                  /* ignore */
+                }
+                effectiveStart = t;
+                setCurrentTime(t);
+              } else if (pendingStart.rawStartAt > 0) {
+                try {
+                  el.currentTime = pendingStart.rawStartAt;
+                } catch {
+                  /* ignore */
+                }
+                effectiveStart = Math.max(0, pendingStart.rawStartAt - trimOffset);
+                setCurrentTime(effectiveStart);
+              }
+              if (pendingStart.hasForcedStart) {
+                meaningCueReadRef.current = null;
+                meaningSeekFloorRef.current = effectiveStart ?? Math.max(0, el.currentTime - trimOffset);
+              }
+            }
+            onLoadedPendingRef.current = false;
+            forcedSeekPendingRef.current = false;
+            // Keep initialLoadStartRef until real playback arrives (onPlaying) or
+            // all retries are exhausted, so a 2nd failure still keeps the start.
+            if (pendingStart) {
+              setDuration(Number.isFinite(el.duration) ? Math.max(0, el.duration - trimOffset) : pendingStart.fallbackDur);
+              if (pendingStart.meaningOnlyStart) {
+                setIsLoading(false);
+                meaningOnlyFromRef.current(effectiveStart ?? Math.max(0, el.currentTime - trimOffset));
+                return;
+              }
             }
             // Paused meanwhile, or the prelude plays first (it hands over).
             if (!wasPlaying || userPausedRef.current || isPreludeRef.current) return setIsLoading(false);
+            syncLockEligibleRef.current();
+            markOwnPlay();
             el.play().catch(() => setIsLoading(false));
           },
           { once: true },
@@ -3417,6 +4065,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       return;
     }
     retryCountRef.current = 0;
+    onLoadedPendingRef.current = false;
+    forcedSeekPendingRef.current = false;
+    // Keep initialLoadStartRef so a later Play still resumes from the forced start;
+    // loadCurrent / playAyahSequence clear it when a different track or Juz loads.
     setIsPlaying(false);
     setIsLoading(false);
     setError(t(storedUiLang(), "Couldn't load this audio. Check your connection and press play to try again."));
@@ -3572,6 +4224,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }
     },
     onPause: fromActive((e) => {
+      // Ignoring the unlock SILENT_WAV clip's own pause so it never looks like a system pause.
+      if (e.currentTarget.getAttribute("src") === SILENT_WAV) return;
       // Paused for its meaning clip: still playing.
       if (meaningRef.current) return;
       // An ayah clip reaching its end pauses too, right before the next one
@@ -3599,7 +4253,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // The new clip took over the lock screen: the Juz's (Surah's) bar again.
       pushLockPositionRef.current();
       userPausedRef.current = false;
-      if (pendingSeekRef.current !== null && e.currentTarget.readyState >= 1) {
+      if (!onLoadedPendingRef.current && pendingSeekRef.current !== null && e.currentTarget.readyState >= 1) {
         try {
           e.currentTarget.currentTime = pendingSeekRef.current;
           pendingSeekRef.current = null;
@@ -3615,12 +4269,30 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }
     }),
     onLoadedMetadata: fromActive((e) => {
-      if (pendingSeekRef.current !== null && e.currentTarget.readyState >= 1) {
+      if (!onLoadedPendingRef.current && pendingSeekRef.current !== null && e.currentTarget.readyState >= 1) {
+        const pending = pendingSeekRef.current;
+        pendingSeekRef.current = null;
+        const rawMax = Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 1 ? e.currentTarget.duration - 1 : pending;
+        const clamped = Math.max(0, Math.min(pending, rawMax));
         try {
-          e.currentTarget.currentTime = pendingSeekRef.current;
-          pendingSeekRef.current = null;
+          e.currentTarget.currentTime = clamped;
         } catch {
           /* ignore */
+        }
+        const effective = Math.max(0, clamped - currentTrimOffsetRef.current);
+        setCurrentTime(effective);
+        meaningCueReadRef.current = null;
+        meaningSeekFloorRef.current = effective;
+        if (
+          meaningOnlyRef.current &&
+          !ayahSeqRef.current &&
+          !recitingRef.current &&
+          !isPreludeRef.current &&
+          !userPausedRef.current &&
+          !meaningRef.current
+        ) {
+          e.currentTarget.pause();
+          meaningOnlyFromRef.current(effective);
         }
       }
       pushLockPositionRef.current();
@@ -3635,7 +4307,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         clearTimeout(waitingTimerRef.current);
         setIsLoading(false);
       }
-      if (pendingSeekRef.current !== null && el.readyState >= 1) {
+      if (!onLoadedPendingRef.current && pendingSeekRef.current !== null && el.readyState >= 1) {
         try {
           el.currentTime = pendingSeekRef.current;
           pendingSeekRef.current = null;
@@ -3684,6 +4356,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }),
     onEnded: fromActive((e) => {
       const el = e.currentTarget;
+      if (el.getAttribute("src") === SILENT_WAV) return;
       // Safari can report `ended` for a whole-Surah stream it has barely
       // started — after a start + pause in quick succession, with a length of
       // ~0.002 s (owner's iPhone / the iOS 27 Simulator, 2026-11-30): the
@@ -3707,7 +4380,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             } catch {
               /* ignore */
             }
-            if (playOn && !userPausedRef.current) el.play().catch(() => {});
+            if (playOn && !userPausedRef.current) {
+              syncLockEligibleRef.current();
+              markOwnPlay();
+              el.play().catch(() => {});
+            }
           },
           { once: true },
         );
@@ -3725,7 +4402,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     };
   const meaningAudioEvents = {
     onTimeUpdate: fromActiveMeaning((e) => {
-      if (meaningRef.current) settleIfMoving(e.currentTarget);
+      if (meaningRef.current) {
+        if (!isMutedRef.current && e.currentTarget.muted) syncLockEligibleRef.current();
+        settleIfMoving(e.currentTarget);
+      }
       // (Still to be moved to its start place: its 0 isn't the place.)
       if (meaningRef.current && meaningStartAtRef.current?.key !== meaningRef.current.key) {
         setMeaningCurrentTime(e.currentTarget.currentTime);
