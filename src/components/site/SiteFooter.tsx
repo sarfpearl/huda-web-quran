@@ -3,12 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSiteLang } from "@/lib/site/lang";
+import { RECITER_COUNT } from "@/lib/data/reciterCounts";
 
 const COPY = {
   en: {
     blurb: "Read. Listen. Reflect. A free Quran app for the web — Android and iOS coming soon, in shā’ Allāh.",
     tagline: "Guidance for every moment",
-    facts: [["114", "Surahs"], ["51", "Reciters"], ["47", "Languages"]],
+    facts: [["114", "Surahs"], [`${RECITER_COUNT}`, "Reciters"], ["47", "Languages"]],
     open: "Open HuDa Web",
     cols: [
       { h: "Quran", links: [["All Surahs", "/quran"], ["Surah Ya-Sin", "/surah/36/read"], ["Ayat al-Kursi", "/ayah/ayat-al-kursi"], ["Reciters", "/reciters"], ["Languages", "/languages"]] },
@@ -20,7 +21,7 @@ const COPY = {
   ta: {
     blurb: "ஓதுங்கள். கேளுங்கள். சிந்தியுங்கள். இணையத்துக்கான இலவச குர்ஆன் ஆப் — Android, iOS விரைவில், இன் ஷா அல்லாஹ்.",
     tagline: "ஒவ்வொரு தருணத்திற்கும் வழிகாட்டுதல்",
-    facts: [["114", "சூராக்கள்"], ["51", "காரிகள்"], ["47", "மொழிகள்"]],
+    facts: [["114", "சூராக்கள்"], [`${RECITER_COUNT}`, "காரிகள்"], ["47", "மொழிகள்"]],
     open: "HuDa Web-ஐத் திற",
     cols: [
       { h: "குர்ஆன்", links: [["எல்லா சூராக்களும்", "/quran"], ["சூரா யாஸீன்", "/surah/36/read"], ["ஆயத்துல் குர்ஸி", "/ayah/ayat-al-kursi"], ["காரிகள்", "/reciters"], ["மொழிகள்", "/languages"]] },

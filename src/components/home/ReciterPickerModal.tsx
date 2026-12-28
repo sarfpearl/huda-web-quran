@@ -5,9 +5,8 @@ import { landscapeQuery } from "@/lib/landscape";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import {
-  QURAN_RECITERS,
+  AVAILABLE_RECITERS,
   reciterHasWordTiming,
-  reciterIsUnavailable,
   type QuranReciter,
 } from "@/lib/data/quranReciters";
 import { ActionSheet, PLAYER_GLASS, StickySearch, useIsMobile } from "@/components/ui/ActionSheet";
@@ -114,7 +113,7 @@ export function ReciterPickerModal({
   }, [isOpen, isMobile, onClose, triggerRef]);
 
   const query = searchQuery.trim().toLowerCase();
-  const filteredReciters = QURAN_RECITERS.filter((r) => {
+  const filteredReciters = AVAILABLE_RECITERS.filter((r) => {
     // Segment filter: Word Sync vs Verse Sync (word-not-sync) reciters
     const wantWordSync = syncFilter === "word";
     if (reciterHasWordTiming(r) !== wantWordSync) return false;
@@ -263,25 +262,18 @@ export function ReciterPickerModal({
           filteredReciters.map((reciter) => {
             const isSelected = selectedReciter.id === reciter.id;
             const hasError = imageErrors[reciter.id];
-            // Its server publishes none of the Surahs: listed, but not playable.
-            const unavailable = reciterIsUnavailable(reciter);
 
             return (
               <button
                 key={reciter.id}
                 ref={isSelected ? selectedItemRef : undefined}
                 type="button"
-                disabled={unavailable}
-                aria-disabled={unavailable || undefined}
                 onClick={() => {
-                  if (unavailable) return;
                   (document.activeElement as HTMLElement | null)?.blur();
                   onSelectReciter(reciter);
                   onClose();
                 }}
-                className={`w-full flex items-center gap-3 p-2 sm:p-2.5 rounded-2xl transition-all text-left border ${
-                  unavailable ? "cursor-not-allowed opacity-45 " : "cursor-pointer "
-                }${
+                className={`w-full flex items-center gap-3 p-2 sm:p-2.5 rounded-2xl transition-all text-left border cursor-pointer ${
                   isSelected
                     ? SELECTED
                     : "bg-white/[0.04] border-white/5 hover:bg-white/[0.08] hover:border-white/15"
@@ -328,7 +320,7 @@ export function ReciterPickerModal({
                     </h4>
                   </div>
                   <p className={`truncate text-[11px] text-sand-300/70 mt-0.5`}>
-                    {unavailable ? t(lang, "Recordings unavailable") : `${reciter.style} · ${reciter.country}`}
+                    {`${reciter.style} · ${reciter.country}`}
                   </p>
                 </div>
 
