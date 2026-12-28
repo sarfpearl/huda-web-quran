@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { RecitersView, type SiteReciter } from "@/components/site/quran/RecitersView";
-import { QURAN_RECITERS } from "@/lib/data/quranReciters";
+import { AVAILABLE_RECITERS } from "@/lib/data/quranReciters";
+import { WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import { absoluteUrl, shareMetadata } from "@/lib/site";
 
-const title = `Quran reciters — ${QURAN_RECITERS.length} voices in HuDa`;
-const description =
-  "Listen to the Quran by Mishari Al-Afasy, Abdul Rahman Al-Sudais, Saad Al-Ghamdi, Abdul Basit and more — every reciter in HuDa, free, with word-by-word highlighting for many voices.";
+const title = `Quran reciters — ${AVAILABLE_RECITERS.length} voices in HuDa`;
+const description = `Listen to the Quran by Mishari Al-Afasy, Abdul Rahman Al-Sudais, Saad Al-Ghamdi, Abdul Basit and more — every reciter in HuDa, free, with word-by-word highlighting for ${WORD_SYNC_RECITER_COUNT} of them.`;
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  const reciters: SiteReciter[] = QURAN_RECITERS.map((r) => ({
+  const reciters: SiteReciter[] = AVAILABLE_RECITERS.map((r) => ({
     id: r.id,
     name: r.displayName,
     ar: r.arabicName,

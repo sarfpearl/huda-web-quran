@@ -9,6 +9,7 @@ import { fetchSurahGlyphs } from "@/lib/data/quranGlyphs";
 import { SiteIcon } from "@/components/site/icons";
 import { Wrap } from "@/components/site/ui";
 import { useCopy } from "@/lib/site/lang";
+import { RECITER_COUNT } from "@/lib/data/reciterCounts";
 import {
   LazyGlyphAyah,
   ListenBand,
@@ -139,7 +140,7 @@ const COPY = {
     more: "More languages",
     langLabel: (l: MeaningLang) => l.name,
     bandTitle: "Hear it recited, word by word",
-    bandBody: "51 reciters · the meaning spoken after the ayah",
+    bandBody: `${RECITER_COUNT} reciters · the meaning spoken after the ayah`,
     bandCta: "Open in HuDa ▸",
     whereTitle: "Where it is in the Quran",
     whereBody: (p: P) => {
@@ -178,7 +179,7 @@ const COPY = {
     more: "மேலும் மொழிகள்",
     langLabel: (l: MeaningLang) => TAMIL_LANG_NAMES[l.id] ?? l.name,
     bandTitle: "வார்த்தைக்கு வார்த்தை ஓதுவதைக் கேளுங்கள்",
-    bandBody: "51 காரிகள் · ஆயத்துக்குப் பின் அதன் பொருள் ஒலி",
+    bandBody: `${RECITER_COUNT} காரிகள் · ஆயத்துக்குப் பின் அதன் பொருள் ஒலி`,
     bandCta: "HuDa-வில் திற ▸",
     whereTitle: "குர்ஆனில் இது எங்கே உள்ளது",
     whereBody: (p: P) => {

@@ -10,7 +10,7 @@ An immersive Holy Quran listening & reading web app, built with **Next.js 15 (Ap
 
 ### 🎧 Listen
 - **All 114 Surahs and 30 Juz**, with Next/Previous navigation and continue-listening.
-- **51 reciters**, switchable mid-recitation — playback carries on from the same ayah.
+- **47 reciters** (9 with word-by-word highlighting), switchable mid-recitation — playback carries on from the same ayah.
 - **Word Sync for 9 reciters** (Sudais, Alafasy, Dosari, Abdul Basit, Minshawi, Hussary, Shuraim, Shatri, Tunaiji): the recited word is highlighted in gold, driven by Quran.com (QDC) word timings paired with the matching quranicaudio.com files. Other reciters play as **Audio Only**.
 - **Juz with any reciter** via everyayah.com per-ayah clips (Maher keeps his full-Juz recordings). Juz boundaries follow the **Indo-Pak** division.
 - **Isti'adhah & Bismillah preludes:** Surah 1 opens with the Isti'adhah, then the reciter's own Bismillah; Surahs 2–114 (except 9) open with the Bismillah — never doubled.
