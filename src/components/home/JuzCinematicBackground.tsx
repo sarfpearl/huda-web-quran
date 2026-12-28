@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getJuzVideoPath } from "@/lib/data/quranJuzVideos";
 import { mediaUrl } from "@/lib/media";
+import { useClipSrc } from "@/lib/useClipSrc";
 
 interface JuzCinematicBackgroundProps {
   juzNumber: number;
@@ -18,6 +19,7 @@ export function JuzCinematicBackground({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const { src: playableSrc, onError: handleVideoError } = useClipSrc(videoSrc, () => setHasError(true));
 
   useEffect(() => {
     setVideoLoaded(false);
@@ -38,7 +40,7 @@ export function JuzCinematicBackground({
     } else {
       video.pause();
     }
-  }, [isPlaying, hasError, videoLoaded]);
+  }, [isPlaying, hasError, videoLoaded, playableSrc]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -61,21 +63,23 @@ export function JuzCinematicBackground({
     // lets that still fill the ~8ms decode gap at every loop seek, so the loop wrap no
     // longer flashes black.
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-      <video
-        ref={videoRef}
-        src={videoSrc}
-        loop
-        muted
-        playsInline
-        disablePictureInPicture
-        disableRemotePlayback
-        preload={isPlaying ? "auto" : "metadata"}
-        onCanPlay={() => setVideoLoaded(true)}
-        onError={() => setHasError(true)}
-        className={`h-full w-full object-cover object-center transition-opacity duration-700 ease-in-out ${
-          videoLoaded ? "opacity-100" : "opacity-0"
-        }`}
-      />
+      {playableSrc && (
+        <video
+          ref={videoRef}
+          src={playableSrc}
+          loop
+          muted
+          playsInline
+          disablePictureInPicture
+          disableRemotePlayback
+          preload={isPlaying ? "auto" : "metadata"}
+          onCanPlay={() => setVideoLoaded(true)}
+          onError={handleVideoError}
+          className={`h-full w-full object-cover object-center transition-opacity duration-700 ease-in-out ${
+            videoLoaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      )}
       {/* Atmospheric Contrast Overlay */}
       <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/15 to-black/45 pointer-events-none" />
       {/* Video scrim — same as SurahCinematicBackground: keeps the compressed clip subtle. */}
