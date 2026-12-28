@@ -38,5 +38,6 @@
       "type": "image/png",
       "purpose": "monochrome"
     }
-  ]
+  ],
+  "id": "/"
 }

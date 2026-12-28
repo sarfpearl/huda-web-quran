@@ -24,13 +24,13 @@ See the chat summary. Existing strict timing notes in cruz/ta and lora are the s
 
 - Play mode message (9016b3b0): changing the play mode says its name and how it plays.
 - Silence between ayahs, Meaning only. Cause: the next clip was asked for only after the last one ended. Now a second audio element loads it ahead. Measured end of one clip to start of the next, Mac: Chrome with 1.5 s added delay 1.58-1.62 s -> 0.02-0.05 s; Safari engine 0.34-1.54 s -> 0.25 s. About 0.5 s of quiet inside the clips themselves stays.
-- Lock screen tap opens another copy. Cause: looks like iOS itself (WebKit bugs 267810, 318944, 321673, open, no Apple reply); not reproduced here. Tried: a different manifest id for Apple devices only (user report, iOS 27.2, 267810 comment 4). Read when the icon is added, so the icon must be added again. Also: when a second copy starts playing, the first one pauses (checked in Chrome posing as the iPhone app).
+- Lock screen tap opens another copy. Cause: looks like iOS itself (WebKit bugs 267810, 318944, 321673, open, no Apple reply); not reproduced here. Tried: a different manifest id for Apple devices only (user report, iOS 27.2, 267810 comment 4). Read when the icon is added, so the icon must be added again. Also: when a second copy starts playing, the first one pauses (checked in Chrome posing as the iPhone app). (Later taken out, see the end.)
 - NOT tested: a real iPhone (locked, background, lock screen tap), changing language while a meaning plays.
 
 ## Added later on 2026-12-28 (local only)
 - Tamil times, lengths and revision marks for 14:3 (r=2), 26:1 (r=3), 28:1 (r=3): commit 4610aaf2.
 - polish/ui-smoothness joined: commit 078a5942.
 - Build, tsc, eslint (0 errors) and all unit tests pass. The three clips on the media server have the same length as the new times.
-- Lock screen opening another copy: NOT fixed. The manifest id change did not help in the iPhone recordings (relayed, not seen here). Cause not proven.
+- Lock screen opening another app: CLOSED, not fixed (owner, 2026-12-28). From a new icon of the test app, the owner tapped the lock screen player and Pearl Tower opened, not HuDa. So most likely an iOS fault (WebKit bugs 267810, 318944, 321673, no Apple reply), not HuDa's code. No reliable fix from the page is known. The manifest id change did not help and was taken out: the manifest and next.config.mjs are the same as on main again. Kept: when a second copy starts playing, the first one pauses.
 - Open: the reciter button on a phone still has a 40x40 px tap area, not 44 (its overflow-hidden cuts the added area).
 - About page (owner OK 2026-12-28): new first line, "Your language first" card text, and the four "Draft text" lines removed, English and Tamil. Checked on phone and desktop width.

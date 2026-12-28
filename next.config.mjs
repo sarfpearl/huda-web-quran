@@ -33,33 +33,14 @@ const nextConfig = {
   // same-origin path instead (src/lib/record/corsMedia.ts).
   async rewrites() {
     const base = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL || "").trim().replace(/\/+$/, "");
-    // Apple devices get a bare manifest id ("huda-web-quran") so tapping the
-    // lock screen does not open another Home Screen copy (WebKit bug 267810).
-    const beforeFiles = [
-      {
-        source: "/manifest.webmanifest",
-        has: [
-          {
-            type: "header",
-            key: "user-agent",
-            value: ".*(iPhone|iPad|iPod|Macintosh.*Version/).*",
-          },
-        ],
-        destination: "/manifest-apple.webmanifest",
-      },
-    ];
-    const afterFiles = base ? [{ source: "/media-cors/:path*", destination: `${base}/:path*` }] : [];
-    return { beforeFiles, afterFiles };
+    return base ? [{ source: "/media-cors/:path*", destination: `${base}/:path*` }] : [];
   },
   // Never cached by Vercel: its cache ignores Range, so Safari's first 2-byte
   // probe (bytes=0-1) was stored and then served for every range after it —
   // Safari's recitation stalled, and the poisoned file broke Chrome too.
   // (R2 / Cloudflare in front of it still cache the files.)
   async headers() {
-    return [
-      { source: "/media-cors/:path*", headers: [{ key: "x-vercel-enable-rewrite-caching", value: "0" }] },
-      { source: "/manifest.webmanifest", headers: [{ key: "Vary", value: "User-Agent" }] },
-    ];
+    return [{ source: "/media-cors/:path*", headers: [{ key: "x-vercel-enable-rewrite-caching", value: "0" }] }];
   },
   // The old Vercel address sends visitors to www.hudaguidance.com, keeping the
   // path. /api stays put so the keepalive cron isn't redirected. Preview

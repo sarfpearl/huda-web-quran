@@ -5,7 +5,6 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -85,25 +84,4 @@ test("safe when BroadcastChannel is missing", () => {
   } finally {
     globalThis.BroadcastChannel = saved;
   }
-});
-
-test("manifest.webmanifest and manifest-apple.webmanifest differ only in id", () => {
-  const rawDefault = fs.readFileSync(path.join(ROOT, "public/manifest.webmanifest"), "utf8");
-  const rawApple = fs.readFileSync(path.join(ROOT, "public/manifest-apple.webmanifest"), "utf8");
-
-  // Ensure the duplicate "id" key is gone.
-  assert.equal((rawDefault.match(/"id"\s*:/g) || []).length, 1);
-  assert.equal((rawApple.match(/"id"\s*:/g) || []).length, 1);
-
-  const def = JSON.parse(rawDefault);
-  const apple = JSON.parse(rawApple);
-
-  assert.equal(def.id, "/");
-  assert.equal(apple.id, "huda-web-quran");
-
-  const defRest = { ...def };
-  const appleRest = { ...apple };
-  delete defRest.id;
-  delete appleRest.id;
-  assert.deepEqual(appleRest, defRest);
 });
