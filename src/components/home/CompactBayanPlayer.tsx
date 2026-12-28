@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { landscapeQuery } from "@/lib/landscape";
 import Image from "next/image";
 import type { BayanWithRelations } from "@/types/bayan";
@@ -33,7 +34,7 @@ import {
 import type { QuranSurah } from "@/lib/data/quran";
 import { haptic } from "@/lib/haptics";
 import { SURAH_DURATIONS } from "@/lib/data/surahDurations";
-import { surahNameIn, t, useUiLang, word, type UiLang } from "@/lib/uiLang";
+import { isRtl, surahNameIn, t, useUiLang, word, type UiLang } from "@/lib/uiLang";
 import { HoverTooltips } from "@/components/player/HoverTooltips";
 import { VoiceBars } from "@/components/player/VoiceBars";
 import { useOnline } from "@/lib/useOnline";
@@ -629,15 +630,47 @@ export function CompactBayanPlayer({
   };
 
   // Repeat / next / shuffle: what plays when the Surah / Juz ends. Each tap
-  // steps to the following mode.
+  // steps to the following mode and shows a short toast explaining it.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduceMotion = useReducedMotion();
+  const [endModeToast, setEndModeToast] = useState<{ mode: (typeof END_MODES)[number]; isJuz: boolean; seq: number } | null>(null);
+  const endModeToastTimerRef = useRef<number | null>(null);
+  const endModeToastSeqRef = useRef(0);
+  useEffect(() => {
+    return () => {
+      if (endModeToastTimerRef.current != null) window.clearTimeout(endModeToastTimerRef.current);
+    };
+  }, []);
+  const isJuz = trackKind === "Juz" || Boolean(juzOfTrack);
   const endModeLabel = {
     next: t(language, "Then: next"),
     repeat: t(language, "Then: repeat"),
     shuffle: t(language, "Then: shuffle"),
   }[player.endMode];
+  const endModeToastText = (mode: (typeof END_MODES)[number], juz: boolean) =>
+    juz
+      ? {
+          next: t(language, "In order: Juz play 1, 2, 3 and so on"),
+          repeat: t(language, "Repeat: this Juz plays again and again"),
+          shuffle: t(language, "Shuffle: Juz play at random, like 1, 8, 7"),
+        }[mode]
+      : {
+          next: t(language, "In order: Surahs play 1, 2, 3 and so on"),
+          repeat: t(language, "Repeat: this Surah plays again and again"),
+          shuffle: t(language, "Shuffle: Surahs play at random, like 1, 8, 7"),
+        }[mode];
   const cycleEndMode = () => {
     haptic();
-    player.setEndMode(END_MODES[(END_MODES.indexOf(player.endMode) + 1) % END_MODES.length]);
+    const nextMode = END_MODES[(END_MODES.indexOf(player.endMode) + 1) % END_MODES.length];
+    player.setEndMode(nextMode);
+    if (endModeToastTimerRef.current != null) window.clearTimeout(endModeToastTimerRef.current);
+    endModeToastSeqRef.current += 1;
+    setEndModeToast({ mode: nextMode, isJuz, seq: endModeToastSeqRef.current });
+    endModeToastTimerRef.current = window.setTimeout(() => {
+      endModeToastTimerRef.current = null;
+      setEndModeToast(null);
+    }, 3500);
   };
 
   // Ring scrubber: drag around the cover's ring to seek (tap the cover to play / pause).
@@ -1260,6 +1293,37 @@ export function CompactBayanPlayer({
       {flight &&
         createPortal(
           <CoverFlight key={flight.id} {...flight} src={coverSrc} onDone={() => setFlight(null)} />,
+          document.body,
+        )}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {endModeToast && (
+              <motion.div
+                key="end-mode-toast"
+                role="status"
+                dir={isRtl(language) ? "rtl" : undefined}
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+                className="pointer-events-none fixed inset-x-0 top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+5rem)] z-[80] flex justify-center px-4"
+              >
+                <p className="flex max-w-sm items-center gap-2.5 rounded-2xl border border-emerald-300/30 bg-black/75 px-4 py-2.5 text-sm font-medium text-sand-50 shadow-[0_10px_30px_rgba(0,0,0,0.55)] backdrop-blur-md">
+                  <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-500/25 text-emerald-300">
+                    {endModeToast.mode === "repeat" ? (
+                      <RepeatOneIcon className="h-4 w-4" />
+                    ) : endModeToast.mode === "shuffle" ? (
+                      <ShuffleIcon className="h-4 w-4" />
+                    ) : (
+                      <PlayNextIcon className="h-4 w-4" />
+                    )}
+                  </span>
+                  {endModeToastText(endModeToast.mode, endModeToast.isJuz)}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body,
         )}
     </div>
