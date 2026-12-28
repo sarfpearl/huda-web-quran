@@ -10,9 +10,9 @@
  * - Images (scenes, thumbnails, icons): cache first, the newest IMAGE_MAX kept.
  * - Audio, video, Supabase, location: not touched (streams with ranges, live data).
  *
- * Bump VERSION to drop every cache on the next visit.
+ * Bump VERSION to drop every cache except the clips cache on the next visit.
  */
-const VERSION = "v7"; // v7: debounced SW trim + fetch timeouts for /data and pages (v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app)))
+const VERSION = "v7"; // v7: debounced SW trim + fetch timeouts for /data and pages, Dec 25 fixes, Arabic and English word timings, 480p phone clips kept across versions (v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app)))
 const PAGES = `huda-pages-${VERSION}`;
 const STATIC = `huda-static-${VERSION}`;
 const DATA = `huda-data-${VERSION}`;
@@ -49,7 +49,12 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("huda-") && !CACHES.includes(k)).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          // The clips cache belongs to src/lib/clipCache.ts and has its own version and size limit.
+          keys.filter((k) => k.startsWith("huda-") && !k.startsWith("huda-clips-") && !CACHES.includes(k)).map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });

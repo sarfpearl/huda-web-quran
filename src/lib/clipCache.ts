@@ -6,6 +6,7 @@
  * and played from a blob: URL — the browser then answers the video's Range
  * requests itself, which iPhone Safari needs (it refuses a video it cannot
  * range-request). The service worker does not touch video, on purpose.
+ * public/sw.js keeps caches named "huda-clips-*" when its VERSION changes; keep that prefix.
  * Limits: MAX_BYTES (200 MB — Al-Baqarah alone is ~52 MB, so clips already
  * downloaded stay on the phone) in total (oldest clips go first) and nothing
  * is stored when the phone has little free space. Any failure → null: the

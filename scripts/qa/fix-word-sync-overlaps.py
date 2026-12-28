@@ -5,8 +5,8 @@ A repaired ayah can end after the start of the next ayah when that ayah was left
 alone (its own repair was not clearly better). Such a next ayah gets the measured
 start for just the words that would light before the previous ayah has ended.
 
-Usage: python3 scripts/qa/fix-word-sync-overlaps.py [--dry]
-                [--revert=reciter/surah/ayah,...]   put those ayahs back to git HEAD
+Usage: python3 scripts/qa/fix-word-sync-overlaps.py [--dry] [--base=REF]
+                [--revert=reciter/surah/ayah,...]   put those ayahs back to base REF (default 62b29ec7)
 """
 import json
 import subprocess
@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TIMINGS = ROOT / "public/data/quran-timings"
 AUDIT = ROOT / "scripts/qa/results/word-sync"
 KIND, GAP = "word-sync-ayah", 0.06
+DEFAULT_BASE = "62b29ec7"  # last main commit before the word sync repairs
 
 
 def save(path, data):
@@ -32,17 +33,41 @@ def window(v, nxt):
         x["durationSec"] = round(x["timestampToSec"] - x["timestampFromSec"], 2)
 
 
+def read_base(base, path):
+    try:
+        rel = path.relative_to(ROOT)
+    except ValueError:
+        rel = Path("public/data/quran-timings") / path.relative_to(TIMINGS)
+    return json.loads(subprocess.check_output(["git", "show", f"{base}:{rel.as_posix()}"], cwd=ROOT))
+
+
 def main():
     dry = "--dry" in sys.argv
+    base = next((a[7:] for a in sys.argv if a.startswith("--base=")), DEFAULT_BASE)
     revert = next((a[9:].split(",") for a in sys.argv if a.startswith("--revert=")), [])
     for item in revert:
         r, s, a = item.split("/")
+        ayah_num = int(a)
         path = TIMINGS / r / f"{s}.json"
         data = json.loads(path.read_text())
-        head = json.loads(subprocess.check_output(["git", "show", f"HEAD:{path.relative_to(ROOT)}"], cwd=ROOT))
-        old = next(v for v in head["verseTimings"] if v["ayahNumber"] == int(a))
-        data["verseTimings"] = [old if v["ayahNumber"] == int(a) else v for v in data["verseTimings"]]
-        data["repairs"] = [x for x in data.get("repairs") or [] if not (x.get("kind") == KIND and x.get("ayah") == int(a))]
+        try:
+            base_data = read_base(base, path)
+        except (subprocess.CalledProcessError, OSError, json.JSONDecodeError) as exc:
+            print(f"NOT REVERTED {item}: cannot read {base} ({exc})")
+            continue
+        old = next((v for v in base_data.get("verseTimings") or [] if v["ayahNumber"] == ayah_num), None)
+        if old is None:
+            print(f"NOT REVERTED {item}: ayah not found in {base}")
+            continue
+        current = next((v for v in data.get("verseTimings") or [] if v["ayahNumber"] == ayah_num), None)
+        if current is None:
+            print(f"NOT REVERTED {item}: ayah not found in file")
+            continue
+        if current == old:
+            print(f"NOT REVERTED {item}: already matches {base}")
+            continue
+        data["verseTimings"] = [old if v["ayahNumber"] == ayah_num else v for v in data["verseTimings"]]
+        data["repairs"] = [x for x in data.get("repairs") or [] if not (x.get("kind") == KIND and x.get("ayah") == ayah_num)]
         print("reverted", item)
         if not dry:
             save(path, data)
@@ -83,4 +108,5 @@ def main():
                 save(path, data)
 
 
-main()
+if __name__ == "__main__":
+    main()
