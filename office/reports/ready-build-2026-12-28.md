@@ -19,3 +19,10 @@ Base: GitHub main `62b29ec7`. Port 3402, live database disconnected.
 
 ## Checks
 See the chat summary. Existing strict timing notes in cruz/ta and lora are the same on main; cruz/en 114/114 clean.
+
+## Added later on 28 Dec: play mode message, two iPhone faults
+
+- Play mode message (9016b3b0): changing the play mode says its name and how it plays.
+- Silence between ayahs, Meaning only. Cause: the next clip was asked for only after the last one ended. Now a second audio element loads it ahead. Measured end of one clip to start of the next, Mac: Chrome with 1.5 s added delay 1.58-1.62 s -> 0.02-0.05 s; Safari engine 0.34-1.54 s -> 0.25 s. About 0.5 s of quiet inside the clips themselves stays.
+- Lock screen tap opens another copy. Cause: looks like iOS itself (WebKit bugs 267810, 318944, 321673, open, no Apple reply); not reproduced here. Tried: a different manifest id for Apple devices only (user report, iOS 27.2, 267810 comment 4). Read when the icon is added, so the icon must be added again. Also: when a second copy starts playing, the first one pauses (checked in Chrome posing as the iPhone app).
+- NOT tested: a real iPhone (locked, background, lock screen tap), changing language while a meaning plays.
