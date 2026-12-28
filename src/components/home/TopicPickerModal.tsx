@@ -353,6 +353,29 @@ export function TopicPickerModal({
     return () => window.removeEventListener(OPEN_ACCOUNT_EVENT, open);
   }, [isFavourites]);
 
+  // Opening the browser used to render all 114 Surah cards (and their images)
+  // in the frame the panel starts sliding in — a visible stall on slower
+  // phones. Render the first screenful at once, then the rest in small
+  // batches while the panel settles; the list looks the same once done and is
+  // complete before the playing card is scrolled to (750 ms, below).
+  const FIRST_CARDS = 14;
+  const [browseCount, setBrowseCount] = useState(FIRST_CARDS);
+  useEffect(() => {
+    if (!isOpen) {
+      setBrowseCount(FIRST_CARDS);
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout>;
+    const more = () => {
+      setBrowseCount((n) => Math.min(n + 25, QURAN_SURAHS.length));
+      if (shown + 25 < QURAN_SURAHS.length) timer = setTimeout(more, 40);
+      shown += 25;
+    };
+    let shown = FIRST_CARDS;
+    timer = setTimeout(more, 250);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+
   // Every open: bring the playing Surah / Juz card to the middle of the list
   // (once the panel has slid in and the list has rendered).
   const listRef = useRef<HTMLDivElement>(null);
@@ -839,7 +862,7 @@ export function TopicPickerModal({
         data-tour={isFavourites ? "favourites" : "browse"}
         className={
           triggerClassName ??
-          "pointer-events-auto grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-sand-100 hover:text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer"
+          "tap-44 pointer-events-auto grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-sand-100 hover:text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer"
         }
         data-tooltip={
           isFavourites ? t(lang, "Favourites") : `${word("surah", lang)} & ${word("juz", lang)}`
@@ -1209,8 +1232,8 @@ export function TopicPickerModal({
                     )}
                   >
                     {/* BROWSE (box empty): the selected tab's full list. */}
-                    {!isFavourites && !isSearching && activeTab === "surah" && filteredSurah.map(renderSurahCard)}
-                    {!isFavourites && !isSearching && activeTab === "quran" && filteredJuz.map(renderJuzCard)}
+                    {!isFavourites && !isSearching && activeTab === "surah" && filteredSurah.slice(0, browseCount).map(renderSurahCard)}
+                    {!isFavourites && !isSearching && activeTab === "quran" && filteredJuz.slice(0, browseCount).map(renderJuzCard)}
 
                     {/* SEARCH (box typed or topic chosen): Surahs, Juz & verses
                         together — one common search across all three. */}

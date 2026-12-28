@@ -1634,4 +1634,4 @@ const pillStepBtn =
 
 /** « » ayah steps in the compact footer strip — strip height, tighter. */
 const footerStepBtn =
-  "relative grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand-100 hover:text-white active:scale-90 transition-all cursor-pointer disabled:opacity-30 disabled:pointer-events-none before:absolute before:-inset-1 before:content-['']";
+  "relative grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand-100 hover:text-white active:scale-90 transition-all cursor-pointer disabled:opacity-30 disabled:pointer-events-none before:absolute before:-inset-2 before:content-[''] tap-44";
