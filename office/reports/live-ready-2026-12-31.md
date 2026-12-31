@@ -4,6 +4,8 @@ Branch `test/ready-build-dec31` (local only), on top of `test/ready-build-dec28`
 
 ## Joined today
 - `fix/reciter-count-47` (9472989c): 47 reciters, 9 with word-by-word, Tamil and English.
+- Tamil 26:1 and 28:1: longer "தா", times, length and revision (f49afb48).
+- Owner's test list, 31 Dec (27376fe8, 27cb5aed, e473e491, b5f180bb): quick-tap zoom, play on after a call, text jumping, full screen room, gap between ayahs, haptics, notices.
 - Hindi 18:19: times, length, revision 2 (6a8aeca7).
 - English 4:34: times, length, revision 2 for the cut clip (f5758b7e). The other English word times (2ef7e998) were already in the 28 Dec build.
 - Search sheet: last row clears the mic and logo buttons (64a50d27, code by Antigravity).
@@ -20,14 +22,15 @@ Branch `test/ready-build-dec31` (local only), on top of `test/ready-build-dec28`
 ## R2, in this order, only after the owner's OK
 1. 902 clips from `media-staging/videos-480` to `videos-480/` (0.607 GB). `upload-to-r2.mjs` has no category for it yet. A sample URL answers 404 today, so this must be up before the deploy.
 2. Back up, then replace `audio/meaning/v1/cruz/en/004034.mp3` (202,988 bytes) and `audio/meaning/v1/cruz/hi/018019.mp3` (203,276 bytes).
-3. Right after that, 1,052 changed data files (54.2 MB, mostly replacing old ones): 937 Arabic word times, 114 English and 1 Hindi meaning times. The three Tamil files (14, 26, 28) are the same as on R2.
+   Also back up, then replace the two Tamil clips with the longer "தா": `audio/meaning/v1/cruz/ta/026001.mp3` and `audio/meaning/v1/cruz/ta/028001.mp3`, from `HuDa-Web/huda-media/1-live-copy/` (24,620 bytes each, md5 `338eebb1a62f958d15a98c4111b994cf`). The old ones (16,508 bytes each, md5 `889e7114c819add0e9e00cdbfbbb26ca`) are kept in `HuDa-Web/huda-media/3-working/ta-26-28-long-taa-2026-12-31/before/`.
+3. Right after that, 1,054 changed data files (54.2 MB, mostly replacing old ones): 937 Arabic word times, 114 English, 1 Hindi and 2 Tamil meaning times (`public/data/meaning-timings/cruz/ta/26.json` and `28.json`, changed in f49afb48). Tamil `14.json` is the same as on R2.
 4. Deploy straight after 2 and 3.
 
 Storage: 8.34 GB measured on 28 Dec; about 8.95 GB after. Limit 10 GB. Do not upload the local `quran-cbr/abdulbaset/2.mp3`.
 
 ## Not joined (not finished on 31 Dec)
 - Hindi 18:6, 18:17, 18:50, 18:60: not recorded; Google's monthly spending cap stopped it.
-- iPhone resume after a call: extra fix waits for the owner's iPhone test (port 3411).
+- iPhone resume after a call: the fix is joined (27cb5aed), but not confirmed until the owner tries it on a real iPhone.
 - `fix/known-bugs-dec31` (d39538f4): two commits, not joined. Voice bars at 30 draws a second is reviewed, but the owner is still testing the freeze; the Hindi word time repair is still running.
 
 ## Changed everywhere it shows (owner's rule, 31 Dec)
