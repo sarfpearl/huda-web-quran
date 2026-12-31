@@ -7,9 +7,13 @@ Branch `test/ready-build-dec31` (local only), on top of `test/ready-build-dec28`
 - Hindi 18:19: times, length, revision 2 (6a8aeca7).
 - English 4:34: times, length, revision 2 for the cut clip (f5758b7e). The other English word times (2ef7e998) were already in the 28 Dec build.
 - Search sheet: last row clears the mic and logo buttons (64a50d27, code by Antigravity).
+- `fix/reciter-button-44` (f3c136f9): 44 px tap area for the reciter button (40 px wide on phones under 360 px). Not tried on a real phone.
+- Lists with a search box on phones: title and search box are one solid bar once scrolled, so rows no longer show through (owner's request, code by Antigravity).
+- Sideways phones: the About logo sits beside the mic and search result cards are shorter, so the last row or card is fully visible above the buttons (code by Claude).
+- Opening animation: at least 2 s instead of 1.7 (owner's request, code by Antigravity). Measured 2.00 s at four screen sizes; no extra wait when the page needs longer.
 
 ## Checks on this build
-- Type check 0 errors, lint clean, unit tests 170/170, reciter count check, meaning times check for Surah 4 and 18 (en, hi), production build: all pass.
+- Type check 0 errors, lint clean, unit tests 177/177, reciter count check, meaning times check for Surah 4 and 18 (en, hi), production build: all pass.
 - Browser, port 3430, the two new clips played from local copies: the lit word matched the voice in 106/106 samples (hi 18:19) and 178/178 (en 4:34, up to 29 s).
 - The local copies came from a two-line change made only for that build and reverted; it is not in any commit. `public/test-audio/` is git-ignored: delete it before any build meant for live.
 
@@ -22,7 +26,6 @@ Branch `test/ready-build-dec31` (local only), on top of `test/ready-build-dec28`
 Storage: 8.34 GB measured on 28 Dec; about 8.95 GB after. Limit 10 GB. Do not upload the local `quran-cbr/abdulbaset/2.mp3`.
 
 ## Not joined (not finished on 31 Dec)
-- 44 px reciter button: changed, not committed, reviews open.
 - Hindi 18:6, 18:17, 18:50, 18:60: not recorded; Google's monthly spending cap stopped it.
 - iPhone resume after a call: extra fix waits for the owner's iPhone test (port 3411).
 - `fix/known-bugs-dec31`: started from this branch, nothing committed yet.
