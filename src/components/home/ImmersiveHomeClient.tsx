@@ -1822,12 +1822,19 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   const cl = player.continueListening;
   const continueAt = cl && isSurahTrackId(cl.bayan.id) && cl.position >= 5 ? cl : null;
   const showContinuePill = Boolean(continueAt);
+  const continueReciter = continueAt ? resolveActiveReciter(continueAt.bayan) : null;
+  const continueSavedSlug = continueAt?.bayan.speaker?.slug;
+  // Saved reciter is hidden now: the saved position belongs to another recording.
+  const continueStart = !continueAt
+    ? 0
+    : continueSavedSlug && continueReciter && continueSavedSlug !== continueReciter.id
+      ? 0
+      : continueAt.position;
   const handleContinueListening = () => {
-    if (!continueAt) return;
-    const reciter = resolveActiveReciter(continueAt.bayan);
-    const tracks = getSurahTracksForReciter(reciter);
+    if (!continueAt || !continueReciter) return;
+    const tracks = getSurahTracksForReciter(continueReciter);
     const track = tracks.find((t) => t.id === continueAt.bayan.id) ?? continueAt.bayan;
-    player.playBayan(track, tracks, { startAt: continueAt.position });
+    player.playBayan(track, tracks, { startAt: continueStart });
   };
   // Open a bookmark: reading mode, reciting from its ayah.
   const handleOpenBookmark = (b: Bookmark) => {
@@ -2488,8 +2495,8 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
                   {t(language, "Continue")} ·{" "}
                   {language === "en"
                     ? continueAt.bayan.title
-                    : surahNameIn(getSurahByTrackId(continueAt.bayan.id)?.number ?? 1, language)}{" "}
-                  {formatClock(continueAt.position)}
+                    : surahNameIn(getSurahByTrackId(continueAt.bayan.id)?.number ?? 1, language)}
+                  {continueStart > 0 ? ` ${formatClock(continueStart)}` : ""}
                 </span>
               </button>
             )}

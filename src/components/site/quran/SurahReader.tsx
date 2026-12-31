@@ -11,6 +11,7 @@ import { SURAH_NAMES } from "@/lib/data/surahNames";
 import { SiteIcon } from "@/components/site/icons";
 import { Wrap } from "@/components/site/ui";
 import { useCopy } from "@/lib/site/lang";
+import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import {
   LazyGlyphAyah,
   ListenBand,
@@ -99,7 +100,7 @@ const COPY = {
     arabicCredit: "Arabic: Uthmani script",
     allCredits: "All credits",
     bandTitle: (p: { name: string; tamil: string }) => `Hear ${p.name} recited, word by word`,
-    bandBody: "51 reciters · the meaning spoken after each ayah, in six languages",
+    bandBody: `${RECITER_COUNT} reciters, ${WORD_SYNC_RECITER_COUNT} with word-by-word highlighting · the meaning spoken after each ayah, in six languages`,
     bandCta: "Open in HuDa ▸",
     listenAyah: (r: string) => `Listen to ${r} in HuDa`,
     otherLangs: "Read this Surah in another language",
@@ -127,7 +128,7 @@ const COPY = {
     arabicCredit: "அரபி: உஸ்மானி எழுத்து",
     allCredits: "அனைத்து நன்றிகளும்",
     bandTitle: () => "வார்த்தைக்கு வார்த்தை ஓதுவதைக் கேளுங்கள்",
-    bandBody: "51 காரிகள் · ஒவ்வொரு ஆயத்துக்குப் பின்னும் ஆறு மொழிகளில் பொருள் ஒலி",
+    bandBody: `${RECITER_COUNT} காரிகள், அவர்களில் ${WORD_SYNC_RECITER_COUNT} பேருடன் வார்த்தைக்கு வார்த்தை ஒளிரும் · ஒவ்வொரு ஆயத்துக்குப் பின்னும் ஆறு மொழிகளில் பொருள் ஒலி`,
     bandCta: "HuDa-வில் திற ▸",
     listenAyah: (r: string) => `${r} — HuDa-வில் கேளுங்கள்`,
     otherLangs: "இந்த சூராவை வேறு மொழியில் படிக்க",

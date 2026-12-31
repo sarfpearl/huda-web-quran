@@ -15,7 +15,7 @@
 
 | Item | Status |
 | :--- | :--- |
-| **App** | Quran-only: listen & read, 114 Surahs / 30 Juz, 51 reciters; Word Sync reciters highlight all 114 Surahs; IndoPak script live (QuranWBW font); verse/topic/voice search in content browser |
+| **App** | Quran-only: listen & read, 114 Surahs / 30 Juz, 47 reciters (4 more hidden until they have audio); Word Sync reciters highlight all 114 Surahs; IndoPak script live (QuranWBW font); verse/topic/voice search in content browser |
 | **Repository** | `sarfpearl/huda-web-quran` (public) |
 | **`main`** | `5cd1784` — Merge PR #145: thematic set clips shown in Surahs and Juz (Surahs 4–32) |
 | **Latest merged PRs** | #145 thematic set clips shown in Surahs & Juz · #143 lighter R2 encodes, video scrim, R2 audit script · #142 Uthmani font docs · #141 verse word gap · #130 search clear button & voice FAB · #129 fonts self-hosted (`next/font/local`) · #128 handoff snapshot & pipeline status · #127 Android player navigation bar clearance · #126 iOS search alignment, keyboard clearance, voice recognition · #125 Android player dock sizing, keyboard dismissal, scroll conflicts · #124 Share link sent to QuranWBW · #123 Surah 17 Al-Isra videos · #122 IndoPak nastaleeq & weekly check handoff · #121 Surah 16 An-Nahl videos · #120 Surah 15 Al-Hijr videos · #119 weekly IndoPak check · #118 IndoPak `text_indopak_nastaleeq` |

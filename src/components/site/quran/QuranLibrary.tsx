@@ -7,6 +7,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteIcon } from "@/components/site/icons";
 import { Accent, Wrap } from "@/components/site/ui";
 import { useCopy, useSiteLang } from "@/lib/site/lang";
+import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import { ListenBand } from "./reading";
 import { useStuckNavHeight } from "./stickyTop";
 import { juzTitle } from "@/lib/site/juzNamesTa";
@@ -88,7 +89,7 @@ const COPY = {
     juzCount: "30 Juz",
     famousCount: " well-known ayat and short Surahs",
     listenTitle: "Prefer to listen?",
-    listenBody: "Open any Surah in HuDa — 51 reciters, word-by-word highlighting, and the meaning spoken in six languages.",
+    listenBody: `Open any Surah in HuDa — ${RECITER_COUNT} reciters, ${WORD_SYNC_RECITER_COUNT} with word-by-word highlighting, and the meaning spoken in six languages.`,
     listenCta: "Open HuDa ▸",
     surah: "Surah ",
     place: (p: string): string => (p === "Meccan" ? "Meccan" : "Madinan"),
@@ -120,7 +121,7 @@ const COPY = {
     juzCount: "30 ஜுஸ்உ",
     famousCount: " பிரபல ஆயத்களும் சிறிய சூராக்களும்",
     listenTitle: "கேட்க விரும்புகிறீர்களா?",
-    listenBody: "எந்த சூராவையும் HuDa-வில் திறங்கள் — 51 காரிகள், வார்த்தைக்கு வார்த்தை ஒளிர்வு, ஆறு மொழிகளில் பொருள் ஒலி.",
+    listenBody: `எந்த சூராவையும் HuDa-வில் திறங்கள் — ${RECITER_COUNT} காரிகள் (${WORD_SYNC_RECITER_COUNT} பேருக்கு வார்த்தைக்கு வார்த்தை ஒளிர்வு), ஆறு மொழிகளில் பொருள் ஒலி.`,
     listenCta: "HuDa-வைத் திற ▸",
     surah: "சூரா ",
     place: (p: string): string => (p === "Meccan" ? "மக்கீ" : "மதனீ"),

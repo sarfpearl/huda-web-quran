@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import { absoluteUrl, shareMetadata } from "@/lib/site";
 import HomeClient from "./home/HomeClient";
 
 const title = "HuDa — Hear every word of the Quran, and its meaning";
-const description = "Free Quran app: word-by-word recitation by 51 reciters, the meaning in 47 languages, and the meaning spoken aloud in Tamil, English, Hindi, Urdu, Bengali and Indonesian. Web today; Android and iOS soon.";
+const description = `Free Quran app: ${RECITER_COUNT} reciters, ${WORD_SYNC_RECITER_COUNT} with word-by-word highlighting, the meaning in 47 languages, and the meaning spoken aloud in Tamil, English, Hindi, Urdu, Bengali and Indonesian. Web today; Android and iOS soon.`;
 
 export const metadata: Metadata = {
   title: { absolute: title },
