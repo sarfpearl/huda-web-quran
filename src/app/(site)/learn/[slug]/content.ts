@@ -1,4 +1,5 @@
 import type { GuideSlug } from "../content";
+import { RECITER_COUNT } from "@/lib/data/reciterCounts";
 
 /*
  * The ten Learn guides, en / ta. Guide 5 (meaning-audio) is the approved
@@ -160,7 +161,7 @@ const EN: ArticleCopy = {
       h1: "Change",
       h1Accent: "the reciter",
       time: "1 minute",
-      intro: "HuDa has 51 reciters. Pick the voice you love — HuDa remembers it for next time.",
+      intro: `HuDa has ${RECITER_COUNT} reciters. Pick the voice you love — HuDa remembers it for next time.`,
       tip: "Settings › Reciter opens the same list. Not every reciter has every Juz recorded; HuDa tells you when one isn't available.",
       steps: [
         {
@@ -566,7 +567,7 @@ const TA: ArticleCopy = {
       h1: "காரியை",
       h1Accent: "மாற்ற",
       time: "1 நிமிடம்",
-      intro: "HuDa-வில் 51 காரிகள் உள்ளனர். உங்களுக்குப் பிடித்த குரலைத் தேர்ந்தெடுங்கள் — அடுத்த முறைக்கும் HuDa அதை நினைவில் வைத்திருக்கும்.",
+      intro: `HuDa-வில் ${RECITER_COUNT} காரிகள் உள்ளனர். உங்களுக்குப் பிடித்த குரலைத் தேர்ந்தெடுங்கள் — அடுத்த முறைக்கும் HuDa அதை நினைவில் வைத்திருக்கும்.`,
       tip: "அமைப்புகள் › காரி அதே பட்டியலைத் திறக்கும். எல்லாக் காரிகளிடமும் எல்லா ஜுஸ்உ ஓதல்களும் இல்லை; இல்லாதபோது HuDa அதைச் சொல்லும்.",
       steps: [
         {

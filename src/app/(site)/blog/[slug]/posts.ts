@@ -9,6 +9,7 @@
  * (Saheeh International / Jan Trust, public/data/quran-verses) at build time.
  */
 import { FEATURED_SLUG } from "../content";
+import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import { POST } from "./content";
 
 export type Block =
@@ -80,8 +81,8 @@ export const BODY: Record<string, { en: PostBody; ta: PostBody }> = {
       blocks: [
         { k: "p", t: "HuDa is built around listening. Open any Surah, press play, and the reciter you chose reads it ayah by ayah. But there is more than one way to listen — here are five, and the moments each one is good for." },
         { k: "h2", t: "1. Follow every word" },
-        { k: "p", t: "The simplest way: press play and watch. While the reciter reads, the word being recited glows gold. Words already read stay bright and the ones still to come are dimmed, so your eyes never lose the place. Where a reciter has no word timing yet, the whole ayah glows instead." },
-        { k: "p", t: "Pick a voice from [51 reciters](/reciters) — Mishary Alafasy, Abdur-Rahman As-Sudais and many more. You can switch any time, and HuDa remembers your choice. [More about word by word →](/features/word-by-word)" },
+        { k: "p", t: `The simplest way: press play and watch. While the reciter reads, the word being recited glows gold. Words already read stay bright and the ones still to come are dimmed, so your eyes never lose the place. This works with ${WORD_SYNC_RECITER_COUNT} of the reciters; with the others, the full Surah opens in Reading mode and moves along as you listen.` },
+        { k: "p", t: `Pick a voice from [${RECITER_COUNT} reciters](/reciters) — Mishary Alafasy, Abdur-Rahman As-Sudais and many more. You can switch any time, and HuDa remembers your choice. [More about word by word →](/features/word-by-word)` },
         { k: "h2", t: "2. The ayah, then its meaning" },
         { k: "p", t: "Turn on meaning audio and, after each ayah, a calm voice reads its meaning in your language before the next ayah begins. You understand what you just heard without looking at the screen." },
         { k: "ol", items: ["Open **Translation** — the 文A button at the top of the player.", "Choose your meaning language — Tamil, English, Hindi, Urdu, Bengali or Indonesian.", "Switch on **“Read the meaning aloud”** and choose **“Ayah + meaning”**."] },
@@ -111,8 +112,8 @@ export const BODY: Record<string, { en: PostBody; ta: PostBody }> = {
       blocks: [
         { k: "p", t: "HuDa கேட்பதை மையமாகக் கொண்டு உருவாக்கப்பட்டது. எந்த சூராவையும் திறந்து play அழுத்தினால், நீங்கள் தேர்ந்தெடுத்த காரி ஆயத் ஆயத்தாக ஓதுவார். ஆனால் கேட்க ஒரே ஒரு வழி மட்டும் இல்லை — இதோ ஐந்து வழிகள், ஒவ்வொன்றும் எப்போது உதவும் என்பதுடன்." },
         { k: "h2", t: "1. ஒவ்வொரு வார்த்தையையும் பின்தொடருங்கள்" },
-        { k: "p", t: "மிக எளிய வழி: play அழுத்திப் பாருங்கள். காரி ஓதும்போது, ஓதப்படும் வார்த்தை தங்க நிறத்தில் ஒளிரும். ஏற்கெனவே ஓதப்பட்டவை பிரகாசமாகவும், இனி வருபவை மங்கலாகவும் இருக்கும் — அதனால் இடம் தவறாது. ஒரு காரிக்கு வார்த்தை நேரக்குறிப்பு இன்னும் இல்லையென்றால், தனி வார்த்தைகளுக்குப் பதிலாக முழு ஆயத்தும் ஒளிரும்." },
-        { k: "p", t: "[51 காரிகளில்](/reciters) ஒருவரைத் தேர்ந்தெடுங்கள் — மிஷாரி அல்-அஃபாஸி, அப்துர்-ரஹ்மான் அஸ்-ஸுதைஸ் மற்றும் பலர். எப்போது வேண்டுமானாலும் மாற்றலாம்; உங்கள் தேர்வை HuDa நினைவில் வைத்திருக்கும். [வார்த்தைக்கு வார்த்தை பற்றி மேலும் →](/features/word-by-word)" },
+        { k: "p", t: `மிக எளிய வழி: play அழுத்திப் பாருங்கள். காரி ஓதும்போது, ஓதப்படும் வார்த்தை தங்க நிறத்தில் ஒளிரும். ஏற்கெனவே ஓதப்பட்டவை பிரகாசமாகவும், இனி வருபவை மங்கலாகவும் இருக்கும் — அதனால் இடம் தவறாது. இது ${WORD_SYNC_RECITER_COUNT} காரிகளுடன் வேலை செய்யும்; மற்ற காரிகளுக்கு முழு சூராவும் வாசிப்பு முறையில் திறந்து, கேட்கக் கேட்க நகரும்.` },
+        { k: "p", t: `[${RECITER_COUNT} காரிகளில்](/reciters) ஒருவரைத் தேர்ந்தெடுங்கள் — மிஷாரி அல்-அஃபாஸி, அப்துர்-ரஹ்மான் அஸ்-ஸுதைஸ் மற்றும் பலர். எப்போது வேண்டுமானாலும் மாற்றலாம்; உங்கள் தேர்வை HuDa நினைவில் வைத்திருக்கும். [வார்த்தைக்கு வார்த்தை பற்றி மேலும் →](/features/word-by-word)` },
         { k: "h2", t: "2. ஆயத், பிறகு அதன் பொருள்" },
         { k: "p", t: "பொருள் ஒலியை on செய்தால், ஒவ்வொரு ஆயத்துக்குப் பிறகும், அடுத்த ஆயத் தொடங்கும் முன், அமைதியான ஒரு குரல் அதன் பொருளை உங்கள் மொழியில் வாசிக்கும். திரையைப் பார்க்காமலேயே, கேட்டதைப் புரிந்துகொள்ளலாம்." },
         { k: "ol", items: ["Player-ன் மேலே உள்ள **மொழிபெயர்ப்பு** (文A) பொத்தானைத் திறங்கள்.", "பொருள் மொழியைத் தேர்ந்தெடுங்கள் — தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம் அல்லது இந்தோனேசியம்.", "**“பொருளை வாசித்துக் காட்டு”**-ஐ on செய்து, **“ஆயத் + பொருள்”** என்பதைத் தேர்ந்தெடுங்கள்."] },
@@ -422,7 +423,7 @@ export const BODY: Record<string, { en: PostBody; ta: PostBody }> = {
         { k: "ul", items: [
           "**Hear the meaning too** — in Translation (文A), switch on “Read the meaning aloud” in Tamil, English, Hindi, Urdu, Bengali or Indonesian and choose “Ayah + meaning”. [How meaning audio works →](/blog/how-meaning-audio-works)",
           "**See the page** — tap the book button for [Reading mode](/blog/reading-mode): the Surah page by page, like the Madinah Mushaf, the recited ayah lit.",
-          "**Pick a voice** — any of [51 reciters](/reciters); HuDa remembers your choice.",
+          `**Pick a voice** — any of [${RECITER_COUNT} reciters](/reciters); HuDa remembers your choice.`,
         ] },
         { k: "h2", t: "About these translations" },
         { k: "p", t: "A translation carries the meaning of the Arabic into another language; it is not the Quran itself. The English is by Saheeh International and the Tamil by the Jan Trust Foundation. Words in [square brackets] in the English and in (round brackets) in the Tamil are added by the translators to make the sentence clear in that language. The Arabic is the Uthmani text of the Madinah Mushaf." },
@@ -448,7 +449,7 @@ export const BODY: Record<string, { en: PostBody; ta: PostBody }> = {
         { k: "ul", items: [
           "**பொருளையும் கேளுங்கள்** — மொழிபெயர்ப்பில் (文A) தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம் அல்லது இந்தோனேசியத்தில் “பொருளை வாசித்துக் காட்டு”-ஐ on செய்து “ஆயத் + பொருள்” தேர்ந்தெடுங்கள். [பொருள் ஒலி எப்படி வேலை செய்கிறது →](/blog/how-meaning-audio-works)",
           "**பக்கத்தைப் பாருங்கள்** — [வாசிப்பு முறைக்குப்](/blog/reading-mode) புத்தக பொத்தானைத் தொடுங்கள்: மதீனா முஸ்ஹஃப் போலப் பக்கம் பக்கமாக, ஓதப்படும் ஆயத் ஒளிர்ந்தபடி.",
-          "**குரலைத் தேர்ந்தெடுங்கள்** — [51 காரிகளில்](/reciters) எவரையும்; உங்கள் தேர்வை HuDa நினைவில் வைத்திருக்கும்.",
+          `**குரலைத் தேர்ந்தெடுங்கள்** — [${RECITER_COUNT} காரிகளில்](/reciters) எவரையும்; உங்கள் தேர்வை HuDa நினைவில் வைத்திருக்கும்.`,
         ] },
         { k: "h2", t: "இந்த மொழிபெயர்ப்புகள் பற்றி" },
         { k: "p", t: "மொழிபெயர்ப்பு அரபியின் பொருளை வேறொரு மொழியில் தருகிறது; அது குர்ஆனே அல்ல. தமிழ் மொழிபெயர்ப்பு Jan Trust Foundation-உடையது; ஆங்கிலம் Saheeh International-உடையது. தமிழில் (அடைப்புக்குறிகளுக்குள்) உள்ள சொற்களும், ஆங்கிலத்தில் [சதுர அடைப்புகளுக்குள்] உள்ள சொற்களும், அந்த மொழியில் வாக்கியம் தெளிவாக இருக்க மொழிபெயர்ப்பாளர்கள் சேர்த்தவை. அரபி, மதீனா முஸ்ஹஃபின் உஸ்மானி உரை." },

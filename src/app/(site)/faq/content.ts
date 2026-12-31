@@ -1,4 +1,5 @@
 /* Copy from the approved design (en/ta dictionaries, verbatim). */
+import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 
 /** Optional sign-in is live (NEXT_PUBLIC_LOGIN=on): the account answer says so. */
 const LOGIN_ON = process.env.NEXT_PUBLIC_LOGIN === "on";
@@ -26,7 +27,7 @@ export const FAQ = {
         "items": [
           {
             "q": "What is HuDa?",
-            "a": "A free Quran app for reading and listening: the Arabic recited word by word, with its meaning beside it and, in Tamil, English, Hindi, Urdu, Bengali and Indonesian, spoken aloud after each ayah."
+            "a": `A free Quran app for reading and listening: the Arabic recitation, with ${WORD_SYNC_RECITER_COUNT} reciters lit word by word, its meaning beside it and, in Tamil, English, Hindi, Urdu, Bengali and Indonesian, spoken aloud after each ayah.`
           },
           {
             "q": "Is HuDa free?",
@@ -50,7 +51,7 @@ export const FAQ = {
         "items": [
           {
             "q": "How many reciters can I choose from?",
-            "a": "51. Tap the reciter photo to change the voice; HuDa remembers your choice."
+            "a": `${RECITER_COUNT}. Tap the reciter photo to change the voice; HuDa remembers your choice.`
           },
           {
             "q": "How do I hear the meaning after each ayah?",
@@ -144,7 +145,7 @@ export const FAQ = {
         "items": [
           {
             "q": "HuDa என்றால் என்ன?",
-            "a": "ஓதவும் கேட்கவும் உதவும் இலவச குர்ஆன் ஆப். அரபி வார்த்தை வார்த்தையாக ஓதப்படும்; அதன் பொருள் அருகிலேயே இருக்கும். தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் ஆகிய மொழிகளில் ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருள் வாசித்துக் காட்டப்படும்."
+            "a": `ஓதவும் கேட்கவும் உதவும் இலவச குர்ஆன் ஆப். அரபி ஓதுதலைக் கேட்கலாம்; ${WORD_SYNC_RECITER_COUNT} காரிகளுடன் ஒவ்வொரு வார்த்தையும் ஒளிரும்; பொருள் அருகிலேயே இருக்கும். தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் ஆகிய மொழிகளில் ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருள் வாசித்துக் காட்டப்படும்.`
           },
           {
             "q": "HuDa இலவசமா?",
@@ -168,7 +169,7 @@ export const FAQ = {
         "items": [
           {
             "q": "எத்தனை காரிகள் உள்ளனர்?",
-            "a": "51 காரிகள். குரலை மாற்ற காரியின் படத்தைத் தொடுங்கள்; உங்கள் தேர்வை HuDa நினைவில் வைத்துக்கொள்ளும்."
+            "a": `${RECITER_COUNT} காரிகள். குரலை மாற்ற காரியின் படத்தைத் தொடுங்கள்; உங்கள் தேர்வை HuDa நினைவில் வைத்துக்கொள்ளும்.`
           },
           {
             "q": "ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருளைக் கேட்பது எப்படி?",

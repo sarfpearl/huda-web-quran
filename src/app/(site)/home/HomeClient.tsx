@@ -23,6 +23,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { CANONICAL_ISTIADHAH } from "@/lib/data/quranVerses";
 import { SiteNav } from "@/components/site/SiteNav";
 import { useSiteLang } from "@/lib/site/lang";
+import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import { css, M, usePageFonts } from "@/lib/site/dcRuntime";
 import { dataUrl } from "@/lib/media";
 
@@ -690,7 +691,7 @@ export default function HomeClient() {
       en: {
         eyebrow: 'Free Quran app · Web today · Android & iOS soon',
         h1a: 'Hear every word of the Quran', h1b: 'and its meaning', h1c: 'in your language',
-        heroLead: 'Word-by-word recitation by 51 reciters, the meaning in 47 languages, and the meaning spoken aloud in six languages.',
+        heroLead: `Listen to ${RECITER_COUNT} reciters, follow word by word with ${WORD_SYNC_RECITER_COUNT} of them, read the meaning in 47 languages and hear it spoken in six.`,
         tagline: 'Guidance for every moment',
         ctaListen: 'Start listening — it’s free', ctaApp: 'Mobile app · coming soon',
         langsAria: 'Meaning languages', moreLangsAria: 'More meaning languages',
@@ -710,7 +711,7 @@ export default function HomeClient() {
         audioEyebrow: 'Meaning audio', audioH2a: 'The meaning,', audioH2b: 'spoken after every ayah',
         audioLead: 'After the reciter finishes an ayah, a calm voice reads its meaning in your language. One language at a time, starting with the most spoken.',
         seeLangs: 'See all languages →',
-        recEyebrow: 'Reciters', recH2: '51 voices to choose from',
+        recEyebrow: 'Reciters', recH2: `${RECITER_COUNT} voices to choose from`,
         recLead: 'Mishary Alafasy, Abdur-Rahman As-Sudais, Saad Al-Ghamdi, Abdul Basit and more.', recLink: 'Meet the reciters →',
         learnEyebrow: 'Learn HuDa', learnH2: 'Up and listening in three steps', learnLink: 'Full guide with screenshots →',
         blogEyebrow: 'Blog', blogH2: 'Notes and news', allPosts: 'All posts →', draft: '21 Nov 2026',
@@ -718,13 +719,13 @@ export default function HomeClient() {
         aboutEyebrow: 'About HuDa',
         aboutBody: 'HuDa brings reading, listening and understanding the Quran together — recitation, word-by-word highlighting and the meaning in your language, one verse at a time. Made by Sarfras (Sarf Pearl) & Afreen Parveen.',
         ourStory: 'Our story', keepFree: 'Help keep HuDa free',
-        aboutWhy: [{ icon: 'book', h: 'Read', p: 'The Uthmani or IndoPak script, with Tajweed colours.' }, { icon: 'headphones', h: 'Listen', p: '51 reciters, every word lit up as it is recited.' }, { icon: 'translate', h: 'Understand', p: 'The meaning in 47 languages, read aloud after each ayah.' }], contactH2: 'Contact us', contactBody: 'Feedback, a mistake in a translation, or an idea — we read every message.', writeUs: 'Write to us →', contactWhy: [{ icon: 'translate', h: 'A mistake in a meaning', p: 'Tell us the Surah, ayah and language — we check it against the source.' }, { icon: 'globe', h: 'Your language', p: 'Ask for a meaning language, or a spoken meaning, you would like next.' }, { icon: 'bulb', h: 'An idea for HuDa', p: 'A feature, a reciter, or something that would help you read every day.' }],
+        aboutWhy: [{ icon: 'book', h: 'Read', p: 'The Uthmani or IndoPak script, with Tajweed colours.' }, { icon: 'headphones', h: 'Listen', p: `${RECITER_COUNT} reciters; with ${WORD_SYNC_RECITER_COUNT} of them, every word lights up as it is recited.` }, { icon: 'translate', h: 'Understand', p: 'The meaning in 47 languages, read aloud after each ayah.' }], contactH2: 'Contact us', contactBody: 'Feedback, a mistake in a translation, or an idea — we read every message.', writeUs: 'Write to us →', contactWhy: [{ icon: 'translate', h: 'A mistake in a meaning', p: 'Tell us the Surah, ayah and language — we check it against the source.' }, { icon: 'globe', h: 'Your language', p: 'Ask for a meaning language, or a spoken meaning, you would like next.' }, { icon: 'bulb', h: 'An idea for HuDa', p: 'A feature, a reciter, or something that would help you read every day.' }],
         live: 'Live', wip: 'In progress', nextUp: 'Next', planned: 'Planned', audioOk: 'Audio ✓', soon: 'Soon'
       },
       ta: {
         eyebrow: 'இலவச குர்ஆன் ஆப் · இன்று இணையத்தில் · Android, iOS விரைவில்',
         h1a: 'குர்ஆனின் ஒவ்வொரு வார்த்தையையும் கேளுங்கள்', h1b: 'அதன் பொருளையும்', h1c: 'உங்கள் மொழியில்',
-        heroLead: '51 காரிகளின் வார்த்தைக்கு வார்த்தை ஓதுதல், 47 மொழிகளில் பொருள், ஆறு மொழிகளில் பொருள் ஒலி.',
+        heroLead: `${RECITER_COUNT} காரிகளின் ஓதுதலைக் கேளுங்கள்; அவர்களில் ${WORD_SYNC_RECITER_COUNT} பேருடன் வார்த்தைக்கு வார்த்தை பின்தொடருங்கள். 47 மொழிகளில் பொருளைப் படியுங்கள்; ஆறு மொழிகளில் அதைக் கேளுங்கள்.`,
         tagline: 'ஒவ்வொரு தருணத்திற்கும் வழிகாட்டுதல்',
         ctaListen: 'கேட்கத் தொடங்குங்கள் — இலவசம்', ctaApp: 'மொபைல் ஆப் · விரைவில்',
         langsAria: 'பொருள் மொழிகள்', moreLangsAria: 'மேலும் பொருள் மொழிகள்',
@@ -744,7 +745,7 @@ export default function HomeClient() {
         audioEyebrow: 'பொருள் ஒலி', audioH2a: 'ஒவ்வொரு ஆயத்துக்குப் பிறகும்,', audioH2b: 'அதன் பொருள் ஒலியாக',
         audioLead: 'காரி ஒரு ஆயத்தை ஓதி முடித்ததும், அமைதியான குரல் அதன் பொருளை உங்கள் மொழியில் வாசிக்கும். ஒரு நேரத்தில் ஒரு மொழி — அதிகம் பேசப்படும் மொழிகளில் தொடங்கி.',
         seeLangs: 'அனைத்து மொழிகளும் →',
-        recEyebrow: 'காரிகள்', recH2: 'தேர்ந்தெடுக்க 51 குரல்கள்',
+        recEyebrow: 'காரிகள்', recH2: `தேர்ந்தெடுக்க ${RECITER_COUNT} குரல்கள்`,
         recLead: 'மிஷாரி அல்-அஃபாஸி, அப்துர்-ரஹ்மான் அஸ்-ஸுதைஸ், ஸஅத் அல்-ஃகாமிதி, அப்துல் பாஸித் மற்றும் பலர்.', recLink: 'காரிகளைப் பாருங்கள் →',
         learnEyebrow: 'HuDa கற்க', learnH2: 'மூன்று படிகளில் கேட்கத் தொடங்குங்கள்', learnLink: 'படங்களுடன் முழு வழிகாட்டி →',
         blogEyebrow: 'வலைப்பதிவு', blogH2: 'குறிப்புகளும் செய்திகளும்', allPosts: 'அனைத்து பதிவுகளும் →', draft: '21 நவம்பர் 2026',
@@ -752,7 +753,7 @@ export default function HomeClient() {
         aboutEyebrow: 'HuDa பற்றி',
         aboutBody: 'குர்ஆனைப் படிப்பது, கேட்பது, புரிந்துகொள்வது — மூன்றையும் HuDa ஒன்றாகக் கொண்டுவருகிறது: ஓதுதல், வார்த்தைக்கு வார்த்தை ஒளிர்வு, உங்கள் மொழியில் பொருள் — ஒவ்வொரு ஆயத்தாக. உருவாக்கியவர்கள்: Sarfras (Sarf Pearl) & Afreen Parveen.',
         ourStory: 'எங்கள் கதை', keepFree: 'HuDa இலவசமாகத் தொடர உதவுங்கள்',
-        aboutWhy: [{ icon: 'book', h: 'படியுங்கள்', p: 'Uthmani அல்லது IndoPak எழுத்தில், தஜ்வீத் நிறங்களுடன்.' }, { icon: 'headphones', h: 'கேளுங்கள்', p: '51 காரிகள்; ஓதப்படும் ஒவ்வொரு வார்த்தையும் ஒளிரும்.' }, { icon: 'translate', h: 'புரிந்துகொள்ளுங்கள்', p: '47 மொழிகளில் பொருள்; ஒவ்வொரு ஆயத்துக்குப் பின் அது வாசிக்கப்படும்.' }], contactH2: 'தொடர்பு கொள்ள', contactBody: 'கருத்து, மொழிபெயர்ப்பில் பிழை, அல்லது ஒரு யோசனை — ஒவ்வொரு செய்தியையும் படிக்கிறோம்.', writeUs: 'எங்களுக்கு எழுதுங்கள் →', contactWhy: [{ icon: 'translate', h: 'பொருளில் ஒரு பிழை', p: 'சூரா, ஆயத், மொழி மூன்றையும் சொல்லுங்கள் — மூலத்தோடு ஒப்பிட்டுப் பார்க்கிறோம்.' }, { icon: 'globe', h: 'உங்கள் மொழி', p: 'அடுத்து எந்த மொழியில் பொருள் அல்லது ஒலிப் பொருள் வேண்டும் என்று கேளுங்கள்.' }, { icon: 'bulb', h: 'HuDa-வுக்கு ஒரு யோசனை', p: 'ஒரு வசதி, ஒரு காரி, அல்லது தினமும் ஓத உதவும் ஏதாவது ஒன்று.' }],
+        aboutWhy: [{ icon: 'book', h: 'படியுங்கள்', p: 'Uthmani அல்லது IndoPak எழுத்தில், தஜ்வீத் நிறங்களுடன்.' }, { icon: 'headphones', h: 'கேளுங்கள்', p: `${RECITER_COUNT} காரிகள்; அவர்களில் ${WORD_SYNC_RECITER_COUNT} பேர் ஓதும்போது ஒவ்வொரு வார்த்தையும் ஒளிரும்.` }, { icon: 'translate', h: 'புரிந்துகொள்ளுங்கள்', p: '47 மொழிகளில் பொருள்; ஒவ்வொரு ஆயத்துக்குப் பின் அது வாசிக்கப்படும்.' }], contactH2: 'தொடர்பு கொள்ள', contactBody: 'கருத்து, மொழிபெயர்ப்பில் பிழை, அல்லது ஒரு யோசனை — ஒவ்வொரு செய்தியையும் படிக்கிறோம்.', writeUs: 'எங்களுக்கு எழுதுங்கள் →', contactWhy: [{ icon: 'translate', h: 'பொருளில் ஒரு பிழை', p: 'சூரா, ஆயத், மொழி மூன்றையும் சொல்லுங்கள் — மூலத்தோடு ஒப்பிட்டுப் பார்க்கிறோம்.' }, { icon: 'globe', h: 'உங்கள் மொழி', p: 'அடுத்து எந்த மொழியில் பொருள் அல்லது ஒலிப் பொருள் வேண்டும் என்று கேளுங்கள்.' }, { icon: 'bulb', h: 'HuDa-வுக்கு ஒரு யோசனை', p: 'ஒரு வசதி, ஒரு காரி, அல்லது தினமும் ஓத உதவும் ஏதாவது ஒன்று.' }],
         live: 'கிடைக்கிறது', wip: 'நடைபெறுகிறது', nextUp: 'அடுத்து', planned: 'திட்டத்தில்', audioOk: 'ஒலி ✓', soon: 'விரைவில்'
       }
     }[lang];
@@ -760,7 +761,7 @@ export default function HomeClient() {
     var fan = [
       { href: '/features/word-by-word', en: ['Word by word', 'Each word lights up gold as it is recited.'], ta: ['வார்த்தைக்கு வார்த்தை', 'ஓதப்படும் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்.'], icon: I.word, tint: '#d6ebe0', rot: -4, dy: 8 },
       { href: '/features/meaning-audio', en: ['Meaning, spoken', 'Hear the meaning after every ayah — ' + spokenLangsLine('en')], ta: ['பொருள் ஒலி', 'ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருளைக் கேளுங்கள் — ' + spokenLangsLine('ta')], icon: I.voice, tint: '#e8d19a', rot: 3, dy: -6 },
-      { href: '/reciters', en: ['51 reciters', 'Switch voice any time; your choice is remembered.'], ta: ['51 காரிகள்', 'எப்போது வேண்டுமானாலும் குரலை மாற்றலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.'], icon: I.people, tint: '#f5f1e8', rot: -2, dy: 10 },
+      { href: '/reciters', en: [`${RECITER_COUNT} reciters`, 'Switch voice any time; your choice is remembered.'], ta: [`${RECITER_COUNT} காரிகள்`, 'எப்போது வேண்டுமானாலும் குரலை மாற்றலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.'], icon: I.people, tint: '#f5f1e8', rot: -2, dy: 10 },
       { href: '/languages', en: ['47 languages', 'Read the meaning beside the Arabic in your language.'], ta: ['47 மொழிகள்', 'அரபிக்கு அருகில் உங்கள் மொழியில் பொருளைப் படியுங்கள்.'], icon: I.globe, tint: '#aed7c1', rot: 4, dy: -4 },
       { href: '/features/reading-mode', en: ['Reading mode', 'The whole Surah as a Mushaf page, the recited ayah lit.'], ta: ['வாசிப்பு முறை', 'முழு சூராவும் முஸ்ஹஃப் பக்கமாக, ஓதப்படும் ஆயத் ஒளிரும்.'], icon: I.book, tint: '#e9e2d3', rot: 3, dy: 6 }
     ].map(function (c) {
@@ -866,7 +867,7 @@ export default function HomeClient() {
       facts: [
         { n: '114', label: ta ? 'சூராக்கள்' : 'Surahs', href: '/quran' },
         { n: '30', label: ta ? 'ஜுஸ்உ' : 'Juz', href: '/quran?tab=juz' },
-        { n: '51', label: ta ? 'காரிகள்' : 'Reciters', href: '/reciters' },
+        { n: `${RECITER_COUNT}`, label: ta ? 'காரிகள்' : 'Reciters', href: '/reciters' },
         { n: '47', label: ta ? 'பொருள் மொழிகள்' : 'Meaning languages', href: '/languages' },
         { n: '6', label: ta ? 'பொருள் ஒலி மொழிகள், மேலும் வரும்' : 'Spoken meanings, more coming', href: '/features/meaning-audio' }
       ],
@@ -913,7 +914,7 @@ export default function HomeClient() {
         { q: 'Android, iOS ஆப் எப்போது வரும்?', a: 'விரைவில், இன் ஷா அல்லாஹ். மொபைல் ஆப் பகுதியில் உங்கள் மின்னஞ்சலைத் தந்தால், வெளிவரும் நாளில் தெரிவிப்போம்.' },
         { q: 'இன்றே என் போனில் HuDa-வை வைக்க முடியுமா?', a: 'ஆம். உலாவியில் HuDa Web-ஐத் திறந்து “Add to Home Screen” (iPhone) அல்லது “Install app” (Android, Chrome) என்பதைத் தேர்ந்தெடுங்கள். ஒரு ஆப் போலவே முழுத் திரையில் திறக்கும்.' },
         { q: 'ஒலி இல்லாமல் படிக்க மட்டும் முடியுமா?', a: 'ஆம். ஒவ்வொரு சூராவுக்கும் அரபியும் பொருளும் உள்ள வாசிப்புப் பக்கம் உண்டு. கேட்க விரும்பும்போது எந்த ஆயத்திலும் "கேள்" அழுத்துங்கள்.' },
-        { q: 'ஓதுபவரை நானே தேர்ந்தெடுக்கலாமா?', a: 'ஆம். 51 காரிகளில் யாருடைய குரலை வேண்டுமானாலும் எப்போது வேண்டுமானாலும் தேர்ந்தெடுக்கலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.' },
+        { q: 'ஓதுபவரை நானே தேர்ந்தெடுக்கலாமா?', a: `ஆம். ${RECITER_COUNT} காரிகளில் யாருடைய குரலை வேண்டுமானாலும் எப்போது வேண்டுமானாலும் தேர்ந்தெடுக்கலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.` },
         { q: 'IndoPak எழுத்தில் படிக்க முடியுமா?', a: 'ஆம். வாசிப்புப் பக்கத்தில் Uthmani (தஜ்வீத் நிறங்களுடன்) அல்லது IndoPak எழுத்தைத் தேர்ந்தெடுக்கலாம்; தேர்வு எல்லா இடத்திலும் பொருந்தும்.' }
       ] : [
         { q: 'Is HuDa free?', a: 'Yes. You can read and listen without paying. If you want to help, there is an optional way to support HuDa.' },
@@ -921,7 +922,7 @@ export default function HomeClient() {
         { q: 'When are the Android and iOS apps coming?', a: 'Soon, in shā’ Allāh. Leave your email in the Mobile app section and we will write to you on launch day.' },
         { q: 'Can I put HuDa on my phone today?', a: 'Yes. Open HuDa Web in your browser and choose “Add to Home Screen” (iPhone) or “Install app” (Android, Chrome). It opens full screen, like an app.' },
         { q: 'Can I just read, without audio?', a: 'Yes. Every Surah has a reading page with the Arabic and its meaning. Tap “Listen” on any ayah when you want to hear it.' },
-        { q: 'Can I choose the reciter?', a: 'Yes. Pick any of 51 reciters at any time; HuDa remembers your choice.' },
+        { q: 'Can I choose the reciter?', a: `Yes. Pick any of ${RECITER_COUNT} reciters at any time; HuDa remembers your choice.` },
         { q: 'Can I read in the IndoPak script?', a: 'Yes. Switch between Uthmani (with Tajweed colours) and IndoPak on the reading page; the choice applies everywhere.' }
       ]
     };

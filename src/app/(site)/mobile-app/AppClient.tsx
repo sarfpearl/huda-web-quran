@@ -6,6 +6,7 @@ import { submitLaunchNotify } from "@/lib/site/notify";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { useSiteLang } from "@/lib/site/lang";
+import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import { css, M, usePageFonts } from "@/lib/site/dcRuntime";
 
 const PAGE_CSS = "@layer base {\n[lang=\"ta\"] [style*=\"--font-site-accent\"]{font-family:var(--font-site-tamil-accent),var(--font-site-tamil),sans-serif!important;font-style:normal!important}\n.gl{display:inline-block;margin-inline-end:.3em;white-space:nowrap;font-feature-settings:normal;line-height:1.9}\n.gl-dark{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.gl-on{text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.gl-next{opacity:.6}\na{color:#1a5140}a:hover{color:#0f2e25}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.ar{font-family:'Uthmanic Hafs',serif!important;font-feature-settings:normal;font-weight:400}\n[data-script=\"indopak\"] .ar{font-family:'IndoPak','Uthmanic Hafs',serif!important}\n.ar-shadow{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.w-on{color:#fcd34d;text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.w-past{color:rgba(255,255,255,.95)}\n.w-next{color:rgba(255,255,255,.6)}\n.eyebrow{margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}\n.h2{margin:10px 0 0;font-size:clamp(28px,4.2vw,44px);line-height:1.15;font-weight:600;color:#0f2e25}\n.two-col{display:flex;gap:24px}\n.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}\n.hero-row{display:flex;gap:56px;align-items:center}\n.phones{position:relative;flex:0 0 420px;height:600px}\n@media (max-width:1024px){\n .wrap{padding:0 24px}\n .hero-row{gap:32px}\n .phones{flex-basis:360px}\n}\n@media (max-width:900px){\n .two-col{flex-direction:column}\n .two-col > *{flex:none!important;width:100%;box-sizing:border-box}\n .g3{grid-template-columns:minmax(0,1fr)}\n .hero-row{flex-direction:column}\n .phones{flex:none;width:100%;max-width:420px;height:560px}\n}\n@media (max-width:640px){\n .wrap{padding:0 16px}\n .card-pad{padding:26px 22px!important}\n .phones{height:520px}\n .phone-back{display:none!important}\n .phone-front{left:50%!important;transform:translateX(-50%) rotate(0deg)!important}\n}\n}";
@@ -165,7 +166,7 @@ export default function AppClient() {
     });
     var TT = ['#d6ebe0', '#e8d19a', '#f5f1e8', '#aed7c1', '#e9e2d3', '#eef6f1'];
     var built = (ta ? [
-      { title: "HuDa Web-ல் உள்ள அனைத்தும்", body: "51 காரிகள், வார்த்தைக்கு வார்த்தை ஒளிர்வு, தஜ்வீத் நிறங்கள், 47 மொழிகளில் பொருள், பொருள் ஒலி.", icon: I.quran },
+      { title: "HuDa Web-ல் உள்ள அனைத்தும்", body: `${RECITER_COUNT} காரிகள் (${WORD_SYNC_RECITER_COUNT} பேருக்கு வார்த்தைக்கு வார்த்தை ஒளிர்வு), தஜ்வீத் நிறங்கள், 47 மொழிகளில் பொருள், பொருள் ஒலி.`, icon: I.quran },
       { title: "குர்ஆன் மனனம்", body: "சூராக்களை மனப்பாடம் செய்ய உதவும் ஹிஃப்ழ் கருவிகள்.", icon: I.repeat },
       { title: "குர்ஆன் ஓதக் கற்க", body: "அரபி எழுத்துகளிலிருந்து தொடங்கும் நூரானி காயிதா பாணி பாடம்.", icon: I.book },
       { title: "தொழுகை நேரங்கள்", body: "உங்கள் பள்ளிவாசலின் நேரம், உங்கள் இருப்பிடம், அல்லது நீங்களே அமைக்கும் நேரம்.", icon: I.mosque },
@@ -178,7 +179,7 @@ export default function AppClient() {
       { title: "ஹிஜ்ரி தேதி, நோன்பு நாட்கள்", body: "முகப்புத் திரையில் இன்றைய ஹிஜ்ரி தேதி; ஸஹர் கவுண்ட்டவுனுடன் நோன்பு நாள் அட்டை.", icon: I.calendar },
       { title: "Offline-லும், கணக்கு இல்லாமலும்", body: "இணையம் இல்லாமல் இயங்கும்; Guest-ஆகத் தொடங்கலாம் அல்லது உள்நுழையலாம்.", icon: I.wifiOff }
     ] : [
-      { title: "Everything in HuDa Web", body: "51 reciters, word-by-word highlight, Tajweed colours, the meaning in 47 languages and spoken meaning.", icon: I.quran },
+      { title: "Everything in HuDa Web", body: `${RECITER_COUNT} reciters, ${WORD_SYNC_RECITER_COUNT} with word-by-word highlight, Tajweed colours, the meaning in 47 languages and spoken meaning.`, icon: I.quran },
       { title: "Memorise the Quran", body: "Hifz tools to help you learn Surahs by heart.", icon: I.repeat },
       { title: "Learn to read the Quran", body: "A Noorani Qaida–style course, starting from the Arabic letters.", icon: I.book },
       { title: "Prayer times", body: "By your masjid, by your location, or your own custom times.", icon: I.mosque },
@@ -200,7 +201,7 @@ export default function AppClient() {
     ];
     var cmp = ta ? [
       { k: "எதற்காக", web: "குர்ஆனைக் கேட்கவும் படிக்கவும்", app: "HuDa Web-ல் உள்ள அனைத்தும், அதோடு உங்கள் தொழுகை நாள்" },
-      { k: "குர்ஆன்", web: "51 காரிகள், வார்த்தைக்கு வார்த்தை ஒளிர்வு, தஜ்வீத் நிறங்கள், வாசிப்பு முறை", app: "HuDa Web போலவே, அதோடு முஸ்ஹஃப், எழுத்து ஒலி" },
+      { k: "குர்ஆன்", web: `${RECITER_COUNT} காரிகள் (${WORD_SYNC_RECITER_COUNT} பேருக்கு வார்த்தைக்கு வார்த்தை ஒளிர்வு), தஜ்வீத் நிறங்கள், வாசிப்பு முறை`, app: "HuDa Web போலவே, அதோடு முஸ்ஹஃப், எழுத்து ஒலி" },
       { k: "பொருள்", web: "47 மொழிகள்; ஆறு மொழிகளில் பொருள் ஒலி", app: "HuDa Web போலவே" },
       { k: "மனனம்", web: "—", app: "சூராக்களை மனப்பாடம் செய்ய ஹிஃப்ழ் கருவிகள்" },
       { k: "கற்க", web: "—", app: "அரபி எழுத்துகளிலிருந்து நூரானி காயிதா பாணி பாடம்" },
@@ -211,7 +212,7 @@ export default function AppClient() {
       { k: "எங்கே", web: "எந்த உலாவியிலும், இன்றே", app: "Android & iOS — விரைவில், இன் ஷா அல்லாஹ் (பலர் கேட்டால் Mac, Windows)" }
     ] : [
       { k: "Made for", web: "Listening to and reading the Quran", app: "Everything in HuDa Web, plus your day of prayer" },
-      { k: "Quran", web: "51 reciters, word-by-word highlight, Tajweed colours, reading mode", app: "Same as HuDa Web, plus the Mushaf and letter-by-letter audio" },
+      { k: "Quran", web: `${RECITER_COUNT} reciters, ${WORD_SYNC_RECITER_COUNT} with word-by-word highlight, Tajweed colours, reading mode`, app: "Same as HuDa Web, plus the Mushaf and letter-by-letter audio" },
       { k: "Meaning", web: "47 languages; spoken meaning in six languages", app: "Same as HuDa Web" },
       { k: "Memorise", web: "—", app: "Hifz tools to learn Surahs by heart" },
       { k: "Learn", web: "—", app: "A Noorani Qaida–style course from the Arabic letters" },

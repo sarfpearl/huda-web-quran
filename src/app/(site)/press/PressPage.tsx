@@ -7,6 +7,7 @@ import { GlyphAyah } from "@/components/site/GlyphAyah";
 import { SiteIcon } from "@/components/site/icons";
 import { Accent, Eyebrow, Wrap } from "@/components/site/ui";
 import { useCopy } from "@/lib/site/lang";
+import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import { mediaUrl } from "@/lib/media";
 
 const MASTER = "/Huda_Logo_Master.png";
@@ -18,7 +19,7 @@ const COPY = {
     dlAll: "Download the logo (PNG)", logoAlt: "HuDa logo", eBoiler: "Boilerplate", hAbout: "About HuDa",
     aboutWhy: "A ready-made description of HuDa that writers can copy into an article as it is.",
     darkNote: "On dark backgrounds, add a soft gold glow behind the logo.",
-    boiler: "HuDa is a free Quran app for the web, with Android and iOS coming soon, in shā’ Allāh. It recites the Quran word by word with 51 reciters, shows the meaning in 47 languages, and reads the meaning aloud in Tamil, English, Hindi, Urdu, Bengali and Indonesian after each ayah.",
+    boiler: `HuDa is a free Quran app for the web, with Android and iOS coming soon, in shā’ Allāh. It has ${RECITER_COUNT} reciters, ${WORD_SYNC_RECITER_COUNT} of them with word-by-word highlighting, shows the meaning in 47 languages, and reads the meaning aloud in Tamil, English, Hindi, Urdu, Bengali and Indonesian after each ayah.`,
     nameL: "Name: ", siteL: "Site: ", hLogo: "Logo files",
     logoNote: "Please keep space around the logo and don't stretch, recolour or add effects to it.",
     hColour: "Brand colours", hType: "Typography",
@@ -40,7 +41,7 @@ const COPY = {
     dlAll: "லோகோவைப் பதிவிறக்கு (PNG)", logoAlt: "HuDa லோகோ", eBoiler: "சுருக்க விளக்கம்", hAbout: "HuDa பற்றி",
     aboutWhy: "கட்டுரை எழுதுபவர்கள் அப்படியே நகலெடுத்துப் பயன்படுத்தக்கூடிய, HuDa பற்றிய தயாரான சிறு விளக்கம்.",
     darkNote: "அடர் பின்னணியில் லோகோவுக்குப் பின்னால் மென்மையான தங்க ஒளி சேருங்கள்.",
-    boiler: "HuDa இணையத்துக்கான இலவச குர்ஆன் ஆப்; Android, iOS விரைவில், இன் ஷா அல்லாஹ். 51 காரிகளுடன் குர்ஆனை வார்த்தை வார்த்தையாக ஓதுகிறது, 47 மொழிகளில் பொருளைக் காட்டுகிறது, ஒவ்வொரு ஆயத்துக்குப் பிறகும் தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் ஆகிய மொழிகளில் பொருளை வாசித்துக் காட்டுகிறது.",
+    boiler: `HuDa இணையத்துக்கான இலவச குர்ஆன் ஆப்; Android, iOS விரைவில், இன் ஷா அல்லாஹ். ${RECITER_COUNT} காரிகளின் ஓதுதலைத் தருகிறது (அவர்களில் ${WORD_SYNC_RECITER_COUNT} பேருக்கு வார்த்தைக்கு வார்த்தை ஒளிர்வு), 47 மொழிகளில் பொருளைக் காட்டுகிறது, ஒவ்வொரு ஆயத்துக்குப் பிறகும் தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் ஆகிய மொழிகளில் பொருளை வாசித்துக் காட்டுகிறது.`,
     nameL: "பெயர்: ", siteL: "தளம்: ", hLogo: "லோகோ கோப்புகள்",
     logoNote: "லோகோவைச் சுற்றி இடம் விடுங்கள்; அதை நீட்டவோ, நிறம் மாற்றவோ, effects சேர்க்கவோ வேண்டாம்.",
     hColour: "Brand நிறங்கள்", hType: "எழுத்துருக்கள்",
