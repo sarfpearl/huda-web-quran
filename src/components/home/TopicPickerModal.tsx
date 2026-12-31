@@ -4,7 +4,7 @@ import { landscapeQuery } from "@/lib/landscape";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import type { BayanWithRelations } from "@/types/bayan";
 import { AndroidIcon, AppleIcon, CheckIcon, ChevronRightIcon, CloseIcon, CopyIcon, FavouriteIcon, InfoCircleIcon, SettingsIcon, KeyboardMicIcon, SearchIcon, SearchIcon02, VoiceSearchIcon, VoiceWaveIcon } from "@/components/ui/Icon";
 import { playClick } from "@/lib/clickSound";
@@ -215,6 +215,7 @@ export function TopicPickerModal({
   const origin = () => originRef.current ?? triggerRef.current;
   const searchInputRef = useRef<HTMLInputElement>(null);
   const isMobile = useIsMobile();
+  const sheetDrag = useDragControls();
   // Phones, browse list: the whole panel scrolls (header, tabs, topics, list),
   // only the search row stays at the top — a landscape phone has no room for
   // a fixed header above an inner list. Tablets keep the fixed header (the
@@ -922,6 +923,15 @@ export function TopicPickerModal({
                     animate: { y: 0 },
                     exit: { y: "100%" },
                     transition: { type: "spring", damping: 30, stiffness: 320 },
+                    // Pull the handle down to close, like the other sheets.
+                    drag: "y" as const,
+                    dragControls: sheetDrag,
+                    dragListener: false,
+                    dragConstraints: { top: 0, bottom: 0 },
+                    dragElastic: { top: 0, bottom: 0.6 },
+                    onDragEnd: (_: unknown, info: { offset: { y: number }; velocity: { y: number } }) => {
+                      if (info.offset.y > 90 || info.velocity.y > 500) closeModal();
+                    },
                   }
                 : {
                     initial: { "--reveal": 0 } as never,
@@ -943,6 +953,15 @@ export function TopicPickerModal({
               className={`pointer-events-auto fixed z-50 flex flex-col ${PLAYER_GLASS} outline-none ${isMobile ? `inset-x-2 bottom-0 mx-auto ${fitHeight ? "h-auto max-h-[86dvh]" : "h-[86dvh]"} max-w-[520px] ${kb.bottom > 0 ? "rounded-[28px] border-b" : "rounded-t-[28px] border-b-0"} px-4 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]` : `top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+var(--header-gap,1rem))] ${fitHeight ? "max-h-[calc(100dvh-max(env(safe-area-inset-top),var(--vv-top,0px))-var(--header-gap,1rem)-1rem)]" : "bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] md:bottom-4"} right-2 sm:right-8 w-[88vw] max-w-md rounded-[28px] sm:rounded-[40px] p-4 md:p-6`} ${showSettings || showProfile || showAbout ? "!pb-0" : ""} [&>*:not([data-ring])]:[opacity:calc((var(--reveal,1)-0.4)/0.6)]`}
             >
               <span data-ring aria-hidden="true" style={MORPH_RING} className="pointer-events-none absolute" />
+              {isMobile && (
+                <div
+                  aria-hidden="true"
+                  onPointerDown={(ev) => sheetDrag.start(ev)}
+                  className="absolute left-1/2 top-0 z-30 flex h-7 w-32 -translate-x-1/2 cursor-grab touch-none justify-center pt-1.5"
+                >
+                  <span className="h-1 w-10 rounded-full bg-white/30" />
+                </div>
+              )}
               <HoverTooltips container={panelRef} placement="bottom" selector="[data-tooltip]" />
               {/* 1. Shared Header — phones: a dark backing fades in behind it once
                   the panel's content scrolls (joined to a stuck search row). */}
