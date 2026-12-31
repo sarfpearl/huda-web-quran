@@ -1224,8 +1224,16 @@ export function TopicPickerModal({
                     }}
                     className={cn(
                       wholeScroll ? "space-y-2 pt-1" : "no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-2 pt-1",
-                      // Room for the About logo (and the mic) floating over the list's end.
-                      !isFavourites && (voiceSupported ? "pb-36" : "pb-20"),
+                      // Keeps the last row 12 px above the floating About logo and mic; on
+                      // phones those rise with the home bar, so the room does too.
+                      !isFavourites &&
+                        (wholeScroll
+                          ? voiceSupported
+                            ? "pb-[calc(9rem+max(0.75rem,env(safe-area-inset-bottom)))]"
+                            : "pb-[calc(5rem+max(0.75rem,env(safe-area-inset-bottom)))]"
+                          : voiceSupported
+                            ? "pb-[10.5rem]"
+                            : "pb-[6.5rem]"),
                       // Larger screens: run on through the panel's bottom padding
                       // to its edge; the bottom corners follow the panel's curve.
                       !wholeScroll && !isFavourites && "-mb-4 rounded-b-[12px] sm:rounded-b-[24px] md:-mb-6 md:rounded-b-[16px]",
