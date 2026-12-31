@@ -26,6 +26,13 @@ function getIosSwitch(): HTMLLabelElement | null {
   return label;
 }
 
+/** Whether the client is running on an iPhone, iPad, or iPod (including iPadOS desktop UA). */
+export function isIOSDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /iP(hone|ad|od)/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
 export function haptic(durationMs = 10) {
   if (typeof navigator === "undefined") return;
   try {
@@ -36,7 +43,5 @@ export function haptic(durationMs = 10) {
   } catch {
     /* fall through */
   }
-  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (isIOS) getIosSwitch()?.click();
+  if (isIOSDevice()) getIosSwitch()?.click();
 }
