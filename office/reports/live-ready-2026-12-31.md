@@ -1,5 +1,17 @@
 # Live ready build, 31 Dec 2026
 
+## Update, 31 Dec evening (newer than everything below)
+- **Live now:** 47 reciters, 9 word by word (PR 347, 4155f651). 15 live pages opened: none says 51.
+- **Joined since:** `fix/reciter-button-44` (profile button) and `fix/known-bugs-dec31` (meaning moves one line at a time, voice bars, opening logo, repaired word times: 72 Bengali, 69 Hindi, 68 Indonesian, 65 Urdu files). `origin/main` with PR 347 is merged in too.
+- **Checks:** type check, lint, 288 tests, production build, 76 links, code review approved (`office/fixes-dec31/review-merge.md`, 2 Minor). Chrome only: not tried on a real phone.
+- **R2 step 1 done:** 902 clips uploaded, each checked by MD5. R2 holds 8.943 GB; about 8.95 GB after step 3.
+- **R2 steps 2 and 3 wait for the full deploy:** 4 clips and 1,328 data files (69.5 MB). The old copies of all 1,332 are in `HuDa-Web/huda-media/3-working/r2-backup-2026-12-31/`.
+- **iPhone call:** the owner tried it, sound still does not come back. No other web fix is known; the "Copy" log from his test is needed.
+- **Dropped for now (owner):** small Android phone sideways (740x412).
+- **Still running elsewhere:** Tamil word times. Hindi 18:6/17/50/60 wait for Google's spending cap; reminder set for 20:40.
+
+---
+
 Branch `test/ready-build-dec31` (local only), on top of `test/ready-build-dec28` (a749a5a8). Merges into main (62b29ec7) without conflicts.
 
 ## Joined today
