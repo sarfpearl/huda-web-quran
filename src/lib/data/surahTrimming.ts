@@ -118,7 +118,10 @@ export function setSurahNameLang(lang: TranslationLang) {
 export function getSurahNameClip(surahNumber: number, reciter?: QuranReciter | null): string | null {
   if (surahNumber < 1 || surahNumber > 114) return null;
   if (reciter && !reciterHasWordTiming(reciter)) return null;
-  const file = `${String(surahNumber).padStart(3, "0")}.mp3`;
+  const id = String(surahNumber).padStart(3, "0");
+  // 75 was re-recorded ("Suratul Qiyamah"). The clips are cached for a year,
+  // so a new take needs a new file name.
+  const file = surahNumber === 75 ? `${id}-v2.mp3` : `${id}.mp3`;
   const lang = SURAH_NAME_MEANING_LANGS.includes(announcementLang) ? `${announcementLang}/` : "";
   return mediaUrl(`/audio/prelude/names/${lang}${file}`);
 }

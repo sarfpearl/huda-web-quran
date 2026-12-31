@@ -179,7 +179,7 @@ export function CreditsPage() {
                         href={SRC_URL[r.src]}
                         data-tip={t.srcTip + r.src}
                         aria-label={t.srcTip + r.src}
-                        className={`flex-none rounded-full px-2 py-[3px] text-[11px] font-semibold no-underline hover:opacity-80 ${SRC_STYLE[r.src]}`}
+                        className={`relative before:absolute before:left-1/2 before:top-1/2 before:h-11 before:w-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] flex-none rounded-full px-2 py-[3px] text-[11px] font-semibold no-underline hover:opacity-80 ${SRC_STYLE[r.src]}`}
                       >
                         {r.src}
                       </a>
