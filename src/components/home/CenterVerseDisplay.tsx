@@ -477,7 +477,7 @@ export function CenterVerseDisplay({
   // a short screen keeps at least LAND_MIN_STAGE px of room for the text.
   const LAND_MIN_STAGE = 180;
   const landBottom =
-    phoneLandscape && topInset != null && bottomInset != null && sceneHeight != null
+    !dockAway && phoneLandscape && topInset != null && bottomInset != null && sceneHeight != null
       ? Math.max(bottomInset, Math.min(topInset, sceneHeight - topInset - LAND_MIN_STAGE))
       : null;
   const stageInsets = {
@@ -489,7 +489,7 @@ export function CenterVerseDisplay({
           ? { paddingBottom: bottomInset }
           : {}),
     // (Text only: up to just under ⤡, without the header's own gap.)
-    ...(topInset != null ? { paddingTop: landBottom == null && dockAway ? Math.max(FOCUS_EDGE, topInset - 16) : topInset } : {}),
+    ...(topInset != null ? { paddingTop: dockAway ? Math.max(FOCUS_EDGE, topInset - 16) : topInset } : {}),
     ...(sideInset != null ? { paddingLeft: sideInset, paddingRight: sideInset } : {}),
   };
 

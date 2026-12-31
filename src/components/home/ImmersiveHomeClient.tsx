@@ -2694,15 +2694,19 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
           playerAway ? "invisible opacity-0" : ""
         }`}
       >
+        {/* Above the player without adding to its height: the ayah kept
+            its size only until a notice came (it was fitted anew). */}
         {notice && !keyboardOpen && (
-          <div
-            key={notice.id}
-            role="status"
-            aria-live="polite"
-            className="mb-3 phoneland:hidden w-auto flex max-w-[680px] items-center gap-3 rounded-2xl bg-[#14110a]/90 backdrop-blur-[14px] border border-amber-300/70 px-5 py-3 text-sm sm:text-base font-medium text-white notice-pop"
-          >
-            {notice.icon ?? <AlertIcon className={NI} />}
-            <span>{notice.text}</span>
+          <div className="absolute inset-x-0 bottom-full mb-3 flex justify-center px-4 phoneland:hidden">
+            <div
+              key={notice.id}
+              role="status"
+              aria-live="polite"
+              className="flex w-auto max-w-[680px] items-center gap-3 rounded-2xl bg-[#14110a]/90 backdrop-blur-[14px] border border-amber-300/70 px-5 py-3 text-sm sm:text-base font-medium text-white notice-pop"
+            >
+              {notice.icon ?? <AlertIcon className={NI} />}
+              <span>{notice.text}</span>
+            </div>
           </div>
         )}
         {/* Live comments + composer (the Live / view count strip frames the player below) */}
