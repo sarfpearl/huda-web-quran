@@ -172,7 +172,7 @@ export function CreditsPage() {
                 {TR.map((r) => (
                   <div key={r.id} className="flex min-w-0 flex-col gap-0.5 rounded-[14px] border border-sand-200 bg-white px-3 py-2.5 sm:px-3.5 sm:py-3">
                     <span className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                      <span lang={r.id} dir="auto" className="min-w-0 truncate text-[15px] font-semibold text-primary-900" style={r.font ? { fontFamily: r.font } : undefined}>
+                      <span lang={r.id} dir="auto" className="min-w-0 break-words text-[15px] font-semibold text-primary-900" style={r.font ? { fontFamily: r.font } : undefined}>
                         {r.label}
                       </span>
                       <a
