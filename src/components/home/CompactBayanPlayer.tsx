@@ -1114,7 +1114,7 @@ export function CompactBayanPlayer({
                 ? `Ayah ${ayahSeq.index + 1} of ${ayahSeq.total}`
                 : `${formatClock(currentTime)} of ${formatClock(totalDuration)}`
             }
-            className="quran-range relative z-20 h-5 w-full cursor-pointer appearance-none bg-transparent"
+            className="quran-range relative z-20 -my-3 h-11 w-full cursor-pointer appearance-none bg-transparent"
           />
         </div>
 
