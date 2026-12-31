@@ -28,7 +28,7 @@ Storage: 8.34 GB measured on 28 Dec; about 8.95 GB after. Limit 10 GB. Do not up
 ## Not joined (not finished on 31 Dec)
 - Hindi 18:6, 18:17, 18:50, 18:60: not recorded; Google's monthly spending cap stopped it.
 - iPhone resume after a call: extra fix waits for the owner's iPhone test (port 3411).
-- `fix/known-bugs-dec31`: started from this branch, nothing committed yet.
+- `fix/known-bugs-dec31` (d39538f4): two commits, not joined. Voice bars at 30 draws a second is reviewed, but the owner is still testing the freeze; the Hindi word time repair is still running.
 
 ## Changed everywhere it shows (owner's rule, 31 Dec)
 - Site text, page titles, FAQ, press, blog, manifest: already 47 / 9 from `reciterCounts.ts`. What's new page: new "31 Dec" entry (set the date to the live day).
