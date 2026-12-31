@@ -1,5 +1,19 @@
 # Live ready build, 31 Dec 2026
 
+## LIVE, 31 Dec 18:21 (newest; replaces the "wait for the full deploy" lines below)
+- PR 348 merged as b4601c2a; Vercel production deploy succeeded.
+- R2: 1,331 files replaced, 0 wrong by MD5 (one was already right). R2 holds 8.952 GB of the free 10 GB. Old copies stay in `HuDa-Web/huda-media/3-working/r2-backup-2026-12-31/`; not needed so far.
+- Before the merge, on the same commit: type check, lint (warnings only), 288 tests, reciter count check, production build.
+- Checked on www.hudaguidance.com (desktop app's Chromium pane):
+  - 76 of 76 links answer 200; no page says 51 reciters.
+  - The 4 new clips are served at the links the player uses; 266 of the 1,328 data files sampled, all new.
+  - Lit word against the clip or recitation: en 4:34 179/179 (from 12 s to the end), hi 18:19 286/286 (from 15 s to the end), ta 26:1 49/49, ta 28:1 54/54, Arabic 4:34 (Alafasy) 60/60 over 12 s. This compares with the timing files; nobody listened.
+  - Phone size (375x812): the background video is 854x480.
+- Not checked: Safari, iPad, a real phone, design-reviewer on the live build, the other 1,062 data files through the public address (their MD5 on R2 is right).
+- Service worker v7 is active in a clean headless Chrome.
+- Found on live, older than this build: What's new shows "November 2026" above the December entries (`WhatsNewPage.tsx:93` and `:103`, fixed text).
+- Still open: sound after an iPhone call, Hindi 18:6/17/50/60, Tamil word times. Testers look again at links 2, 23, 24 and 28.
+
 ## Update, 31 Dec evening (newer than everything below)
 - **Live now:** 47 reciters, 9 word by word (PR 347, 4155f651). 15 live pages opened: none says 51.
 - **Joined since:** `fix/reciter-button-44` (profile button) and `fix/known-bugs-dec31` (meaning moves one line at a time, voice bars, opening logo, repaired word times: 72 Bengali, 69 Hindi, 68 Indonesian, 65 Urdu files). `origin/main` with PR 347 is merged in too.
