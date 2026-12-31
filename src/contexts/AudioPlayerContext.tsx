@@ -49,6 +49,7 @@ import { createLeaveToIosController, type LeaveToIosController } from "@/lib/pla
 import { writeResumePlace, wasLiveAtClose, writeResumeClose, type ResumePlace } from "@/lib/player/resume-place";
 import { createSystemPauseController, type SystemPauseController } from "@/lib/player/system-pause";
 import { judgeSurahEnd } from "@/lib/player/end-guard";
+import { keepPlaybackState } from "@/lib/player/playback-state";
 
 /*
  * ─────────────────────────────────────────────────────────────────────────
@@ -3331,6 +3332,19 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
     navigator.mediaSession.playbackState = current ? (isPlaying ? "playing" : "paused") : "none";
+  }, [current, isPlaying]);
+  // WebKit overwrites navigator.mediaSession.playbackState on its own when any
+  // media element plays, pauses (even if already paused), or ends.
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    return keepPlaybackState({
+      session: navigator.mediaSession,
+      doc: document,
+      wanted: () => {
+        if (!currentRef.current || pageClosedRef.current) return null;
+        return isPlaying ? "playing" : "paused";
+      },
+    });
   }, [current, isPlaying]);
   // The lock screen's progress bar: set on play / pause / seek / length
   // changes (the OS runs it forward from there), not on every tick.
