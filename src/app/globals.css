@@ -573,6 +573,9 @@ html:has([data-reading-page]) #huda-splash {
   visibility: hidden;
   pointer-events: none;
 }
+.huda-ready .huda-splash-logo {
+  animation-play-state: paused;
+}
 /* Gold arabesque rosettes: corners (quarter showing) + faint one behind the logo,
    each radially masked so it fades into the green */
 .huda-splash-pattern {
