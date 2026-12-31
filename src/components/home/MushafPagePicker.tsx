@@ -133,7 +133,7 @@ export function MushafPagePicker({ open, currentPage, onPick, onClose, range = [
                 {nums.length > 1 && (
                   <span
                     className={cn(
-                      "rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none",
+                      "rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none",
                       current ? "bg-white/20 text-white" : "bg-white/10 text-sand-200/70"
                     )}
                   >

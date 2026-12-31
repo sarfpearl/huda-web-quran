@@ -975,7 +975,7 @@ export function CompactBayanPlayer({
 
         {/* Track Info — NOW PLAYING · Title · Arabic Name · Reciter/Speaker · Category */}
         <div className={`min-w-0 flex-1 flex flex-col ${hasAyahPill ? "justify-between" : "justify-center"}`}>
-          <span className={`text-[10px] sm:text-xs font-semibold text-sand-300/70 uppercase ${latin ? "tracking-widest" : "tracking-normal"}`}>
+          <span className={`text-[11px] sm:text-xs font-semibold text-sand-300/70 uppercase ${latin ? "tracking-widest" : "tracking-normal"}`}>
             {t(language, "Now Playing")}
           </span>
           <div
@@ -1628,7 +1628,7 @@ function RailTitle({ title }: { title: string }) {
   return (
     <span
       ref={boxRef}
-      className={`hidden w-[4.75rem] overflow-hidden whitespace-nowrap text-[10px] font-semibold leading-tight text-sand-100 phoneland:block ${shift ? "text-left [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]" : "text-center"}`}
+      className={`hidden w-[4.75rem] overflow-hidden whitespace-nowrap text-[11px] font-semibold leading-tight text-sand-100 phoneland:block ${shift ? "text-left [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]" : "text-center"}`}
       title={title}
     >
       <span

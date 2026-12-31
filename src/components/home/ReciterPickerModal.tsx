@@ -240,7 +240,7 @@ export function ReciterPickerModal({
               ? t(lang, "Continues from the same word")
               : t(lang, "Starts again from Ayah 1")}
           </p>
-          <p className={`mt-0.5 text-[10px] leading-snug text-sand-50/90`}>
+          <p className={`mt-0.5 text-[11px] leading-snug text-sand-50/90`}>
             {syncFilter === "word"
               ? t(lang, "Change the reciter anytime — the recitation carries on from where you are.")
               : t(lang, "If you change to one of these reciters, the {unit} will play again from the beginning.", {
