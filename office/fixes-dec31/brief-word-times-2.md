@@ -1,0 +1,4 @@
+Fix round 1 for scripts/generation/repair-meaning-times.py and its test (only these two files).
+1. test_full_run_preserves_zero_and_untouched_caches_and_resumes FAILS (is_stuck(out_data["2"]) is True). Real cause: the stuck rule counts natural silence. gamma starts 3.2, delta starts 6.6 after a 0.4 s pause, so a good result is refused. Fix the rule, not only the fixture: `stuck_reasons(ws, sil, d)` must subtract the silence (from `sil`) that lies between the two starts before comparing with 3.0 s. Pass `sil` and `d` at every call (planning and acceptance). Keep the 7-in-0.6 s rule. Also count the LAST word: from its start to the clip end d, minus silence.
+2. Add tests: a word followed by a 4 s real silence is NOT stuck; a word held 3.5 s of voice IS stuck; last word held 5 s IS stuck. Make fixture numbers clear of the 3.0 s limit.
+Run: cd scripts/generation && python3 -m unittest test_repair_meaning_times

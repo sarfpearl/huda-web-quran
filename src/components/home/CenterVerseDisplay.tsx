@@ -763,12 +763,14 @@ export function CenterVerseDisplay({
           if (!side && arText) {
             arMargin = `${-arGive}px`;
             arText.style.marginBottom = arMargin;
+            arMargin = arText.style.marginBottom; // read back browser-rounded px so unchanged checks match
           }
         } else if (restScale < 1) {
           mnTransform = `scale(${restScale})`;
           if (!side) {
             mnMargin = `${-mnText!.offsetHeight * (1 - restScale)}px`;
             mnText!.style.marginBottom = mnMargin;
+            mnMargin = mnText!.style.marginBottom; // read back browser-rounded px so unchanged checks match
           }
         }
         if (!side) arOrigin = "top center";
@@ -798,6 +800,7 @@ export function CenterVerseDisplay({
           arTransform = `scale(${arScale})`;
           arMargin = `${-arText.offsetHeight * (1 - arScale)}px`;
           arText.style.marginBottom = arMargin;
+          arMargin = arText.style.marginBottom; // read back browser-rounded px so unchanged checks match
         }
         if (mnPane) {
           fitGroup(
@@ -1039,7 +1042,8 @@ export function CenterVerseDisplay({
       mn?.removeEventListener("touchstart", onUserTouch);
       mn?.removeEventListener("wheel", onUserTouch);
     };
-  }, []);
+    // The panes are new elements for every ayah (and when the meaning is shown).
+  }, [fitKey, showTranslation, showGreeting]);
 
   // Meaning audio: the pane keeps the spoken (highlighted) meaning word in view.
   const followMeaningIdx = meaningSpeaking ? getActiveMeaningWordIndex(meaningWords, meaningCurrentTime + MEANING_LIGHT_LEAD) : -1;
@@ -1082,10 +1086,20 @@ export function CenterVerseDisplay({
     if (mn && overflows(mn) && !userScrolledRecently && !(meaningSpeakingRef.current && meaningWordsRef.current?.length)) {
       const total = ar?.querySelectorAll("[data-word-idx]").length ?? 0;
       const p = total > 1 ? Math.min(1, propWordIndex / (total - 1)) : 0;
-      // Hold the meaning at its start for the first 20% of the recitation and
-      // reach its end by 90%, so both the opening and closing lines get read.
-      const progress = Math.min(1, Math.max(0, (p - 0.2) / 0.7));
-      followScroll(mn, () => progress * (mn.scrollHeight - mn.clientHeight));
+      const mnText = mn.querySelector<HTMLElement>("[data-fit-text]");
+      if (mnText) {
+        // One line at a time: still until the next line is due, then a step of
+        // one line, so the due line stays second from the top (owner, 2026-12-31).
+        // Measured per frame: the text may still be easing to its size.
+        followScroll(mn, () => {
+          const h = mnText.getBoundingClientRect().height;
+          const lineH = parseFloat(getComputedStyle(mnText).lineHeight) * (h / (mnText.offsetHeight || 1));
+          if (!(lineH > 0)) return mn.scrollTop;
+          const lines = Math.max(1, Math.round(h / lineH));
+          const line = Math.min(lines - 1, Math.floor(p * lines));
+          return Math.min(Math.max(0, line - 1) * lineH, mn.scrollHeight - mn.clientHeight);
+        });
+      }
     }
   }, [propWordIndex, fitKey]);
 
