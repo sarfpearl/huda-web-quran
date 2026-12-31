@@ -1979,7 +1979,7 @@ export function FirstVisitTour({
 
           <div aria-live="polite" className="relative min-h-0 overflow-y-auto">
             {total > 1 && !compact && (
-              <p className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-amber-200/60">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200/60">
                 {tourT(lang, "{n} of {total}", { n: index + 1, total })}
               </p>
             )}

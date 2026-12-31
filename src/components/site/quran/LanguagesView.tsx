@@ -219,11 +219,11 @@ export function LanguagesView({ langs, withPages, heroImage }: { langs: MeaningL
                       <span className="text-xs leading-[1.45] text-[#5a625e]">{l.id === "ta" ? "Jan Trust Foundation" : l.translator}</span>
                       {/* Every language: the meaning text is here now; the spoken meaning (voice) only in some (owner 2026-11-23). */}
                       <span className={`mt-auto flex flex-wrap items-center gap-1.5 pt-2.5 ${ta ? "font-site-tamil" : ""}`}>
-                        <span className="rounded-full bg-[#eef6f1] px-2 py-[3px] text-[10.5px] font-semibold text-primary-700">{t.textReady}</span>
+                        <span className="rounded-full bg-[#eef6f1] px-2 py-[3px] text-[11px] font-semibold text-primary-700">{t.textReady}</span>
                         {a === "live" ? (
-                          <span className="rounded-full bg-primary-700 px-2 py-[3px] text-[10.5px] font-semibold text-white">{t.live}</span>
+                          <span className="rounded-full bg-primary-700 px-2 py-[3px] text-[11px] font-semibold text-white">{t.live}</span>
                         ) : (
-                          <span className="rounded-full border border-gold-500/70 px-[7px] py-0.5 text-[10.5px] font-semibold text-gold-600">{t.wip}</span>
+                          <span className="rounded-full border border-gold-500/70 px-[7px] py-0.5 text-[11px] font-semibold text-gold-600">{t.wip}</span>
                         )}
                       </span>
                     </Link>

@@ -648,7 +648,7 @@ html:has([data-reading-page]) #huda-splash {
 .huda-splash-pillars {
   margin-top: 10px;
   font-family: var(--font-poppins), system-ui, sans-serif;
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;

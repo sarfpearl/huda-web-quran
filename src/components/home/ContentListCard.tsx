@@ -130,7 +130,7 @@ export function ContentListCard({
                   "shrink-0 font-semibold text-emerald-300/90",
                   isArabicLabel
                     ? "font-arabic text-xs md:text-sm"
-                    : "text-[10px] md:text-[11px]"
+                    : "text-[11px] md:text-[11px]"
                 )}
               >
                 {secondaryLabel}

@@ -462,7 +462,7 @@ export function TimeLocationWidget({
           --:--
         </span>
         {defaultLocation && (
-          <span className="text-[9px] sm:text-xs font-medium text-slate-300 tracking-wide mt-0.5 sm:mt-1 leading-none whitespace-nowrap">
+          <span className="text-[11px] sm:text-xs font-medium text-slate-300 tracking-wide mt-0.5 sm:mt-1 leading-none whitespace-nowrap">
             {defaultLocation}
           </span>
         )}
@@ -479,7 +479,7 @@ export function TimeLocationWidget({
           {timeStr}
         </span>
         {location && (
-          <span className="text-[9px] sm:text-xs font-medium text-slate-200/90 tracking-wide leading-tight mt-0.5 whitespace-nowrap">
+          <span className="text-[11px] sm:text-xs font-medium text-slate-200/90 tracking-wide leading-tight mt-0.5 whitespace-nowrap">
             {location}
           </span>
         )}

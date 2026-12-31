@@ -146,7 +146,7 @@ function pinToTrigger(el: HTMLElement, r: DOMRect) {
 /** A small section heading between result groups (Surah · Juz · Verses). */
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-1 pt-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-sand-200/50">
+    <p className="px-1 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-wider text-sand-200/50">
       {children}
     </p>
   );
@@ -968,7 +968,7 @@ export function TopicPickerModal({
                     </button>
                   )}
                   <div className="min-w-0">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">
+                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">
                       {isFavourites
                         ? t(lang, "Your Library")
                         : showAbout
@@ -1450,7 +1450,7 @@ function AboutView() {
         <img src="/huda-logo-circle.webp" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-full object-contain" />
         <div className="text-left">
           <p className="text-lg font-black text-white">HuDa Web Quran</p>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-sand-200/60">{ABOUT.tagline}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-sand-200/60">{ABOUT.tagline}</p>
         </div>
       </div>
       <p className="text-center text-[13px] leading-relaxed text-sand-100/85">{ABOUT.intro}</p>
@@ -1466,7 +1466,7 @@ function AboutView() {
                 <span
                   key={p}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-black/20 px-2.5 py-1 text-[10px] font-semibold text-emerald-200",
+                    "inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-black/20 px-2.5 py-1 text-[11px] font-semibold text-emerald-200",
                   )}
                 >
                   {p === "iOS" ? <AppleIcon className="text-sm" /> : <AndroidIcon className="text-sm" />}
@@ -1532,7 +1532,7 @@ function AboutView() {
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-6 mx-auto h-24 w-56 rounded-full bg-[#E8C46E]/20 blur-3xl"
             />
-            <p className="relative text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#E8C46E]/80">
+            <p className="relative text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#E8C46E]/80">
               {t(lang, "Crafted by")}
             </p>
             {ABOUT.makerLogo ? (
@@ -1590,7 +1590,7 @@ function AboutView() {
       )}
 
       <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 space-y-2.5">
-        <p className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">
+        <p className="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">
           {t(lang, "Sources & credits")}
         </p>
         {ABOUT.credits.map((c) => (

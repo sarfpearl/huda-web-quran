@@ -828,8 +828,8 @@ export default function HomeClient() {
       c.badge = c.kind === 'live' ? T.audioOk : c.kind === 'soon' ? T.soon : '';
       c.badgeStyle = c.badge
         ? (c.kind === 'live'
-          ? 'flex:none;font-size:10px;font-weight:600;letter-spacing:.3px;padding:3px 8px;border-radius:999px;background:#1a5140;color:#fff'
-          : 'flex:none;font-size:10px;font-weight:600;letter-spacing:.3px;padding:2px 7px;border-radius:999px;border:1px solid #c69749;color:#a97c33')
+          ? 'flex:none;font-size:11px;font-weight:600;letter-spacing:.3px;padding:3px 8px;border-radius:999px;background:#1a5140;color:#fff'
+          : 'flex:none;font-size:11px;font-weight:600;letter-spacing:.3px;padding:2px 7px;border-radius:999px;border:1px solid #c69749;color:#a97c33')
         : 'display:none';
       c.en = ta ? c.subTa : c.subEn;
       var dir = side === 'left' ? 1 : -1;
@@ -942,7 +942,7 @@ export default function HomeClient() {
   </div>
 
   <div className="wrap" style={css("position:relative;padding-top:clamp(36px,7vw,70px);padding-bottom:40px;text-align:center")}>
-    <p className="eyebrow" style={css("color:#e8d19a;font-weight:500;letter-spacing:clamp(1.5px,.4vw,3px);font-size:clamp(10px,1.2vw,12px)")}>{v.t.eyebrow}</p>
+    <p className="eyebrow" style={css("color:#e8d19a;font-weight:500;letter-spacing:clamp(1px,calc(1.2vw - 4px),3px);font-size:clamp(11px,1.2vw,12px)")}>{v.t.eyebrow}</p>
     <h1 style={css(v.heroH1)}>
       {v.t.h1a}
       <span style={css(v.heroAccent)}>{v.t.h1b}</span>
