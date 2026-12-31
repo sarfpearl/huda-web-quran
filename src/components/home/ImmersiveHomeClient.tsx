@@ -2673,7 +2673,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
             key={`land-${notice.id}`}
             role="status"
             aria-live="polite"
-            className="flex max-w-[680px] items-center gap-2.5 rounded-2xl bg-black/[0.08] backdrop-blur-[14px] border border-amber-300/30 px-4 py-2.5 text-xs sm:text-sm text-sand-100 shadow-[0_12px_30px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-bottom-2 duration-300"
+            className="flex max-w-[680px] items-center gap-3 rounded-2xl bg-[#14110a]/90 backdrop-blur-[14px] border border-amber-300/70 px-5 py-3 text-sm sm:text-base font-medium text-white notice-pop"
           >
             {notice.icon ?? <AlertIcon className={NI} />}
             <span>{notice.text}</span>
@@ -2699,7 +2699,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
             key={notice.id}
             role="status"
             aria-live="polite"
-            className="mb-3 phoneland:hidden max-w-[680px] w-auto flex items-center gap-2.5 rounded-2xl bg-black/[0.08] backdrop-blur-[14px] border border-amber-300/30 px-4 py-2.5 text-xs sm:text-sm text-sand-100 shadow-[0_12px_30px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-bottom-2 duration-300"
+            className="mb-3 phoneland:hidden w-auto flex max-w-[680px] items-center gap-3 rounded-2xl bg-[#14110a]/90 backdrop-blur-[14px] border border-amber-300/70 px-5 py-3 text-sm sm:text-base font-medium text-white notice-pop"
           >
             {notice.icon ?? <AlertIcon className={NI} />}
             <span>{notice.text}</span>

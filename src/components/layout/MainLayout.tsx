@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { isIOSDevice } from "@/lib/haptics";
 import { installTapZoomGuard } from "@/lib/tapZoomGuard";
+import { installTapHaptics } from "@/lib/tapHaptics";
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -109,6 +110,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       clearTimeout(t);
     };
   }, []);
+
+  // A light tick on every button, in the app and on the website pages.
+  useEffect(() => installTapHaptics(document), []);
 
   // The website pages (/home, /features, /quran, /surah/<n>/read …) bring their
   // own full-width layout (SiteShell): render them as they are.

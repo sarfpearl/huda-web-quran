@@ -248,7 +248,10 @@ export function CompactBayanPlayer({
     const dst = next ? compactCoverRef.current : fullCoverRef.current;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // A hidden end (no cover on very narrow screens) has nothing to fly to.
-    const shown = (el: Element | null): el is Element => Boolean(el && el.getBoundingClientRect().width > 0);
+    // Nor has a player that is hidden (⤢ text only): the cover flew alone
+    // over the scene (owner, 2026-12-31).
+    const shown = (el: Element | null): el is Element =>
+      Boolean(el && el.getBoundingClientRect().width > 0 && !el.closest(HIDDEN_DOCK));
     if (shown(src) && shown(dst) && !reduceMotion) {
       // Both views stay mounted (untransformed), but the frame around the card
       // still moves (its bottom strip opens / folds), so the flight follows the
@@ -1532,6 +1535,11 @@ function CoverFlight({
     // animations are offsets from this anchor, so the landing stays exact.
     let raf = 0;
     const follow = () => {
+      // ⤢ pressed while it was still flying: gone with the player.
+      if (target.closest(HIDDEN_DOCK)) {
+        onDone();
+        return;
+      }
       const r = target.getBoundingClientRect();
       const el = xRef.current;
       if (el && r.width > 0) {
@@ -1575,6 +1583,9 @@ function CoverFlight({
     </div>
   );
 }
+
+/** The player while ⤢ text only hides it (ImmersiveHomeClient). */
+const HIDDEN_DOCK = '[data-player-dock][aria-hidden="true"]';
 
 /** UI languages written in Latin script. */
 const LATIN_UI = new Set<UiLang>(["en", "id", "tr", "fr", "ms"]);

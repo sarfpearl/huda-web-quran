@@ -383,9 +383,13 @@ export function CenterVerseDisplay({
   const [topInset, setTopInset] = useState<number | null>(null);
   const [hasPills, setHasPills] = useState(false);
   const [sideInset, setSideInset] = useState<number | null>(null);
-  // ⤢ text only hid the player: the stage is padded alike top and bottom, so
-  // the ayah sits in the middle of the screen.
+  // ⤢ text only hid the header and the player: the text takes their room too
+  // (owner, 2026-12-31: a long meaning scrolled in a small part of the screen
+  // with the top and bottom left empty).
+  const FOCUS_EDGE = 12;
   const [dockAway, setDockAway] = useState(false);
+  const dockAwayRef = useRef(dockAway);
+  dockAwayRef.current = dockAway;
   const [sceneHeight, setSceneHeight] = useState<number | null>(null);
   const phoneLandscape = useMediaQuery(landscapeQuery());
   // Layout phase: measured before the first paint after hydration.
@@ -480,11 +484,12 @@ export function CenterVerseDisplay({
     ...(landBottom != null
       ? { paddingBottom: landBottom }
       : dockAway && topInset != null
-        ? { paddingBottom: topInset }
+        ? { paddingBottom: `calc(max(env(safe-area-inset-bottom,0px),var(--vv-bottom,0px)) + ${FOCUS_EDGE}px)` }
         : bottomInset != null
           ? { paddingBottom: bottomInset }
           : {}),
-    ...(topInset != null ? { paddingTop: topInset } : {}),
+    // (Text only: up to just under ⤡, without the header's own gap.)
+    ...(topInset != null ? { paddingTop: landBottom == null && dockAway ? Math.max(FOCUS_EDGE, topInset - 16) : topInset } : {}),
     ...(sideInset != null ? { paddingLeft: sideInset, paddingRight: sideInset } : {}),
   };
 
@@ -722,7 +727,9 @@ export function CenterVerseDisplay({
         // meaning keeps that size in both states (the Arabic still steps back).
         const phoneLand =
           window.matchMedia(landscapeQuery()).matches && Math.min(1.7, Math.max(1, window.innerHeight / 400)) <= 1;
-        const restScale = phoneLand ? 1 : MN_REST;
+        // Text only, stacked: a smaller step up while read aloud, so more of a
+        // long meaning is on screen at once.
+        const restScale = phoneLand ? 1 : !side && dockAwayRef.current && !window.matchMedia(landscapeQuery()).matches ? 0.9 : MN_REST;
         // A word wider than the column was cut in two (overflow-wrap) at the
         // larger size: a size only fits when every word stays whole.
         const wordsWhole = () =>
@@ -758,9 +765,9 @@ export function CenterVerseDisplay({
             arText.style.marginBottom = arMargin;
           }
         } else if (restScale < 1) {
-          mnTransform = `scale(${MN_REST})`;
+          mnTransform = `scale(${restScale})`;
           if (!side) {
-            mnMargin = `${-mnText!.offsetHeight * (1 - MN_REST)}px`;
+            mnMargin = `${-mnText!.offsetHeight * (1 - restScale)}px`;
             mnText!.style.marginBottom = mnMargin;
           }
         }

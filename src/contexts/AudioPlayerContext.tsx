@@ -254,6 +254,10 @@ const AudioPlayerContext = createContext<AudioPlayerApi | null>(null);
 
 type MeaningThen = "resume" | "advance" | "prelude";
 
+/** The quiet between an ayah's meaning and what follows it, ms (owner,
+ *  2026-12-31: 0.5–0.75 s; starting the next clip adds a little). */
+const AYAH_GAP_MS = 550;
+
 /** meaningDoneRef: a whole-Surah track's last-ayah meaning has been read. */
 const TRACK_MEANING_DONE = -2;
 /** A meaning cue fires this early (s): a frame, and the output's latency
@@ -2300,6 +2304,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   }, [isPlaying, pause, resume]);
 
   const seek = useCallback((seconds: number) => {
+    pendingEndRef.current = null;
     meaningOnlyOverRef.current = false;
     meaningOnlyAtRef.current = null;
     // A seek during a meaning clip goes straight there (the recitation waited),
@@ -2748,6 +2753,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           document.visibilityState === "hidden" && hiddenAtRef.current < lastVisibleAtRef.current
             ? now
             : hiddenAtRef.current;
+        // The gap after a meaning (AYAH_GAP_MS): still playing, though its
+        // clip has ended.
+        const inGap = Boolean(activeEl && pendingEndRef.current?.el === activeEl && !userPausedRef.current);
         return {
           interrupted: isAudioInterrupted(),
           ownPlayRecently:
@@ -2756,8 +2764,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           hiddenAt,
           active: activeEl
             ? {
-                paused: activeEl.paused,
-                ended: activeEl.ended,
+                paused: activeEl.paused && !inGap,
+                ended: activeEl.ended && !inGap,
                 readyState: activeEl.readyState,
                 currentTime: activeEl.currentTime,
               }
@@ -3127,7 +3135,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         const el = meaningRef.current
           ? meaningAudioRef.current
           : isPreludeRef.current ? preludeAudioRef.current : audioRef.current;
-        const on = (el && !el.paused) || Date.now() - interruptedRef.current < 60_000;
+        const on = (el && !el.paused) || Boolean(pendingEndRef.current) || Date.now() - interruptedRef.current < 60_000;
         if (on && !userPausedRef.current) silenceForCall("interrupted");
         return;
       }
@@ -3598,6 +3606,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // Straight to an ayah's meaning, `offset` into it.
   const seekMeaning = (clip: MeaningCue | { url: string; key: string }, offset: number, last: boolean) => {
     const el = audioRef.current;
+    pendingEndRef.current = null;
     meaningOnlyOverRef.current = false;
     userPausedRef.current = false;
     haltRef.current = false;
@@ -4433,6 +4442,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const m = meaningRef.current;
       const mel = meaningAudioRef.current;
       if (!m || m.key !== key || !mel) return;
+      // Read to its end, in the gap before the next ayah: nothing to swap.
+      if (pendingEndRef.current?.el === mel) return;
       if (!url) return finishMeaning();
       if (mel.getAttribute("src") === url) return;
       // Drop any primed standby from the old voice / language.
@@ -4484,6 +4495,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const playMeaningFrom = (key: string, offset: number): boolean => {
     if (ayahSeqRef.current || !/^\d+:\d+$/.test(key)) return false;
     const at = Math.max(0, offset);
+    pendingEndRef.current = null;
     const m = meaningRef.current;
     const mel = meaningAudioRef.current;
     // Its meaning is already the one sounding (or waiting, paused): move in it.
@@ -5280,17 +5292,40 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         alog(`meaning ended ignored (false end) ${elInfo("meaning", el)} dur=${el.duration}`);
         if (retryMeaning()) return;
       }
+      const m = meaningRef.current;
+      const src = el.getAttribute("src");
+      const held = { kind: "meaning" as const, el, src, run: () => finishMeaningRef.current("resume") };
       if (soundHalted()) {
-        pendingEndRef.current = {
-          kind: "meaning",
-          el,
-          src: el.getAttribute("src"),
-          run: () => finishMeaningRef.current("resume"),
-        };
+        pendingEndRef.current = held;
         alog("end waits (meaning)");
         return;
       }
-      finishMeaning("ended event");
+      // Locked with nothing else sounding, iOS could end the audio session in
+      // the gap: straight on then.
+      const hold = holdAudioRef.current;
+      if (document.hidden && isAppleTouch() && (!hold || hold.paused)) {
+        finishMeaning("ended event");
+        return;
+      }
+      // A breath before the next ayah (AYAH_GAP_MS). The end is held meanwhile,
+      // so a pause in the gap waits and play goes on from here; moving
+      // elsewhere drops it.
+      pendingEndRef.current = held;
+      const go = () => {
+        clearTimeout(timer);
+        document.removeEventListener("visibilitychange", onHide);
+        if (pendingEndRef.current !== held) return;
+        if (soundHalted()) return;
+        pendingEndRef.current = null;
+        if (meaningRef.current !== m || meaningAudioRef.current !== el || el.getAttribute("src") !== src) return;
+        finishMeaningRef.current("ended event");
+      };
+      // Locked inside the gap: straight on, before iOS puts the page to sleep.
+      const onHide = () => {
+        if (document.hidden) go();
+      };
+      const timer = setTimeout(go, AYAH_GAP_MS);
+      document.addEventListener("visibilitychange", onHide);
     }),
     // A clip that fails to load is tried once more, then skipped.
     onError: fromActiveMeaning(() => {
