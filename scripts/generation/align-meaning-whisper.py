@@ -93,7 +93,14 @@ def snap_pauses(ws, sil, d):
     return ws
 
 
+def cap_gpu_cache():
+    # MLX keeps every freed buffer: one long run grew to 27 GB and pushed the Mac into swap.
+    import mlx.core as mx
+    mx.set_cache_limit(1 << 30)
+
+
 def heard(mp3, lang, prompt=None):
+    cap_gpu_cache()
     # temperature 0 only: deterministic, ~2.5x faster than the fallback ladder
     # (whose sampled retries were not better on long clips; WHISPER_FALLBACK=1 restores it).
     kw = {} if os.environ.get("WHISPER_FALLBACK") else {"temperature": 0.0}
