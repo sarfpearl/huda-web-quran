@@ -908,7 +908,9 @@ export function buildReciterSurahUrl(reciter: QuranReciter, surahNumber: number)
   if (CBR_AUDIO[reciter.id]?.includes(surahNumber)) {
     // ?v=N once a copy is re-uploaded: the R2 objects are cached as immutable.
     const v = CBR_AUDIO_VERSION[`${reciter.id}/${surahNumber}`];
-    return mediaUrl(`/audio/quran-cbr/${reciter.id}/${surahNumber}.mp3${v ? `?v=${v}` : ""}`);
+    const path = `/audio/quran-cbr/${reciter.id}/${surahNumber}.mp3${v ? `?v=${v}` : ""}`;
+    // Local check of copies that are not on R2 yet: serve them from public/.
+    return process.env.NEXT_PUBLIC_CBR_LOCAL === "1" ? path : mediaUrl(path);
   }
   return reciterSourceUrl(reciter, surahNumber);
 }

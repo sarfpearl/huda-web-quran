@@ -221,6 +221,14 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+
+    /* The 0.01ms above turns every element's default "transition: all 0s" into
+       a real transition, so the player's words took each new font-size a frame
+       late: CenterVerseDisplay measured old sizes and swung 22px <-> 84px. */
+    [data-fit-text],
+    [data-fit-text] * {
+      transition-property: none !important;
+    }
   }
 }
 
@@ -312,6 +320,13 @@
     width: max(100%, 44px);
     height: max(100%, 44px);
     transform: translate(-50%, -50%);
+  }
+  /* These buttons shrink to 90% while pressed (active:scale-90). Grow the tap
+     area by the same amount, or a press on the edge ends outside the button
+     and the click is lost. */
+  .tap-44:active::after {
+    width: max(112%, 49px);
+    height: max(112%, 49px);
   }
 
   /* Skeleton shimmer */
@@ -564,6 +579,9 @@ html:has([data-reading-page]) #huda-splash {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+.huda-ready .huda-splash-logo {
+  animation-play-state: paused;
 }
 /* Gold arabesque rosettes: corners (quarter showing) + faint one behind the logo,
    each radially masked so it fades into the green */
@@ -1045,4 +1063,33 @@ html:has([data-site-page]) :lang(ta):is([class*="tracking-"], [style*="letter-sp
 }
 @keyframes huda-fade-in-only {
   from { opacity: 0; }
+}
+
+/* Website pages: a short fade-in on every navigation (transform/opacity only). */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 180ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+
+/* The app's short notice (mode changed, link copied …): it pops in and its gold
+   edge glows twice, so it is seen at once (owner, 2026-12-31). */
+.notice-pop {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  animation: notice-in 0.38s cubic-bezier(0.2, 1.3, 0.4, 1) both, notice-glow 0.8s ease-in-out 0.3s 2;
+}
+@keyframes notice-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.92); }
+}
+@keyframes notice-glow {
+  50% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 0 4px rgba(252, 211, 77, 0.28), 0 0 26px rgba(252, 211, 77, 0.45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice-pop { animation: none; }
 }

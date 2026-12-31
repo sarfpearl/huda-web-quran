@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AtIcon, GoogleIcon, LogoutIcon, MailIcon, SyncIcon, TrashIcon, UserCircleIcon } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
-import { t, uiLocale, useUiLang } from "@/lib/uiLang";
+import { isRtl, t, uiLocale, useUiLang } from "@/lib/uiLang";
 import {
   authWays,
   deleteAccount,
@@ -119,7 +119,7 @@ function SignedOut({ wrap }: { wrap: string }) {
   }, [googleOn, sentTo, lang]);
 
   return (
-    <div className={wrap}>
+    <div dir={isRtl(lang) ? "rtl" : undefined} className={wrap}>
       <div className={cn(GROUP, "py-4")}>
         <p className="text-base font-semibold text-white">{t(lang, "Save your progress across devices")}</p>
         <p className="mt-1.5 text-xs leading-relaxed text-sand-200/80">
@@ -213,12 +213,16 @@ function SignedOut({ wrap }: { wrap: string }) {
                 type="email"
                 inputMode="email"
                 autoComplete="email"
+                dir="ltr"
                 required
                 ref={emailRef}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t(lang, "Your email address")}
-                className="h-12 w-full rounded-full border border-white/10 bg-black/40 px-4 text-sm text-white placeholder:text-sand-300/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/50"
+                className={cn(
+                  "h-12 w-full rounded-full border border-white/10 bg-black/40 px-4 text-sm text-white placeholder:text-sand-300/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/50",
+                  isRtl(lang) && "placeholder:text-right",
+                )}
               />
             </label>
             <button type="submit" disabled={busy !== null} className={cn(BIG_BTN, "border-emerald-400/40 bg-emerald-500 text-slate-950 hover:bg-emerald-400")}>
@@ -293,12 +297,12 @@ function SignedIn({ account, wrap }: { account: Account; wrap: string }) {
   };
 
   return (
-    <div className={wrap}>
+    <div dir={isRtl(lang) ? "rtl" : undefined} className={wrap}>
       <div className={cn(GROUP, "flex items-center gap-3 py-4")}>
         <Avatar url={account.avatarUrl} />
         <div className="min-w-0">
           {account.name && <p className="truncate text-sm font-semibold text-white">{account.name}</p>}
-          <p className={cn("truncate", account.name ? "text-xs text-sand-200/80" : "text-sm font-semibold text-white")}>{account.email}</p>
+          <p dir="ltr" className={cn("truncate", account.name ? "text-xs text-sand-200/80" : "text-sm font-semibold text-white")}>{account.email}</p>
         </div>
       </div>
 
@@ -352,7 +356,7 @@ function SignedIn({ account, wrap }: { account: Account; wrap: string }) {
         <button
           type="button"
           onClick={() => setLeaving(true)}
-          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-left text-sm font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer active:scale-[0.99]"
+          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-start text-sm font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer active:scale-[0.99]"
         >
           {t(lang, "Sign out")}
           <LogoutIcon className="text-lg text-sand-200/80" />
@@ -392,7 +396,7 @@ function SignedIn({ account, wrap }: { account: Account; wrap: string }) {
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-left text-sm font-semibold text-red-300 transition-colors hover:bg-red-500/10 cursor-pointer active:scale-[0.99]"
+          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-start text-sm font-semibold text-red-300 transition-colors hover:bg-red-500/10 cursor-pointer active:scale-[0.99]"
         >
           {t(lang, "Delete account")}
           <TrashIcon className="text-lg" />

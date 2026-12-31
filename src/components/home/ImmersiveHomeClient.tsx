@@ -74,6 +74,13 @@ import {
   type TranslationLang,
 } from "@/lib/data/translations";
 import { READING_SYNCED_EVENT, bookmarkId, loadBookmarks, saveBookmarks, type Bookmark } from "@/lib/lastRead";
+import { alog } from "@/lib/audioDebug";
+import {
+  readResumePlace,
+  shouldRestorePlace,
+  takeResumeClose,
+  type ResumePlace,
+} from "@/lib/player/resume-place";
 import { accountHint } from "@/lib/auth/account";
 import { startSync } from "@/lib/auth/sync";
 import { deepLinkMeta, deepLinkPath, type DeepLink } from "@/lib/deepLink";
@@ -190,8 +197,15 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   // The app's own labels: English unless picked otherwise — never follows
   // the meaning language (picking a Tamil meaning keeps an English app).
   const [language, setLanguage] = useState<UiLang>("en");
+  // Avoid overwriting the head script's <html lang> before savedUi is read.
+  const uiLangReadyRef = useRef(false);
+  useEffect(() => {
+    if (!uiLangReadyRef.current) return;
+    document.documentElement.lang = language;
+  }, [language]);
   const chooseLanguage = (l: UiLang) => {
     setLanguage(l);
+    document.documentElement.lang = l;
     try {
       localStorage.setItem(UI_LANG_KEY, l);
     } catch {
@@ -205,7 +219,10 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   useEffect(() => {
     if (player.isPlaying) tourKeepsGreetingRef.current = false;
     if (tourKeepsGreetingRef.current) return;
-    if (player.isPlaying || player.isLoading || Boolean(player.current)) setHasPlayed(true);
+    if (player.isPlaying || player.isLoading || Boolean(player.current)) {
+      setHasPlayed(true);
+      setContinuePlace(null);
+    }
   }, [player.isPlaying, player.isLoading, player.current]);
   const [selectedReciter, setSelectedReciter] = useState<QuranReciter>(getDefaultReciter);
 
@@ -233,18 +250,25 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   useEffect(() => {
     setMounted(true);
     try {
+      mountLastRawRef.current = localStorage.getItem("huda-player:last");
       // Visual mode isn't restored: every open of the app starts in video mode.
       // The language picked before, else a first-visit guess (browser
       // language, time zone — refined by the place below; translations.ts).
       const savedLang = localStorage.getItem("huda-translation-lang");
       setTranslationLang(isTranslationLang(savedLang) ? savedLang : detectTranslationLang());
       const savedUi = localStorage.getItem(UI_LANG_KEY);
-      if (isUiLang(savedUi)) setLanguage(savedUi);
+      if (isUiLang(savedUi)) {
+        setLanguage(savedUi);
+        document.documentElement.lang = savedUi;
+      } else {
+        document.documentElement.lang = "en";
+      }
       // Reciter is NOT restored: every page load lands on Al-Fatihah with the
       // default reciter (Sheikh Mishari Al-afasi), Surah tab.
       // …unless the link names one: /?reciter=<id> (the website's reciter cards).
       const wanted = new URLSearchParams(window.location.search).get("reciter");
       if (wanted) {
+        hadReciterParamRef.current = true;
         const r = getReciterById(wanted);
         if (r.id === wanted || r.id !== getDefaultReciter().id) setSelectedReciter(r);
         const url = new URL(window.location.href);
@@ -254,6 +278,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     } catch {
       /* ignore */
     }
+    uiLangReadyRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -289,6 +314,69 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   }, [player.current, selectedReciter.id]);
 
   const [overrideBayan, setOverrideBayan] = useState<BayanWithRelations | null>(null);
+  const hadReciterParamRef = useRef(false);
+  const mountLastRawRef = useRef<string | null>(null);
+  const resumeAppliedRef = useRef(false);
+  const [restoredJuz, setRestoredJuz] = useState<{ juz: number; index: number } | null>(null);
+  const [restoredSurahId, setRestoredSurahId] = useState<string | null>(null);
+  const [continuePlace, setContinuePlace] = useState<ResumePlace | null>(null);
+  // Restore only a fast live card-tap reload; a kill-and-reopen keeps the
+  // normal home page and offers the saved place via « Continue ».
+  useEffect(() => {
+    if (!mounted || resumeAppliedRef.current) return;
+    resumeAppliedRef.current = true;
+    const close = takeResumeClose();
+    if (deepLink || hadReciterParamRef.current || player.current) return;
+    const now = Date.now();
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const navType = nav?.type ?? "unknown";
+    const gapText = close ? `${((now - close.at) / 1000).toFixed(1)}s` : "-";
+    if (!shouldRestorePlace(close, now)) {
+      alog(`resume place not restored: live=${close ? close.live : "-"} gap=${gapText} nav=${navType}`);
+      const saved = readResumePlace(now, Infinity);
+      if (saved && getReciterById(saved.reciter).id === saved.reciter) {
+        setContinuePlace(saved);
+      }
+      return;
+    }
+    const place = readResumePlace(now);
+    if (!place) return;
+    const reciter = getReciterById(place.reciter);
+    if (reciter.id !== place.reciter) return;
+    const ageS = Math.round((now - place.at) / 1000);
+    if (place.kind === "surah") {
+      const tracks = getSurahTracksForReciter(reciter);
+      const track = tracks[place.surah - 1];
+      if (!track) return;
+      setSelectedReciter(reciter);
+      setRestoredSurahId(track.id);
+      player.cueBayan(track, tracks, { startAt: place.position });
+      alog(`resume place restored: surah ${place.surah} t=${Math.floor(place.position)}s reciter=${reciter.id} age=${ageS}s gap=${gapText} nav=${navType}`);
+      return;
+    }
+    const juz = getQuranJuzByTrackId(`quran-juz-${place.juz}`);
+    const urls = juz ? buildJuzAyahUrls(juz.id, reciter.id) : null;
+    if (!juz || !urls || urls.length === 0) return;
+    const index = Math.min(place.index, urls.length - 1);
+    setSelectedReciter(reciter);
+    setRestoredJuz({ juz: juz.id, index });
+    alog(`resume place restored: juz ${juz.id} idx=${index} reciter=${reciter.id} age=${ageS}s gap=${gapText} nav=${navType}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted]);
+  // Drop the local « Continue » place when another device syncs a newer LAST_KEY.
+  useEffect(() => {
+    const onSynced = () => {
+      try {
+        if (localStorage.getItem("huda-player:last") !== mountLastRawRef.current) {
+          setContinuePlace(null);
+        }
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener(READING_SYNCED_EVENT, onSynced);
+    return () => window.removeEventListener(READING_SYNCED_EVENT, onSynced);
+  }, []);
   // Current ayah's text + translation while a Juz plays per-ayah (word-sync reciter).
   const [juzAyahVerse, setJuzAyahVerse] = useState<AyahVerse | null>(null);
   // Short-lived info notice (e.g. Audio Only reciter → plays from Ayah 1).
@@ -340,6 +428,11 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       const urls = juz ? buildJuzAyahUrls(juz.id, selectedReciter.id) : null;
       if (juz && urls && urls.length > 0) return quranJuzToTrackForReciter(juz, selectedReciter, urls[0]);
     }
+    if (restoredJuz) {
+      const juz = getQuranJuzByTrackId(`quran-juz-${restoredJuz.juz}`);
+      const urls = juz ? buildJuzAyahUrls(juz.id, selectedReciter.id) : null;
+      if (juz && urls && urls.length > 0) return quranJuzToTrackForReciter(juz, selectedReciter, urls[0]);
+    }
     // Default initial landing: Surah 1 (Al-Fatihah) for active reciter — or a
     // Surah link's Surah, so /surah/36 doesn't first render (and download)
     // Al-Fatihah's scene and clip.
@@ -349,7 +442,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       SURAH_TRACKS[0] ??
       null
     );
-  }, [overrideBayan, player, surahTracksForCurrentReciter, deepLink, hasPlayed, selectedReciter]);
+  }, [overrideBayan, player, surahTracksForCurrentReciter, deepLink, hasPlayed, selectedReciter, restoredJuz]);
 
   // Resolve active Surah metadata if activeBayan is a Surah track
   const activeSurah = useMemo(() => {
@@ -432,13 +525,14 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   // selected reciter's voice — including Sheikh Maher — so the ayah progress
   // bar, word highlight and verse text work uniformly for every reciter. Only a
   // reciter with no per-ayah audio at all falls back to Maher's full-Juz file.
-  const handleSelectJuz = (juzId: number, startIndex = 0) => {
+  const handleSelectJuz = (juzId: number, startIndex = 0, reciter: QuranReciter = selectedReciter) => {
     const juz = getQuranJuzByTrackId(`quran-juz-${juzId}`);
     if (!juz) return;
-    const ayahUrls = buildJuzAyahUrls(juz.id, selectedReciter.id);
+    const ayahUrls = buildJuzAyahUrls(juz.id, reciter.id);
     if (ayahUrls && ayahUrls.length > 0) {
-      const displayTrack = quranJuzToTrackForReciter(juz, selectedReciter, ayahUrls[0]);
-      player.playAyahSequence(displayTrack, ayahUrls, startIndex, buildJuzPreludes(juz.id, selectedReciter.id));
+      const displayTrack = quranJuzToTrackForReciter(juz, reciter, ayahUrls[0]);
+      const clamped = Math.max(0, Math.min(startIndex, ayahUrls.length - 1));
+      player.playAyahSequence(displayTrack, ayahUrls, clamped, buildJuzPreludes(juz.id, reciter.id));
       return;
     }
     // This reciter has no per-ayah recording to build the Juz from. Never
@@ -446,7 +540,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     showNotice(
       t(language, "Juz {juz} isn't available in {reciter}'s voice. Choose another reciter for Juz (e.g. Maher Al-Muaiqly).", {
         juz: juz.id,
-        reciter: selectedReciter.displayName,
+        reciter: reciter.displayName,
       }),
       <ImamQuranIcon className={NI} />
     );
@@ -1820,17 +1914,55 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
   // playing — the Al-Fatihah cued on open doesn't count). Gone once anything
   // is played.
   const cl = player.continueListening;
-  const continueAt = cl && isSurahTrackId(cl.bayan.id) && cl.position >= 5 ? cl : null;
-  const showContinuePill = Boolean(continueAt);
+  const continuePlaceReciter = continuePlace ? getReciterById(continuePlace.reciter) : null;
+  const validContinuePlace =
+    continuePlace && continuePlaceReciter && continuePlaceReciter.id === continuePlace.reciter
+      ? continuePlace
+      : null;
+  const continuePlaceSurah =
+    validContinuePlace?.kind === "surah" && validContinuePlace.position >= 5 ? validContinuePlace : null;
+  const continuePlaceJuz = validContinuePlace?.kind === "juz" ? validContinuePlace : null;
+  const continueAt = !validContinuePlace && cl && isSurahTrackId(cl.bayan.id) && cl.position >= 5 ? cl : null;
+  const showContinuePill = Boolean(
+    continuePlaceJuz ||
+      continuePlaceSurah ||
+      (continueAt && !(restoredSurahId && continueAt.bayan.id === restoredSurahId)),
+  );
   const continueReciter = continueAt ? resolveActiveReciter(continueAt.bayan) : null;
   const continueSavedSlug = continueAt?.bayan.speaker?.slug;
   // Saved reciter is hidden now: the saved position belongs to another recording.
-  const continueStart = !continueAt
-    ? 0
-    : continueSavedSlug && continueReciter && continueSavedSlug !== continueReciter.id
+  const continueStart = continuePlaceSurah
+    ? continuePlaceSurah.position
+    : !continueAt
       ? 0
-      : continueAt.position;
+      : continueSavedSlug && continueReciter && continueSavedSlug !== continueReciter.id
+        ? 0
+        : continueAt.position;
+  const continueJuzPair = continuePlaceJuz
+    ? (() => {
+        const pairs = getJuzAyahPairs(continuePlaceJuz.juz);
+        if (!pairs.length) return null;
+        return pairs[Math.min(continuePlaceJuz.index, pairs.length - 1)];
+      })()
+    : null;
   const handleContinueListening = () => {
+    if (continuePlaceJuz && continuePlaceReciter) {
+      const pairs = getJuzAyahPairs(continuePlaceJuz.juz);
+      const idx = pairs.length ? Math.min(continuePlaceJuz.index, pairs.length - 1) : 0;
+      setSelectedReciter(continuePlaceReciter);
+      setContinuePlace(null);
+      handleSelectJuz(continuePlaceJuz.juz, idx, continuePlaceReciter);
+      return;
+    }
+    if (continuePlaceSurah && continuePlaceReciter) {
+      const tracks = getSurahTracksForReciter(continuePlaceReciter);
+      const track = tracks[continuePlaceSurah.surah - 1];
+      if (!track) return;
+      setSelectedReciter(continuePlaceReciter);
+      setContinuePlace(null);
+      player.playBayan(track, tracks, { startAt: continuePlaceSurah.position });
+      return;
+    }
     if (!continueAt || !continueReciter) return;
     const tracks = getSurahTracksForReciter(continueReciter);
     const track = tracks.find((t) => t.id === continueAt.bayan.id) ?? continueAt.bayan;
@@ -2481,7 +2613,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
               </button>
             )}
             {/* The ayah link's own pill stands alone (one clear tap). */}
-            {showContinuePill && continueAt && !deepLinkTapAt && (
+            {showContinuePill && !deepLinkTapAt && (
               <button
                 type="button"
                 onClick={() => {
@@ -2493,10 +2625,22 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
                 <PlayIcon className="text-emerald-300" />
                 <span>
                   {t(language, "Continue")} ·{" "}
-                  {language === "en"
-                    ? continueAt.bayan.title
-                    : surahNameIn(getSurahByTrackId(continueAt.bayan.id)?.number ?? 1, language)}
-                  {continueStart > 0 ? ` ${formatClock(continueStart)}` : ""}
+                  {continuePlaceJuz
+                    ? `${word("juz", language)} ${continuePlaceJuz.juz}${continueJuzPair ? ` · ${continueJuzPair[0]}:${continueJuzPair[1]}` : ""}`
+                    : continuePlaceSurah
+                      ? `${
+                          language === "en" && continuePlaceReciter
+                            ? getSurahTracksForReciter(continuePlaceReciter)[continuePlaceSurah.surah - 1]?.title ??
+                              surahNameIn(continuePlaceSurah.surah, language)
+                            : surahNameIn(continuePlaceSurah.surah, language)
+                        }${continueStart > 0 ? ` ${formatClock(continueStart)}` : ""}`
+                      : continueAt
+                        ? `${
+                            language === "en"
+                              ? continueAt.bayan.title
+                              : surahNameIn(getSurahByTrackId(continueAt.bayan.id)?.number ?? 1, language)
+                          }${continueStart > 0 ? ` ${formatClock(continueStart)}` : ""}`
+                        : ""}
                 </span>
               </button>
             )}
@@ -2529,7 +2673,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
             key={`land-${notice.id}`}
             role="status"
             aria-live="polite"
-            className="flex max-w-[680px] items-center gap-2.5 rounded-2xl bg-black/[0.08] backdrop-blur-[14px] border border-amber-300/30 px-4 py-2.5 text-xs sm:text-sm text-sand-100 shadow-[0_12px_30px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-bottom-2 duration-300"
+            className="flex max-w-[680px] items-center gap-3 rounded-2xl bg-[#14110a]/90 backdrop-blur-[14px] border border-amber-300/70 px-5 py-3 text-sm sm:text-base font-medium text-white notice-pop"
           >
             {notice.icon ?? <AlertIcon className={NI} />}
             <span>{notice.text}</span>
@@ -2550,15 +2694,19 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
           playerAway ? "invisible opacity-0" : ""
         }`}
       >
+        {/* Above the player without adding to its height: the ayah kept
+            its size only until a notice came (it was fitted anew). */}
         {notice && !keyboardOpen && (
-          <div
-            key={notice.id}
-            role="status"
-            aria-live="polite"
-            className="mb-3 phoneland:hidden max-w-[680px] w-auto flex items-center gap-2.5 rounded-2xl bg-black/[0.08] backdrop-blur-[14px] border border-amber-300/30 px-4 py-2.5 text-xs sm:text-sm text-sand-100 shadow-[0_12px_30px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-bottom-2 duration-300"
-          >
-            {notice.icon ?? <AlertIcon className={NI} />}
-            <span>{notice.text}</span>
+          <div className="absolute inset-x-0 bottom-full mb-3 flex justify-center px-4 phoneland:hidden">
+            <div
+              key={notice.id}
+              role="status"
+              aria-live="polite"
+              className="flex w-auto max-w-[680px] items-center gap-3 rounded-2xl bg-[#14110a]/90 backdrop-blur-[14px] border border-amber-300/70 px-5 py-3 text-sm sm:text-base font-medium text-white notice-pop"
+            >
+              {notice.icon ?? <AlertIcon className={NI} />}
+              <span>{notice.text}</span>
+            </div>
           </div>
         )}
         {/* Live comments + composer (the Live / view count strip frames the player below) */}
@@ -2653,7 +2801,13 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
             {activeBayan && (
               <CompactBayanPlayer
                 bayan={activeBayan}
-                onPlayIdle={juzLink ? () => handleSelectJuz(juzLink) : undefined}
+                onPlayIdle={
+                  juzLink
+                    ? () => handleSelectJuz(juzLink)
+                    : restoredJuz
+                      ? () => handleSelectJuz(restoredJuz.juz, restoredJuz.index)
+                      : undefined
+                }
                 surahTracks={surahTracksForCurrentReciter}
                 activeSurah={activeSurah}
                 currentVerse={isJuz ? null : currentVerse}

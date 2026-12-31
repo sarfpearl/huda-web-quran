@@ -64,30 +64,46 @@ export const SceneVideo = forwardRef<HTMLVideoElement, Props>(function SceneVide
       } catch {}
     };
     const rvfc = "requestVideoFrameCallback" in v;
+    const stopLoop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (rvfc && frameCb) {
+        (v as HTMLVideoElement & { cancelVideoFrameCallback: (id: number) => void }).cancelVideoFrameCallback(frameCb);
+        frameCb = 0;
+      }
+    };
     const loop = () => {
-      if (!live) return;
+      if (!live || document.hidden) return;
       paint();
       if (v.paused || v.ended) return;
       if (rvfc) frameCb = (v as HTMLVideoElement & { requestVideoFrameCallback: (cb: () => void) => number }).requestVideoFrameCallback(loop);
       else raf = requestAnimationFrame(loop);
     };
     const start = () => {
-      cancelAnimationFrame(raf);
-      loop();
+      stopLoop();
+      if (!document.hidden) loop();
+    };
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else {
+        paint();
+        if (!v.paused && !v.ended) start();
+      }
     };
     v.addEventListener("playing", start);
     v.addEventListener("seeked", paint);
     v.addEventListener("loadeddata", paint);
+    document.addEventListener("visibilitychange", onVisibility);
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(paint) : null;
     ro?.observe(c);
-    if (!v.paused) start();
+    if (!v.paused && !document.hidden) start();
     return () => {
       live = false;
-      cancelAnimationFrame(raf);
-      if (rvfc && frameCb) (v as HTMLVideoElement & { cancelVideoFrameCallback: (id: number) => void }).cancelVideoFrameCallback(frameCb);
+      stopLoop();
       v.removeEventListener("playing", start);
       v.removeEventListener("seeked", paint);
       v.removeEventListener("loadeddata", paint);
+      document.removeEventListener("visibilitychange", onVisibility);
       ro?.disconnect();
     };
   }, [rest.src]);

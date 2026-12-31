@@ -4,7 +4,7 @@ import { ActionSheet } from "@/components/ui/ActionSheet";
 import { CheckCircleIcon, HourglassIcon, MosqueLocationIcon } from "@/components/ui/Icon";
 import { SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_TAB } from "@/components/ui/selection";
 import { cn } from "@/lib/utils";
-import { t, uiLocale, useUiLang } from "@/lib/uiLang";
+import { isRtl, t, uiLocale, useUiLang } from "@/lib/uiLang";
 import { clock, dayTimes, METHODS, prayerLabel, type AsrMadhab, type MethodId, type PrayerName, type Waqt } from "@/lib/prayerTimes";
 
 /** A method / Asr chosen here, over the region's default (per browser). */
@@ -94,7 +94,7 @@ export function PrayerTimesSheet({
       tourSheet="prayer"
       scrollAll
       header={
-        <div className="px-5 pt-1 pb-2">
+        <div dir={isRtl(lang) ? "rtl" : undefined} className="px-5 pt-1 pb-2">
             <h2 className="text-base font-bold text-sand-50">
               {t(lang, "Prayer times")}
               {place ? ` · ${place}` : ""}
@@ -137,7 +137,7 @@ export function PrayerTimesSheet({
           </div>
       }
     >
-      <ul className="px-3 pb-2">
+      <ul dir={isRtl(lang) ? "rtl" : undefined} className="px-3 pb-2">
         {ROWS.map((k) => {
           const isNow = k === current.prayer && !current.upcoming;
           return (
@@ -156,15 +156,16 @@ export function PrayerTimesSheet({
                   {prayerLabel(k, now).ar}
                 </span>
               </span>
-              <span className="tabular-nums font-semibold">{clock(today[k])}</span>
+              <span dir="ltr" className="tabular-nums font-semibold">{clock(today[k])}</span>
             </li>
           );
         })}
       </ul>
-      <div className="space-y-3 border-t border-white/10 px-5 pt-3 pb-5">
+      <div dir={isRtl(lang) ? "rtl" : undefined} className="space-y-3 border-t border-white/10 px-5 pt-3 pb-5">
         <label className="block text-xs text-sand-200/80">
           <span className="mb-1 block">{t(lang, "Calculation method")}</span>
           <select
+            dir="ltr"
             value={method}
             onChange={(e) => set({ ...prefs, method: e.target.value as MethodId })}
             className="h-11 w-full appearance-none rounded-full border border-white/15 bg-black/40 bg-[length:16px] bg-[position:right_1.25rem_center] bg-no-repeat pl-5 pr-12 text-sm text-sand-50"

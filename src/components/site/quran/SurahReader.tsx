@@ -254,7 +254,7 @@ export function SurahReader(p: SurahReaderProps) {
             >
               {h1} <span className="font-site-accent font-medium italic text-gold-300">({n})</span>
             </h1>
-            <p className="m-0 mt-2 text-[clamp(15px,1.6vw,18px)] text-sand-200" lang={nat?.lang} style={nat?.font ? { fontFamily: nat.font } : undefined}>
+            <p className="m-0 mt-2 text-[clamp(15px,1.6vw,18px)] text-sand-200" lang={nat?.lang} dir={nat?.dir} style={nat?.font ? { fontFamily: nat.font } : undefined}>
               {sub}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">

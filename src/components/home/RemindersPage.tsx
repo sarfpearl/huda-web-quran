@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PlusIcon, TrashIcon, ReminderIcon } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
-import { t, uiLocale, useUiLang, type UiLang } from "@/lib/uiLang";
+import { isRtl, t, uiLocale, useUiLang, type UiLang } from "@/lib/uiLang";
 import { OPEN_INSTALL_GUIDE_EVENT } from "@/lib/settingsEvents";
 import { MAX_REMINDERS, nextReminderTime, sortReminders, formatReminderTime, type ReminderState, type ReminderTime } from "@/lib/reminders/store";
 import {
@@ -121,7 +121,7 @@ export function RemindersPage({ onLeave }: { onLeave: (event: string) => void })
 
   if (support !== "ok") {
     return (
-      <div className={SCROLL}>
+      <div dir={isRtl(lang) ? "rtl" : undefined} className={SCROLL}>
         <div className={cn(GROUP, "flex gap-3 py-4")}>
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-amber-300/30 bg-amber-300/10 text-xl text-amber-200">
             <BellIcon />
@@ -156,7 +156,7 @@ export function RemindersPage({ onLeave }: { onLeave: (event: string) => void })
   const askHint = !granted && typeof Notification !== "undefined" && Notification.permission === "default";
 
   return (
-    <div className={SCROLL}>
+    <div dir={isRtl(lang) ? "rtl" : undefined} className={SCROLL}>
       <div className={cn(GROUP, "flex gap-3")}>
         <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-amber-300/30 bg-amber-300/10 text-lg text-amber-200">
           <BellIcon />
@@ -174,7 +174,7 @@ export function RemindersPage({ onLeave }: { onLeave: (event: string) => void })
               {/* Our own 12-hour label (the phone's picker may show 24-hour); the
                   invisible native input on top opens the time picker. */}
               <label className="relative flex min-w-0 flex-1 items-center justify-center py-2.5 text-white focus-within:text-amber-200">
-                <span aria-hidden="true" className="text-xl font-semibold tabular-nums">{formatReminderTime(r.time, locale)}</span>
+                <span aria-hidden="true" dir="ltr" className="text-xl font-semibold tabular-nums">{formatReminderTime(r.time, locale)}</span>
                 <input
                   type="time"
                   aria-label={t(lang, "Reminder time")}

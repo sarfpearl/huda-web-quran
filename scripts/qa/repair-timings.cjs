@@ -177,6 +177,8 @@ for (const r of SYNC) {
       for (const m of mis) {
         const v = vt.find((x) => x.ayahNumber === m.ayah);
         if (!v || v.misaligned) continue;
+        // Cleared after onset verification (scripts/qa/onset-check-ayahs.cjs); do not re-flag.
+        if (has("misaligned-cleared", m.ayah)) continue;
         v.misaligned = `word boundaries line up with the recording only at ${m.bestShift > 0 ? "+" : ""}${m.bestShift}s`;
         repairs.push({ kind: "misaligned", ayah: m.ayah, evidence: { bestShift: m.bestShift, zBest: m.zBest, z0: m.z0, n: m.n } });
         report.misaligned.push(`${r}/${s}:${m.ayah} (${m.bestShift}s)`);

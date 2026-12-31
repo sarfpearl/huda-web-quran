@@ -10,9 +10,9 @@
  * - Images (scenes, thumbnails, icons): cache first, the newest IMAGE_MAX kept.
  * - Audio, video, Supabase, location: not touched (streams with ranges, live data).
  *
- * Bump VERSION to drop every cache on the next visit.
+ * Bump VERSION to drop every cache except the clips cache on the next visit.
  */
-const VERSION = "v6"; // v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app))
+const VERSION = "v7"; // v7: debounced SW trim + fetch timeouts for /data and pages, Dec 25 fixes, Arabic and English word timings, 480p phone clips kept across versions (v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app)))
 const PAGES = `huda-pages-${VERSION}`;
 const STATIC = `huda-static-${VERSION}`;
 const DATA = `huda-data-${VERSION}`;
@@ -22,6 +22,10 @@ const STATIC_MAX = 400;
 const DATA_MAX = 600;
 const IMAGE_MAX = 80;
 const PAGE_MAX = 40;
+const TRIM_EVERY = 20;
+const TRIM_DELAY_MS = 3000;
+const NAV_TIMEOUT_MS = 8000;
+const DATA_TIMEOUT_MS = 6000;
 
 // The home page (it can open any Surah) and what its first paint needs.
 const PRECACHE_PAGES = ["/app", "/manifest.webmanifest"];
@@ -45,16 +49,128 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("huda-") && !CACHES.includes(k)).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          // The clips cache belongs to src/lib/clipCache.ts and has its own version and size limit.
+          keys.filter((k) => k.startsWith("huda-") && !k.startsWith("huda-clips-") && !CACHES.includes(k)).map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
 
 // Keep a cache to its newest `max` entries (keys come back oldest first).
+const trimPending = new Map();
+const trimTimers = new Map();
+const trimRunning = new Set();
+
 async function trim(name, max) {
-  const cache = await caches.open(name);
-  const keys = await cache.keys();
-  for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
+  if (trimRunning.has(name)) return;
+  trimRunning.add(name);
+  trimPending.set(name, 0);
+  try {
+    const cache = await caches.open(name);
+    const keys = await cache.keys();
+    for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
+  } finally {
+    trimRunning.delete(name);
+  }
+}
+
+// Batch cache trims so concurrent tabs fetching assets don't scan cache.keys()
+// and delete entries on every single put.
+function scheduleTrim(name, max) {
+  const count = (trimPending.get(name) || 0) + 1;
+  trimPending.set(name, count);
+  if (count >= TRIM_EVERY) {
+    const old = trimTimers.get(name);
+    if (old) {
+      clearTimeout(old);
+      trimTimers.delete(name);
+    }
+    return trim(name, max);
+  }
+  if (!trimTimers.has(name)) {
+    trimTimers.set(
+      name,
+      setTimeout(() => {
+        trimTimers.delete(name);
+        void trim(name, max);
+      }, TRIM_DELAY_MS),
+    );
+  }
+  return Promise.resolve();
+}
+
+// Race a live network fetch against a timer WITHOUT aborting the request.
+// On a slow but working connection: if the timer fires first and a cached
+// copy exists, serve the cache while letting the network response refresh
+// the cache in the background; if no cached copy exists, keep waiting on
+// the network instead of showing an offline page or failing the load.
+function startNetworkFetch(event, shouldCache, store) {
+  let done = false;
+  let resolveSave;
+  const saveDone = new Promise((r) => {
+    resolveSave = r;
+  });
+  const net = fetch(event.request).then(
+    (response) => {
+      done = true;
+      if (shouldCache(response)) {
+        store(response.clone()).finally(resolveSave);
+      } else {
+        resolveSave();
+      }
+      return { kind: "response", response };
+    },
+    (error) => {
+      done = true;
+      resolveSave();
+      return { kind: "error", error };
+    },
+  );
+  // Keep the service worker alive until the background fetch & cache write settle.
+  event.waitUntil(saveDone);
+  return { net, isDone: () => done };
+}
+
+async function networkWithCacheRace(event, ms, { shouldCache, store, lookupCache, fallback }) {
+  const { net, isDone } = startNetworkFetch(event, shouldCache, store);
+  // A rejected cache lookup (e.g. storage blocked) must not fail a request
+  // the live network can still answer.
+  const safeLookupCache = async () => {
+    try {
+      return await lookupCache();
+    } catch {
+      return undefined;
+    }
+  };
+  let timer;
+  const timerPromise = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      if (!isDone()) resolve({ kind: "timeout" });
+    }, ms);
+  });
+  const winner = await Promise.race([net, timerPromise]);
+  clearTimeout(timer);
+
+  if (winner.kind === "response") return winner.response;
+
+  if (winner.kind === "timeout") {
+    const cached = await safeLookupCache();
+    if (cached) return cached;
+    // No cached copy: keep waiting for the live request (never abort).
+    const late = await net;
+    if (late.kind === "response") return late.response;
+    if (fallback) return fallback();
+    throw late.error;
+  }
+
+  // Real network failure: fall back to cache / offline page.
+  const cached = await safeLookupCache();
+  if (cached) return cached;
+  if (fallback) return fallback();
+  throw winner.error;
 }
 
 async function put(name, max, request, response) {
@@ -63,24 +179,20 @@ async function put(name, max, request, response) {
     // Re-adding moves it to the end (newest).
     await cache.delete(request);
     await cache.put(request, response);
-    await trim(name, max);
+    await scheduleTrim(name, max);
   } catch {
     /* quota or storage blocked */
   }
 }
 
-async function networkFirst(event, name, max, fallback) {
+function networkFirst(event, name, max, fallback) {
   const { request } = event;
-  try {
-    const response = await fetch(request);
-    if (response.ok) event.waitUntil(put(name, max, request, response.clone()));
-    return response;
-  } catch (err) {
-    const cached = await (await caches.open(name)).match(request, { ignoreVary: true });
-    if (cached) return cached;
-    if (fallback) return fallback();
-    throw err;
-  }
+  return networkWithCacheRace(event, DATA_TIMEOUT_MS, {
+    shouldCache: (response) => response.ok,
+    store: (copy) => put(name, max, request, copy),
+    lookupCache: async () => (await caches.open(name)).match(request, { ignoreVary: true }),
+    fallback,
+  });
 }
 
 async function cacheFirst(event, name, max) {
@@ -146,20 +258,17 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     if (!sameOrigin || url.pathname.startsWith("/admin")) return;
+    const key = new Request(url.origin + url.pathname);
     event.respondWith(
-      (async () => {
-        try {
-          const response = await fetch(request);
-          // Cache by path: /surah/36/3 and /surah/36/4 are different pages.
-          if (response.ok && response.type === "basic") {
-            const key = new Request(url.origin + url.pathname);
-            event.waitUntil(put(PAGES, PAGE_MAX, key, response.clone()));
-          }
-          return response;
-        } catch {
-          return offlinePage(request);
-        }
-      })(),
+      networkWithCacheRace(event, NAV_TIMEOUT_MS, {
+        // Cache by path: /surah/36/3 and /surah/36/4 are different pages.
+        shouldCache: (response) => response.ok && response.type === "basic",
+        store: (copy) => put(PAGES, PAGE_MAX, key, copy),
+        // On a slow response (not offline), serve only this exact page if cached;
+        // never swap a different page for /app while the real request is still running.
+        lookupCache: async () => (await caches.open(PAGES)).match(url.pathname, { ignoreSearch: true }),
+        fallback: () => offlinePage(request),
+      }),
     );
     return;
   }

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -9,6 +10,7 @@ import { QURAN_SURAHS } from "@/lib/data/quran";
 import { parseSurahLink } from "@/lib/deepLink";
 import {
   OG_LOCALE,
+  READ_LANGUAGES,
   hasMeaningAudioAnyVoice,
   readAlternateLanguages,
   readCopy,
@@ -62,12 +64,22 @@ function pageInfo(n: number, langId: string) {
   return { l, s, copy, name, meaning, audio, surahPhrase, title, description };
 }
 
+// Reject leading zeros (e.g. /surah/01/read/ta) and unknown languages before
+// any data fetch so non-canonical paths never build duplicate ISR entries.
+const SUPPORTED_READ_LANGS = new Set(READ_LANGUAGES.map((l) => l.id));
+const isCanonicalSurahParam = (raw: string) => /^[1-9]\d*$/.test(raw);
+
+const resolveByParams = cache((surah: string, lang: string) => {
+  if (!isCanonicalSurahParam(surah) || !SUPPORTED_READ_LANGS.has(lang)) return null;
+  const link = parseSurahLink(surah);
+  if (!link || link.kind !== "surah") return null;
+  const info = pageInfo(link.surah, lang);
+  return info ? { n: link.surah, ...info } : null;
+});
+
 async function resolve(params: Props["params"]) {
   const p = await params;
-  const link = parseSurahLink(p.surah);
-  if (!link || link.kind !== "surah") return null;
-  const info = pageInfo(link.surah, p.lang);
-  return info ? { n: link.surah, ...info } : null;
+  return resolveByParams(p.surah, p.lang);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

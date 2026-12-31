@@ -42,7 +42,7 @@ import { juzQuarters, type AyahRef } from "@/lib/data/juzQuarters";
 import { getSupabaseRpcClient } from "@/lib/supabase/rpc";
 import { getSessionId } from "@/lib/audio/session";
 import { SELECTED, SELECTED_BADGE, SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_EDGE, UNSELECTED_TAB } from "@/components/ui/selection";
-import { UI_LANGS, surahNameIn, t, uiLocale, useSetUiLang, useUiLang, word } from "@/lib/uiLang";
+import { UI_LANGS, isRtl, surahNameIn, t, uiLocale, useSetUiLang, useUiLang, word } from "@/lib/uiLang";
 
 type ModalTab = "surah" | "quran";
 
@@ -352,6 +352,29 @@ export function TopicPickerModal({
     window.addEventListener(OPEN_ACCOUNT_EVENT, open);
     return () => window.removeEventListener(OPEN_ACCOUNT_EVENT, open);
   }, [isFavourites]);
+
+  // Opening the browser used to render all 114 Surah cards (and their images)
+  // in the frame the panel starts sliding in — a visible stall on slower
+  // phones. Render the first screenful at once, then the rest in small
+  // batches while the panel settles; the list looks the same once done and is
+  // complete before the playing card is scrolled to (750 ms, below).
+  const FIRST_CARDS = 14;
+  const [browseCount, setBrowseCount] = useState(FIRST_CARDS);
+  useEffect(() => {
+    if (!isOpen) {
+      setBrowseCount(FIRST_CARDS);
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout>;
+    const more = () => {
+      setBrowseCount((n) => Math.min(n + 25, QURAN_SURAHS.length));
+      if (shown + 25 < QURAN_SURAHS.length) timer = setTimeout(more, 40);
+      shown += 25;
+    };
+    let shown = FIRST_CARDS;
+    timer = setTimeout(more, 250);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
 
   // Every open: bring the playing Surah / Juz card to the middle of the list
   // (once the panel has slid in and the list has rendered).
@@ -717,10 +740,13 @@ export function TopicPickerModal({
           onOpenAyah?.(h.surah, h.ayah);
           setIsOpen(false);
         }}
-        className="group flex w-full items-stretch gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 text-left transition-colors hover:border-emerald-400/40 hover:bg-white/10 cursor-pointer"
+        className="group flex w-full items-stretch gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 phoneland:py-2 text-left transition-colors hover:border-emerald-400/40 hover:bg-white/10 cursor-pointer"
       >
         <span className="min-w-0 flex-1">
-          <span className="flex items-baseline gap-2">
+          {/* Sideways phone: name and reference share a line, so a whole card fits
+              between the search box and the mic. */}
+          <span className="block phoneland:flex phoneland:items-baseline phoneland:gap-3">
+          <span className="flex min-w-0 items-baseline gap-2">
             <span className="truncate text-sm font-bold text-white">
               {surahNameIn(h.surah, lang)}
             </span>
@@ -730,8 +756,9 @@ export function TopicPickerModal({
               </span>
             )}
           </span>
-          <span className="mt-0.5 block text-[11px] text-sand-200/70">
+          <span className="mt-0.5 block shrink-0 text-[11px] text-sand-200/70 phoneland:mt-0">
             {word("surah", lang)} {h.surah} · {word("ayah", lang)} {h.ayah}
+          </span>
           </span>
           <VerseLine hit={h} script={script} />
         </span>
@@ -839,7 +866,7 @@ export function TopicPickerModal({
         data-tour={isFavourites ? "favourites" : "browse"}
         className={
           triggerClassName ??
-          "pointer-events-auto grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-sand-100 hover:text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer"
+          "tap-44 pointer-events-auto grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-sand-100 hover:text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer"
         }
         data-tooltip={
           isFavourites ? t(lang, "Favourites") : `${word("surah", lang)} & ${word("juz", lang)}`
@@ -917,8 +944,11 @@ export function TopicPickerModal({
               <HoverTooltips container={panelRef} placement="bottom" selector="[data-tooltip]" />
               {/* 1. Shared Header — phones: a dark backing fades in behind it once
                   the panel's content scrolls (joined to a stuck search row). */}
-              <div className="relative isolate flex items-center justify-between gap-3 pb-3 border-b border-white/10">
-                {isMobile && <TitleBacking show={panelScrolled} joined={searchStuck} className="-inset-x-4 -top-4 bottom-0" />}
+              <div
+                dir={isRtl(lang) && (showProfile || showSettings) ? "rtl" : undefined}
+                className="relative isolate flex items-center justify-between gap-3 pb-3 border-b border-white/10"
+              >
+                {isMobile && <TitleBacking show={panelScrolled} joined={searchStuck} className="-inset-x-4 -top-4 -bottom-px rounded-t-[27px]" />}
                 <div className="flex min-w-0 items-center gap-2">
                   {(showAbout || showSettings) && (
                     <button
@@ -941,7 +971,7 @@ export function TopicPickerModal({
                             : t(lang, "Profile")
                       }
                     >
-                      <ChevronRightIcon className="h-4 w-4 rotate-180" />
+                      <ChevronRightIcon className="h-4 w-4 rotate-180 rtl:-scale-x-100" />
                     </button>
                   )}
                   <div className="min-w-0">
@@ -1198,16 +1228,24 @@ export function TopicPickerModal({
                     }}
                     className={cn(
                       wholeScroll ? "space-y-2 pt-1" : "no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-2 pt-1",
-                      // Room for the About logo (and the mic) floating over the list's end.
-                      !isFavourites && (voiceSupported ? "pb-36" : "pb-20"),
+                      // Keeps the last row 12 px above the floating About logo and mic; on
+                      // phones those rise with the home bar, so the room does too.
+                      !isFavourites &&
+                        (wholeScroll
+                          ? voiceSupported
+                            ? "pb-[calc(9rem+max(0.75rem,env(safe-area-inset-bottom)))] phoneland:pb-[calc(5rem+max(0.75rem,env(safe-area-inset-bottom)))]"
+                            : "pb-[calc(5rem+max(0.75rem,env(safe-area-inset-bottom)))]"
+                          : voiceSupported
+                            ? "pb-[10.5rem]"
+                            : "pb-[6.5rem]"),
                       // Larger screens: run on through the panel's bottom padding
                       // to its edge; the bottom corners follow the panel's curve.
                       !wholeScroll && !isFavourites && "-mb-4 rounded-b-[12px] sm:rounded-b-[24px] md:-mb-6 md:rounded-b-[16px]",
                     )}
                   >
                     {/* BROWSE (box empty): the selected tab's full list. */}
-                    {!isFavourites && !isSearching && activeTab === "surah" && filteredSurah.map(renderSurahCard)}
-                    {!isFavourites && !isSearching && activeTab === "quran" && filteredJuz.map(renderJuzCard)}
+                    {!isFavourites && !isSearching && activeTab === "surah" && filteredSurah.slice(0, browseCount).map(renderSurahCard)}
+                    {!isFavourites && !isSearching && activeTab === "quran" && filteredJuz.slice(0, browseCount).map(renderJuzCard)}
 
                     {/* SEARCH (box typed or topic chosen): Surahs, Juz & verses
                         together — one common search across all three. */}
@@ -1326,7 +1364,7 @@ export function TopicPickerModal({
                   {!isFavourites && voiceSupported && dictationHint && (
                     <p
                       role="status"
-                      className="pointer-events-auto absolute bottom-[4.75rem] right-3 z-10 max-w-[15rem] right-20rounded-2xl bg-black/80 px-3 py-2 text-xs leading-snug text-sand-100 shadow-lg ring-1 ring-white/10"
+                      className="pointer-events-auto absolute bottom-[4.75rem] right-3 z-10 max-w-[15rem] rounded-2xl bg-black/80 px-3 py-2 text-xs leading-snug text-sand-100 shadow-lg ring-1 ring-white/10"
                     >
                       {/* The keyboard's own mic, drawn where {mic} stands. */}
                       {t(lang, "Tap {mic} on the keyboard to search by voice.")
@@ -1360,7 +1398,9 @@ export function TopicPickerModal({
                       onClick={() => setView("about")}
                       className={cn(
                         "pointer-events-auto absolute right-3 z-10 grid h-14 w-14 place-items-center overflow-hidden rounded-full bg-white/10 shadow-[0_6px_18px_rgba(0,0,0,0.4)] ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-white/20 cursor-pointer active:scale-90",
-                        voiceSupported ? "bottom-[4.75rem]" : "bottom-3",
+                        // A sideways phone is short: the logo sits beside the mic, so the
+                        // list's last row still clears the search box.
+                        voiceSupported ? "bottom-[4.75rem] phoneland:bottom-3 phoneland:right-[4.75rem]" : "bottom-3",
                       )}
                       aria-label={t(lang, "About HuDa Web Quran")}
                       data-tooltip={t(lang, "About HuDa Web Quran")}
@@ -1587,7 +1627,7 @@ function LanguageView() {
   const lang = useUiLang();
   const setUiLang = useSetUiLang();
   return (
-    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 text-sand-100">
+    <div dir={isRtl(lang) ? "rtl" : undefined} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 text-sand-100">
       <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
         <p className="text-[11px] text-sand-200/70">
           {t(lang, "Ayah meanings are chosen separately, from the translation button.")}
@@ -1604,7 +1644,7 @@ function LanguageView() {
                 aria-checked={on}
                 onClick={() => setUiLang(l.id)}
                 className={cn(
-                  "flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors cursor-pointer",
+                  "flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-start text-sm transition-colors cursor-pointer",
                   on ? cn(SELECTED, "font-semibold") : cn(UNSELECTED_EDGE, "text-white hover:bg-white/5"),
                 )}
               >

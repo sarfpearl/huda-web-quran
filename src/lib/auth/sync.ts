@@ -37,6 +37,7 @@ import {
   type Bookmark,
   type LastRead,
 } from "@/lib/lastRead";
+import { RESUME_CLOSE_KEY, RESUME_PLACE_KEY } from "@/lib/player/resume-place";
 
 /**
  * The settings that follow the account (localStorage keys). Not here, on
@@ -375,5 +376,7 @@ export async function flushBeforeSignOut() {
 
 /** After signing out with "Remove from this device": this browser forgets the reading. */
 export function forgetThisDevice() {
+  write(RESUME_PLACE_KEY, null);
+  write(RESUME_CLOSE_KEY, null);
   clearReading();
 }
