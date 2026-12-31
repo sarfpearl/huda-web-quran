@@ -321,6 +321,13 @@
     height: max(100%, 44px);
     transform: translate(-50%, -50%);
   }
+  /* These buttons shrink to 90% while pressed (active:scale-90). Grow the tap
+     area by the same amount, or a press on the edge ends outside the button
+     and the click is lost. */
+  .tap-44:active::after {
+    width: max(112%, 49px);
+    height: max(112%, 49px);
+  }
 
   /* Skeleton shimmer */
   .skeleton {

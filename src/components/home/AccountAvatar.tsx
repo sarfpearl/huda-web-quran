@@ -55,7 +55,7 @@ export function AccountAvatar({ className = "" }: { className?: string }) {
       data-tour="account"
       aria-label={label}
       data-tooltip={label}
-      className={`pointer-events-auto relative grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer ${className}`}
+      className={`pointer-events-auto relative grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 tap-44 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer ${className}`}
     >
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element -- Google's photo host, no optimiser needed
