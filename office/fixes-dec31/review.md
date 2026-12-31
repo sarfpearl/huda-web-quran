@@ -90,3 +90,89 @@ No repair process was running when I looked. Its folder holds surah 1 only, and 
 
 ## Checked / not checked
 62 Python tests pass. Player tests were not rerun this round. Not checked: real Whisper hearing, audio, browser, build.
+
+# Fast-tap zoom guard (iPhone Safari): review 2026-12-31
+**Verdict: CHANGES REQUESTED** (1 Major). Scope: `src/lib/tapZoomGuard.ts`, `MainLayout.tsx`, `tests/player/tap-zoom-guard.test.mjs`.
+
+## Major
+**1. A repeat tap is lost when the icon changes under the finger** — `src/lib/tapZoomGuard.ts:114`, `:153`
+The held click depends on the exact node touched. If React replaces that node while the finger is down, its `touchend` no longer reaches the document, so the guard sends no click, and the browser sends none because `touchstart` was cancelled. Both play controls swap loader / pause / play icons (`CompactBayanPlayer.tsx:858`, `:1185`); bookmark and mute swap too (`:492`, `:1440`).
+Example: tap Play, then tap again to pause just as loading ends: nothing happens.
+Reproduced in headless Chromium with real touch input, icon swapped during tap 2: 2 clicks without the guard, 1 with it.
+Fix: when a tap is held, also listen for `touchend` on the touched node itself (once; `current = null` already stops a double), and remember its ancestors at `touchstart`. Dispatch on the first one still connected. `closest("button")` alone is not enough: the small player's cover is a plain div. Add a test for it, and check it in the iOS Simulator.
+
+## Minor
+**2. Repeat taps on a disabled button now send a click** — `:153`
+Reproduced: 3 taps on a disabled button with an icon gave 0 clicks before, 2 now (seen by document listeners). React skips the disabled button's own handler, and I found no parent handler in the player that would act, so no visible fault today. Fix: no dispatch when `target.closest("button")?.disabled`.
+
+**3. A flick right after a tap on the same button does not scroll** — `:97`
+Reproduced: tap, then flick from the same tall button within 0.5 s: 39 px scroll before, 0 now. One gesture is lost, the next works. It comes with cancelling `touchstart`; it affects tall list rows and the player on scrolling pages. Acceptable; limiting the guard to iOS would spare Android, which does not need it.
+
+**4. A long hold on a repeat tap still clicks on release** — `:114`. No time limit. No long-press control was found in the app, so low effect.
+
+## Checked, no fault found
+- Seek range and volume range: inputs are never held. Ring scrub uses pointer events, which a cancelled `touchstart` does not stop (read, not run); its click suppression still works.
+- No doubled click: 4 fast taps gave 4 clicks with the guard. The `ev.cancelable` condition on `held` is right.
+- Pinch blocker: a second finger resets the guard, then the blocker cancels it. No conflict.
+- Haptic and audio: both still run inside `touchend`, which counts as a user action (by reading; not tried on a phone).
+- 11 of 11 guard tests pass; `tsc --noEmit` is clean. The tests use a fake document, so they cannot show finding 1.
+
+## Not checked
+Real iPhone, iOS Simulator, WebKit, a real Android phone, the build.
+
+# Fast-tap zoom guard, round 2: review 2026-12-31
+**Verdict: CHANGES REQUESTED** (1 Major, in the new near-miss rule). Round 1 findings 1, 2 and 3 are settled.
+
+## Major
+**5. The near-miss rule clicks the wrong thing when another click target lies beside or over the previous control** — `src/lib/tapZoomGuard.ts:244-254` (`dispatchTarget` choice)
+It only checks that the touched element is not in `button, a, [role=button]` and that the old control's box is within 20 px. It does not check what the touched element does, or whether the old control is still visible. Both cases reproduced in headless Chromium with real touch input, second tap within 0.5 s:
+- **Cover beside Next / Previous track (small player).** The cover is a plain div in a `role="slider"` ring (`CompactBayanPlayer.tsx:803-829`), 8 px or a little more from the buttons. Next, then a tap on the cover's near edge: without the guard Next + cover, with it Next + Next, so the track skips again instead of play / pause. On the ring band the pointer events also seek, so one tap does both.
+- **Backdrop over the button that opened the sheet** (`ActionSheet.tsx:292-301`). Without the guard: button, then backdrop. With it: the covered button twice, so the sheet does not close. The tour's blocking layer (`FirstVisitTour.tsx:2131`) is open to the same (by reading).
+
+Fix, both parts needed:
+1. No near miss when the touched element is inside `[role=slider], [role=dialog], [aria-modal], .huda-tour-block`; click the touched element.
+2. The old control must be on top: clamp the touch point into its box (1-2 px inside; for a round button use the centre), and require `doc.elementFromPoint()` there to be inside that control. This also covers hidden views.
+Add a test for each case.
+
+## Minor
+**6. A sideways swipe is lost after a tap on a neighbouring pill** — `canScrollPage`, `:113`. Only vertical scrolling is checked. In a row that scrolls sideways on a fixed screen (`TopicPickerModal.tsx:1196`, `WaqfLegend.tsx:100`), tap one pill, swipe from the next within 0.5 s: 27 px scroll before, 0 now. Fix: also count `overflow-x` auto / scroll with `scrollWidth > clientWidth`.
+
+**7. If the first tap of a run lands beside the button, the next near misses are not sent to it** — `:228-238`. Safari sends the first one to the button, but the guard stores no control for it, so later near misses click the background until one hits the button. Fix: take the control from the real `click` event (a capture listener) after an unheld tap.
+
+## Round 1 findings
+- 1 icon replaced: fixed; 2 taps gave 2 clicks, no double.
+- 2 disabled: fixed; 0 clicks.
+- 3 flick after a tap: Android is now left alone. On iPhone the same-button case remains, as accepted. 4 (long hold) unchanged, low effect.
+
+## Checked / not checked
+17 of 17 guard tests pass, `tsc --noEmit` clean, the shared iOS test in `haptics.ts` is the same logic as before. Not checked: WebKit, iOS Simulator, real phones, the build.
+
+# Fast-tap zoom guard, round 3: review 2026-12-31
+**Verdict: APPROVED.** No Blocker or Major left. Finding 8 is a small fix worth making before release.
+
+## Earlier findings, rerun in headless Chromium with real touch input
+- 5 (wrong clicks): fixed. Next then cover edge gives Next + cover; opener then backdrop gives opener + backdrop. Same as without the guard.
+- 6 (sideways swipe): fixed, the row scrolls again.
+- 7 (run starting beside the button): fixed by reading and by the new test.
+- Replaced icon and disabled button: still right.
+
+## Minor
+**8. For 0.7 s after a held tap, `onClick` can drop a wanted click on another control** — `src/lib/tapZoomGuard.ts`, `onClick`, the `now - heldAt < LATE_CLICK_MS` branch
+It drops every trusted click that no ordinary tap is "owed", wherever it lands. Each case below: two fast taps on one button, then at once another button far away. Clicked without the guard, lost with it:
+- the finger slides 12 px (more than our 10 px, so nothing is owed, but the browser still clicks; Safari's own limit was not measured);
+- the icon is replaced under the finger (its `touchend` never reaches the document, so nothing is owed);
+- Enter on a keyboard, or a mouse / trackpad click.
+VoiceOver could be hit the same way if it clicks without touch events (not tested). Rated Minor: it needs a fast run on one control and another control within 0.7 s, and the next tap works.
+Fix: save the held tap's point and drop a click only when it lies within 80 px of it (`REPEAT_TAP_DISTANCE_PX`). Also set `nativeDue` at `touchstart` of a tap that is not held, which covers the first two cases near the held point too. Add a test: a trusted click far from the held tap goes through.
+
+**9. The tour still sees a dropped click** — `FirstVisitTour.tsx:1025`. It listens on `window` in the capture phase, before the guard's listener on `document`. In its Play step an extra Safari click would start and stop the greeting clip. By reading, rare. Fix: put the guard's click listener on `window` (capture), installed before the tour's.
+
+## Other clicks looked at
+- Label and checkbox / switch: go through (run). The haptic's own `label.click()` is not a trusted click, and its input is excluded.
+- Links: an ordinary tap goes through; only an unowed click is dropped, as in 8.
+- An ordinary tap whose click comes over 0.7 s late, with a held tap in between, would be lost. Rare, by reading.
+
+## Checked / not checked
+Player tests 57 of 57, `tsc --noEmit` clean. Not checked by me: WebKit, the Simulator runs (reported by the main session), real phones, VoiceOver, the build.
+
+After round 3 (main session): Minor 8 fixed (only a click within 80 px of the held tap is dropped, `nativeDue` also set at touchstart; new test). Minor 9 (tour's window listener) left open: rare. Player tests 58/58, `tsc` clean, build OK, Simulator: 80 off-target taps, no zoom, 79 clicks, one ayah each.

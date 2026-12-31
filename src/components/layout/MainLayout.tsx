@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { isIOSDevice } from "@/lib/haptics";
+import { installTapZoomGuard } from "@/lib/tapZoomGuard";
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -57,12 +59,16 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   // rotation, the keyboard closing) — or zoomed out / in after an iPad window
   // was resized (Stage Manager, Split View) — it is put back at 1× by
   // re-applying the viewport tag, which makes Safari re-fit the page.
+  // Rapid taps on buttons can also trigger Safari's double-tap zoom despite
+  // touch-action, so tapZoomGuard cancels repeat touchstart events in the
+  // same control area and replays one click per tap.
   useEffect(() => {
     const opts = { passive: false, capture: true } as const;
     const block = (ev: Event) => ev.preventDefault();
     const blockPinch = (ev: TouchEvent) => {
       if (ev.touches.length > 1) ev.preventDefault();
     };
+    const uninstallTapZoomGuard = isIOSDevice() ? installTapZoomGuard(document) : null;
     document.addEventListener("gesturestart", block, opts);
     document.addEventListener("gesturechange", block, opts);
     document.addEventListener("touchstart", blockPinch, opts);
@@ -90,6 +96,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     window.addEventListener("resize", refit);
     document.addEventListener("visibilitychange", onShow);
     return () => {
+      uninstallTapZoomGuard?.();
       document.removeEventListener("gesturestart", block, opts);
       document.removeEventListener("gesturechange", block, opts);
       document.removeEventListener("touchstart", blockPinch, opts);
