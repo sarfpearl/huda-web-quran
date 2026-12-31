@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { isIOSDevice } from "@/lib/haptics";
 import { installTapZoomGuard } from "@/lib/tapZoomGuard";
 import { installTapHaptics } from "@/lib/tapHaptics";
+import { blockDocumentPan } from "@/lib/touchPan";
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -39,16 +40,84 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     // iOS 26 Safari shows the scene behind its bars only once the page has
     // scrolled; hold it on the 64px runway (see .safari-bleed in globals.css).
     root.classList.add("safari-bleed");
+    // Where Safari keeps its buttons in a column beside the page (iPhone Duo),
+    // the page is also held scrolled sideways by that column, and a finger
+    // must not drag it off that spot.
+    let side = -1; // not measured yet
+    let unlockPan: (() => void) | undefined;
+    let timers: number[] = [];
     const hold = () => {
-      if (window.scrollY < 1) window.scrollTo(0, 64);
+      if (side > 0) {
+        const x = Math.abs(window.scrollX - side) > 1;
+        if (isTyping()) {
+          // iOS scrolls the page to show the field — leave the height to it.
+          if (x) window.scrollTo(side, window.scrollY);
+          return;
+        }
+        if (x || Math.abs(window.scrollY - 64) > 1) window.scrollTo(side, 64);
+      } else if (window.scrollY < 1) window.scrollTo(0, 64);
     };
-    hold();
+    const measure = () => {
+      const next = safariSideStrip();
+      // How far the screen goes on below the page, behind Safari's address bar:
+      // open sheets reach down there (globals.css, [data-tail-sheet]).
+      const tail = next > 0 ? safariBottomTail() : 0;
+      root.style.setProperty("--safari-tail", `${tail}px`);
+      // The buttons sit right of the page, except sideways with the top of the
+      // phone to the left (orientation 90): then they are on the left, and the
+      // way to the middle of the whole screen is the other way.
+      const turned = (window as { orientation?: number }).orientation === 90;
+      root.style.setProperty("--safari-shift", `${(turned ? -next : next) / 2}px`);
+      root.classList.toggle("safari-turned", turned && next > 0);
+      if (next === side) {
+        if (side > 0) hold();
+        return;
+      }
+      side = next;
+      root.classList.toggle("safari-side", side > 0);
+      root.style.setProperty("--safari-side", `${side}px`);
+      unlockPan?.();
+      unlockPan = side > 0 ? blockDocumentPan() : undefined;
+      window.scrollTo(side, 64);
+    };
+    // Screen size, orientation and page width don't change together on a
+    // rotation or fold, so measure again once they have settled.
+    const remeasure = () => {
+      measure();
+      timers.forEach(window.clearTimeout);
+      timers = [300, 1000].map((ms) => window.setTimeout(measure, ms));
+    };
+    // Closing the keyboard, or a sheet after a rotation, doesn't scroll the
+    // page back by itself.
+    let settleTimer = 0;
+    const settle = () => {
+      if (side <= 0) return;
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(hold, 300);
+    };
+    remeasure();
+    window.addEventListener("resize", remeasure);
+    window.addEventListener("orientationchange", remeasure);
     window.addEventListener("scroll", hold, { passive: true });
     window.addEventListener("pageshow", hold);
+    window.addEventListener("pageshow", remeasure);
+    document.addEventListener("focusout", settle);
+    document.addEventListener("touchend", settle, { passive: true });
     return () => {
+      timers.forEach(window.clearTimeout);
+      window.clearTimeout(settleTimer);
+      unlockPan?.();
       window.removeEventListener("scroll", hold);
       window.removeEventListener("pageshow", hold);
-      root.classList.remove("screen-locked", "safari-bleed", "iphone-app", "ios-standalone");
+      window.removeEventListener("pageshow", remeasure);
+      window.removeEventListener("resize", remeasure);
+      window.removeEventListener("orientationchange", remeasure);
+      document.removeEventListener("focusout", settle);
+      document.removeEventListener("touchend", settle);
+      root.classList.remove("safari-side", "safari-turned", "screen-locked", "safari-bleed", "iphone-app", "ios-standalone");
+      root.style.removeProperty("--safari-side");
+      root.style.removeProperty("--safari-tail");
+      root.style.removeProperty("--safari-shift");
       window.scrollTo(0, 0);
     };
   }, [isHome]);
@@ -183,6 +252,34 @@ function isSafari26Tab(): boolean {
     window.matchMedia("(display-mode: standalone)").matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true;
   return !standalone && Number(ua.match(/Version\/(\d+)/)?.[1] ?? 0) >= 26;
+}
+
+/** A text field has the focus, so the keyboard may be up. */
+function isTyping(): boolean {
+  return !!document.activeElement?.matches(
+    'textarea, [contenteditable="true"], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"])',
+  );
+}
+
+/** Width of the column Safari keeps for its buttons beside the page (iPhone Duo);
+ *  0 on every other iPhone, where the page spans the whole screen. */
+function safariSideStrip(): number {
+  if (!/iPhone/.test(navigator.userAgent)) return 0;
+  const long = Math.max(screen.width, screen.height);
+  const short = Math.min(screen.width, screen.height);
+  // Wider than any other iPhone (440pt): page zoom narrows the page on those too.
+  if (short < 450) return 0;
+  const full = window.matchMedia("(orientation: landscape)").matches ? long : short;
+  const side = full - document.documentElement.clientWidth;
+  return side >= 40 && side <= 140 ? side : 0;
+}
+
+/** Height of what Safari draws under the page (its address bar), 0 if none. */
+function safariBottomTail(): number {
+  const long = Math.max(screen.width, screen.height);
+  const short = Math.min(screen.width, screen.height);
+  const full = window.matchMedia("(orientation: landscape)").matches ? short : long;
+  return Math.min(200, Math.max(0, full - window.innerHeight));
 }
 
 /** Display corner radius (pt) of the iPhone running the home-screen app, by

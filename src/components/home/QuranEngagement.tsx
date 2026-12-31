@@ -973,6 +973,7 @@ export function EngagementOverlay({ e, lang = "en" }: { e: QuranEngagement; lang
         )}
         {composer}
         {errorLine}
+        <div data-tail-spacer="" />
       </div>
     </ActionSheet>
   );
