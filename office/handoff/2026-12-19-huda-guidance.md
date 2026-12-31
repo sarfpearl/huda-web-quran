@@ -15,7 +15,7 @@ Step 9 "Grow" for the live site https://www.hudaguidance.com. Working folder: `o
 
 ## 3. Today's owner decisions (rows in `office/decisions.md`)
 Rows are by line number; read them in full there (the file is untracked in git, it is only on disk).
-- L38 (2026-12-14) Positioning approved; first 30 days Tamil + English only; "51 reciters, word-by-word with 9"; 47 meaning languages; brand "HuDa team"; no rival names, no "less data" claim, no app dates, no donation promotion.
+- L38 (2026-12-14) Positioning approved; first 30 days Tamil + English only; "51 reciters, word-by-word with 9" (47 since 2026-12-31); 47 meaning languages; brand "HuDa team"; no rival names, no "less data" claim, no app dates, no donation promotion.
 - L40 (12-15) Tamil lines approved; Poppins is the font; old Figma brand board (file VrJGGiD0SZthKttQUbW9Tc, node 1616:124393) is the style reference.
 - L41 (12-15) Blender logo copy approved: `~/Desktop/logo-huda-colors.blend` (original `~/Desktop/logo.blend` untouched).
 - L42 (12-16) **No money at all in Grow** (no paid voice, ads or tools); routine questions are decided from recorded rules, not asked.
@@ -32,7 +32,7 @@ Rows are by line number; read them in full there (the file is untracked in git, 
 3. Back to home; the next ayah (1:4) is recited, meaning NOT read aloud.
 4. Next ayah (1:5): tap translate again, turn "Read the meaning aloud" on, the meaning voice (cruz) plays.
 5. Script: switch Uthmani → IndoPak once.
-6. Reciters: tap, show how many there are (51).
+6. Reciters: tap, show how many there are (47 since 2026-12-31).
 7. Reading mode / full page: scroll and show the player hiding.
 NOT in this intro (for a second video): search, settings, prayer times, bookmark, share, install, calm/nature player, 47-language list, full-screen button. End card: master logo + hudaguidance.com + tagline.
 Rules: ₹0, no new voice, no music, only existing app audio (Shuraim recitation + existing cruz meaning clips), Tamil text ATM 032 Bold (credit in caption), English Poppins, `public/Huda_Logo_Master.png` only, no stars, no phone number, no personal data on screen, no rival names.

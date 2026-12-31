@@ -419,7 +419,7 @@ No secret values here — those live only in `.env.local` (git-ignored) and Verc
 | :--- | :--- | :--- |
 | quranicaudio.com | Audio for the 9 Word Sync reciters | `quranReciters.ts` |
 | Quran.com API (QDC / qurancdn) | Word timings, QPC V4 Tajweed fonts, IndoPak text (`text_indopak_nastaleeq`) — fetched by scripts; the IndoPak text is checked weekly for changes | `fetch-reciter-timings.mjs`, `fetch-qpc-v4.mjs`, `dump-indopak-nastaleeq.mjs` + `fetch-indopak-words.mjs`, `.github/workflows/indopak-text-check.yml` |
-| mp3quran.net | Audio for the other 42 (Audio Only) reciters | `quranReciters.ts` |
+| mp3quran.net | Audio for the other 38 shown (Audio Only) reciters (4 more hidden until they have audio) | `quranReciters.ts` |
 | everyayah.com | Per-ayah clips so any reciter can recite a Juz | `EVERYAYAH_FOLDERS` |
 | alquran.cloud | Translations (10 languages), built into `public/data/quran-translations/` by script | `build-quran-translations.mjs`, `quranVerses.ts` |
 | OpenStreetMap Nominatim | City name in the header clock widget | `TimeLocationWidget.tsx` |

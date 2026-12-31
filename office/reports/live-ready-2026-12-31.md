@@ -1,0 +1,34 @@
+# Live ready build, 31 Dec 2026
+
+Branch `test/ready-build-dec31` (local only), on top of `test/ready-build-dec28` (a749a5a8). Merges into main (62b29ec7) without conflicts.
+
+## Joined today
+- `fix/reciter-count-47` (9472989c): 47 reciters, 9 with word-by-word, Tamil and English.
+- Hindi 18:19: times, length, revision 2 (6a8aeca7).
+- English 4:34: times, length, revision 2 for the cut clip (f5758b7e). The other English word times (2ef7e998) were already in the 28 Dec build.
+- Search sheet: last row clears the mic and logo buttons (64a50d27, code by Antigravity).
+
+## Checks on this build
+- Type check 0 errors, lint clean, unit tests 170/170, reciter count check, meaning times check for Surah 4 and 18 (en, hi), production build: all pass.
+- Browser, port 3430, the two new clips played from local copies: the lit word matched the voice in 106/106 samples (hi 18:19) and 178/178 (en 4:34, up to 29 s).
+- The local copies came from a two-line change made only for that build and reverted; it is not in any commit. `public/test-audio/` is git-ignored: delete it before any build meant for live.
+
+## R2, in this order, only after the owner's OK
+1. 902 clips from `media-staging/videos-480` to `videos-480/` (0.607 GB). `upload-to-r2.mjs` has no category for it yet. A sample URL answers 404 today, so this must be up before the deploy.
+2. Back up, then replace `audio/meaning/v1/cruz/en/004034.mp3` (202,988 bytes) and `audio/meaning/v1/cruz/hi/018019.mp3` (203,276 bytes).
+3. Right after that, 1,052 changed data files (54.2 MB, mostly replacing old ones): 937 Arabic word times, 114 English and 1 Hindi meaning times. The three Tamil files (14, 26, 28) are the same as on R2.
+4. Deploy straight after 2 and 3.
+
+Storage: 8.34 GB measured on 28 Dec; about 8.95 GB after. Limit 10 GB. Do not upload the local `quran-cbr/abdulbaset/2.mp3`.
+
+## Not joined (not finished on 31 Dec)
+- 44 px reciter button: changed, not committed, reviews open.
+- Hindi 18:6, 18:17, 18:50, 18:60: not recorded; Google's monthly spending cap stopped it.
+- iPhone resume after a call: extra fix waits for the owner's iPhone test (port 3411).
+- `fix/known-bugs-dec31`: started from this branch, nothing committed yet.
+
+## Changed everywhere it shows (owner's rule, 31 Dec)
+- Site text, page titles, FAQ, press, blog, manifest: already 47 / 9 from `reciterCounts.ts`. What's new page: new "31 Dec" entry (set the date to the live day).
+- Changed from 51 to 47: product-marketing notes, launch marketing plan and social plan (bios, captions), video storyboard and two work briefs, HANDOFF, the 19 Dec handoff, and `HuDa-Web/docs/HuDa_Website_Test_Checklist.xlsx` (outside git).
+- Canva: the three Huda posts give no number; nothing to change.
+- Not changed: rendered intro videos and their caption files (the caption must match its video; needs a new render, Grow chat). The videos were not watched; the storyboard has "51" on screen. Live social profiles were not opened. Other published artifacts were not searched. Dated reports stay as they were.
