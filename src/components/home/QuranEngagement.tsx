@@ -57,8 +57,9 @@ type Lang = UiLang;
 const NAME_KEY = "huda-comment-name";
 /** Comments are one general stream for everyone (not per Surah / Juz). */
 const GENERAL = { kind: "general", ref: 0 } as const;
-const COMMENTS_POLL_MS = 10_000;
-const STATS_POLL_MS = 30_000;
+const COMMENTS_POLL_MS = 60_000;
+const STATS_POLL_MS = 120_000;
+const VISIBLE_STALE_MS = 30_000;
 
 /** What's on screen: a Surah track, or a Juz track (counted as that Juz). */
 export function quranContentOf(trackId: string | null | undefined): QuranContent | null {
@@ -98,32 +99,72 @@ function formatHours(seconds: number, lang: Lang = "en"): string {
   return t(lang, "{n} hrs", { n: h >= 100 ? Math.round(h).toLocaleString() : h.toFixed(1) });
 }
 
-/** Runs `fn` now, every `ms` while the tab is visible, and again as soon as
- *  a hidden tab becomes visible (so numbers are never stale on return). */
-function usePolling(fn: () => void, ms: number) {
+interface PollingOptions {
+  /** When false, no initial call, interval, or visibility refresh runs. */
+  enabled?: boolean;
+  /** On tab becoming visible (or back online), skip if last run is newer than this. */
+  minVisibleRefreshMs?: number;
+}
+
+/** Runs `fn` now, every `ms` while the tab is visible and online, and again
+ *  when a hidden tab becomes visible (if older than `minVisibleRefreshMs`). */
+function usePolling(fn: () => void, ms: number, options: PollingOptions = {}) {
+  const { enabled = true, minVisibleRefreshMs = 0 } = options;
+  const lastRunRef = useRef(0);
   useEffect(() => {
-    fn();
-    const t = window.setInterval(() => {
-      if (document.visibilityState === "visible") fn();
-    }, ms);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") fn();
+    if (!enabled) return;
+    // Freshly enabled or new callback (e.g. Surah switch): treat as never loaded.
+    lastRunRef.current = 0;
+    const canPoll = () =>
+      document.visibilityState === "visible" &&
+      (typeof navigator === "undefined" || navigator.onLine !== false);
+    const run = () => {
+      lastRunRef.current = Date.now();
+      fn();
     };
-    document.addEventListener("visibilitychange", onVisible);
+    const maybeRun = () => {
+      if (!canPoll()) return;
+      if (minVisibleRefreshMs > 0 && lastRunRef.current > 0 && Date.now() - lastRunRef.current < minVisibleRefreshMs) {
+        return;
+      }
+      run();
+    };
+    if (canPoll()) run();
+    const t = window.setInterval(() => {
+      if (canPoll()) run();
+    }, ms);
+    document.addEventListener("visibilitychange", maybeRun);
+    window.addEventListener("online", maybeRun);
     return () => {
       window.clearInterval(t);
-      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("visibilitychange", maybeRun);
+      window.removeEventListener("online", maybeRun);
     };
-  }, [fn, ms]);
+  }, [fn, ms, enabled, minVisibleRefreshMs]);
 }
 
 // ── Shared state ────────────────────────────────────────────────────────────
 
+// Module-level cache for the single general comments stream so navigating
+// (e.g. /app → /surah/1 on Play) keeps the last good badge/list without flashing 0.
+let cachedComments: { comments: QuranComment[]; total: number } | null = null;
+
 export function useQuranEngagement(content: QuranContent | null) {
   const kind = content?.kind ?? null;
   const ref = content?.id ?? null;
-  const [comments, setComments] = useState<QuranComment[]>([]);
-  const [commentsTotal, setCommentsTotal] = useState(0);
+  const [comments, setComments] = useState<QuranComment[]>(() => cachedComments?.comments ?? []);
+  const [commentsTotal, setCommentsTotal] = useState<number>(() => cachedComments?.total ?? 0);
+  const commentsRef = useRef(comments);
+  const commentsTotalRef = useRef(commentsTotal);
+  commentsRef.current = comments;
+  commentsTotalRef.current = commentsTotal;
+  const applyComments = useCallback((nextComments: QuranComment[], nextTotal: number) => {
+    cachedComments = { comments: nextComments, total: nextTotal };
+    commentsRef.current = nextComments;
+    commentsTotalRef.current = nextTotal;
+    setComments(nextComments);
+    setCommentsTotal(nextTotal);
+  }, []);
   const [stats, setStats] = useState<ViewStats | null>(null);
   const [statsFailed, setStatsFailed] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
@@ -162,11 +203,12 @@ export function useQuranEngagement(content: QuranContent | null) {
     supabase
       .rpc("get_quran_comments", { p_kind: GENERAL.kind, p_ref: GENERAL.ref, p_limit: 50, p_viewer: getSessionId() })
       .then(({ data, error }) => {
-        if (error || !data) return;
-        setComments(((data.comments ?? []) as QuranComment[]).slice().reverse());
-        setCommentsTotal(data.total ?? 0);
+        if (error || !data || !Array.isArray(data.comments)) return;
+        const nextComments = (data.comments as QuranComment[]).slice().reverse();
+        const nextTotal = typeof data.total === "number" ? data.total : commentsTotalRef.current;
+        applyComments(nextComments, nextTotal);
       }, () => {});
-  }, []);
+  }, [applyComments]);
 
   const loadStats = useCallback(() => {
     const supabase = getSupabaseRpcClient();
@@ -207,9 +249,19 @@ export function useQuranEngagement(content: QuranContent | null) {
     return () => document.removeEventListener("pointerdown", onDown, true);
   }, [composerOpen, viewsOpen]);
 
-  usePolling(loadComments, COMMENTS_POLL_MS);
-  usePolling(loadStats, STATS_POLL_MS);
-  usePolling(loadLikes, STATS_POLL_MS);
+  // Load comments once on mount so the badge shows the real count before the
+  // sheet is opened (no interval while closed).
+  useEffect(() => {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    loadComments();
+  }, [loadComments]);
+
+  // Comments poll only while the sheet is open (loads once on open); stats and
+  // likes poll every 2 min. All three respect visibility, online state, and the
+  // 30 s stale threshold on tab return.
+  usePolling(loadComments, COMMENTS_POLL_MS, { enabled: composerOpen, minVisibleRefreshMs: VISIBLE_STALE_MS });
+  usePolling(loadStats, STATS_POLL_MS, { minVisibleRefreshMs: VISIBLE_STALE_MS });
+  usePolling(loadLikes, STATS_POLL_MS, { minVisibleRefreshMs: VISIBLE_STALE_MS });
 
   /** Like / un-like (optimistic; reverts if the server says no). */
   const toggleLike = useCallback(async () => {
@@ -255,29 +307,33 @@ export function useQuranEngagement(content: QuranContent | null) {
         }
         // A comment with a link is saved hidden until an admin approves it.
         if (data.held) return "held";
-        setComments((c) => [...c, data.comment as QuranComment]);
-        setCommentsTotal((n) => n + 1);
+        applyComments([...commentsRef.current, data.comment as QuranComment], commentsTotalRef.current + 1);
+        loadComments();
         return null;
       } catch {
         return "failed";
       }
     },
-    [name]
+    [name, loadComments, applyComments]
   );
 
   const remove = useCallback(async (id: string) => {
     const supabase = getSupabaseRpcClient();
     if (!supabase) return;
-    let before: QuranComment[] = [];
-    setComments((c) => {
-      before = c;
-      // A top-level comment takes its replies with it (the server cascades too).
-      return c.filter((x) => x.id !== id && x.parent_id !== id);
-    });
+    const before = commentsRef.current;
+    // A top-level comment takes its replies with it (the server cascades too).
+    const filtered = before.filter((x) => x.id !== id && x.parent_id !== id);
+    setComments(filtered);
     const { data, error } = await supabase.rpc("delete_quran_comment", { p_viewer: getSessionId(), p_id: id });
     if (error || data !== true) setComments(before);
-    else setCommentsTotal((n) => Math.max(0, n - 1));
-  }, []);
+    else {
+      applyComments(
+        commentsRef.current.filter((x) => x.id !== id && x.parent_id !== id),
+        Math.max(0, commentsTotalRef.current - 1)
+      );
+      loadComments();
+    }
+  }, [loadComments, applyComments]);
 
   /** Like / un-like a comment (optimistic; reverts if the server says no). */
   const toggleCommentLike = useCallback(async (id: string) => {
@@ -295,11 +351,15 @@ export function useQuranEngagement(content: QuranContent | null) {
     try {
       const { data, error } = await supabase.rpc("toggle_quran_comment_like", { p_viewer: getSessionId(), p_id: id });
       if (error || !data?.ok) revert();
-      else patch((c) => ({ ...c, liked: data.liked, likes: data.count }));
+      else {
+        const next = commentsRef.current.map((c) => (c.id === id ? { ...c, liked: data.liked, likes: data.count } : c));
+        applyComments(next, commentsTotalRef.current);
+        loadComments();
+      }
     } catch {
       revert();
     }
-  }, []);
+  }, [loadComments, applyComments]);
 
   return {
     content,

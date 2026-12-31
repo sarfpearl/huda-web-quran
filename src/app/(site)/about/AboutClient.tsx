@@ -123,7 +123,6 @@ export default function AboutClient({ ayahTexts }: { ayahTexts: string[] }) {
                 </Link>
               </p>
             </div>
-            <p className="m-0 text-[12px] text-[#8a918d]">{t.draft}</p>
           </div>
         </div>
       </Wrap>
@@ -144,7 +143,6 @@ export default function AboutClient({ ayahTexts }: { ayahTexts: string[] }) {
               </article>
             ))}
           </div>
-          <p className="m-0 mt-[18px] text-center text-[12px] text-[#8a918d]">{t.draft}</p>
         </Wrap>
       </section>
 
@@ -168,7 +166,6 @@ export default function AboutClient({ ayahTexts }: { ayahTexts: string[] }) {
             ))}
           </ul>
         </div>
-        <p className="m-0 mt-3 text-[12px] text-[#8a918d]">{t.draft}</p>
       </Wrap>
 
       {/* Who + credits */}
@@ -188,7 +185,6 @@ export default function AboutClient({ ayahTexts }: { ayahTexts: string[] }) {
                 </span>
               ))}
             </div>
-            <p className="m-0 mt-3.5 text-[12px] text-[#8a918d]">{t.draft}</p>
           </div>
           <div className="rounded-[26px] border border-sand-200 bg-white px-[22px] py-[26px] sm:p-9">
             <Eyebrow tone="green">{t.creditEyebrow}</Eyebrow>

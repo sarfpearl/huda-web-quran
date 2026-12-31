@@ -12,6 +12,13 @@ type Item = [Tag, string, string, string, string]; // tag, en title, en body, ta
 
 /** Built from the real merged pull requests (sarfpearl/huda-web-quran), newest first. */
 const DAYS: { date: string; items: Item[] }[] = [
+  { date: "31 Dec", items: [
+    ["Improved", "Highlight in step with the voice", "The gold word highlight in the Arabic was measured again for every word-by-word reciter, so it no longer runs ahead of the voice. The spoken English meaning has new word times too, for every ayah.", "குரலோடு சேர்ந்து ஒளிரும் சொல்", "சொல்லுக்குச் சொல் பின்தொடரும் எல்லா காரிகளுக்கும் அரபிச் சொல்லின் நேரம் மீண்டும் அளக்கப்பட்டது; ஒளி இனி குரலை முந்தாது. ஆங்கிலப் பொருள் ஒலிக்கும் எல்லா வசனங்களுக்கும் புதிய சொல் நேரங்கள் உள்ளன."],
+    ["Improved", "Every reciter listed can be heard", "The reciter list now shows only the reciters you can listen to, and marks the ones with word-by-word highlighting.", "பட்டியலில் உள்ள எல்லா காரிகளுக்கும் ஒலி", "காரிகள் பட்டியலில் இனி கேட்கக்கூடியவர்கள் மட்டுமே; சொல்லுக்குச் சொல் பின்தொடரக்கூடியவர்கள் தனியாகக் குறிக்கப்பட்டுள்ளனர்."],
+    ["Improved", "Larger verses on big screens", "On computers and other large screens the Arabic and its meaning are now shown larger in the player.", "பெரிய திரையில் பெரிய எழுத்து", "கணினி போன்ற பெரிய திரைகளில் பிளேயரில் அரபியும் பொருளும் இனி பெரிதாகத் தெரியும்."],
+    ["Fixed", "The end of the search list", "The microphone and logo buttons no longer cover the last row of the search list.", "தேடல் பட்டியலின் கடைசி வரி", "மைக், லோகோ பொத்தான்கள் இனி தேடல் பட்டியலின் கடைசி வரியை மறைக்காது."],
+    ["Improved", "A clearer search box", "When you scroll a list on a phone, the rows no longer show through behind the search box.", "தெளிவான தேடல் பெட்டி", "போனில் பட்டியலை scroll செய்யும்போது, வரிகள் இனி தேடல் பெட்டிக்குப் பின்னால் தெரியாது."],
+  ] },
   { date: "13 Dec", items: [
     ["New", "Meaning audio in four more languages", "The meaning is now also read aloud in Hindi, Urdu, Bengali and Indonesian, for all 114 Surahs. Open Translation (文A), pick one of them and switch on “Read the meaning aloud”.", "மேலும் நான்கு மொழிகளில் பொருள் ஒலி", "இனி ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் மொழிகளிலும் 114 சூராக்களுக்கும் பொருள் வாசித்துக் காட்டப்படும். மொழிபெயர்ப்பு (文A) திறந்து, அவற்றில் ஒன்றைத் தேர்ந்தெடுத்து “பொருளை வாசித்துக் காட்டு”-ஐ on செய்யுங்கள்."],
     ["New", "A tour you can try", "The first-visit tour now lets you tap the real buttons: see today's prayer times, open the Tajweed colours, change the reciter, and tap Play to hear \"As-salamu alaykum\". Nothing you try is saved, and the tour ends on the big player.", "முயன்று பார்க்கும் அறிமுகம்", "முதல் வருகை அறிமுகத்தில் இப்போது உண்மையான பொத்தான்களைத் தொட்டே பார்க்கலாம்: இன்றைய தொழுகை நேரங்கள், தஜ்வீத் வண்ணங்கள், காரியை மாற்றுதல், Play தொட்டால் \"அஸ்ஸலாமு அலைக்கும்\". நீங்கள் முயன்றது எதுவும் சேமிக்கப்படாது; அறிமுகம் பெரிய player-உடன் முடியும்."],
@@ -83,7 +90,8 @@ const COPY = {
   en: {
     eyebrow: "What's new", h1a: "Every improvement, ", h1b: "as it ships",
     lead: "HuDa changes a little almost every day. Here is what is new, what got better and what we fixed.",
-    filterLbl: "Filter changes", month: "November 2026",
+    filterLbl: "Filter changes",
+    months: { Dec: "December 2026", Nov: "November 2026" } as Record<string, string>,
     older: "Older changes are in the project's history. Have an idea? ", tell: "Tell us →",
     filters: { all: "All", New: "New", Improved: "Improved", Fixed: "Fixed" },
     tags: { New: "New", Improved: "Improved", Fixed: "Fixed" },
@@ -93,12 +101,13 @@ const COPY = {
   ta: {
     eyebrow: "புதியவை", h1a: "ஒவ்வொரு மேம்பாடும், ", h1b: "வெளியானவுடன்",
     lead: "HuDa கிட்டத்தட்ட ஒவ்வொரு நாளும் சிறிது மாறுகிறது. புதியவை, மேம்பட்டவை, சரிசெய்தவை இங்கே.",
-    filterLbl: "மாற்றங்களை வடிகட்டு", month: "நவம்பர் 2026",
+    filterLbl: "மாற்றங்களை வடிகட்டு",
+    months: { Dec: "டிசம்பர் 2026", Nov: "நவம்பர் 2026" } as Record<string, string>,
     older: "பழைய மாற்றங்கள் திட்ட வரலாற்றில் உள்ளன. ஏதாவது யோசனை உள்ளதா? ", tell: "சொல்லுங்கள் →",
     filters: { all: "அனைத்தும்", New: "புதியவை", Improved: "மேம்பாடுகள்", Fixed: "சரிசெய்தவை" },
     tags: { New: "புதியது", Improved: "மேம்பாடு", Fixed: "சரிசெய்தது" },
     count: (n: number) => `${n} ${n === 1 ? "மாற்றம்" : "மாற்றங்கள்"}`,
-    date: (d: string) => d.replace("Nov", "நவ."),
+    date: (d: string) => d.replace("Nov", "நவ.").replace("Dec", "டிச."),
   },
 };
 
@@ -115,6 +124,8 @@ export function WhatsNewPage() {
   const [filter, setFilter] = useState<"all" | Tag>("all");
 
   const days = DAYS.map((d) => ({ date: d.date, items: d.items.filter((x) => filter === "all" || x[0] === filter) })).filter((d) => d.items.length > 0);
+  // One heading per month: a day's date ends with its month ("31 Dec", "23–24 Nov").
+  const months = [...new Set(days.map((d) => d.date.slice(-3)))].map((m) => ({ m, days: days.filter((d) => d.date.endsWith(m)) }));
 
   return (
     <>
@@ -153,29 +164,33 @@ export function WhatsNewPage() {
       </section>
 
       <Wrap className="pb-[clamp(56px,8vw,96px)] pt-[clamp(40px,6vw,64px)]">
-        <h2 className="mb-6 mt-0 text-[clamp(22px,2.6vw,28px)] font-semibold text-primary-900">{t.month}</h2>
-        <div className="flex flex-col gap-7">
-          {days.map((d) => (
-            <div key={d.date} className="grid grid-cols-1 gap-2.5 min-[641px]:grid-cols-[150px_minmax(0,1fr)] min-[641px]:gap-7">
-              <div className="self-start min-[641px]:sticky min-[641px]:top-[calc(var(--site-nav-h,105px)+20px)]">
-                <div className="text-[15px] font-semibold text-primary-900">{t.date(d.date)}</div>
-                <div className="text-[12px] text-[#5a625e]">{t.count(d.items.length)}</div>
-              </div>
-              <ul className="relative m-0 flex list-none flex-col gap-2.5 border-l-2 border-primary-100 p-0 pl-5">
-                <li aria-hidden="true" className="absolute -left-[8px] -top-[6px] h-3.5 w-3.5 rounded-full border-[3px] border-sand-50 bg-primary-600 shadow-[0_0_0_1px_theme(colors.primary.100)]" />
-                {d.items.map((x) => (
-                  <li key={x[1]} className="flex flex-wrap items-start gap-3.5 rounded-2xl border border-sand-200 bg-white px-[18px] py-4">
-                    <span className={`flex-none rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[.4px] ${TAG_CLS[x[0]]}`}>{t.tags[x[0]]}</span>
-                    <span className="min-w-0 flex-[1_1_240px]">
-                      <span className="block text-[15px] font-semibold text-primary-900">{ta ? x[3] : x[1]}</span>
-                      <span className="mt-[3px] block text-sm leading-[1.6] text-[#5a625e]">{ta ? x[4] : x[2]}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+        {months.map((group) => (
+          <section key={group.m} className="mt-12 first:mt-0">
+            <h2 className="mb-6 mt-0 text-[clamp(22px,2.6vw,28px)] font-semibold text-primary-900">{t.months[group.m] ?? group.m}</h2>
+            <div className="flex flex-col gap-7">
+              {group.days.map((d) => (
+                <div key={d.date} className="grid grid-cols-1 gap-2.5 min-[641px]:grid-cols-[150px_minmax(0,1fr)] min-[641px]:gap-7">
+                  <div className="self-start min-[641px]:sticky min-[641px]:top-[calc(var(--site-nav-h,105px)+20px)]">
+                    <div className="text-[15px] font-semibold text-primary-900">{t.date(d.date)}</div>
+                    <div className="text-[12px] text-[#5a625e]">{t.count(d.items.length)}</div>
+                  </div>
+                  <ul className="relative m-0 flex list-none flex-col gap-2.5 border-l-2 border-primary-100 p-0 pl-5">
+                    <li aria-hidden="true" className="absolute -left-[8px] -top-[6px] h-3.5 w-3.5 rounded-full border-[3px] border-sand-50 bg-primary-600 shadow-[0_0_0_1px_theme(colors.primary.100)]" />
+                    {d.items.map((x) => (
+                      <li key={x[1]} className="flex flex-wrap items-start gap-3.5 rounded-2xl border border-sand-200 bg-white px-[18px] py-4">
+                        <span className={`flex-none rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[.4px] ${TAG_CLS[x[0]]}`}>{t.tags[x[0]]}</span>
+                        <span className="min-w-0 flex-[1_1_240px]">
+                          <span className="block text-[15px] font-semibold text-primary-900">{ta ? x[3] : x[1]}</span>
+                          <span className="mt-[3px] block text-sm leading-[1.6] text-[#5a625e]">{ta ? x[4] : x[2]}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </section>
+        ))}
         <p className="mb-0 mt-9 text-sm text-[#5a625e]">
           {t.older}
           <Link prefetch={false} href="/contact" className="font-semibold text-primary-700">

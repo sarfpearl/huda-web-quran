@@ -166,7 +166,7 @@ const MIME_MAP = {
 };
 
 const IGNORED_NAMES = new Set([".DS_Store", "Thumbs.db"]);
-const IGNORED_PATH_SUBSTRINGS = ["qa_frames", "chapter_10_generation_results", "chapter_11_generation_results", "generation_results"];
+const IGNORED_PATH_SUBSTRINGS = ["qa_frames", "chapter_10_generation_results", "chapter_11_generation_results", "generation_results", "meaning/v1/lora"];
 const IGNORED_EXTENSIONS = new Set([".bak", ".tmp", ".txt", ".json", ".jsonl"]);
 
 function formatBytes(bytes) {

@@ -791,6 +791,12 @@ export function reciterIsUnavailable(reciter: QuranReciter | null | undefined): 
 }
 
 /**
+ * Reciters offered to listeners. Hidden while the server has none of their Surahs;
+ * back by themselves when reciterAvailability.ts shows audio. All data stays in QURAN_RECITERS.
+ */
+export const AVAILABLE_RECITERS: QuranReciter[] = QURAN_RECITERS.filter((r) => !reciterIsUnavailable(r));
+
+/**
  * True when the reciter's paired audio master already recites its OWN Bismillah
  * before ayah 1 of the given surah (surahs 2-114; surah 9 has no Bismillah).
  *
@@ -830,7 +836,7 @@ const RECITER_ALIASES: Record<string, string> = {
 export function getReciterById(id?: string | null): QuranReciter {
   if (!id) return getDefaultReciter();
   const resolvedId = RECITER_ALIASES[id] || id;
-  return QURAN_RECITERS.find((r) => r.id === resolvedId) || getDefaultReciter();
+  return AVAILABLE_RECITERS.find((r) => r.id === resolvedId) || getDefaultReciter();
 }
 
 export function resolveActiveReciter(
@@ -873,7 +879,7 @@ export function resolveActiveReciter(
   // 3. From audioUrl pattern matching
   if (trackOrSpeakerOrId?.audioUrl && typeof trackOrSpeakerOrId.audioUrl === "string") {
     const url = trackOrSpeakerOrId.audioUrl;
-    const byAudio = QURAN_RECITERS.find((r) => r.audioBaseUrl && url.includes(r.audioBaseUrl));
+    const byAudio = AVAILABLE_RECITERS.find((r) => r.audioBaseUrl && url.includes(r.audioBaseUrl));
     if (byAudio) return byAudio;
   }
 
@@ -902,7 +908,9 @@ export function buildReciterSurahUrl(reciter: QuranReciter, surahNumber: number)
   if (CBR_AUDIO[reciter.id]?.includes(surahNumber)) {
     // ?v=N once a copy is re-uploaded: the R2 objects are cached as immutable.
     const v = CBR_AUDIO_VERSION[`${reciter.id}/${surahNumber}`];
-    return mediaUrl(`/audio/quran-cbr/${reciter.id}/${surahNumber}.mp3${v ? `?v=${v}` : ""}`);
+    const path = `/audio/quran-cbr/${reciter.id}/${surahNumber}.mp3${v ? `?v=${v}` : ""}`;
+    // Local check of copies that are not on R2 yet: serve them from public/.
+    return process.env.NEXT_PUBLIC_CBR_LOCAL === "1" ? path : mediaUrl(path);
   }
   return reciterSourceUrl(reciter, surahNumber);
 }

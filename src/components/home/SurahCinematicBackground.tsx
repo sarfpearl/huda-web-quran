@@ -9,6 +9,7 @@ import { hasVideo } from "@/lib/data/videoManifest";
 import { clipUrl } from "@/lib/data/videoVersions";
 import { refreshBackdrops } from "@/lib/refreshBackdrops";
 import { hideBrokenImage, showLoadedImage } from "@/lib/brokenImage";
+import { useClipSrc } from "@/lib/useClipSrc";
 
 interface SurahCinematicBackgroundProps {
   surahNumber: number;
@@ -84,6 +85,8 @@ export function SurahCinematicBackground({
   // activeSlot: 0 = Slot A is active, 1 = Slot B is active
   const [activeSlot, setActiveSlot] = useState<0 | 1>(0);
 
+  const { src: playableA, onError: onErrorA } = useClipSrc(slotA.src);
+  const { src: playableB, onError: onErrorB } = useClipSrc(slotB.src);
   const videoRefA = useRef<HTMLVideoElement | null>(null);
   const videoRefB = useRef<HTMLVideoElement | null>(null);
 
@@ -108,7 +111,7 @@ export function SurahCinematicBackground({
     if (idle.src === stableVideo) {
       if (idle.loaded || (idleVideo && idleVideo.readyState >= 3)) {
         if (!idle.loaded) (activeSlot === 0 ? setSlotB : setSlotA)((prev) => ({ ...prev, loaded: true }));
-        if (isPlaying && idleVideo) idleVideo.play().catch(() => {});
+        if (isPlaying && !document.hidden && idleVideo) idleVideo.play().catch(() => {});
         setActiveSlot(activeSlot === 0 ? 1 : 0);
       }
       return;
@@ -138,7 +141,7 @@ export function SurahCinematicBackground({
     if (slot.src !== wantedSrcRef.current) return;
     // The wanted clip starts here (there is no autoplay attribute) — also when
     // it is already the active slot, e.g. a clip dropped in after none.
-    if (isPlaying && video) video.play().catch(() => {});
+    if (isPlaying && !document.hidden && video) video.play().catch(() => {});
     if (activeSlot !== slotIndex) setActiveSlot(slotIndex);
   };
 
@@ -149,7 +152,7 @@ export function SurahCinematicBackground({
     if (slotA.src && !slotA.loaded && (videoRefA.current?.readyState ?? 0) >= 3) handleSlotCanPlay(0);
     if (slotB.src && !slotB.loaded && (videoRefB.current?.readyState ?? 0) >= 3) handleSlotCanPlay(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slotA.src, slotA.loaded, slotB.src, slotB.loaded, activeSlot]);
+  }, [slotA.src, slotA.loaded, slotB.src, slotB.loaded, playableA, playableB, activeSlot]);
 
   // iOS Safari: the player's glass keeps a backdrop captured before this clip
   // painted (dark, flat glass until a repaint). Recapture as the clip shows
@@ -183,22 +186,37 @@ export function SurahCinematicBackground({
   activeSlotRef.current = activeSlot;
   const resumeIfActive = (slotIndex: 0 | 1) => {
     const v = slotIndex === 0 ? videoRefA.current : videoRefB.current;
-    if (v && isPlayingRef.current && activeSlotRef.current === slotIndex) {
+    if (v && isPlayingRef.current && !document.hidden && activeSlotRef.current === slotIndex) {
       v.play().catch(() => {});
     }
   };
 
-  // Sync play/pause with master audio player
+  // Sync play/pause with master audio player (and stay paused in hidden tabs
+  // so background tabs do not keep decoding looping HD clips).
   useEffect(() => {
     const activeVideo = activeSlot === 0 ? videoRefA.current : videoRefB.current;
     if (!activeVideo) return;
 
-    if (isPlaying) {
+    if (isPlaying && !document.hidden) {
       activeVideo.play().catch(() => {});
     } else {
       activeVideo.pause();
     }
   }, [isPlaying, activeSlot]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) {
+        videoRefA.current?.pause();
+        videoRefB.current?.pause();
+        return;
+      }
+      const activeVideo = activeSlotRef.current === 0 ? videoRefA.current : videoRefB.current;
+      if (activeVideo && isPlayingRef.current) activeVideo.play().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   return (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none bg-slate-950">
@@ -223,10 +241,10 @@ export function SurahCinematicBackground({
           autoplay video it won't start — Low Power Mode on battery — and no
           CSS hides it. play() is called from code instead (owner's video,
           2026-11-24: a play glyph sat over the verse until the clip ended). */}
-      {slotA.src && (
+      {slotA.src && playableA && (
         <video
           ref={videoRefA}
-          src={slotA.src}
+          src={playableA}
           loop
           muted
           playsInline
@@ -236,6 +254,7 @@ export function SurahCinematicBackground({
           // (~3 MB of Al-Fatihah's 20 MB clip, not ~15) — fully once playing.
           preload={isPlaying ? "auto" : "metadata"}
           onCanPlay={() => handleSlotCanPlay(0)}
+          onError={onErrorA}
           onPause={() => resumeIfActive(0)}
           className={`absolute inset-0 h-full w-full object-cover object-center ${
             // active: fades in on top · loaded outgoing: stays opaque beneath
@@ -250,10 +269,10 @@ export function SurahCinematicBackground({
       )}
 
       {/* 3. Video Slot B */}
-      {slotB.src && (
+      {slotB.src && playableB && (
         <video
           ref={videoRefB}
-          src={slotB.src}
+          src={playableB}
           loop
           muted
           playsInline
@@ -261,6 +280,7 @@ export function SurahCinematicBackground({
           disableRemotePlayback
           preload={isPlaying ? "auto" : "metadata"}
           onCanPlay={() => handleSlotCanPlay(1)}
+          onError={onErrorB}
           onPause={() => resumeIfActive(1)}
           className={`absolute inset-0 h-full w-full object-cover object-center ${
             // active: fades in on top · loaded outgoing: stays opaque beneath

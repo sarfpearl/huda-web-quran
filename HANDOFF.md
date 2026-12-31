@@ -15,7 +15,7 @@
 
 | Item | Status |
 | :--- | :--- |
-| **App** | Quran-only: listen & read, 114 Surahs / 30 Juz, 51 reciters; Word Sync reciters highlight all 114 Surahs; IndoPak script live (QuranWBW font); verse/topic/voice search in content browser |
+| **App** | Quran-only: listen & read, 114 Surahs / 30 Juz, 47 reciters (4 more hidden until they have audio); Word Sync reciters highlight all 114 Surahs; IndoPak script live (QuranWBW font); verse/topic/voice search in content browser |
 | **Repository** | `sarfpearl/huda-web-quran` (public) |
 | **`main`** | `5cd1784` — Merge PR #145: thematic set clips shown in Surahs and Juz (Surahs 4–32) |
 | **Latest merged PRs** | #145 thematic set clips shown in Surahs & Juz · #143 lighter R2 encodes, video scrim, R2 audit script · #142 Uthmani font docs · #141 verse word gap · #130 search clear button & voice FAB · #129 fonts self-hosted (`next/font/local`) · #128 handoff snapshot & pipeline status · #127 Android player navigation bar clearance · #126 iOS search alignment, keyboard clearance, voice recognition · #125 Android player dock sizing, keyboard dismissal, scroll conflicts · #124 Share link sent to QuranWBW · #123 Surah 17 Al-Isra videos · #122 IndoPak nastaleeq & weekly check handoff · #121 Surah 16 An-Nahl videos · #120 Surah 15 Al-Hijr videos · #119 weekly IndoPak check · #118 IndoPak `text_indopak_nastaleeq` |
@@ -419,7 +419,7 @@ No secret values here — those live only in `.env.local` (git-ignored) and Verc
 | :--- | :--- | :--- |
 | quranicaudio.com | Audio for the 9 Word Sync reciters | `quranReciters.ts` |
 | Quran.com API (QDC / qurancdn) | Word timings, QPC V4 Tajweed fonts, IndoPak text (`text_indopak_nastaleeq`) — fetched by scripts; the IndoPak text is checked weekly for changes | `fetch-reciter-timings.mjs`, `fetch-qpc-v4.mjs`, `dump-indopak-nastaleeq.mjs` + `fetch-indopak-words.mjs`, `.github/workflows/indopak-text-check.yml` |
-| mp3quran.net | Audio for the other 42 (Audio Only) reciters | `quranReciters.ts` |
+| mp3quran.net | Audio for the other 38 shown (Audio Only) reciters (4 more hidden until they have audio) | `quranReciters.ts` |
 | everyayah.com | Per-ayah clips so any reciter can recite a Juz | `EVERYAYAH_FOLDERS` |
 | alquran.cloud | Translations (10 languages), built into `public/data/quran-translations/` by script | `build-quran-translations.mjs`, `quranVerses.ts` |
 | OpenStreetMap Nominatim | City name in the header clock widget | `TimeLocationWidget.tsx` |

@@ -128,6 +128,7 @@ export function FeedbackLantern({ playing, hidden = false }: { playing: boolean;
     const scene = rootRef.current?.parentElement;
     if (!scene) return;
     const measure = () => {
+      if (document.hidden) return;
       const a = findAnchor();
       const s = scene.getBoundingClientRect();
       const r = a?.getBoundingClientRect();
@@ -142,9 +143,11 @@ export function FeedbackLantern({ playing, hidden = false }: { playing: boolean;
     const ro = new ResizeObserver(measure);
     ro.observe(scene);
     const tick = setInterval(measure, 1000);
+    document.addEventListener("visibilitychange", measure);
     return () => {
       ro.disconnect();
       clearInterval(tick);
+      document.removeEventListener("visibilitychange", measure);
     };
   }, [ready]);
 

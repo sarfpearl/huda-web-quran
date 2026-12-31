@@ -680,6 +680,7 @@ export function FirstVisitTour({
       return u && { l: u.l - pad, t: u.t - pad, r: u.r + pad, b: u.b + pad };
     };
     const measure = () => {
+      if (document.hidden) return;
       const el = chipRef.current;
       if (!el) return;
       const side = innerWidth >= 768;
@@ -779,11 +780,13 @@ export function FirstVisitTour({
     const raf = requestAnimationFrame(measure);
     const id = window.setInterval(measure, 400);
     addEventListener("resize", measure);
+    document.addEventListener("visibilitychange", measure);
     return () => {
       window.clearTimeout(hide);
       window.clearInterval(id);
       cancelAnimationFrame(raf);
       removeEventListener("resize", measure);
+      document.removeEventListener("visibilitychange", measure);
     };
   }, [chip, lang]);
   // The card opened from the crescent: placed again at once (its best spot).
@@ -1027,6 +1030,7 @@ export function FirstVisitTour({
   useLayoutEffect(() => {
     if (!step) return;
     const measure = () => {
+      if (document.hidden) return;
       setView((v) => (v.w === innerWidth && v.h === innerHeight ? v : { w: innerWidth, h: innerHeight }));
       const el = step.target ? findTarget(step.target) : null;
       let r = el ? rectOf(el) : null;
@@ -1144,6 +1148,7 @@ export function FirstVisitTour({
     document.addEventListener("animationend", onMove, true);
     // A panel starting to close (its own timer): its hole goes at once.
     document.addEventListener("animationstart", onMove, true);
+    document.addEventListener("visibilitychange", measure);
     return () => {
       window.clearInterval(id);
       cancelAnimationFrame(frame);
@@ -1153,6 +1158,7 @@ export function FirstVisitTour({
       document.removeEventListener("transitionend", onMove, true);
       document.removeEventListener("animationend", onMove, true);
       document.removeEventListener("animationstart", onMove, true);
+      document.removeEventListener("visibilitychange", measure);
     };
   }, [step, lang, check, clearInert, resetTry, clipPart]);
 

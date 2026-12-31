@@ -39,8 +39,12 @@ export function peekScroll(el: HTMLElement | null, delay = 650): () => void {
 const SearchStuckContext = createContext<((stuck: boolean) => void) | null>(null);
 export const SearchStuckProvider = SearchStuckContext.Provider;
 
-const BACKING = "bg-[rgba(14,16,15,0.86)] backdrop-blur-md";
-const FADE_MASK = "[mask-image:linear-gradient(to_bottom,#000_62%,transparent)]";
+const SOLID_BACKING = "bg-[rgb(14,16,15)]";
+// Phone landscape, scrolled but not joined to a stuck search row: blurred and feathered.
+const FEATHERED =
+  "phoneland:bg-[rgba(14,16,15,0.86)] phoneland:backdrop-blur-md phoneland:[mask-image:linear-gradient(to_bottom,#000_62%,transparent)]";
+// Solid through the search row and ~4px past its bottom edge, then feathers over the last ~16px (-bottom-5).
+const SEARCH_FADE_MASK = "[mask-image:linear-gradient(to_bottom,#000_calc(100%_-_16px),transparent)]";
 
 /**
  * Dark backing behind a sheet's fixed title once its content scrolls: solid
@@ -52,11 +56,11 @@ export function TitleBacking({ show, joined, className }: { show: boolean; joine
     <span
       aria-hidden="true"
       className={cn(
-        // Phone landscape only; portrait keeps the plain glass.
-        "pointer-events-none absolute -z-10 hidden transition-opacity duration-200 phoneland:block",
-        BACKING,
-        !joined && FADE_MASK,
-        show ? "opacity-100" : "opacity-0",
+        // Phone landscape on scroll; in portrait only when joined to a stuck search row.
+        "pointer-events-none absolute -z-10 transition-opacity duration-200",
+        SOLID_BACKING,
+        !joined && FEATHERED,
+        !show ? "opacity-0" : joined ? "opacity-100" : "opacity-0 phoneland:opacity-100",
         className ?? "inset-0",
       )}
     />
@@ -65,9 +69,9 @@ export function TitleBacking({ show, joined, className }: { show: boolean; joine
 
 /**
  * A search row that stays at the top of a scrolling sheet. Until the list
- * scrolls under it, it is just the sheet's glass; once it sticks (phone
- * landscape only), the dark backing of the title above runs on behind it,
- * feathering out at its bottom edge so the list passes under it blurred.
+ * scrolls under it, it is just the sheet's glass; once it sticks, the solid
+ * backing of the title above runs on behind it, staying opaque past the field
+ * and feathering out smoothly below it.
  */
 export function StickySearch({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -95,8 +99,8 @@ export function StickySearch({ children, className }: { children: ReactNode; cla
         aria-hidden="true"
         className={cn(
           "pointer-events-none absolute inset-x-0 top-0 -bottom-5 -z-10 transition-opacity duration-200",
-          BACKING,
-          FADE_MASK,
+          SOLID_BACKING,
+          SEARCH_FADE_MASK,
           stuck ? "opacity-100" : "opacity-0",
         )}
       />

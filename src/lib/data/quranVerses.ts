@@ -636,6 +636,9 @@ const PRE_SEEDED_SURAHS: Record<number, AyahVerse[]> = {
 
 /** In-memory cache for dynamic API results, keyed by `surah::reciterId`. */
 const memoryCache = new Map<string, AyahVerse[]>();
+/** In-flight promise deduplication into memoryCache (prevents duplicate fetches when warm-up races the switch). */
+const inFlightBase = new Map<string, Promise<AyahVerse[]>>();
+const inFlightVerses = new Map<string, Promise<AyahVerse[]>>();
 /**
  * Stand-in verse lists (a lone Bismillah) returned when every source failed.
  * Never cached: a failed fetch (many at once while scrolling fast) otherwise
@@ -1022,49 +1025,57 @@ export async function fetchSurahVerses(
   if (memoryCache.has(key)) {
     return memoryCache.get(key)!;
   }
+  const pending = inFlightVerses.get(key);
+  if (pending) return pending;
 
-  // 2. Load reciter-independent base text verses (own cache).
-  const baseVerses = await loadBaseVerses(surahNumber);
-  if (fallbackLists.has(baseVerses)) return baseVerses;
+  const task = (async () => {
+    // 2. Load reciter-independent base text verses (own cache).
+    const baseVerses = await loadBaseVerses(surahNumber);
+    if (fallbackLists.has(baseVerses)) return baseVerses;
 
-  // 3. Overlay the reciter's Quran.com word-segment timings when available so
-  //    highlighting tracks that reciter's exact pace.
-  let retryLater = false;
-  if (reciterHasWordTiming(reciter)) {
-    const overlaid = await applyReciterTimings(baseVerses, surahNumber, rid);
-    if (overlaid) {
-      memoryCache.set(key, overlaid);
-      return overlaid;
+    // 3. Overlay the reciter's Quran.com word-segment timings when available so
+    //    highlighting tracks that reciter's exact pace.
+    let retryLater = false;
+    if (reciterHasWordTiming(reciter)) {
+      const overlaid = await applyReciterTimings(baseVerses, surahNumber, rid);
+      if (overlaid) {
+        memoryCache.set(key, overlaid);
+        return overlaid;
+      }
+      retryLater = overlaid === undefined;
     }
-    retryLater = overlaid === undefined;
-  }
 
-  // 4. Audio Only reciter whose streamed file has measured ayah windows
-  //    (mp3quran.net): each ayah at its real place in the audio.
-  if (!reciterHasWordTiming(reciter) && hasAyahTimings(rid)) {
-    const timings = await fetchAyahTimings(rid, surahNumber);
-    if (timings && baseVerses.every((v) => timings.has(v.ayahNumber))) {
-      const timed = baseVerses.map((v, i) => {
-        const w = timings.get(v.ayahNumber)!;
-        // The opening before ayah 1 (Isti'adhah / Bismillah, "ayah 0") shows
-        // ayah 1, as before.
-        return { ...v, timestampFrom: i === 0 && surahNumber !== 1 ? 0 : w.from, timestampTo: w.to, ayahTimed: true };
-      });
-      memoryCache.set(key, timed);
-      return timed;
+    // 4. Audio Only reciter whose streamed file has measured ayah windows
+    //    (mp3quran.net): each ayah at its real place in the audio.
+    if (!reciterHasWordTiming(reciter) && hasAyahTimings(rid)) {
+      const timings = await fetchAyahTimings(rid, surahNumber);
+      if (timings && baseVerses.every((v) => timings.has(v.ayahNumber))) {
+        const timed = baseVerses.map((v, i) => {
+          const w = timings.get(v.ayahNumber)!;
+          // The opening before ayah 1 (Isti'adhah / Bismillah, "ayah 0") shows
+          // ayah 1, as before.
+          return { ...v, timestampFrom: i === 0 && surahNumber !== 1 ? 0 : w.from, timestampTo: w.to, ayahTimed: true };
+        });
+        memoryCache.set(key, timed);
+        return timed;
+      }
+      if (!timings) {
+        // Timings didn't load (network): the estimate for now, retried next fetch.
+        return baseVerses;
+      }
     }
-    if (!timings) {
-      // Timings didn't load (network): the estimate for now, retried next fetch.
-      return baseVerses;
-    }
-  }
 
-  // 5. No per-reciter word timing: use base verses (ayah-level glow). Not
-  //    cached when the timings failed to load (network blip, server restart):
-  //    that pinned the Surah to the whole-ayah glow for the session; the next
-  //    fetch (the next ayah) tries the timings again.
-  if (!retryLater) memoryCache.set(key, baseVerses);
-  return baseVerses;
+    // 5. No per-reciter word timing: use base verses (ayah-level glow). Not
+    //    cached when the timings failed to load (network blip, server restart):
+    //    that pinned the Surah to the whole-ayah glow for the session; the next
+    //    fetch (the next ayah) tries the timings again.
+    if (!retryLater) memoryCache.set(key, baseVerses);
+    return baseVerses;
+  })();
+
+  inFlightVerses.set(key, task);
+  task.finally(() => inFlightVerses.delete(key));
+  return task;
 }
 
 let legacyCachesDropped = false;
@@ -1074,9 +1085,10 @@ let legacyCachesDropped = false;
  * then fell back on. The text now ships as local files: remove them once.
  */
 function dropLegacyVerseCaches() {
-  if (legacyCachesDropped || typeof localStorage === "undefined") return;
+  if (legacyCachesDropped) return;
   legacyCachesDropped = true;
   try {
+    if (typeof localStorage === "undefined") return;
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
       if (k && /^huda-verses-v\d+-/.test(k)) localStorage.removeItem(k);
@@ -1119,6 +1131,8 @@ async function loadBaseVerses(surahNumber: number): Promise<AyahVerse[]> {
   if (memoryCache.has(baseKey)) {
     return memoryCache.get(baseKey)!;
   }
+  const pending = inFlightBase.get(baseKey);
+  if (pending) return pending;
 
   if (PRE_SEEDED_SURAHS[surahNumber] && PRE_SEEDED_SURAHS[surahNumber].length > 0) {
     const seeded = PRE_SEEDED_SURAHS[surahNumber];
@@ -1126,60 +1140,66 @@ async function loadBaseVerses(surahNumber: number): Promise<AyahVerse[]> {
     return seeded;
   }
 
-  // Every Surah's text ships in /data/quran-verses/<n>.json (generated by
-  // scripts/generation/build-quran-verses.mjs), so normal use never leaves the
-  // site. One retry: a burst of requests (fast scrolling) can drop one.
-  if (typeof window !== "undefined" && typeof fetch !== "undefined") {
-    dropLegacyVerseCaches();
-    for (let attempt = 0; attempt < 2; attempt++) {
+  const task = (async () => {
+    // Every Surah's text ships in /data/quran-verses/<n>.json (generated by
+    // scripts/generation/build-quran-verses.mjs), so normal use never leaves the
+    // site. One retry: a burst of requests (fast scrolling) can drop one.
+    if (typeof window !== "undefined" && typeof fetch !== "undefined") {
+      dropLegacyVerseCaches();
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const localRes = await fetch(dataUrl(`/data/quran-verses/${surahNumber}.json`));
+          if (!localRes.ok) break;
+          const localVerses = (await localRes.json()) as AyahVerse[];
+          if (Array.isArray(localVerses) && localVerses.length > 0) {
+            memoryCache.set(baseKey, localVerses);
+            return localVerses;
+          }
+          break;
+        } catch {
+          /* retry, then the remote API */
+        }
+      }
+    }
+
+    // Last resort (a missing local file): the same editions from the public API,
+    // one request at a time with backoff — it answers bursts with 429 and no
+    // CORS header. Text only: no other reciter's timings are attached.
+    if (typeof window !== "undefined" && typeof fetch !== "undefined") {
       try {
-        const localRes = await fetch(dataUrl(`/data/quran-verses/${surahNumber}.json`));
-        if (!localRes.ok) break;
-        const localVerses = (await localRes.json()) as AyahVerse[];
-        if (Array.isArray(localVerses) && localVerses.length > 0) {
-          memoryCache.set(baseKey, localVerses);
-          return localVerses;
+        const json = await queuedApiFetch(
+          `https://api.alquran.cloud/v1/surah/${surahNumber}/editions/quran-uthmani,en.sahih,ta.tamil`
+        );
+        if (json?.data && Array.isArray(json.data) && json.data.length >= 2) {
+          const uthmani = json.data[0]?.ayahs || [];
+          const english = json.data[1]?.ayahs || [];
+          const tamil = json.data[2]?.ayahs || [];
+          const verses: AyahVerse[] = uthmani.map((ayah: any, idx: number) => ({
+            surahNumber,
+            ayahNumber: ayah.numberInSurah,
+            textArabic: idx === 0 ? stripLeadingBismillah(String(ayah.text).trim(), surahNumber) : ayah.text,
+            textEnglish: english[idx]?.text || "",
+            textTamil: tamil[idx]?.text || "",
+            verseKey: `${surahNumber}:${ayah.numberInSurah}`,
+          }));
+          if (verses.length > 0) {
+            memoryCache.set(baseKey, verses);
+            return verses;
+          }
         }
-        break;
       } catch {
-        /* retry, then the remote API */
+        /* network or parsing error, proceed to fallback */
       }
     }
-  }
 
-  // Last resort (a missing local file): the same editions from the public API,
-  // one request at a time with backoff — it answers bursts with 429 and no
-  // CORS header. Text only: no other reciter's timings are attached.
-  if (typeof window !== "undefined" && typeof fetch !== "undefined") {
-    try {
-      const json = await queuedApiFetch(
-        `https://api.alquran.cloud/v1/surah/${surahNumber}/editions/quran-uthmani,en.sahih,ta.tamil`
-      );
-      if (json?.data && Array.isArray(json.data) && json.data.length >= 2) {
-        const uthmani = json.data[0]?.ayahs || [];
-        const english = json.data[1]?.ayahs || [];
-        const tamil = json.data[2]?.ayahs || [];
-        const verses: AyahVerse[] = uthmani.map((ayah: any, idx: number) => ({
-          surahNumber,
-          ayahNumber: ayah.numberInSurah,
-          textArabic: idx === 0 ? stripLeadingBismillah(String(ayah.text).trim(), surahNumber) : ayah.text,
-          textEnglish: english[idx]?.text || "",
-          textTamil: tamil[idx]?.text || "",
-          verseKey: `${surahNumber}:${ayah.numberInSurah}`,
-        }));
-        if (verses.length > 0) {
-          memoryCache.set(baseKey, verses);
-          return verses;
-        }
-      }
-    } catch {
-      /* network or parsing error, proceed to fallback */
-    }
-  }
+    const fallback = [...getFallbackVerses(surahNumber)];
+    fallbackLists.add(fallback);
+    return fallback;
+  })();
 
-  const fallback = [...getFallbackVerses(surahNumber)];
-  fallbackLists.add(fallback);
-  return fallback;
+  inFlightBase.set(baseKey, task);
+  task.finally(() => inFlightBase.delete(baseKey));
+  return task;
 }
 
 /**

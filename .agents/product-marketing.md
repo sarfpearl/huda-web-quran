@@ -33,7 +33,7 @@ Not for (say it plainly, the About page already does): people looking for ruling
 
 1. Understand while you listen. After each ayah a voice reads its meaning, and the words light up as they are read. Choose "Ayah + meaning" or "Meaning only".
 2. Never lose your place. The recited word glows gold as it is recited.
-3. The reciter you love. 51 reciters; switch mid-recitation and it carries on from the same ayah.
+3. The reciter you love. 47 reciters; switch mid-recitation and it carries on from the same ayah.
 4. The meaning in your language. 47 meaning languages, each a named, credited translation.
 5. Read the way you grew up reading. Uthmani or IndoPak script, Tajweed colours on or off, Mushaf page view, eight text sizes.
 6. Calm. Real nature footage or still art behind the text, one tap to switch. Nothing else in the player.
@@ -65,7 +65,7 @@ Three separate things. Never mix them in copy.
 | App interface (labels, buttons, menus) | 10: English, Tamil, Urdu, Malayalam, Hindi, Indonesian, Bengali, Turkish, French, Malay | From the app's language list. First visit picks from browser language, then place, then time zone; a manual choice is remembered. Urdu shows right to left. Default is English. |
 | Written meaning (translation) | 47 languages, each a named translation (e.g. Tamil: Jan Trust Foundation; English: Saheeh International; Hindi: Azizul Haque al-Umari; Urdu: Fateh Muhammad Jalandhry; Bengali: Muhiuddin Khan; Indonesian: Ministry of Religious Affairs) | Full list on /languages. Translators are credited on the Credits page. |
 | Spoken meaning (audio) | 6: Tamil, English, Hindi, Urdu, Bengali, Indonesian, all 114 Surahs (site, 2026-12-13) | One male voice for all. 41 more languages: "voice coming soon" on the site. Say "more languages will follow, in shā’ Allāh", never a date. |
-| Recitation | 51 reciters | The word-by-word gold highlight is built for 9 reciters (README); the rest play as audio only. See open question 3. |
+| Recitation | 47 reciters | The word-by-word gold highlight is built for 9 reciters (README); the rest play as audio only. See open question 3. |
 | Tour tagline voice | English only for every interface language, for now | Owner decision 2026-12-13. |
 
 ## 6. Tone and voice
@@ -100,7 +100,7 @@ Words and habits to avoid:
 |---|---|
 | Free to read and listen; support optional | Site About, FAQ |
 | 114 Surahs, 30 Juz | README, site footer |
-| 51 reciters, switch any time, choice remembered | Site Features, FAQ, README |
+| 47 reciters, switch any time, choice remembered | Site Features, FAQ, README |
 | Gold word-by-word highlight, built for 9 reciters (Sudais, Alafasy, Dosari, Abdul Basit, Minshawi, Hussary, Shuraim, Shatri, Tunaiji) | README |
 | Meaning in 47 languages, each with a named translator | Site Languages |
 | Meaning read aloud in 6 languages for all 114 Surahs, one male voice, words light up as read | What's new 2026-12-13, 12-11; FAQ; principles.md |
@@ -128,7 +128,7 @@ Website hudaguidance.com with blog, FAQ, press kit (logos, colours, boilerplate)
 
 1. About page text is marked "Draft text — not final" (four places). Can marketing treat the current About wording as approved for quoting, or do you want to review it first? (Also the earlier decision to review the draft notes together at the end.)
 2. Who are we mainly talking to first: Tamil-speaking Muslims in India and abroad, or all six spoken-meaning languages equally? This sets the first language of every post.
-3. Word-by-word highlight is built for 9 reciters; the other 42 play as audio only. The Features page says "a recitation you can follow word by word, by the reciter you choose". May we say "word by word with 9 reciters" in all store and social copy, and ask the site to say the same?
+3. Word-by-word highlight is built for 9 reciters; the other 38 play as audio only. The Features page says "a recitation you can follow word by word, by the reciter you choose". May we say "word by word with 9 reciters" in all store and social copy, and ask the site to say the same?
 4. README says 10 translation languages; the live site says 47. We used the live site (47). Please confirm 47 is right and final.
 5. Hindi 80:39 still needs your own listen (decisions log 2026-12-13). Is it safe to say "all 114 Surahs" for Hindi until then?
 6. How honest and how detailed should we be about how the meaning voice is made? We suggest a short plain line ("a computer-made male voice reading a named human translation") if anyone asks. May we use that?
