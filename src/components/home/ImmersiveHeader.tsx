@@ -211,6 +211,7 @@ export function ImmersiveHeader({
             type="button"
             onClick={focus.onToggle}
             data-tour="show-controls"
+            data-focus-exit=""
             aria-label={t(language, "Show the controls")}
             data-tooltip={t(language, "Show the controls")}
             className={FOCUS_BTN}

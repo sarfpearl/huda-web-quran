@@ -160,6 +160,108 @@
     background-color: transparent !important; /* beats the bg-* utility */
   }
 
+  /* iPhone Duo: Safari keeps its buttons in a column beside the page. Only
+     in-flow pixels show behind it (and behind the bottom bar), so the scene
+     leaves position: fixed, the page gets a sideways runway too, and the
+     backdrop is drawn past every edge. */
+  html.screen-locked.safari-side,
+  html.screen-locked.safari-side body {
+    max-width: none;
+    overflow: visible; /* hidden blocks the sideways scroll on iOS */
+  }
+  html.screen-locked.safari-bleed.safari-side body {
+    width: calc(100% + 2 * var(--safari-side));
+    min-height: calc(100lvh + 260px);
+  }
+  html.safari-side main.bleed-clear {
+    position: absolute;
+    inset: 64px auto auto var(--safari-side);
+    width: 100%;
+    height: 100dvh;
+    overflow: visible;
+  }
+  html.safari-side main .bleed-clear {
+    position: absolute;
+    overflow: visible;
+  }
+  /* A fixed dimming layer makes Safari paint its side strip flat black, so
+     the scrim scrolls with the page and dims the picture out there too. */
+  html.safari-side [data-scrim] {
+    position: absolute;
+    inset: 0 calc(-2 * var(--safari-side)) -260px 0;
+  }
+  /* Open sheets start at the very bottom of the screen: their list carries on
+     behind the address bar. Fixed boxes can't, so they scroll with the page. */
+  html.safari-side [data-tail-sheet] {
+    position: absolute;
+    bottom: calc(-64px - var(--safari-tail));
+    left: calc(var(--safari-side) + 0.5rem);
+    right: calc(0.5rem - var(--safari-side));
+    max-height: calc(86dvh + var(--safari-tail));
+    padding-bottom: 0;
+  }
+  html.safari-side [data-tail-sheet="full"] { height: calc(86dvh + var(--safari-tail)); }
+  /* Room to scroll the last item up above the address bar. */
+  html.safari-side [data-tail-sheet] .overflow-y-auto:not(:has(.overflow-y-auto))::after {
+    content: "";
+    flex: none;
+    display: block;
+    height: var(--safari-tail);
+  }
+  html.safari-side [data-tail-sheet][class*="h-[70dvh]"] { height: calc(70dvh + var(--safari-tail)); }
+  /* A sheet with buttons under its list: the room goes below the buttons. */
+  html.safari-side [data-tail-sheet] [data-tail-spacer] { flex: none; height: var(--safari-tail); }
+  html.safari-side [data-tail-sheet]:has([data-tail-spacer]) .overflow-y-auto::after { display: none; }
+  html.safari-side [data-tail-sheet] [data-tail-lift] { bottom: calc(0.75rem + var(--safari-tail)); }
+  html.safari-side [data-tail-sheet] [data-tail-lift="high"],
+  html.safari-side [data-tail-sheet] [data-tail-lift="about"] { bottom: calc(4.75rem + var(--safari-tail)); }
+  @media (orientation: landscape) and (max-height: 500px) {
+    html.safari-side [data-tail-sheet] [data-tail-lift="about"] { bottom: calc(0.75rem + var(--safari-tail)); }
+  }
+  /* Sideways, the eye takes the whole phone, address bar included: the greeting
+     and the player rail centre on that, not on the page above the bar. The
+     greeting also centres across the whole width, button column included. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    html.safari-side [data-greeting] {
+      translate: var(--safari-shift) calc(var(--safari-tail) / 2);
+    }
+    /* The rail is a little taller than its own 50% - 5.5rem allows for. */
+    html.safari-side [data-player-dock] { translate: 0 calc(var(--safari-tail) / 2 - 0.6rem); }
+  }
+  /* Buttons on the left: the player rail stands between them and the middle of
+     the screen, so the greeting keeps narrow (long languages take two lines). */
+  @media (orientation: landscape) and (max-height: 500px) {
+    html.safari-turned [data-greeting] h2 { max-width: 15.5rem; text-align: center; }
+    html.safari-turned [data-greeting] [data-tour-lit="tagline"] { gap: 0.375rem; }
+    html.safari-turned [data-greeting] [data-tour-lit="tagline"] p { max-width: 13rem; text-align: center; }
+    html.safari-turned [data-greeting] [data-tour-lit="tagline"] svg { flex: none; width: 0.75rem; }
+  }
+  /* The ayah on its own centres on the whole screen too: room is taken from
+     the side away from the buttons, so the text never runs under them. With a
+     meaning beside it the two panes already share the width. */
+  html.safari-side [data-verse-stage]:not([data-greeting], :has([data-pane] ~ [data-pane])) {
+    margin-left: var(--safari-side);
+  }
+  html.safari-turned [data-verse-stage]:not([data-greeting], :has([data-pane] ~ [data-pane])) {
+    margin-left: 0;
+    margin-right: var(--safari-side);
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    html.safari-side [data-verse-stage]:not([data-greeting]) { margin-top: var(--safari-tail); }
+  }
+  /* The way out of focus reading stood against the rounded corner. */
+  html.safari-side [data-focus-exit] { margin: 0.5rem 0.75rem 0 0; }
+  /* Wide screens in a Safari tab (Duo opened, iPad): the player sits just
+     above the home indicator — half its safe area, at least 1rem (owner). */
+  @media (min-width: 640px) and (min-height: 501px) {
+    html.safari-bleed:not(.iphone-app) [data-player-dock] {
+      bottom: max(calc(env(safe-area-inset-bottom, 0px) / 2), calc(var(--vv-bottom, 0px) + 1rem));
+    }
+  }
+  html.safari-side [data-scene-bleed] {
+    inset: -64px calc(-1 * var(--safari-side)) -160px;
+  }
+
   /* Home-screen app: iOS 26 blurs about 40pt below the status bar; the
      immersive header starts near the end of that band (2rem: owner's choice,
      2026-10-09, a little higher than 2.75rem). */

@@ -167,6 +167,7 @@ export function BookmarksPanel({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onClick={() => setIsOpen(false)}
+                  data-scrim=""
                   className="pointer-events-auto fixed inset-0 z-50 bg-black/40 cursor-pointer"
                 />
                 <motion.div

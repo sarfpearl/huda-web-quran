@@ -116,6 +116,7 @@ function Greeting({ language, style, tagline = true }: { language: UiLang; style
   return (
     <div
       ref={stageRef}
+      data-greeting=""
       className="absolute inset-0 z-20 flex flex-col items-center justify-center pointer-events-none px-4 sm:px-8 pt-[77px] sm:pt-24 pb-[343px] sm:pb-[371px]"
       data-verse-stage
       style={style}
@@ -1448,7 +1449,7 @@ export function CenterVerseDisplay({
             data-fit-max-mobile={44}
             dir="rtl"
             lang="ar"
-            className={`font-arabic ${indoPak ? "quran-indopak" : ""} ${tanzilFallback ? "quran-tanzil" : ""} font-normal text-white text-center leading-[1.9] sm:leading-[2] md:leading-[2] lg:leading-[2] quran-arabic-shadow max-w-4xl ${showTranslation ? "md:max-w-none" : "min-[1800px]:max-w-[max(56rem,min(62vw,100vh))]"} m-auto px-2 sm:px-4 md:px-2 py-2 sm:py-3 ${arabicSizeClass}`}
+            className={`font-arabic ${indoPak ? "quran-indopak" : ""} ${tanzilFallback ? "quran-tanzil" : ""} font-normal text-white text-center leading-[1.9] sm:leading-[2] md:leading-[2] lg:leading-[2] phoneland:leading-[1.9] quran-arabic-shadow max-w-4xl ${showTranslation ? "md:max-w-none" : "min-[1800px]:max-w-[max(56rem,min(62vw,100vh))]"} m-auto px-2 sm:px-4 md:px-2 py-2 sm:py-3 ${arabicSizeClass}`}
           >
             {displayWords.length > 0 ? (
               <span

@@ -898,6 +898,7 @@ export function TopicPickerModal({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.5, ease: "easeOut" }}
               onClick={closeModal}
+              data-scrim=""
               className="pointer-events-auto fixed inset-0 z-50 bg-black/40 cursor-pointer"
               aria-hidden="true"
             />
@@ -908,6 +909,7 @@ export function TopicPickerModal({
               role="dialog"
               aria-modal="true"
               data-tour-sheet="browse account"
+              data-tail-sheet={isMobile && !(kb.bottom > 0) ? (fitHeight ? "" : "full") : undefined}
               aria-labelledby={titleId}
               style={
                 isMobile && kb.bottom > 0
@@ -1383,6 +1385,7 @@ export function TopicPickerModal({
                   {!isFavourites && voiceSupported && dictationHint && (
                     <p
                       role="status"
+                      data-tail-lift="high"
                       className="pointer-events-auto absolute bottom-[4.75rem] right-3 z-10 max-w-[15rem] rounded-2xl bg-black/80 px-3 py-2 text-xs leading-snug text-sand-100 shadow-lg ring-1 ring-white/10"
                     >
                       {/* The keyboard's own mic, drawn where {mic} stands. */}
@@ -1397,6 +1400,7 @@ export function TopicPickerModal({
                       onClick={listening ? stopVoice : startVoice}
                       aria-label={listening ? t(lang, "Stop listening") : t(lang, "Search by voice")}
                       aria-pressed={listening}
+                      data-tail-lift=""
                       className={cn(
                         "pointer-events-auto absolute bottom-3 right-3 z-10 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-gold-300 via-gold-500 to-gold-600 text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)] ring-1 ring-gold-300/60 transition-transform cursor-pointer hover:scale-105 active:scale-90",
                       )}
@@ -1415,6 +1419,7 @@ export function TopicPickerModal({
                     <button
                       type="button"
                       onClick={() => setView("about")}
+                      data-tail-lift={voiceSupported ? "about" : ""}
                       className={cn(
                         "pointer-events-auto absolute right-3 z-10 grid h-14 w-14 place-items-center overflow-hidden rounded-full bg-white/10 shadow-[0_6px_18px_rgba(0,0,0,0.4)] ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-white/20 cursor-pointer active:scale-90",
                         // A sideways phone is short: the logo sits beside the mic, so the

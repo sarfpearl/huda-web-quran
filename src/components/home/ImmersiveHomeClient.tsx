@@ -2344,6 +2344,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       // transparent in the iOS 26 Safari tab (see .safari-bleed in globals.css).
       className="bleed-clear fixed inset-0 z-10 overflow-hidden bg-black/[0.99] text-sand-50 select-none"
     >
+      <div data-scene-bleed className="absolute inset-0 pointer-events-none">
       {/* Edge-to-Edge Dynamic Scene Background (Category or Verse-Aware Surah Video) */}
       <ImmersiveBackground
         categorySlug={activeBayan?.category?.slug || "quran-recitation"}
@@ -2364,6 +2365,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       {/* Flat black overlay over the whole scene, image or video (owner,
           2026-11-12: even dim edge to edge, not a scrim behind the text). */}
       <SceneOverlay opacity={sceneDim[visualMode]} />
+      </div>
 
       {/* Center Quran Verses Stage (Pure Arabic Calligraphy + English/Tamil Translation).
           Phones / tablets: the open comments panel (and the keyboard) take the
