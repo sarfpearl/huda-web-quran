@@ -74,7 +74,6 @@ import {
   type TranslationLang,
 } from "@/lib/data/translations";
 import { READING_SYNCED_EVENT, bookmarkId, loadBookmarks, saveBookmarks, type Bookmark } from "@/lib/lastRead";
-import { alog } from "@/lib/audioDebug";
 import {
   readResumePlace,
   shouldRestorePlace,
@@ -328,11 +327,7 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     const close = takeResumeClose();
     if (deepLink || hadReciterParamRef.current || player.current) return;
     const now = Date.now();
-    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    const navType = nav?.type ?? "unknown";
-    const gapText = close ? `${((now - close.at) / 1000).toFixed(1)}s` : "-";
     if (!shouldRestorePlace(close, now)) {
-      alog(`resume place not restored: live=${close ? close.live : "-"} gap=${gapText} nav=${navType}`);
       const saved = readResumePlace(now, Infinity);
       if (saved && getReciterById(saved.reciter).id === saved.reciter) {
         setContinuePlace(saved);
@@ -343,7 +338,6 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     if (!place) return;
     const reciter = getReciterById(place.reciter);
     if (reciter.id !== place.reciter) return;
-    const ageS = Math.round((now - place.at) / 1000);
     if (place.kind === "surah") {
       const tracks = getSurahTracksForReciter(reciter);
       const track = tracks[place.surah - 1];
@@ -351,7 +345,6 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
       setSelectedReciter(reciter);
       setRestoredSurahId(track.id);
       player.cueBayan(track, tracks, { startAt: place.position });
-      alog(`resume place restored: surah ${place.surah} t=${Math.floor(place.position)}s reciter=${reciter.id} age=${ageS}s gap=${gapText} nav=${navType}`);
       return;
     }
     const juz = getQuranJuzByTrackId(`quran-juz-${place.juz}`);
@@ -360,7 +353,6 @@ export function ImmersiveHomeClient({ deepLink = null }: { deepLink?: DeepLink |
     const index = Math.min(place.index, urls.length - 1);
     setSelectedReciter(reciter);
     setRestoredJuz({ juz: juz.id, index });
-    alog(`resume place restored: juz ${juz.id} idx=${index} reciter=${reciter.id} age=${ageS}s gap=${gapText} nav=${navType}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted]);
   // Drop the local « Continue » place when another device syncs a newer LAST_KEY.

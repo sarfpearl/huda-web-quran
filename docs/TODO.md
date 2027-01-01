@@ -12,7 +12,8 @@ each ayah's few seconds, not the Juz. (1) and (3) fixed in PR #138 —
 owner checked calls on the phone, merged and live 2026-10-31. iOS 18.7
 reports a call as the lock-screen "pause" action plus a statechange a few ms
 later; that pair marks a call and the player retries every 2 s until the
-recitation moves again. (`?debug=audio` shows the on-phone log.)
+recitation moves again. (The on-phone `?debug=audio` log was removed on
+2027-01-01.)
 **Still open: (2)** unmuting an Instagram feed video doesn't pause the Surah.
 
 - [x] **Phase 8B — private R2 archive upload: dropped (owner, 2026-11-06).**
@@ -122,7 +123,7 @@ Vercel paused team hu-da-right-guidance (Hobby) on 2026-12-16 over free limits. 
       something sometimes keeps playing in the background, and there is no
       way to tell which Surah / ayah / audio it is. Reproduce it (rapid
       Surah / ayah / reciter / Juz switches, meaning audio on, prelude), find
-      which audio element or source is playing (`?debug=audio` log), and fix
+      which audio element or source is playing, and fix
       it so only one audio plays and the screen always shows what is playing.
 
 ### Added 2026-11-11 (playback QA — `docs/PLAYBACK_QA_REPORT_2026_11_11.md`)
