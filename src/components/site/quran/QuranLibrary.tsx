@@ -527,7 +527,7 @@ export function QuranLibrary({ surahs, juz, famous, heroImage, bandPhoto }: { su
 
       {/* ── Listen band ── */}
       <Wrap className="pb-[clamp(56px,7vw,90px)] pt-[clamp(48px,6vw,72px)]">
-        <ListenBand photo={bandPhoto} title={t.listenTitle} body={t.listenBody} cta={t.listenCta} href="/app" />
+        <ListenBand photo={bandPhoto} title={t.listenTitle} body={t.listenBody} cta={t.listenCta} href="/web-quran" />
       </Wrap>
     </>
   );

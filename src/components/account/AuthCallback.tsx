@@ -57,7 +57,7 @@ export function AuthCallback() {
             {t(lang, MESSAGE[state])}
           </p>
           <Link prefetch={false}
-            href="/app"
+            href="/web-quran"
             className="mt-8 inline-flex h-11 items-center rounded-full bg-primary-700 px-6 font-semibold text-sand-50 hover:bg-primary-600"
           >
             {t(lang, "Back to HuDa")}
