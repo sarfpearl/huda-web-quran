@@ -668,7 +668,7 @@
   isolation: isolate;
   /* Deep emerald: brighter at the logo, fading to near-black green at the edges */
   --huda-splash-focus: 50% 40%;
-  background-color: #072119;
+  background-color: transparent; /* Safari tints its bars with it, for good */
   background-image: radial-gradient(ellipse 85% 75% at var(--huda-splash-focus), #104536 0%, #0d3b2e 32%, #0a2c22 62%, #072119 100%);
   color: #e9e2d3;
   transition: opacity 0.5s ease, visibility 0s linear 0.5s;
