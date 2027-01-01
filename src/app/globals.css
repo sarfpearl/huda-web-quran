@@ -160,39 +160,40 @@
     background-color: transparent !important; /* beats the bg-* utility */
   }
 
-  /* iPhone Duo: Safari keeps its buttons in a column beside the page. Only
-     in-flow pixels show behind it (and behind the bottom bar), so the scene
-     leaves position: fixed, the page gets a sideways runway too, and the
-     backdrop is drawn past every edge. */
-  html.screen-locked.safari-side,
-  html.screen-locked.safari-side body {
+  /* Only in-flow pixels show behind Safari's bars (and behind the button column
+     it keeps beside the page on iPhone Duo; --safari-side is 0 elsewhere), so
+     the scene leaves position: fixed, the page gets a sideways runway too, and
+     the backdrop is drawn past every edge. .safari-flow: every Safari 26+ tab;
+     .safari-side: only where there is a button column. */
+  html.screen-locked.safari-flow,
+  html.screen-locked.safari-flow body {
     max-width: none;
     overflow: visible; /* hidden blocks the sideways scroll on iOS */
   }
-  html.screen-locked.safari-bleed.safari-side body {
+  html.screen-locked.safari-bleed.safari-flow body {
     width: calc(100% + 2 * var(--safari-side));
     min-height: calc(100lvh + 260px);
   }
-  html.safari-side main.bleed-clear {
+  html.safari-flow main.bleed-clear {
     position: absolute;
     inset: 64px auto auto var(--safari-side);
     width: 100%;
     height: 100dvh;
     overflow: visible;
   }
-  html.safari-side main .bleed-clear {
+  html.safari-flow main .bleed-clear {
     position: absolute;
     overflow: visible;
   }
   /* A fixed dimming layer makes Safari paint its side strip flat black, so
      the scrim scrolls with the page and dims the picture out there too. */
-  html.safari-side [data-scrim] {
+  html.safari-flow [data-scrim] {
     position: absolute;
     inset: 0 calc(-2 * var(--safari-side)) -260px 0;
   }
   /* Open sheets start at the very bottom of the screen: their list carries on
      behind the address bar. Fixed boxes can't, so they scroll with the page. */
-  html.safari-side [data-tail-sheet] {
+  html.safari-flow [data-tail-sheet] {
     position: absolute;
     bottom: calc(-64px - var(--safari-tail));
     left: calc(var(--safari-side) + 0.5rem);
@@ -200,23 +201,23 @@
     max-height: calc(86dvh + var(--safari-tail));
     padding-bottom: 0;
   }
-  html.safari-side [data-tail-sheet="full"] { height: calc(86dvh + var(--safari-tail)); }
+  html.safari-flow [data-tail-sheet="full"] { height: calc(86dvh + var(--safari-tail)); }
   /* Room to scroll the last item up above the address bar. */
-  html.safari-side [data-tail-sheet] .overflow-y-auto:not(:has(.overflow-y-auto))::after {
+  html.safari-flow [data-tail-sheet] .overflow-y-auto:not(:has(.overflow-y-auto))::after {
     content: "";
     flex: none;
     display: block;
     height: var(--safari-tail);
   }
-  html.safari-side [data-tail-sheet][class*="h-[70dvh]"] { height: calc(70dvh + var(--safari-tail)); }
+  html.safari-flow [data-tail-sheet][class*="h-[70dvh]"] { height: calc(70dvh + var(--safari-tail)); }
   /* A sheet with buttons under its list: the room goes below the buttons. */
-  html.safari-side [data-tail-sheet] [data-tail-spacer] { flex: none; height: var(--safari-tail); }
-  html.safari-side [data-tail-sheet]:has([data-tail-spacer]) .overflow-y-auto::after { display: none; }
-  html.safari-side [data-tail-sheet] [data-tail-lift] { bottom: calc(0.75rem + var(--safari-tail)); }
-  html.safari-side [data-tail-sheet] [data-tail-lift="high"],
-  html.safari-side [data-tail-sheet] [data-tail-lift="about"] { bottom: calc(4.75rem + var(--safari-tail)); }
+  html.safari-flow [data-tail-sheet] [data-tail-spacer] { flex: none; height: var(--safari-tail); }
+  html.safari-flow [data-tail-sheet]:has([data-tail-spacer]) .overflow-y-auto::after { display: none; }
+  html.safari-flow [data-tail-sheet] [data-tail-lift] { bottom: calc(0.75rem + var(--safari-tail)); }
+  html.safari-flow [data-tail-sheet] [data-tail-lift="high"],
+  html.safari-flow [data-tail-sheet] [data-tail-lift="about"] { bottom: calc(4.75rem + var(--safari-tail)); }
   @media (orientation: landscape) and (max-height: 500px) {
-    html.safari-side [data-tail-sheet] [data-tail-lift="about"] { bottom: calc(0.75rem + var(--safari-tail)); }
+    html.safari-flow [data-tail-sheet] [data-tail-lift="about"] { bottom: calc(0.75rem + var(--safari-tail)); }
   }
   /* Sideways, the eye takes the whole phone, address bar included: the greeting
      and the player rail centre on that, not on the page above the bar. The
@@ -258,7 +259,7 @@
       bottom: max(calc(env(safe-area-inset-bottom, 0px) / 2), calc(var(--vv-bottom, 0px) + 1rem));
     }
   }
-  html.safari-side [data-scene-bleed] {
+  html.safari-flow [data-scene-bleed] {
     inset: -64px calc(-1 * var(--safari-side)) -160px;
   }
 
