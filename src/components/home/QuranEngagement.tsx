@@ -395,7 +395,7 @@ const LiveDot = ({ on }: { on: boolean }) => (
   <span
     className={cn(
       "h-3 w-3 shrink-0 rounded-full",
-      on ? "bg-red-500 animate-pulse shadow-[0_0_6px_rgba(239,68,68,0.9)]" : "bg-sand-300/50"
+      on ? "bg-red-500 animate-pulse [animation-iteration-count:3] shadow-[0_0_6px_rgba(239,68,68,0.9)]" : "bg-sand-300/50"
     )}
   />
 );
