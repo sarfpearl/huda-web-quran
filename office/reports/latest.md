@@ -1,3 +1,10 @@
+# Mobile app page video - 2027-01-01 (branch feat/mobile-app-screens, not committed)
+- Done: video + poster on R2 (videos/app-demo/v1/, 1.85 MB + 52 KB, not re-compressed); /mobile-app hero plays it; old prototype removed.
+- Code review APPROVED. Design review: 2 defects, fixed. QA PASSED.
+- Open, low: in Tamil at 1024x768 / 1280x720 the pause button is ~30px below the fold; if the video fails to load, Play does nothing.
+- Not tested: real phone / Safari, VoiceOver.
+- Owner's turn: check http://localhost:3139/mobile-app; decide whether the 4 lower images also move to R2; commit/PR only on the owner's word.
+
 # தெரிந்த bugs சரிசெய்தல் - 2026-12-31 (branch fix/known-bugs-dec31)
 
 ## Key points
