@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:500;src:url(../assets/poppins-500.woff2)}
+@font-face{font-family:P;font-weight:600;src:url(../assets/poppins-600.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(../assets/poppins-700.woff2)}
+@font-face{font-family:T;src:url(../assets/atm032-bold.ttf)}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#0c2a20;font-family:P,sans-serif;color:#fff;position:relative}
+#bg,#ov,#v{position:absolute;inset:0}
+#bg{width:1080px;height:1920px;object-fit:cover}
+#ov{background:linear-gradient(180deg,rgba(26,81,64,.72),rgba(14,48,38,.82));}
+#v{box-shadow:inset 0 0 260px 60px rgba(5,20,15,.7)}
+.abs{position:absolute;left:0;right:0;text-align:center}
+#s1{top:0;height:1920px}
+.logo{position:absolute;left:50%;transform:translateX(-50%);width:300px;height:300px;object-fit:contain}
+.h1{font-size:88px;font-weight:700;line-height:1.12;letter-spacing:-1px}
+.gold{color:#e3c173}
+.ta{font-family:T,P,sans-serif}
+#card{position:absolute;left:104px;top:450px;width:871px;height:1374px;border-radius:56px;overflow:hidden;border:3px solid rgba(255,255,255,.35);box-shadow:0 40px 100px rgba(0,0,0,.5),0 0 0 14px rgba(255,255,255,.09)}
+#card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cap{top:150px;height:270px}
+#cap .t{font-size:66px;font-weight:700}
+#cap .s{font-size:50px;margin-top:14px;color:#e3c173}
+.chip{position:absolute;left:50%;transform:translateX(-50%);top:1735px;padding:26px 52px;border-radius:999px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.45);backdrop-filter:blur(24px);font-size:54px;font-weight:600;white-space:nowrap}
+#end{top:0;height:1920px}
+.pill{display:inline-block;margin-top:50px;padding:28px 64px;border-radius:999px;background:#e3c173;color:#123b2e;font-size:56px;font-weight:700}
+</style></head><body>
+<img id="bg"><div id="ov"></div><div id="v"></div>
+<div class="abs" id="s1"><img class="logo" id="l1" src="../../../../../../public/Huda_Logo_Master.png" style="top:520px">
+<div class="h1" style="position:absolute;top:880px;left:0;right:0">Quran,<br>word by word.</div>
+<div class="ta gold" style="position:absolute;top:1190px;left:0;right:0;font-size:68px">குர்ஆன், சொல்லுக்குச் சொல்.</div></div>
+<div class="abs" id="cap"><div class="t" id="ct"></div><div class="s ta" id="cs"></div></div>
+<div id="card"><img id="c1"><img id="c2"></div>
+<div class="chip" id="chip"></div>
+<div class="abs" id="end"><img class="logo" src="../../../../../../public/Huda_Logo_Master.png" style="top:430px">
+<div class="h1" style="position:absolute;top:790px;left:0;right:0;font-size:96px">HuDa Guidance</div>
+<div style="position:absolute;top:960px;left:0;right:0;text-align:center"><span class="pill">www.hudaguidance.com</span></div>
+<div style="position:absolute;top:1180px;left:0;right:0;font-size:50px;opacity:.9">Free · 47 reciters · 47 languages</div>
+<div class="ta gold" style="position:absolute;top:1290px;left:0;right:0;font-size:56px">சொல்லுக்குச் சொல் குர்ஆன்</div></div>
+<script>
+window.DURATION=55;
+const $=id=>document.getElementById(id);
+const TXT={
+2:["Search any Surah","சூராவைத் தேடுங்கள்",""],
+3:["Choose your reciter","47 காரிகள்","47 reciters"],
+4:["Follow word by word","சொல்லுக்குச் சொல் ஒளிரும்","9 reciters · word by word"],
+5:["Meaning in your language","பொருள் உங்கள் மொழியில்",""],
+6:["Meaning read aloud","6 மொழிகளில் ஒலியுடன் பொருள்","In 6 languages"],
+7:["Tajweed colours","தஜ்வீத் நிறங்கள்","Uthmani · IndoPak"],
+8:["Reading mode","படிக்கும் முறை","Mushaf page · Bookmark"]};
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+window.seek=function(t){
+ const T=window.TL,i=Math.min(T.frames.length-1,Math.round(t*30));
+ $('bg').src=window.WORK+'comp/bg/'+String(Math.min(1650,i+1)).padStart(4,'0')+'.jpg';
+ const s1=t<5,end=t>=49;
+ $('s1').style.display=s1?'block':'none';
+ $('end').style.display=end?'block':'none';
+ let o=1; if(s1){o=t<0.5?ease(t/0.5):t>4.6?1-ease((t-4.6)/0.4):1; $('s1').style.opacity=o;
+  $('l1').style.transform='translateX(-50%) scale('+(0.92+0.08*ease(t/1.2))+')';}
+ if(end){const k=ease((t-49)/0.6);$('end').style.opacity=k;}
+ const f=(!s1&&!end)?T.frames[i]:null;
+ const show=!!f;
+ $('card').style.display=show?'block':'none';$('cap').style.display=show?'block':'none';
+ if(!show)$('chip').style.display='none';
+ if(show){
+  $('c1').src=window.WORK+f.c;
+  if(f.c2){$('c2').src=window.WORK+f.c2;$('c2').style.opacity=f.mix;}else $('c2').style.opacity=0;
+  let sc=1;for(const k in T.scenes)if(t>=T.scenes[k][0]&&t<T.scenes[k][1])sc=+k;
+  const [a,b]=T.scenes[sc],d=TXT[sc],loc=t-a,dur=b-a;
+  $('ct').textContent=d[0];$('cs').textContent=d[1];
+  const ca=Math.min(ease(loc/0.35),1-ease((loc-(dur-0.3))/0.3));
+  $('cap').style.opacity=ca;$('cap').style.transform='translateY('+(1-ca)*-20+'px)';
+  const ch=$('chip');ch.textContent=d[2];ch.style.display=d[2]?'block':'none';
+  const cc=Math.min(ease((loc-0.6)/0.4),1-ease((loc-(dur-0.3))/0.3));
+  ch.style.opacity=cc;ch.style.transform='translateX(-50%) translateY('+(1-cc)*30+'px)';
+  const cs=sc==2&&loc<0.4?0.96+0.04*ease(loc/0.4):1;
+  $('card').style.transform='scale('+cs+')';$('card').style.opacity=sc==2?ease(loc/0.4):1;
+ }
+};
+</script></body></html>
