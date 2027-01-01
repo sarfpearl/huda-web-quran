@@ -46,9 +46,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // The app is always dark: the browser bar too, in light mode as well
+  // The app is always dark: the browser bar too (black, as the scene), in light mode as well
   // (Safari, Android Chrome; Chrome on iOS/iPadOS ignores theme-color).
-  themeColor: "#0f2e25",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
   // App-like: no pinch / double-tap zoom, and no auto-zoom when an input focuses.

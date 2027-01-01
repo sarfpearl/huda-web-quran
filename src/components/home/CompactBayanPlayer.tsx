@@ -961,7 +961,7 @@ export function CompactBayanPlayer({
 
           {/* Voice bars while playing: rise with each recited word, dots in the pauses */}
           {isPlaying && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/45 backdrop-blur-[1px]">
+            <div className="absolute inset-0 flex items-center justify-center bg-black/45">
               <VoiceBars
                 playing={isPlaying}
                 time={recitationTime}

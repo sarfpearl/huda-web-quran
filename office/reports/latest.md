@@ -1,3 +1,10 @@
+# Mobile app page video and screens - 2027-01-01
+- Video: live (PR 365, merged and checked on www.hudaguidance.com/mobile-app).
+- Code review APPROVED. Design review: 2 defects, fixed. QA PASSED.
+- Follow-up (branch chore/app-screens-r2): the 4 lower screens are on R2 (assets/images/app-screens/v2/); unused old screen images removed from the repo; sw v11.
+- Open, low: in Tamil at 1024x768 / 1280x720 the pause button is ~30px below the fold; if the video fails to load, Play does nothing.
+- Not tested: real phone / Safari, VoiceOver.
+
 # தெரிந்த bugs சரிசெய்தல் - 2026-12-31 (branch fix/known-bugs-dec31)
 
 ## Key points

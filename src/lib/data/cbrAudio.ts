@@ -15,4 +15,19 @@ export const CBR_AUDIO: Record<string, number[]> = {
 };
 
 /** "<reciter>/<surah>" → version of a re-uploaded copy (the URL gets ?v=N). */
-export const CBR_AUDIO_VERSION: Record<string, number> = {};
+export const CBR_AUDIO_VERSION: Record<string, number> = {
+  "abdulbaset/16": 2,
+  "abdulbaset/17": 2,
+  "abdulbaset/21": 2,
+  "abdulbaset/23": 2,
+  "abdulbaset/24": 2,
+  "abdulbaset/25": 2,
+  "abdulbaset/27": 2,
+  "abdulbaset/30": 2,
+  "abdulbaset/4": 2,
+  "abdulbaset/40": 2,
+  "abdulbaset/44": 2,
+  "abdulbaset/5": 2,
+  "abdulbaset/6": 2,
+  "abdulbaset/9": 2
+};

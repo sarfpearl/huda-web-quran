@@ -146,7 +146,7 @@ function usePolling(fn: () => void, ms: number, options: PollingOptions = {}) {
 // ── Shared state ────────────────────────────────────────────────────────────
 
 // Module-level cache for the single general comments stream so navigating
-// (e.g. /app → /surah/1 on Play) keeps the last good badge/list without flashing 0.
+// (e.g. /web-quran → /surah/1 on Play) keeps the last good badge/list without flashing 0.
 let cachedComments: { comments: QuranComment[]; total: number } | null = null;
 
 export function useQuranEngagement(content: QuranContent | null) {
@@ -395,7 +395,7 @@ const LiveDot = ({ on }: { on: boolean }) => (
   <span
     className={cn(
       "h-3 w-3 shrink-0 rounded-full",
-      on ? "bg-red-500 animate-pulse shadow-[0_0_6px_rgba(239,68,68,0.9)]" : "bg-sand-300/50"
+      on ? "bg-red-500 animate-pulse [animation-iteration-count:3] shadow-[0_0_6px_rgba(239,68,68,0.9)]" : "bg-sand-300/50"
     )}
   />
 );

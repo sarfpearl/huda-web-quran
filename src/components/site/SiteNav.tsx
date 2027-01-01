@@ -519,7 +519,7 @@ export function SiteNav({ active = "none", tone = "light", tool }: { active?: Si
         </nav>
         <div className="flex items-center gap-2.5">
           <Link prefetch={false}
-            href="/app"
+            href="/web-quran"
             className={`hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-[18px] text-sm font-semibold no-underline ${lang === "ta" ? "min-[1260px]:inline-flex" : "min-[1060px]:inline-flex"} ${dark ? "bg-gold-400 text-primary-900" : "bg-primary-700 text-white"}`}
           >
             <SiteIcon name="play" size={16} />
@@ -552,7 +552,7 @@ export function SiteNav({ active = "none", tone = "light", tool }: { active?: Si
                 <SiteIcon name="chevronRight" size={16} className="opacity-50" />
               </Link>
             ))}
-            <Link prefetch={false} href="/app" className="mt-2 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[14px] bg-gold-400 font-semibold text-primary-900 no-underline">
+            <Link prefetch={false} href="/web-quran" className="mt-2 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[14px] bg-gold-400 font-semibold text-primary-900 no-underline">
               <SiteIcon name="play" size={18} />
               {t.cta}
             </Link>

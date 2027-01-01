@@ -5,16 +5,16 @@ import { usePathname } from "next/navigation";
 import { isIOSDevice } from "@/lib/haptics";
 import { installTapZoomGuard } from "@/lib/tapZoomGuard";
 import { installTapHaptics } from "@/lib/tapHaptics";
-import { blockDocumentPan } from "@/lib/touchPan";
+import { blockDocumentPan, blockDocumentWheel } from "@/lib/touchPan";
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // The immersive home is also served at its deep links (/surah/36, /juz/30),
   // and the address follows playback there (lib/deepLink) — so after the
-  // first play "/app" becomes /surah/1 and must stay locked.
+  // first play "/web-quran" becomes /surah/1 and must stay locked.
   // /surah/36/read (and /surah/36/read/<lang>) is the plain, scrollable reading page, not the app
   // (nor is /ayah/<slug>, which this test never matches).
-  const isHome = pathname === "/app" || (/^\/(surah|juz)\//.test(pathname) && !/\/read(\/[a-z]{2,3})?\/?$/.test(pathname));
+  const isHome = pathname === "/web-quran" || (/^\/(surah|juz)\//.test(pathname) && !/\/read(\/[a-z]{2,3})?\/?$/.test(pathname));
 
   // The immersive home is a fixed full-screen view — lock the document so
   // mobile browsers can't scroll or rubber-band it.
@@ -37,31 +37,31 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     }
     if (!isSafari26Tab()) return () => root.classList.remove("screen-locked", "iphone-app", "ios-standalone");
 
-    // iOS 26 Safari shows the scene behind its bars only once the page has
-    // scrolled; hold it on the 64px runway (see .safari-bleed in globals.css).
-    root.classList.add("safari-bleed");
-    // Where Safari keeps its buttons in a column beside the page (iPhone Duo),
-    // the page is also held scrolled sideways by that column, and a finger
-    // must not drag it off that spot.
+    // iOS 26+ Safari draws behind its bars only what is in the page's own flow
+    // and scrolled under them: anything position: fixed leaves them a flat
+    // colour. So the scene goes in-flow (.safari-flow in globals.css) and the
+    // page is held scrolled on a 64px runway. Where Safari keeps its buttons in
+    // a column beside the page (iPhone Duo), it is held sideways by it too.
+    root.classList.add("safari-bleed", "safari-flow");
+    // The runway must not be dragged off that spot by a finger.
+    const unlockPan = blockDocumentPan();
+    const unlockWheel = blockDocumentWheel(); // iPad trackpad, mouse, keys
     let side = -1; // not measured yet
-    let unlockPan: (() => void) | undefined;
     let timers: number[] = [];
     const hold = () => {
-      if (side > 0) {
-        const x = Math.abs(window.scrollX - side) > 1;
-        if (isTyping()) {
-          // iOS scrolls the page to show the field — leave the height to it.
-          if (x) window.scrollTo(side, window.scrollY);
-          return;
-        }
-        if (x || Math.abs(window.scrollY - 64) > 1) window.scrollTo(side, 64);
-      } else if (window.scrollY < 1) window.scrollTo(0, 64);
+      const x = Math.abs(window.scrollX - side) > 1;
+      if (isTyping()) {
+        // iOS scrolls the page to show the field — leave the height to it.
+        if (x) window.scrollTo(side, window.scrollY);
+        return;
+      }
+      if (x || Math.abs(window.scrollY - 64) > 1) window.scrollTo(side, 64);
     };
     const measure = () => {
       const next = safariSideStrip();
       // How far the screen goes on below the page, behind Safari's address bar:
       // open sheets reach down there (globals.css, [data-tail-sheet]).
-      const tail = next > 0 ? safariBottomTail() : 0;
+      const tail = next > 0 ? safariBottomTail() : safariToolbarTail();
       root.style.setProperty("--safari-tail", `${tail}px`);
       // The buttons sit right of the page, except sideways with the top of the
       // phone to the left (orientation 90): then they are on the left, and the
@@ -69,15 +69,10 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       const turned = (window as { orientation?: number }).orientation === 90;
       root.style.setProperty("--safari-shift", `${(turned ? -next : next) / 2}px`);
       root.classList.toggle("safari-turned", turned && next > 0);
-      if (next === side) {
-        if (side > 0) hold();
-        return;
-      }
+      root.classList.toggle("safari-side", next > 0);
+      if (next === side) return hold();
       side = next;
-      root.classList.toggle("safari-side", side > 0);
       root.style.setProperty("--safari-side", `${side}px`);
-      unlockPan?.();
-      unlockPan = side > 0 ? blockDocumentPan() : undefined;
       window.scrollTo(side, 64);
     };
     // Screen size, orientation and page width don't change together on a
@@ -91,7 +86,6 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     // page back by itself.
     let settleTimer = 0;
     const settle = () => {
-      if (side <= 0) return;
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(hold, 300);
     };
@@ -106,7 +100,8 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     return () => {
       timers.forEach(window.clearTimeout);
       window.clearTimeout(settleTimer);
-      unlockPan?.();
+      unlockPan();
+      unlockWheel();
       window.removeEventListener("scroll", hold);
       window.removeEventListener("pageshow", hold);
       window.removeEventListener("pageshow", remeasure);
@@ -114,7 +109,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       window.removeEventListener("orientationchange", remeasure);
       document.removeEventListener("focusout", settle);
       document.removeEventListener("touchend", settle);
-      root.classList.remove("safari-side", "safari-turned", "screen-locked", "safari-bleed", "iphone-app", "ios-standalone");
+      root.classList.remove("safari-flow", "safari-side", "safari-turned", "screen-locked", "safari-bleed", "iphone-app", "ios-standalone");
       root.style.removeProperty("--safari-side");
       root.style.removeProperty("--safari-tail");
       root.style.removeProperty("--safari-shift");
@@ -282,6 +277,17 @@ function safariBottomTail(): number {
   return Math.min(200, Math.max(0, full - window.innerHeight));
 }
 
+/** The same for every other iPhone, upright: the toolbar below the page. The
+ *  screen's height also counts the status bar (a tab gets no env() for it), so
+ *  that is taken off by shape. 0 sideways and on iPad: no bar below there. */
+function safariToolbarTail(): number {
+  if (!/iPhone/.test(navigator.userAgent) || !window.matchMedia("(orientation: portrait)").matches) return 0;
+  const long = Math.max(screen.width, screen.height);
+  const short = Math.min(screen.width, screen.height);
+  const statusBar = long / short >= 2 ? 50 : 20; // notch / island, or Home button
+  return Math.min(200, Math.max(0, long - window.innerHeight - statusBar));
+}
+
 /** Display corner radius (pt) of the iPhone running the home-screen app, by
  *  screen size; 0 elsewhere (Safari tab, iPad, Android, Home-button iPhones). */
 function iPhoneAppCorner(): number {
@@ -305,10 +311,10 @@ function iPhoneAppCorner(): number {
 }
 
 /** Website routes: full-width info pages with their own nav and footer.
- *  Never "app": it must get the same frame as /surah/N and /juz/N, which the
+ *  Never "web-quran": it must get the same frame as /surah/N and /juz/N, which the
  *  address moves to on Play. In another frame React rebuilt the whole home
  *  screen there, which opened the location sheet again, whose Back entry led to
- *  /app and back until Safari stopped the page (100 address changes in 10 s). */
+ *  /web-quran and back until Safari stopped the page (100 address changes in 10 s). */
 const SITE_ROOTS = ["home", "web", "features", "quran", "reciters", "languages", "learn", "faq", "blog", "about", "contact", "support", "whats-new", "credits", "legal", "press", "ayah"];
 export function isSitePage(pathname: string | null): boolean {
   if (!pathname) return false;

@@ -58,7 +58,7 @@ export function SiteFooter() {
                 </div>
               ))}
             </dl>
-            <Link prefetch={false} href="/app" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-400/60 px-4 text-[13px] font-semibold text-gold-300 no-underline hover:bg-white/5 hover:text-gold-200">
+            <Link prefetch={false} href="/web-quran" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-400/60 px-4 text-[13px] font-semibold text-gold-300 no-underline hover:bg-white/5 hover:text-gold-200">
               {t.open} →
             </Link>
            </div>

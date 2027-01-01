@@ -1899,7 +1899,7 @@ export function FirstVisitTour({
           2026-11-28, after a hanging-charm video). Order: a dot under the
           tagline → it parts into the line both ways → the thread comes down
           from the centre → the lantern grows at its end → a drop of light
-          falls from it a second after it has grown → the card opens out of
+          falls from it as soon as it has grown → the card opens out of
           the drop. */}
       {hung && (
         <div key={`hang-${index}`} ref={hangGroupRef} className="pointer-events-none absolute" style={{ left: vw / 2, top: railY.current ?? 0 }} aria-hidden="true">
@@ -2077,9 +2077,9 @@ const TOUR_CSS = `
   transform-origin: top; animation: huda-thread 0.4s ease-in-out 0.9s both; }
 .huda-tour-grow { transform-origin: 50% 0; animation: huda-grow 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.3s both; }
 .huda-tour-fall { left: -2.5px; width: 5px; height: 5px; border-radius: 9999px; background: #fde68a;
-  box-shadow: 0 0 10px 2px rgba(252,211,77,0.8); animation: huda-fall 0.65s cubic-bezier(0.55, 0, 1, 0.45) 3.4s both; }
+  box-shadow: 0 0 10px 2px rgba(252,211,77,0.8); animation: huda-fall 0.55s cubic-bezier(0.55, 0, 1, 0.45) 1.95s both; }
 /* The drop lands where the card's centre will be, and grows into the card. */
-.huda-tour-card-in { animation: huda-card-in 1s cubic-bezier(0.3, 0.7, 0, 1) 4.05s both; }
+.huda-tour-card-in { animation: huda-card-in 1s cubic-bezier(0.3, 0.7, 0, 1) 2.5s both; }
 .huda-tour-rail-out { animation: huda-rail-out 0.5s cubic-bezier(0.5, 0, 0.75, 0) 0.12s both; }
 .huda-tour-thread-out { animation: huda-thread-out 0.22s ease-in both; }
 .huda-tour-knot-out { animation: huda-knot-out 0.3s ease-in 0.5s both; }
@@ -2123,7 +2123,7 @@ const TOUR_CSS = `
   100% { clip-path: circle(75% at 50% 50%); opacity: 1; } }
 .huda-tour-splash { left: -6px; width: 12px; height: 12px; margin-top: -6px; border-radius: 9999px;
   border: 1px solid rgba(253,230,138,0.9); box-shadow: 0 0 14px 3px rgba(252,211,77,0.55);
-  animation: huda-splash 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) 4.05s both; }
+  animation: huda-splash 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) 2.5s both; }
 @keyframes huda-splash { 0% { transform: scale(0.3); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(9); opacity: 0; } }
 /* Tap-to-try (REQ-007): only the blockers (and the card) take taps; the
    holes over the real controls let the user's own tap through. */
