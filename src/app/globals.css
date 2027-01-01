@@ -210,6 +210,10 @@
     height: var(--safari-tail);
   }
   html.safari-flow [data-tail-sheet][class*="h-[70dvh]"] { height: calc(70dvh + var(--safari-tail)); }
+  html.safari-flow [data-tail-sheet][class*="h-[94dvh]"] {
+    height: calc(94dvh + var(--safari-tail));
+    max-height: calc(94dvh + var(--safari-tail));
+  }
   /* A sheet with buttons under its list: the room goes below the buttons. */
   html.safari-flow [data-tail-sheet] [data-tail-spacer] { flex: none; height: var(--safari-tail); }
   html.safari-flow [data-tail-sheet]:has([data-tail-spacer]) .overflow-y-auto::after { display: none; }
@@ -673,6 +677,12 @@
   color: #e9e2d3;
   transition: opacity 0.5s ease, visibility 0s linear 0.5s;
 }
+/* Until the app locks the screen the body is sand in light mode, and the clear
+   splash would let Safari tint its bars with that. */
+html:not(.huda-ready):has(main.bleed-clear) body {
+  background-color: #000;
+}
+
 /* The 404 and reading pages (/surah/<n>/read, /ayah/<slug>) have nothing to load: no splash. */
 html:has([data-not-found]) #huda-splash,
 html:has([data-reading-page]) #huda-splash {

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { isIOSDevice } from "@/lib/haptics";
 import { installTapZoomGuard } from "@/lib/tapZoomGuard";
 import { installTapHaptics } from "@/lib/tapHaptics";
-import { blockDocumentPan } from "@/lib/touchPan";
+import { blockDocumentPan, blockDocumentWheel } from "@/lib/touchPan";
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -45,6 +45,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     root.classList.add("safari-bleed", "safari-flow");
     // The runway must not be dragged off that spot by a finger.
     const unlockPan = blockDocumentPan();
+    const unlockWheel = blockDocumentWheel(); // iPad trackpad, mouse, keys
     let side = -1; // not measured yet
     let timers: number[] = [];
     const hold = () => {
@@ -100,6 +101,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       timers.forEach(window.clearTimeout);
       window.clearTimeout(settleTimer);
       unlockPan();
+      unlockWheel();
       window.removeEventListener("scroll", hold);
       window.removeEventListener("pageshow", hold);
       window.removeEventListener("pageshow", remeasure);
