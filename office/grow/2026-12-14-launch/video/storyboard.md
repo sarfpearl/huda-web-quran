@@ -25,7 +25,7 @@ owner-of-file: video-producer
 - **ஓதல்: Shuraim மட்டும்,** app-இல் உள்ள clips-இலிருந்து (`src/audio/istiadhah-only-prelude.mp3`, `shuraim-001.mp3` வெட்டி). ஒவ்வொரு clip-இன் தொடக்கமும் முடிவும் சுத்தமாக இருக்க வேண்டும் (build-க்குப் பிறகு சோதனை).
 - **பொருள் குரல்: cruz,** ஏற்கனவே உள்ள clips (`en-001005.mp3`, `ta-001005.mp3`), "Read the meaning aloud" ON ஆன பிறகு மட்டும்; ஒரு clip-ஐயும் வெட்டுவதில்லை. திரை மொழி = குரல் மொழி.
 - மெல்லிய தட்டல் ஒலிகள்; மொத்த அளவு -14 LUFS; பொருள் clip உரத்த layer.
-- **Shuraim உரிமை உறுதி இன்னும் இல்லை:** video local-இல் மட்டும்; upload/publish இல்லை; site 2027-01-15 வரை paused.
+- **Shuraim உரிமை உறுதி இன்னும் இல்லை:** video local-இல் மட்டும்; upload/publish இல்லை; தளம் 2027-01-01 முதல் live (www.hudaguidance.com).
 
 ## அளக்கப்பட்ட clip நீளங்கள் (src/audio, quran-timings/shuraim/1.json)
 | clip | நீளம் |
@@ -192,3 +192,7 @@ owner-of-file: video-producer
 ## விதி சரிபார்ப்பு
 - புதிய குரல்/narration இல்லை; ஏற்கனவே உள்ள cruz பொருள் clips மட்டும் (ஓதல் இல்லை). பொருள் ஒலி நடிப்பின்றி: ஆம். நட்சத்திர அலங்காரம்: இல்லை. Logo: Master மட்டும். "in shā’ Allāh": காட்சி 12-இல் (எதிர்காலச் சொல்). போட்டியாளர் பெயர்: இல்லை. தொலைபேசி எண்: இல்லை. "குறைந்த data" claim: இல்லை. App தேதி: இல்லை. Support/donation: இல்லை. நிறுவனர் பெயர்/புகைப்படம்: இல்லை. End card: hudaguidance.com.
 - Build நிலை: எதுவும் build/render செய்யப்படவில்லை. Owner yes-க்குப் பிறகு: screen capture, sound check, 3 frame check (தொடக்கம், நடு, முடிவு), 9:16 + 16:9 export, Tamil/English இரண்டும்.
+
+---
+## திருத்தம் 2027-01-01 (உண்மை: 47 reciters, 9 word-by-word; தளம் live)
+இந்த storyboard-இல் "51" என்பது **47** ஆக மாற்றப்பட்டது. பழைய videos-இல் திரையில் "51" தெரிகிறவை (மறு render செய்யவில்லை; பயன்படுத்த வேண்டாம்): `export/v1/intro-ta-9x16.mp4`, `export/v1/intro-en-9x16.mp4`, `export/v2-with-recitation/intro-ta-9x16.mp4`, `intro-en-9x16.mp4`, `export/v4/intro-9x16.mp4` (reciter scene), `motion-flow/motion-flow-1x1.mp4` (reciter list text). புதிய video = v5.
