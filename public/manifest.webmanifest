@@ -3,7 +3,7 @@
   "short_name": "HuDa",
   "description": "Read and listen to the Holy Quran — 114 Surahs, 30 Juz, 47 reciters, 9 with word-by-word sync, Tajweed colours, and multilingual translations.",
   "id": "/",
-  "start_url": "/app",
+  "start_url": "/web-quran",
   "display": "standalone",
   "background_color": "#0f2e25",
   "theme_color": "#1a5140",

@@ -7,7 +7,7 @@ import { websiteJsonLd } from "@/lib/structuredData";
 export const metadata: Metadata = {
   title: { absolute: siteConfig.title },
   description: siteConfig.description,
-  alternates: { canonical: absoluteUrl("/app") },
+  alternates: { canonical: absoluteUrl("/web-quran") },
 };
 
 export default function HomePage() {
