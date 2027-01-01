@@ -622,18 +622,18 @@
 }
 .progress-fill-gold.is-playing::after {
   opacity: 1;
-  animation: huda-progress-sweep 2.4s ease-in-out infinite;
+  animation: huda-progress-sweep 2.4s ease-in-out 3 forwards;
 }
 @keyframes huda-progress-sweep {
   0% {
     background-position: -60% 0;
   }
   100% {
-    background-position: 160% 0;
+    background-position: 170% 0;
   }
 }
 .progress-knob-gold.is-playing {
-  animation: huda-knob-glow 2.4s ease-in-out infinite;
+  animation: huda-knob-glow 2.4s ease-in-out 3;
 }
 @keyframes huda-knob-glow {
   0%,
@@ -1097,6 +1097,9 @@ html:has([data-site-page]) :lang(ta):is([class*="tracking-"], [style*="letter-sp
 }
 
 /* Player: expanded play button light waves (CompactBayanPlayer). */
+/* Playback effects run a few times, then rest: a loop redraws the glass over
+   the background video every frame and adds GPU load (looked into for a Mac
+   freeze report with several browsers, 2027-01-01). Don't make them infinite again. */
 .huda-play-wave {
   position: absolute;
   inset: 0;
@@ -1106,7 +1109,7 @@ html:has([data-site-page]) :lang(ta):is([class*="tracking-"], [style*="letter-sp
   pointer-events: none;
 }
 .huda-play-sun.is-playing .huda-play-wave {
-  animation: huda-play-wave 2.4s ease-out infinite;
+  animation: huda-play-wave 2.4s ease-out 3;
 }
 .huda-play-sun.is-playing .huda-play-wave-2 {
   animation-delay: 1.2s;
