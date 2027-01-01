@@ -8,6 +8,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { useSiteLang } from "@/lib/site/lang";
 import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import { css, M, usePageFonts } from "@/lib/site/dcRuntime";
+import AppVideo from "./AppVideo";
 
 const PAGE_CSS = "@layer base {\n[lang=\"ta\"] [style*=\"--font-site-accent\"]{font-family:var(--font-site-tamil-accent),var(--font-site-tamil),sans-serif!important;font-style:normal!important}\n.gl{display:inline-block;margin-inline-end:.3em;white-space:nowrap;font-feature-settings:normal;line-height:1.9}\n.gl-dark{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.gl-on{text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.gl-next{opacity:.6}\na{color:#1a5140}a:hover{color:#0f2e25}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.ar{font-family:'Uthmanic Hafs',serif!important;font-feature-settings:normal;font-weight:400}\n[data-script=\"indopak\"] .ar{font-family:'IndoPak','Uthmanic Hafs',serif!important}\n.ar-shadow{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.w-on{color:#fcd34d;text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.w-past{color:rgba(255,255,255,.95)}\n.w-next{color:rgba(255,255,255,.6)}\n.eyebrow{margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}\n.h2{margin:10px 0 0;font-size:clamp(28px,4.2vw,44px);line-height:1.15;font-weight:600;color:#0f2e25}\n.two-col{display:flex;gap:24px}\n.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}\n.hero-row{display:flex;gap:56px;align-items:center}\n.phones{position:relative;flex:0 0 420px;height:600px}\n@media (max-width:1024px){\n .wrap{padding:0 24px}\n .hero-row{gap:32px}\n .phones{flex-basis:360px}\n}\n@media (max-width:900px){\n .two-col{flex-direction:column}\n .two-col > *{flex:none!important;width:100%;box-sizing:border-box}\n .g3{grid-template-columns:minmax(0,1fr)}\n .hero-row{flex-direction:column}\n .phones{flex:none;width:100%;max-width:420px;height:560px}\n}\n@media (max-width:640px){\n .wrap{padding:0 16px}\n .card-pad{padding:26px 22px!important}\n .phones{height:520px}\n .phone-back{display:none!important}\n .phone-front{left:50%!important;transform:translateX(-50%) rotate(0deg)!important}\n}\n}";
 
@@ -18,23 +19,12 @@ function initialState() {
   return o.state || {};
 }
 
-/*
- * The app's prayer flow in one upright phone (owner 2026-11-23: not two tilted phones):
- * the three screens from the app's design (Figma "Huda Right Guidance") take turns —
- * it asks, you say where you prayed, it is recorded — with the three steps below,
- * each of which can be tapped. Still for visitors who prefer reduced motion.
- */
-const FLOW = [
-  { src: "/app/app-fajr.webp", en: "It asks", ta: "கேட்கும்", altEn: "The Fajr countdown, asking whether you prayed", altTa: "ஃபஜ்ர் நேரம் முடியும் வரை கணக்கு, தொழுதீர்களா என்று கேட்கும்" },
-  { src: "/app/app-where.webp?v=2", en: "Where you prayed", ta: "எங்கே தொழுதீர்கள்", altEn: "Choosing where you prayed: home or masjid", altTa: "எங்கே தொழுதீர்கள்: வீடு அல்லது மஸ்ஜித்" },
-  { src: "/app/app-done.webp", en: "Recorded", ta: "பதிவானது", altEn: "Alhamdulillah, your prayer has been recorded", altTa: "அல்ஹம்துலில்லாஹ், உங்கள் தொழுகை பதிவானது" },
-];
-/** Four screens of the app being built (simulator screenshots from the HuDa Right project). */
+/** Four design screens of the app being built. */
 const INSIDE = [
-  { src: "/app/real-schedule.webp", enT: "Daily schedule", taT: "தினசரி அட்டவணை", en: "Every prayer time of the day, each with its own reminder.", ta: "அன்றைய எல்லா தொழுகை நேரங்களும், ஒவ்வொன்றுக்கும் நினைவூட்டல்." },
-  { src: "/app/real-qada.webp", enT: "Missed a prayer?", taT: "தொழுகை தவறியதா?", en: "It offers a Qada reminder, so it is not forgotten.", ta: "கழா நினைவூட்டல் தரும், அதனால் மறந்துபோகாது." },
-  { src: "/app/real-fasting.webp", enT: "Fasting days", taT: "நோன்பு நாட்கள்", en: "Sahar and the fasting days of the Hijri month.", ta: "ஸஹர் நேரமும் ஹிஜ்ரி மாதத்தின் நோன்பு நாட்களும்." },
-  { src: "/app/real-track.webp", enT: "Track every salah", taT: "ஒவ்வொரு தொழுகையும்", en: "Fard, Sunnah and Nafl, ticked off one by one.", ta: "ஃபர்ள், சுன்னத், நஃபில் — ஒவ்வொன்றாகக் குறிக்கலாம்." },
+  { src: "/assets/images/app-screens/v2/schedule.webp", enT: "Daily schedule", taT: "தினசரி அட்டவணை", en: "Every prayer time of the day, each with its own reminder.", ta: "அன்றைய எல்லா தொழுகை நேரங்களும், ஒவ்வொன்றுக்கும் நினைவூட்டல்." },
+  { src: "/assets/images/app-screens/v2/masjid.webp", enT: "When to leave", taT: "கிளம்பும் நேரம்", en: "Your masjid's Iqamah times, with walk or drive time so you arrive on time.", ta: "உங்கள் பள்ளிவாசலின் இகாமத் நேரமும், சரியான நேரத்தில் சேர நடக்க / செல்லும் நேரமும்." },
+  { src: "/assets/images/app-screens/v2/tasbih.webp", enT: "Tasbih", taT: "தஸ்பீஹ்", en: "Count your dhikr as a heart quietly comes alive with each tap.", ta: "ஒவ்வொரு திக்ரிலும் எண்ணிக்கையுடன் உயிர்பெறும் இதயம்." },
+  { src: "/assets/images/app-screens/v2/qada.webp", enT: "Missed a prayer?", taT: "தொழுகை தவறியதா?", en: "It offers a Qada reminder, so it is not forgotten.", ta: "கழா நினைவூட்டல் தரும், அதனால் மறந்துபோகாது." },
 ];
 
 /** The app is still being built: every screen shown here is an early prototype (owner 2026-11-23). */
@@ -74,37 +64,6 @@ function QAList({ items }: { items: { q: string; a: string }[] }) {
         </details>
       ))}
     </>
-  );
-}
-
-function AppFlow({ ta, label }: { ta: boolean; label: string }) {
-  const [i, setI] = useState(0);
-  const [held, setHeld] = useState(false);
-  useEffect(() => {
-    if (held || (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
-    const t = window.setInterval(() => setI((n) => (n + 1) % FLOW.length), 3200);
-    return () => window.clearInterval(t);
-  }, [held]);
-  return (
-    <div className="phones flow" aria-label={label}>
-      <div className="flow-phone">
-        {FLOW.map((f, n) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={f.src} src={f.src} alt={n === i ? (ta ? f.altTa : f.altEn) : ""} aria-hidden={n !== i} width={390} height={844} style={{ opacity: n === i ? 1 : 0 }} />
-        ))}
-      </div>
-      <ol className="flow-steps">
-        {FLOW.map((f, n) => (
-          <li key={f.src}>
-            <button type="button" aria-pressed={n === i} onClick={() => { setI(n); setHeld(true); }} className={n === i ? "on" : ""}>
-              <span className="flow-n">{n + 1}</span>
-              {ta ? f.ta : f.en}
-            </button>
-          </li>
-        ))}
-      </ol>
-      <ProtoNote ta={ta} />
-    </div>
   );
 }
 
@@ -254,20 +213,12 @@ export default function AppClient() {
     .cmp-head > *{padding:18px;box-sizing:border-box}
     .cmp-lbl{display:none}
     .phones.flow{height:auto!important;display:flex;flex-direction:column;align-items:center;gap:20px}
-    .flow-phone{position:relative;width:270px;aspect-ratio:390/844;padding:10px;border-radius:44px;background:#141716;box-sizing:content-box;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06)}
-    .flow-phone img{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:cover;border-radius:34px;transition:opacity .6s ease}
-    .flow-steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-    .flow-steps button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#d8cdb8;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
-    .flow-steps button.on{background:#d9b871;border-color:#d9b871;color:#0f2e25}
-    .flow-n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.12);font-size:12px}
-    .flow-steps button.on .flow-n{background:#0f2e25;color:#e8d19a}
-    @media (max-width:640px){.flow-phone{width:230px}}
     .proto{margin:0;display:flex;align-items:center;gap:10px;max-width:420px;font-size:12.5px;line-height:1.5;color:#d8cdb8;text-align:left}
     .proto-tag{flex:none;padding:4px 10px;border-radius:999px;border:1px dashed #d9b871;color:#e8d19a;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
     .proto-light{color:#5a625e}
-    .proto-light .proto-tag{border-color:#a97c33;color:#a97c33}
+    .proto-light .proto-tag{border-color:#a97c33;color:#7d5a1c}
     .inside{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
-    .inside-phone{aspect-ratio:1206/2622;padding:6px;border-radius:30px;background:#141716;box-shadow:0 22px 44px rgba(15,46,37,.18);transition:transform .25s}
+    .inside-phone{aspect-ratio:393/852;padding:6px;border-radius:30px;background:#141716;box-shadow:0 22px 44px rgba(15,46,37,.18);transition:transform .25s}
     .inside li:hover .inside-phone{transform:translateY(-4px)}
     .inside-phone img{display:block;width:100%;height:100%;object-fit:cover;border-radius:24px}
     .inside-t{margin:16px 0 0;font-size:16px;font-weight:600;color:#0f2e25}
@@ -334,8 +285,11 @@ export default function AppClient() {
         <p style={css("margin:10px 0 0;font-size:12px;color:#d8cdb8")}>{v.t.notifyNote}</p>
       </div>
 
-      {/* Phones: sample screens built in HTML */}
-      <AppFlow ta={v.lang === "ta"} label={v.t.sampleScreens} />
+      {/* App walkthrough video */}
+      <div className="phones flow" aria-label={v.t.sampleScreens}>
+        <AppVideo ta={v.lang === "ta"} />
+        <ProtoNote ta={v.lang === "ta"} />
+      </div>
     </div>
   </div>
 </section>
@@ -413,12 +367,12 @@ export default function AppClient() {
     line, two ways onward and the app's "prayer recorded" screen on the left; numbered
     questions opening and closing on the right, the first one open. */}
 <section style={css("background:#f5f1e8;border-top:1px solid #e9e2d3;margin-top:clamp(64px,8vw,100px)")}>
-  {/* Inside the app: four screens from the app being built (HuDa Right simulator, 2026-11). */}
+  {/* Inside the app: four design screens from the app being built. */}
   <div className="wrap" style={css("padding-top:clamp(56px,7vw,90px)")}>
     <div style={css("display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:28px")}>
       <div>
         <p className="eyebrow" style={css("color:#a97c33")}>{v.lang === "ta" ? "ஆப்பின் உள்ளே" : "Inside the app"}</p>
-        <h2 className="h2" style={css("font-size:clamp(26px,3vw,36px);line-height:1.2")}>{v.lang === "ta" ? "இப்போது உருவாகிக்கொண்டிருக்கிறது" : "Being built right now"}</h2>
+        <h2 className="h2" style={css("font-size:clamp(24px,3vw,36px);line-height:1.2")}>{v.lang === "ta" ? "இப்போது உருவாகிக்கொண்டிருக்கிறது" : "Being built right now"}</h2>
       </div>
       <ProtoNote ta={v.lang === "ta"} light />
     </div>
@@ -427,7 +381,7 @@ export default function AppClient() {
         <li key={x.src}>
           <div className="inside-phone">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={x.src} alt={v.lang === "ta" ? x.ta : x.en} width={560} height={1218} loading="lazy" />
+            <img src={M(x.src)} alt={v.lang === "ta" ? x.ta : x.en} width={590} height={1278} loading="lazy" />
           </div>
           <p className="inside-t">{v.lang === "ta" ? x.taT : x.enT}</p>
           <p className="inside-b">{v.lang === "ta" ? x.ta : x.en}</p>
