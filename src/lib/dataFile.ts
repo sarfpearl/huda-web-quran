@@ -16,7 +16,10 @@ export async function readDataJson<T>(rel: string): Promise<T> {
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
   }
-  const res = await fetch(`${R2}/data/${rel}`, { cache: "force-cache" });
+  // Vercel keeps a force-cache response across deployments, so the URL names
+  // the deployment (next.config env DATA_VERSION): a text fix is read anew.
+  const version = process.env.DATA_VERSION;
+  const res = await fetch(`${R2}/data/${rel}${version ? `?v=${version}` : ""}`, { cache: "force-cache" });
   if (!res.ok) throw new Error(`data/${rel}: ${res.status}`);
   return (await res.json()) as T;
 }

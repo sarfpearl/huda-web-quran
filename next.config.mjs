@@ -70,6 +70,8 @@ export default function config(phase) {
     ...nextConfig,
     env: {
       NEXT_PUBLIC_DATA_BASE_URL: process.env.NEXT_PUBLIC_DATA_BASE_URL ?? (dev ? "" : "https://media.hudaguidance.com"),
+      // Server reads of R2 data carry this (src/lib/dataFile.ts): new per deployment.
+      DATA_VERSION: process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || "",
     },
   };
 }
