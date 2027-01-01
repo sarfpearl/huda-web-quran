@@ -1,0 +1,53 @@
+{"key":"55:58","type":"meaning","wrong":"வெண் முத்தைப் போன்றும்","right":"மாணிக்கத்தைப் போன்றும்","why":"B and S say ruby/jacinth (al-yaqut), not white pearl"}
+{"key":"55:78","type":"typo","wrong":"பாக்கிய முடையது","right":"பாக்கியமுடையது","why":"broken word (missing join)"}
+{"key":"56:4","type":"meaning","wrong":"நடுக்கமடையச் செய்யும் போது","right":"நடுக்கமடையச் செய்யப்படும் போது","why":"active phrasing instead of passive ('is shaken')"}
+{"key":"56:16","type":"typo","wrong":"முன்னோக்கியவாகளாக","right":"முன்னோக்கியவர்களாக","why":"wrong vowel sign (வாகளாக instead of வர்களாக)"}
+{"key":"56:18","type":"typo","wrong":"நிறம்பிய","right":"நிரம்பிய","why":"spelling mistake (ற instead of ர)"}
+{"key":"56:19","type":"typo","wrong":"மதிமயங்கவுமாட்டார்கள்","right":"மதிமயங்கவும் மாட்டார்கள்","why":"joined words with dropped ம்"}
+{"key":"56:29","type":"typo","wrong":"பழங்களுடை","right":"பழங்களுடைய","why":"missing final letter ய"}
+{"key":"56:70","type":"typo","wrong":"கைப்புள்ள தாக்கியிருப்போம்","right":"கைப்புள்ளதாக்கியிருப்போம்","why":"broken word (splits 'would have made it bitter' into 'would have struck')"}
+{"key":"56:73","type":"typo","wrong":"பயனளிக்கப்பதற்காகவும்","right":"பயனளிப்பதற்காகவும்","why":"garbled verb form (extra க்க)"}
+{"key":"56:75","type":"meaning","wrong":"நட்சத்திர மண்டலங்களின் மீது","right":"நட்சத்திரங்கள் மறையும் இடங்களின் மீது","why":"says galaxies/constellations instead of setting places/positions of stars as in B and S"}
+{"key":"56:76","type":"typo","wrong":"அறீவீர்களாயின்","right":"அறிவீர்களாயின்","why":"wrong vowel length (றீ instead of றி)"}
+{"key":"56:76","type":"typo","wrong":"மகத்தான்","right":"மகத்தான","why":"missing final vowel sign"}
+{"key":"56:77","type":"typo","wrong":"நீச்சயமாக","right":"நிச்சயமாக","why":"wrong vowel length (நீ instead of நி)"}
+{"key":"57:1","type":"typo","wrong":"உள்ளயாவும்","right":"உள்ள யாவும்","why":"joined words (missing space)"}
+{"key":"57:7","type":"typo","wrong":"நம்கிக்கை","right":"நம்பிக்கை","why":"spelling mistake (கி instead of பி)"}
+{"key":"57:8","type":"typo","wrong":"உறுதிமானமும்","right":"உறுதிப்பிரமாணமும்","why":"broken/misspelled word for covenant/pledge"}
+{"key":"57:9","type":"typo","wrong":"தெளிவானவையான","right":"தெளிவான","why":"garbled duplicated adjective ending"}
+{"key":"57:15","type":"meaning","wrong":"இன்னும் உங்களிடமிருந்தோ","right":"இன்று உங்களிடமிருந்தோ","why":"says 'still/more' instead of 'today' as in B and S"}
+{"key":"57:19","type":"typo","wrong":"போரொளியும்","right":"பேரொளியும்","why":"wrong vowel sign (போ 'war' instead of பே 'great')"}
+{"key":"57:20","type":"typo","wrong":"சீக்கரமே","right":"சீக்கிரமே","why":"missing vowel sign (க instead of கி)"}
+{"key":"57:20","type":"typo","wrong":"விடகிறது","right":"விடுகிறது","why":"missing vowel sign (ட instead of டு)"}
+{"key":"57:20","type":"typo","wrong":"கடுமையன","right":"கடுமையான","why":"missing vowel sign (ய instead of யா)"}
+{"key":"57:24","type":"meaning","wrong":"நிச்சயமாக அல்லாஹ் (எவரிடமும்) தேவையற்றவன்.","right":"(எவர்கள்) கஞ்சத்தனம் செய்து, மனிதர்களுக்கும் கஞ்சத்தனம் செய்யத் தூண்டுகிறார்களோ (அவர்கள் தமக்கே தீங்கு செய்து கொள்கின்றனர்); எவன் புறக்கணிக்கின்றானோ, நிச்சயமாக அல்லாஹ் (எவரிடமும்) தேவையற்றவன்.","why":"missing opening clauses about those who are miserly, enjoin miserliness, and turn away, present in B and S"}
+{"key":"57:25","type":"typo","wrong":"(சோதித்) அறிந்து","right":"(சோதித்து) அறிந்து","why":"truncated word inside parentheses"}
+{"key":"57:27","type":"typo","wrong":"பெரும் பாலோர்","right":"பெரும்பாலோர்","why":"broken word (missing join)"}
+{"key":"58:1","type":"typo","wrong":"தர்க்தித்து","right":"தர்க்கித்து","why":"wrong letter (தி instead of கி)"}
+{"key":"58:2","type":"typo","wrong":"இவர்களுடைடைய","right":"இவர்களுடைய","why":"duplicated syllable டை"}
+{"key":"58:5","type":"typo","wrong":"இழிவாக்கப்ப படுவார்கள்","right":"இழிவாக்கப்படுவார்கள்","why":"broken word with extra ப"}
+{"key":"58:6","type":"typo","wrong":"அனைவரையும்உயிர்","right":"அனைவரையும் உயிர்","why":"joined words (missing space)"}
+{"key":"58:8","type":"typo","wrong":"கூறிவில்லையோ","right":"கூறவில்லையோ","why":"wrong vowel sign (றி instead of ற)"}
+{"key":"58:10","type":"typo","wrong":"அல்லாஹ்வுடையை","right":"அல்லாஹ்வுடைய","why":"wrong ending (extra ை)"}
+{"key":"58:12","type":"typo","wrong":"வசதிபெற்றீராவிடின்","right":"வசதி பெற்றிராவிடின்","why":"joined word and wrong vowel length (றீ instead of றி)"}
+{"key":"58:14","type":"meaning","wrong":"அல்லர். கொண்டே (உங்களுடன் இருப்பதாகப்)","right":"அல்லர். அவர்கள் அறிந்து கொண்டே (உங்களுடன் இருப்பதாகப்)","why":"missing 'they knowingly' before 'கொண்டே', present in B and S"}
+{"key":"58:17","type":"typo","wrong":"அல்லாஹ் வி(திக்கும்","right":"அல்லாஹ்வி(திக்கும்","why":"broken word (space splits அல்லாஹ்வி)"}
+{"key":"58:20","type":"typo","wrong":"நிச்சமயாக","right":"நிச்சயமாக","why":"transposed letters (மய instead of யம)"}
+{"key":"58:22","type":"typo","wrong":"பலப்டுத்தியிருக்கிறான்","right":"பலப்படுத்தியிருக்கிறான்","why":"missing letter ப"}
+{"key":"59:5","type":"typo","wrong":"இழிவு படுத்துவதற்காவுமே","right":"இழிவு படுத்துவதற்காகவுமே","why":"missing letter க"}
+{"key":"59:6","type":"typo","wrong":"நிச்சியமாக","right":"நிச்சயமாக","why":"wrong vowel sign (சி instead of ச)"}
+{"key":"59:11","type":"meaning","wrong":"நாங்கள் எவருக்கும், எப்பொழுதும் நாம் வழிப்பட மாட்டோம்","right":"நாங்கள் எவருக்கும், எப்பொழுதும் வழிப்பட மாட்டோம்","why":"extra duplicated pronoun நாம்"}
+{"key":"59:12","type":"typo","wrong":"புறுமுதுகு","right":"புறமுதுகு","why":"wrong vowel sign (று instead of ற)"}
+{"key":"59:18","type":"typo","wrong":"கொணடவர்களே","right":"கொண்டவர்களே","why":"missing pulli on ண"}
+{"key":"59:23","type":"typo","wrong":"தவர","right":"தவிர","why":"missing vowel sign (வ instead of வி)"}
+{"key":"60:4","type":"typo","wrong":"நோக்ககிறோம்","right":"நோக்குகிறோம்","why":"wrong vowel sign (க instead of கு)"}
+{"key":"60:7","type":"typo","wrong":"மன்னிப்வன்","right":"மன்னிப்பவன்","why":"missing letter ப"}
+{"key":"60:13","type":"typo","wrong":"சொள்ளாதீர்கள்","right":"கொள்ளாதீர்கள்","why":"wrong letter (சொ instead of கொ)"}
+{"key":"61:4","type":"meaning","wrong":"பாதையை போரிடுகிறார்களோ","right":"பாதையில் போரிடுகிறார்களோ","why":"wrong case suffix ('fight the path' instead of 'in the path of Allah')"}
+{"key":"61:5","type":"typo","wrong":"ஆவர்கள்","right":"அவர்கள்","why":"wrong initial vowel (ஆ instead of அ)"}
+{"key":"61:11","type":"typo","wrong":"பதையில்","right":"பாதையில்","why":"missing vowel sign (ப instead of பா)"}
+{"key":"61:11","type":"typo","wrong":"அறிபவர்களா இருப்பின்","right":"அறிபவர்களாக இருப்பின்","why":"missing final letter க"}
+{"key":"63:4","type":"meaning","wrong":"இவர்கள்தாம் ஆகவே இவர்களிடம்","right":"இவர்கள்தாம் எதிரிகள்; ஆகவே இவர்களிடம்","why":"missing word 'enemies' (எதிரிகள்), present in B and S"}
+{"key":"63:5","type":"typo","wrong":"திருப்பிச் செல்வதை","right":"திரும்பிச் செல்வதை","why":"wrong letter/verb form (திருப்பி instead of திரும்பி)"}
+{"key":"63:8","type":"typo","wrong":"இந்நயவஞ்சர்கள்","right":"இந்நயவஞ்சகர்கள்","why":"missing letter க"}
+{"done": true, "ayahs_read": 260}

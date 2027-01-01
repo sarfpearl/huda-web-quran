@@ -1,0 +1,80 @@
+{"key":"7:88","type":"meaning","wrong":"நீர் எங்கள் மார்க்கத்திற்குத் திரும்பி விடவேண்டும்","right":"நீங்கள் எங்கள் மார்க்கத்திற்குத் திரும்பி விடவேண்டும்","why":"Singular pronoun 'நீர்' instead of plural 'நீங்கள்' (B and S address both Shu'ayb and the believers)"}
+{"key":"7:89","type":"typo","wrong":"அலலாஹ்","right":"அல்லாஹ்","why":"Missing pulli on ல"}
+{"key":"7:89","type":"typo","wrong":"தீரும்பினால்","right":"திரும்பினால்","why":"Wrong vowel sign தீ instead of தி"}
+{"key":"7:89","type":"meaning","wrong":"பொய்க்கற்பனை செய்தவர்களாகி விடுவோம்; எங்கள் இறைவன் (தன்) ஞானத்தால்","right":"பொய்க்கற்பனை செய்தவர்களாகி விடுவோம்; எங்கள் இறைவனாகிய அல்லாஹ் நாடினாலன்றி நாங்கள் அதில் திரும்புவது எங்களுக்கு ஆகாது; எங்கள் இறைவன் (தன்) ஞானத்தால்","why":"Missing sentence present in B and S: we cannot return to it unless Allah our Lord wills"}
+{"key":"7:90","type":"typo","wrong":"சமுகத்தாரில்","right":"சமூகத்தாரில்","why":"Short vowel மு instead of long மூ"}
+{"key":"7:90","type":"typo","wrong":"காஃபிராகயிருந்தவர்களின்","right":"காஃபிராக இருந்தவர்களின்","why":"Joined words missing space"}
+{"key":"7:90","type":"meaning","wrong":"என்று கூறினார்.","right":"என்று கூறினார்கள்.","why":"Singular verb 'கூறினார்' for plural subject 'தலைவர்கள்' (B and S use 'கூறினார்கள்')"}
+{"key":"7:92","type":"typo","wrong":"வாழ்ந்திராகவர்களைப்","right":"வாழ்ந்திராதவர்களைப்","why":"Wrong letter க instead of த"}
+{"key":"7:102","type":"typo","wrong":"பெரும்பாரோரைப்","right":"பெரும்பாலோரைப்","why":"Wrong letter ர instead of ல"}
+{"key":"7:104","type":"meaning","wrong":"நிச்சயமாக நான் அனுப்பப்பட்ட தூதன் ஆவேன்","right":"நிச்சயமாக நான் அகிலங்களின் இறைவனிடமிருந்து அனுப்பப்பட்ட தூதன் ஆவேன்","why":"Missing phrase 'from the Lord of the worlds' (present in B and S)"}
+{"key":"7:105","type":"meaning","wrong":"தெளிவான அத்தாட்சிகளைக் கொண்டு வந்திருக்கிறேன்","right":"தெளிவான அத்தாட்சியைக் கொண்டு வந்திருக்கிறேன்","why":"Plural 'அத்தாட்சிகளை' instead of singular 'அத்தாட்சியை' as in B and S"}
+{"key":"7:106","type":"meaning","wrong":"அத்தாட்சிகளைக் கொண்டு வந்திருப்பீரானால்","right":"அத்தாட்சியைக் கொண்டு வந்திருப்பீரானால்","why":"Plural 'அத்தாட்சிகளை' instead of singular 'அத்தாட்சியை' (B, S, and J's own 'அதை' use singular)"}
+{"key":"7:116","type":"typo","wrong":"மக்தான","right":"மகத்தான","why":"Missing த்"}
+{"key":"7:124","type":"typo","wrong":"என்ற கூறினான்.","right":"என்று கூறினான்.","why":"Wrong letter ற instead of று"}
+{"key":"7:126","type":"typo","wrong":"எந்துள்ள","right":"வந்துள்ள","why":"Wrong letter எ instead of வ"}
+{"key":"7:126","type":"typo","wrong":"பிரார்தித்தனர்.","right":"பிரார்த்தித்தனர்.","why":"Missing த்"}
+{"key":"7:127","type":"typo","wrong":"கொண்றுவிட்டு,","right":"கொன்றுவிட்டு,","why":"Wrong letter ண் instead of ன்"}
+{"key":"7:127","type":"typo","wrong":"ஆகிக்கம்","right":"ஆதிக்கம்","why":"Wrong letter கி instead of தி"}
+{"key":"7:134","type":"typo","wrong":"கூறினார்கள.","right":"கூறினார்கள்.","why":"Missing pulli on ள"}
+{"key":"7:141","type":"typo","wrong":"உஙகள்","right":"உங்கள்","why":"Missing pulli on ங"}
+{"key":"7:142","type":"typo","wrong":"இவ்hவறாக","right":"இவ்வாறாக","why":"Stray Latin 'h' and missing vowel sign ா"}
+{"key":"7:142","type":"typo","wrong":"முழமை","right":"முழுமை","why":"Wrong letter ழ instead of ழு"}
+{"key":"7:142","type":"typo","wrong":"சதோதரர்","right":"சகோதரர்","why":"Wrong letter த instead of க"}
+{"key":"7:142","type":"meaning","wrong":"குழப்பமுண்டாக்குபவரின்","right":"குழப்பமுண்டாக்குபவர்களின்","why":"Singular 'குழப்பமுண்டாக்குபவரின்' instead of plural as in B and S"}
+{"key":"7:143","type":"typo","wrong":"பரிசத்தமானவன்;","right":"பரிசுத்தமானவன்;","why":"Wrong letter ச instead of சு"}
+{"key":"7:145","type":"meaning","wrong":"(என்று கூறினான்).","right":"(என்று கூறினோம்).","why":"Wrong person/number: 'கூறினான்' (he said) instead of 'கூறினோம்' (We said), contradicting 'நாம் ... எழுதி'"}
+{"key":"7:150","type":"typo","wrong":"சதோதரர்","right":"சகோதரர்","why":"Wrong letter த instead of க"}
+{"key":"7:151","type":"meaning","wrong":"உன் ரஹ்மத்தில் (நற்கிருபையில்) - பிரவேசிக்கச் செய்வாயாக!","right":"உன் ரஹ்மத்தில் (நற்கிருபையில்) எங்களைப் பிரவேசிக்கச் செய்வாயாக!","why":"Missing object pronoun 'எங்களை' (us), present in B and S"}
+{"key":"7:154","type":"typo","wrong":"தனிந்த","right":"தணிந்த","why":"Wrong letter னி instead of ணி"}
+{"key":"7:156","type":"meaning","wrong":"அதற்கு இறைவன், \"என்னுடைய அருளானது எல்லாப் பொருள்களிலும்","right":"அதற்கு இறைவன், \"நான் நாடியவர்களை என் வேதனை வந்தடையும்; எனினும் என்னுடைய அருளானது எல்லாப் பொருள்களிலும்","why":"Missing sentence present in B and S: My punishment afflicts whom I will"}
+{"key":"7:160","type":"meaning","wrong":"ஸல்வாவையும் (மேலான உணவாக) இறக்கிவைத்து","right":"மூஸாவின் சமூகத்தாரைப் பன்னிரண்டு கூட்டங்களாகப் பிரித்தோம்; மூஸாவிடம் அவர்கள் தண்ணீர் கேட்டபோது, \"உமது கைத்தடியால் இக்கல்லை அடிப்பீராக!\" என்று அவருக்கு வஹீ அறிவித்தோம்; அதிலிருந்து பன்னிரண்டு ஊற்றுகள் பீறிட்டன; ஒவ்வொரு வகுப்பினரும் தாங்கள் அருந்தும் ஊற்றை அறிந்து கொண்டனர்; அவர்கள் மீது மேகத்தை நிழலிடச் செய்தோம்; அவர்களுக்காக மன்னு ஸல்வாவையும் (மேலான உணவாக) இறக்கிவைத்து","why":"First three-quarters of ayah omitted (starts mid-phrase at ஸல்வாவையும், missing 12 tribes, rock/springs, cloud shade, and மன்னு)"}
+{"key":"7:160","type":"typo","wrong":"தீங்கிழைக்கவிலலை","right":"தீங்கிழைக்கவில்லை","why":"Missing pulli on ல"}
+{"key":"7:161","type":"typo","wrong":"கூறியாவாறு","right":"கூறியவாறு","why":"Extra vowel sign ா on ய"}
+{"key":"7:162","type":"typo","wrong":"வெறொரு","right":"வேறொரு","why":"Short vowel வெ instead of long வே"}
+{"key":"7:164","type":"meaning","wrong":"எங்கள் இறைவனிடம்","right":"உங்கள் இறைவனிடம்","why":"Wrong pronoun: 'எங்கள்' (our) instead of 'உங்கள்' (your) as in B and S"}
+{"key":"7:167","type":"meaning","wrong":"உங்கள் இறைவன்","right":"உம் இறைவன்","why":"Plural 'உங்கள்' instead of singular 'உம்' (B, S, and second clause of J ayah use singular 'உம்')"}
+{"key":"7:180","type":"typo","wrong":"இருக்கின்றன்","right":"இருக்கின்றன;","why":"Wrong ending ன் instead of ன"}
+{"key":"7:187","type":"typo","wrong":"திடுகூறாக","right":"திடீரென","why":"Garbled word திடுகூறாக instead of திடீரென (suddenly, matching B and S)"}
+{"key":"7:188","type":"typo","wrong":"நம்மைகளை","right":"நன்மைகளை","why":"Wrong letter ம் instead of ன்"}
+{"key":"7:202","type":"typo","wrong":"சதோதரர்களோ","right":"சகோதரர்களோ","why":"Wrong letter த instead of க"}
+{"key":"7:203","type":"meaning","wrong":"நீர் இந்த அத்தாட்சியை ஏன் கொண்டு வரவில்லை?","right":"நீர் இந்த அத்தாட்சியைத் தேர்ந்தெடுத்திருக்க (உருவாக்கிக் கொண்டிருக்க) வேண்டாமா?","why":"J says 'why did you not bring it' instead of 'why did you not choose/fabricate it' as in B and S"}
+{"key":"7:206","type":"typo","wrong":"இருக்கிறார்களேர்","right":"இருக்கிறார்களோ","why":"Wrong ending ளேர் instead of ளோ"}
+{"key":"8:1","type":"typo","wrong":"கீழ்படியுங்கள்.","right":"கீழ்ப்படியுங்கள்.","why":"Missing sandhi ப்"}
+{"key":"8:2","type":"meaning","wrong":"தன் இறைவன் மீது அவர்கள்","right":"தங்கள் இறைவன் மீது அவர்கள்","why":"Singular pronoun 'தன்' for plural 'அவர்கள்' (B and S say 'தங்கள்')"}
+{"key":"8:12","type":"typo","wrong":"உறுதிப்படுத்துஙகள்;","right":"உறுதிப்படுத்துங்கள்;","why":"Missing pulli on ங"}
+{"key":"8:17","type":"typo","wrong":"வெட்டியவகள்","right":"வெட்டியவர்கள்","why":"Missing ர்"}
+{"key":"8:20","type":"typo","wrong":"கீழ்படியுங்கள்;","right":"கீழ்ப்படியுங்கள்;","why":"Missing sandhi ப்"}
+{"key":"8:26","type":"typo","wrong":"செலுத்துவீர்காளாக!","right":"செலுத்துவீர்களாக!","why":"Extra vowel sign ா on க"}
+{"key":"8:30","type":"typo","wrong":"மேன்னையுடையவன்.","right":"மேன்மையுடையவன்.","why":"Wrong letter ன instead of ம"}
+{"key":"8:38","type":"typo","wrong":"நடந்தேரி","right":"நடந்தேறி","why":"Wrong letter ரி instead of றி"}
+{"key":"8:39","type":"typo","wrong":"ஆகம்வரையில்","right":"ஆகும்வரையில்","why":"Missing vowel sign ு on க"}
+{"key":"8:41","type":"typo","wrong":"பொருள்கிளிலிருந்து","right":"பொருள்களிலிருந்து","why":"Wrong letter கி instead of க"}
+{"key":"8:43","type":"typo","wrong":"தைரியம் இறந்து","right":"தைரியம் இழந்து","why":"Wrong letter ற instead of ழ changes 'lose courage' to 'die'"}
+{"key":"8:46","type":"typo","wrong":"கீழ்படியுங்கள்","right":"கீழ்ப்படியுங்கள்","why":"Missing sandhi ப்"}
+{"key":"8:49","type":"typo","wrong":"இவர்களுiடைய","right":"இவர்களுடைய","why":"Stray Latin letter 'i' inside word"}
+{"key":"8:52","type":"typo","wrong":"(இவர்களின் நிலையை)","right":"(இவர்களின் நிலை)","why":"Wrong case ending நிலையை instead of நிலை"}
+{"key":"8:52","type":"typo","wrong":"அவாகளுடைய","right":"அவர்களுடைய","why":"Extra vowel sign ா on வ"}
+{"key":"8:61","type":"meaning","wrong":"நீங்களும் அதன் பக்கம் சாய்வீராக!","right":"நீரும் அதன் பக்கம் சாய்வீராக!","why":"Subject-verb number mismatch: plural 'நீங்களும்' with singular 'சாய்வீராக' (B and S use singular 'நீரும்')"}
+{"key":"8:66","type":"typo","wrong":"(இத்ததையோர்)","right":"(இத்தகையோர்)","why":"Wrong letter த instead of க"}
+{"key":"8:75","type":"typo","wrong":"(மாhக்கத்திற்காகப்)","right":"(மார்க்கத்திற்காகப்)","why":"Stray Latin letter 'h' instead of ர்"}
+{"key":"9:5","type":"typo","wrong":"சங்ககைமிக்க","right":"சங்கைமிக்க","why":"Extra letter க"}
+{"key":"9:5","type":"typo","wrong":"மனத்திருந்தி","right":"மனந்திருந்தி","why":"Wrong letter த் instead of ந்"}
+{"key":"9:11","type":"typo","wrong":"கடைப்படித்து,","right":"கடைப்பிடித்து,","why":"Wrong letter ப instead of பி"}
+{"key":"9:11","type":"typo","wrong":"சதோதரர்களே","right":"சகோதரர்களே","why":"Wrong letter த instead of க"}
+{"key":"9:12","type":"meaning","wrong":"தம் சத்தியங்களுடைய மார்க்கத்தைப் பற்றியும்","right":"தம் சத்தியங்களை முறித்து, உங்கள் மார்க்கத்தைப் பற்றியும்","why":"Missing 'முறித்து, உங்கள்' (breaking their oaths and attacking your religion); fused into 'their oaths' religion'"}
+{"key":"9:18","type":"typo","wrong":"இத்தகையவர்கதாம்","right":"இத்தகையவர்கள்தாம்","why":"Missing ள்"}
+{"key":"9:23","type":"typo","wrong":"பாதுகாப்பளர்களாக","right":"பாதுகாப்பாளர்களாக","why":"Missing vowel sign ா on ப"}
+{"key":"9:28","type":"typo","wrong":"அவன் அதி சீக்கிரம் அவன் தன் அருளால்","right":"அவன் அதி சீக்கிரம் தன் அருளால்","why":"Duplicate pronoun 'அவன்'"}
+{"key":"9:30","type":"typo","wrong":"எள்று","right":"என்று","why":"Wrong letter ள் instead of ன்"}
+{"key":"9:30","type":"typo","wrong":"இவர்களுக்கு, முன்னிருந்த நிராகரிப்போரின் கூற்றுக்கு இவர்கள் ஒத்துப்போகிறார்கள்;","right":"முன்னிருந்த நிராகரிப்போரின் கூற்றுக்கு இவர்கள் ஒத்துப்போகிறார்கள்;","why":"Stray duplicated pronoun 'இவர்களுக்கு,' at clause start"}
+{"key":"9:34","type":"typo","wrong":"முறையில;","right":"முறையில்","why":"Semicolon ';' typed instead of pulli '்'"}
+{"key":"9:36","type":"meaning","wrong":"இணை வைப்பவர்கள் உங்கள் அனைவருடனும் போர் புரிவது போல் புரியுங்கள்.","right":"இணை வைப்பவர்கள் உங்கள் அனைவருடனும் போர் புரிவது போல், நீங்களும் அவர்கள் அனைவருடனும் போர் புரியுங்கள்.","why":"Missing clause 'you also fight all of them' (present in B and S)"}
+{"key":"9:38","type":"typo","wrong":"உங்களுக்கு உன்ன நேர்ந்து விட்டது?","right":"உங்களுக்கு என்ன நேர்ந்து விட்டது?","why":"Wrong letter உ instead of எ (உன்ன -> என்ன)"}
+{"key":"9:42","type":"typo","wrong":"போர்ப் பிராயாணம்","right":"போர்ப் பிரயாணம்","why":"Extra vowel sign ா on ர"}
+{"key":"9:42","type":"meaning","wrong":"\"(நபியே! போர்ப் பிராயாணம்) நடுத்தரமான பிரயாணமாகவும் (அதில் கிடைக்கும் வெற்றிப் பொருள்கள்) எளிதில் (பெறப்படும் வெற்றிப்) பொருளாகவும் இருந்தால் அவர்கள் உம்மைப் பின்பற்றியிருப்பார்கள். எனினும் (போர்க்)களம் தூரமாக இருக்கின்றது. நாங்கள் சக்தி பெற்றிருந்தால் உங்களுடன் புறப்பட்டிருப்போம்\"","right":"(நபியே! போர்ப் பிரயாணம்) நடுத்தரமான பிரயாணமாகவும் (அதில் கிடைக்கும் வெற்றிப் பொருள்கள்) எளிதில் (பெறப்படும் வெற்றிப்) பொருளாகவும் இருந்தால் அவர்கள் உம்மைப் பின்பற்றியிருப்பார்கள். எனினும் (போர்க்)களம் தூரமாக இருக்கின்றது. \"நாங்கள் சக்தி பெற்றிருந்தால் உங்களுடன் புறப்பட்டிருப்போம்\"","why":"Misplaced opening quote attributes God's narration about the hypocrites as their own speech"}
+{"key":"9:43","type":"typo","wrong":"மன்னித் தருள்வானாக!","right":"மன்னித்தருள்வானாக!","why":"Broken word with stray space"}
+{"key":"9:52","type":"typo","wrong":"எள்று","right":"என்று","why":"Wrong letter ள் instead of ன்"}
+{"key":"9:59","type":"typo","wrong":"தூரும்","right":"தூதரும்","why":"Missing த"}
+{"key":"9:63","type":"typo","wrong":"கொள்ளவிலலையா?","right":"கொள்ளவில்லையா?","why":"Missing pulli on ல"}
+{"done": true, "ayahs_read": 260}

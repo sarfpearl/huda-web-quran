@@ -1,0 +1,56 @@
+{"key":"37:115","type":"typo","wrong":"துன்பத்திருந்து","right":"துன்பத்திலிருந்து","why":"Missing syllable 'லி' in 'துன்பத்திலிருந்து' (from distress)"}
+{"key":"37:121","type":"typo","wrong":"கொடுக்கிறொம்","right":"கொடுக்கிறோம்","why":"Short 'ொ' used instead of long 'ோ'"}
+{"key":"37:126","type":"typo","wrong":"உங்களுடை முன்","right":"உங்களுடைய முன்","why":"Missing final 'ய' in 'உங்களுடைய' (your)"}
+{"key":"37:137","type":"typo","wrong":"காலை வேலைகளில்","right":"காலை வேளைகளில்","why":"Wrong word 'வேலைகளில்' (jobs/work) instead of 'வேளைகளில்' (times)"}
+{"key":"37:142","type":"meaning","wrong":"(கடலில்) எறியப்பட வேண்டியவரானார் ஒரு மீன் விழுங்கிற்று.","right":"(கடலில்) எறியப்பட்ட அவரை ஒரு மீன் விழுங்கிற்று.","why":"Garbled sentence missing object 'அவரை' and repeating 'எறியப்பட வேண்டியவரானார்' which belongs to 37:141"}
+{"key":"37:145","type":"typo","wrong":"வெளியெற்றி","right":"வெளியேற்றி","why":"Short 'ெ' used instead of long 'ே'"}
+{"key":"37:171","type":"typo","wrong":"நம்வாக்குச்","right":"நம் வாக்குச்","why":"Two words joined without a space"}
+{"key":"37:182","type":"typo","wrong":"ரப்பில் ஆலமீம்","right":"ரப்பில் ஆலமீன்","why":"Wrong final consonant 'ம்' instead of 'ன்' in 'ஆலமீன்' (al-alamin)"}
+{"key":"38:15","type":"meaning","wrong":"பேரொளியைத்","right":"பேரொலியைத்","why":"Wrong word 'பேரொளி' (great light) instead of 'பேரொலி' (great blast/sound), contradicting B and S"}
+{"key":"38:17","type":"typo","wrong":"நோக்குபவரகா","right":"நோக்குபவராக","why":"Transposed vowel sign 'கா' instead of 'ாக'"}
+{"key":"38:19","type":"meaning","wrong":"அனைத்தும் அவனையே நோக்குபவையாக","right":"அனைத்தும் அவரையே நோக்குபவையாக","why":"Pronoun 'அவனையே' conflicts with respectful 'அவரையே' for Dawud in B and S (and with first-person 'நம்மையே' for Allah in 38:17)"}
+{"key":"38:23","type":"typo","wrong":"இருக்கின்றன்","right":"இருக்கின்றன","why":"Wrong ending 'ன்' instead of 'ன' for plural noun"}
+{"key":"38:24","type":"typo","wrong":"உமமுடைய","right":"உம்முடைய","why":"Missing pulli on first 'ம'"}
+{"key":"38:24","type":"typo","wrong":"நிச்யசமாக","right":"நிச்சயமாக","why":"Transposed letters 'யச' instead of 'சய'"}
+{"key":"38:26","type":"typo","wrong":"அனோ இச்சையைப்","right":"மனோ இச்சையைப்","why":"Wrong starting letter 'அ' instead of 'ம' in 'மனோ இச்சை' (desire)"}
+{"key":"38:26","type":"meaning","wrong":"வழிகெடுக்கிறாரோ","right":"வழிகெடுகிறாரோ","why":"Transitive 'leads astray' instead of intransitive 'goes astray', contradicting B and S"}
+{"key":"38:35","type":"meaning","wrong":"அன்றியும், பின்னர் எவருமே","right":"அன்றியும், எனக்குப் பின்னர் எவருமே","why":"Missing 'எனக்குப்' (after me), which B and S both include"}
+{"key":"38:35","type":"typo","wrong":"மிகப்பொருங்","right":"மிகப்பெருங்","why":"Wrong vowel sign 'பொ' instead of 'பெ' in 'மிகப்பெருங்' (most generous)"}
+{"key":"38:38","type":"typo","wrong":"அவருக்குக் வசப்படுத்திக்","right":"அவருக்கு வசப்படுத்திக்","why":"Extra sandhi letter 'க்' before 'வ'"}
+{"key":"38:43","type":"typo","wrong":"அறிவுடையயோருக்கு","right":"அறிவுடையோருக்கு","why":"Duplicate letter 'ய'"}
+{"key":"38:43","type":"typo","wrong":"நினைவுட்டுதலாகவும்","right":"நினைவூட்டுதலாகவும்","why":"Short 'வு' instead of long 'வூ' in 'நினைவூட்டுதலாகவும்'"}
+{"key":"38:47","type":"typo","wrong":"தேர்தெடுக்கப்பட்ட","right":"தேர்ந்தெடுக்கப்பட்ட","why":"Missing 'ந்' in 'தேர்ந்தெடுக்கப்பட்ட' (chosen)"}
+{"key":"38:59","type":"meaning","wrong":"நரகில் சேர்ப்பவர்கள்","right":"நரகில் சேர்பவர்கள்","why":"Transitive 'those who put others in Hell' instead of intransitive 'those who enter Hell', contradicting B and S"}
+{"key":"38:63","type":"typo","wrong":"சருகி விடடனவா?","right":"சறுகி விட்டனவா?","why":"Wrong 'ரு' instead of 'று' and missing pulli on first 'ட'"}
+{"key":"38:65","type":"typo","wrong":"அடக்கியாளபவனுமாகிய","right":"அடக்கியாள்பவனுமாகிய","why":"Missing pulli on 'ள'"}
+{"key":"38:70","type":"meaning","wrong":"நிச்சயமாக நாம் பகிரங்கமாக","right":"நிச்சயமாக நான் பகிரங்கமாக","why":"Wrong pronoun 'நாம்' (we) instead of 'நான்' (I), contradicting B and S"}
+{"key":"38:71","type":"meaning","wrong":"நிச்சயமாக நாம் களிமண்ணிலிருந்து","right":"நிச்சயமாக நான் களிமண்ணிலிருந்து","why":"Wrong pronoun 'நாம்' (we) instead of 'நான்' (I), clashing with singular verb 'இருக்கின்றேன்' and B/S"}
+{"key":"38:71","type":"meaning","wrong":"என்று உம்முடைய இறைவன் கூறிய","right":"என்று உம்முடைய இறைவன் மலக்குகளிடம் கூறிய","why":"Missing addressee 'to the angels' (மலக்குகளிடம்/வானவர்களிடம்), which B and S both include"}
+{"key":"38:80","type":"typo","wrong":"சொடுக்கப்பட்டவர்களில்","right":"கொடுக்கப்பட்டவர்களில்","why":"Wrong first letter 'சொ' (clicked/flicked) instead of 'கொ' (given/granted)"}
+{"key":"38:88","type":"typo","wrong":"கொளவீர்கள்","right":"கொள்வீர்கள்","why":"Missing pulli on 'ள'"}
+{"key":"39:3","type":"typo","wrong":"வழபாடு","right":"வழிபாடு","why":"Missing vowel sign 'ி' in 'வழிபாடு' (worship)"}
+{"key":"39:4","type":"typo","wrong":"விரும்பிவரைத்","right":"விரும்பியவரைத்","why":"Missing letter 'ய' in 'விரும்பியவரைத்'"}
+{"key":"39:5","type":"typo","wrong":"குறிப்பிடட","right":"குறிப்பிட்ட","why":"Missing pulli on first 'ட'"}
+{"key":"39:5","type":"typo","wrong":"மன்னப்பவன்","right":"மன்னிப்பவன்","why":"Missing vowel sign 'ி' in 'மன்னிப்பவன்' (Forgiving)"}
+{"key":"39:8","type":"typo","wrong":"அல்லாஹ்வுக் இணைகளை","right":"அல்லாஹ்வுக்கு இணைகளை","why":"Missing final 'கு' in 'அல்லாஹ்வுக்கு'"}
+{"key":"39:12","type":"typo","wrong":"முதலாவராக","right":"முதலாமவராக","why":"Malformed word missing 'ம்' in 'முதலாமவராக' (the first among)"}
+{"key":"39:13","type":"typo","wrong":"அஞ்சகிறேன்","right":"அஞ்சுகிறேன்","why":"Missing vowel sign 'ு' in 'அஞ்சுகிறேன்' (I fear)"}
+{"key":"39:20","type":"typo","wrong":"வாக்குறுதியியல்","right":"வாக்குறுதியில்","why":"Extra syllable 'யி' in 'வாக்குறுதியில்' (in His promise)"}
+{"key":"39:23","type":"typo","wrong":"தொலி(களின் உரோமக்கால்)கள்","right":"தோல்(களின் உரோமக்கால்)கள்","why":"Wrong word 'தொலி' (peel/husk) instead of 'தோல்' (skin)"}
+{"key":"39:23","type":"typo","wrong":"தொலிகளும்","right":"தோல்களும்","why":"Wrong word 'தொலி' (peel/husk) instead of 'தோல்' (skin)"}
+{"key":"39:38","type":"typo","wrong":"நிச்யமாகக்","right":"நிச்சயமாகக்","why":"Missing letter 'ச' in 'நிச்சயமாகக்'"}
+{"key":"39:45","type":"typo","wrong":"விடுகின்றன்","right":"விடுகின்றன","why":"Wrong ending 'ன்' instead of 'ன' for plural noun"}
+{"key":"39:46","type":"typo","wrong":"அல்லாஹ்iவே!","right":"அல்லாஹ்வே!","why":"Stray Latin letter 'i' inside Tamil word"}
+{"key":"39:47","type":"typo","wrong":"பூமியிலுள்ளயாவும்","right":"பூமியிலுள்ள யாவும்","why":"Two words joined without a space"}
+{"key":"39:50","type":"typo","wrong":"சம்பாதித்து எதுவும்","right":"சம்பாதித்த எதுவும்","why":"Wrong verb form 'சம்பாதித்து' instead of relative participle 'சம்பாதித்த' (what they earned)"}
+{"key":"39:54","type":"meaning","wrong":"(வேதனை நீங்கள் உதவி செய்யப்பட மாட்டீர்கள்.","right":"(வேதனை வந்து விட்டால்) நீங்கள் உதவி செய்யப்பட மாட்டீர்கள்.","why":"Missing words 'வந்து விட்டால்)' (once it comes), leaving an unclosed parenthesis and broken meaning"}
+{"key":"39:73","type":"meaning","wrong":"நீங்கள் மணம் பெற்றவர்கள்;","right":"நீங்கள் நலம் பெற்றவர்கள்;","why":"'மணம்' (fragrance/marriage) differs from B ('பாக்கியவான்களாகி விட்டீர்கள்') and S ('நல்லவர்களாக இருந்தீர்கள்'); likely intended 'நலம்' (done well/blessed)"}
+{"key":"39:75","type":"typo","wrong":"சூழந்து","right":"சூழ்ந்து","why":"Missing pulli on 'ழ'"}
+{"key":"40:7","type":"typo","wrong":"சூழந்து","right":"சூழ்ந்து","why":"Missing pulli on 'ழ'"}
+{"key":"40:10","type":"typo","wrong":"இன்னு நீங்கள்","right":"இன்று நீங்கள்","why":"Typo 'இன்னு' instead of 'இன்று' (today, matching B)"}
+{"key":"40:11","type":"typo","wrong":"இருமறை மரணமடையச் செய்தாய்; இருமறை நீ","right":"இருமுறை மரணமடையச் செய்தாய்; இருமுறை நீ","why":"Wrong word 'இருமறை' (two hidden/scriptures) instead of 'இருமுறை' (twice) in both places"}
+{"key":"40:11","type":"typo","wrong":"வெளியேர","right":"வெளியேற","why":"Wrong 'ர' instead of 'ற' in 'வெளியேற' (to exit)"}
+{"key":"40:20","type":"typo","wrong":"செவியெற்பவனாகவும்","right":"செவியேற்பவனாகவும்","why":"Short 'ெ' used instead of long 'ே'"}
+{"key":"40:21","type":"meaning","wrong":"காரணமாக பிடித்துக் கொண்டான்","right":"காரணமாக அல்லாஹ் அவர்களைப் பிடித்துக் கொண்டான்","why":"Missing subject 'அல்லாஹ்' and object 'அவர்களைப்', which B and S both include"}
+{"key":"40:24","type":"typo","wrong":"பொய்யுiரைப்பவர்","right":"பொய்யுரைப்பவர்","why":"Stray Latin letter 'i' inside Tamil word"}
+{"done": true, "ayahs_read": 260}

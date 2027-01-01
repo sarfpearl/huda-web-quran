@@ -1,0 +1,36 @@
+{"key":"51:11","type":"typo","wrong":"வர்கள்","right":"அவர்கள்","why":"Missing initial letter அ in அவர்கள்"}
+{"key":"51:23","type":"meaning","wrong":"வானங்கள்","right":"வானம்","why":"Plural 'heavens' instead of singular 'heaven' as in B/S"}
+{"key":"51:26","type":"typo","wrong":"பொறித்துக்","right":"பொரித்துக்","why":"Wrong letter றி instead of ரி; பொரித்து means roasted, பொறித்து means engraved"}
+{"key":"51:28","type":"typo","wrong":"ஏற்படடது","right":"ஏற்பட்டது","why":"Missing pulli on ட in ஏற்பட்டது"}
+{"key":"51:28","type":"meaning","wrong":"அவர்கள், பயப்படாதீர்!\" எனக் கூறினார்","right":"அவர்கள், பயப்படாதீர்!\" எனக் கூறினர்","why":"Singular verb கூறினார் with plural subject அவர்கள்; B/S use plural"}
+{"key":"51:34","type":"meaning","wrong":"உங்கள் இறைவனிடம்","right":"உமது இறைவனிடம்","why":"Plural 'your' instead of singular 'your' addressing Ibrahim, as in B/S"}
+{"key":"51:34","type":"typo","wrong":"அடையாள மிடப்பட்டவை","right":"அடையாளமிடப்பட்டவை","why":"Broken word with stray space"}
+{"key":"51:37","type":"typo","wrong":"அஞசுகிறார்களே","right":"அஞ்சுகிறார்களே","why":"Missing pulli on ஞ in அஞ்சுகிறார்களே"}
+{"key":"51:37","type":"typo","wrong":"அத்தாட்சிளை","right":"அத்தாட்சியை","why":"Wrong letter ளை instead of யை in அத்தாட்சியை"}
+{"key":"51:38","type":"typo","wrong":"மலும்","right":"மேலும்","why":"Missing vowel sign ே in மேலும்"}
+{"key":"51:41","type":"typo","wrong":"அனுப்பியN போது","right":"அனுப்பிய போது","why":"Stray Latin character 'N' after அனுப்பிய"}
+{"key":"51:42","type":"typo","wrong":"(க்காற்றான)து","right":"அ(க்காற்றான)து","why":"Missing initial letter அ in அ(க்காற்றான)து"}
+{"key":"51:44","type":"typo","wrong":"கடடளையை","right":"கட்டளையை","why":"Missing pulli on ட in கட்டளையை"}
+{"key":"52:10","type":"typo","wrong":"துளாகி","right":"தூளாகி","why":"Wrong vowel sign ு instead of ூ in தூளாகி"}
+{"key":"52:16","type":"typo","wrong":"கொண்டிருந்த வற்றிற்காகத்தான்","right":"கொண்டிருந்தவற்றிற்காகத்தான்","why":"Broken word; suffix வற்றிற்காகத்தான் should be joined to கொண்டிருந்த"}
+{"key":"52:21","type":"typo","wrong":"சந்ததியனரை","right":"சந்ததியினரை","why":"Missing letter இ (vowel sign ி) in சந்ததியினரை"}
+{"key":"52:42","type":"typo","wrong":"சூழச்சிக்குள்ளாவார்கள்","right":"சூழ்ச்சிக்குள்ளாவார்கள்","why":"Missing pulli on ழ in சூழ்ச்சிக்குள்ளாவார்கள்"}
+{"key":"52:48","type":"typo","wrong":"பொறுத்திறுப்பீராக","right":"பொறுத்திருப்பீராக","why":"Wrong letter று instead of ரு in பொறுத்திருப்பீராக"}
+{"key":"52:48","type":"meaning","wrong":"நீங்கள் எழுந்திருக்கும்","right":"நீர் எழுந்திருக்கும்","why":"Plural 'you' (நீங்கள்) instead of singular 'you' (நீர்) addressing the Prophet, as in B/S"}
+{"key":"52:49","type":"meaning","wrong":"அடையும் நேரத்திலும்","right":"மறையும் நேரத்திலும்","why":"அடையும் means 'reach/attain' instead of 'set/disappear' (மறையும்/அடங்கும்) as in B/S"}
+{"key":"53:5","type":"typo","wrong":"வல்லமையுடைவர்","right":"வல்லமையுடையவர்","why":"Missing letter ய in வல்லமையுடையவர்"}
+{"key":"53:29","type":"typo","wrong":"தியானிப்தை","right":"தியானிப்பதை","why":"Missing letter ப in தியானிப்பதை"}
+{"key":"53:33","type":"meaning","wrong":"திரும்பிக் கொண்டனர் பார்த்தீரா?","right":"திரும்பிக் கொண்டவனைப் பார்த்தீரா?","why":"Plural verb திரும்பிக் கொண்டனர் instead of singular 'the one who turned away' (திரும்பிக் கொண்டவனை) as in B/S and 53:34"}
+{"key":"53:41","type":"typo","wrong":"நிறப்பமான","right":"நிரப்பமான","why":"Wrong letter ற instead of ர; நிரப்பமான means full/complete"}
+{"key":"53:42","type":"typo","wrong":"இறைவனில் பால்தான்","right":"இறைவனின் பால்தான்","why":"Wrong letter ல் instead of ன் in இறைவனின் பால்தான்"}
+{"key":"54:10","type":"meaning","wrong":"நாம் தோல்வியடைந்தவனாக இருக்கிறேன்","right":"நான் தோல்வியடைந்தவனாக இருக்கிறேன்","why":"Plural 'we' (நாம்) instead of singular 'I' (நான்) matching இருக்கிறேன் and B/S"}
+{"key":"54:20","type":"typo","wrong":"அடித்துறைப்","right":"அடித்தூரைப்","why":"Wrong word அடித்துறை instead of அடித்தூரைப் (tree stump/trunk)"}
+{"key":"54:22","type":"typo","wrong":"நிச்சமயாக","right":"நிச்சயமாக","why":"Transposed letters மய instead of யம in நிச்சயமாக"}
+{"key":"54:29","type":"typo","wrong":"தரித்து விட்டான்","right":"தறித்து விட்டான்","why":"Wrong letter ரி instead of றி; தறித்து means cut/severed as in B/S, தரித்து means wore/bore"}
+{"key":"54:30","type":"meaning","wrong":"என் (கட்டளையினால் பின்னர் வேதனையும்","right":"என் (கட்டளையினால் ஏற்பட்ட) வேதனையும்","why":"Corrupted word பின்னர் and missing closing parenthesis replacing ஏற்பட்ட), unlike 54:16/18/21"}
+{"key":"54:36","type":"typo","wrong":"சந்தேகி(த்துத் தர்க்கி)க்காலாயினர்","right":"சந்தேகி(த்துத் தர்க்கி)க்கலாயினர்","why":"Extra vowel sign ா in க்காலாயினர் instead of க்கலாயினர்"}
+{"key":"54:44","type":"meaning","wrong":"(நபியே!) வெற்றி பெறுங் கூட்டத்தினர்\"","right":"(நபியே!) \"நாங்கள் வெற்றி பெறுங் கூட்டத்தினர்\"","why":"Dropped subject 'நாங்கள்' (we are) and opening quote; B/S have 'we are a victorious/avenging host'"}
+{"key":"54:46","type":"typo","wrong":"கடுமையனதும்","right":"கடுமையானதும்","why":"Missing vowel sign ா in கடுமையானதும்"}
+{"key":"55:26","type":"typo","wrong":"உள்ளயாவரும்","right":"உள்ள யாவரும்","why":"Two words joined without space: உள்ள யாவரும்"}
+{"key":"55:35","type":"typo","wrong":"ஜீவாலையும்","right":"ஜுவாலையும்","why":"Wrong vowel sign ீ instead of ு in ஜுவாலையும் (flame)"}
+{"done": true, "ayahs_read": 260}

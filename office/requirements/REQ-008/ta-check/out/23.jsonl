@@ -1,0 +1,23 @@
+{"key":"79:18","type":"typo","wrong":"பரிசத்தமாக","right":"பரிசுத்தமாக","why":"Missing vowel sign ு in பரிசுத்தமாக (pure)"}
+{"key":"79:19","type":"meaning","wrong":"அப்படியானால் இறைவனிடம் (செல்லும்)","right":"அப்படியானால் உன் இறைவனிடம் (செல்லும்)","why":"Missing possessive 'உன்' (your) before இறைவனிடம்; B and S both say 'to your Lord'"}
+{"key":"79:42","type":"typo","wrong":"(நபியே! \"மறுமையின்)","right":"(நபியே! மறுமையின்) \"","why":"Misplaced opening quotation mark before மறுமையின் inside parentheses"}
+{"key":"80:3","type":"typo","wrong":"வந்த அவர்) அவர் தூய்மையாகி","right":"வந்த) அவர் தூய்மையாகி","why":"Duplicate word அவர்"}
+{"key":"80:4","type":"meaning","wrong":"அல்லது அவர் (உம் படுத்திக்கொள்வதன் மூலம்,","right":"அல்லது அவர் (உம்மிடம் நினைவு)படுத்திக்கொள்வதன் மூலம்,","why":"Corrupted text with missing words (being reminded/taking heed) and unclosed parenthesis; B and S say he might receive admonition"}
+{"key":"80:21","type":"typo","wrong":"கப்ரில்'","right":"கப்ரில்","why":"Stray apostrophe after கப்ரில்"}
+{"key":"80:33","type":"typo","wrong":"(யுக முடிவின் போது காதைச்","right":"(யுக முடிவின் போது) காதைச்","why":"Unclosed opening parenthesis"}
+{"key":"80:42","type":"typo","wrong":"நிராகரித்தவர்கள,;","right":"நிராகரித்தவர்கள்;","why":"Missing pulli on ல் and stray comma before semicolon"}
+{"key":"82:19","type":"typo","wrong":"ஓர் அத்மா","right":"ஓர் ஆத்மா","why":"Missing long vowel sign ா in ஆத்மா (soul)"}
+{"key":"83:7","type":"meaning","wrong":"ஆகவே, நிச்சயமாக","right":"அவ்வாறல்ல! நிச்சயமாக","why":"Uses 'ஆகவே' (therefore) instead of the negation/rebuke 'அவ்வாறல்ல' (nay/no indeed) shown in S"}
+{"key":"83:13","type":"meaning","wrong":"காண்பிக்கப்பட்டால், கட்டுக் கதைகளே\"","right":"காண்பிக்கப்பட்டால், \"முன்னோர்களின் கட்டுக் கதைகளே\"","why":"Missing 'முன்னோர்களின்' (of the ancients/predecessors) and missing opening quotation mark; both B and S include it"}
+{"key":"83:19","type":"typo","wrong":"\"இல்லிய்யுன்'","right":"'இல்லிய்யூன்'","why":"Short vowel ு instead of long ூ in இல்லிய்யூன், and mismatched quotation marks"}
+{"key":"83:32","type":"typo","wrong":"நிச்சமயாக","right":"நிச்சயமாக","why":"Swapped letters ம and ய in நிச்சயமாக"}
+{"key":"84:2","type":"typo","wrong":"அடிபனியும்","right":"அடிபணியும்","why":"Wrong nasal letter ன instead of ண in அடிபணியும் (obeys); 84:5 uses அடிபணியும்போது"}
+{"key":"84:11","type":"typo","wrong":"(தன்குக்)","right":"(தனக்குக்)","why":"Missing letter க in தனக்குக் (for himself)"}
+{"key":"85:3","type":"meaning","wrong":"சாட்சிகள் மீதும்,","right":"சாட்சி மீதும்,","why":"Plural 'சாட்சிகள்' (witnesses) instead of singular 'சாட்சி' (witness); B and S both use singular"}
+{"key":"85:13","type":"typo","wrong":"மரணத்தற்குப்","right":"மரணத்திற்குப்","why":"Missing vowel sign ி in மரணத்திற்குப் (after death)"}
+{"key":"85:22","type":"typo","wrong":"பாது காக்கப்பட்டதாக","right":"பாதுகாக்கப்பட்டதாக","why":"Word broken with an extra space in பாதுகாக்கப்பட்டதாக"}
+{"key":"86:4","type":"typo","wrong":"ஒவ்வொரு ஆத்மாவுக்கு ஒரு","right":"ஒவ்வொரு ஆத்மாவுக்கும் ஒரு","why":"Missing ம் in ஆத்மாவுக்கும் (for every soul)"}
+{"key":"87:18","type":"typo","wrong":"நிச்யசமாக","right":"நிச்சயமாக","why":"Swapped letters ய and ச in நிச்சயமாக"}
+{"key":"88:1","type":"typo","wrong":"சூழந்து","right":"சூழ்ந்து","why":"Missing pulli on ழ in சூழ்ந்து"}
+{"key":"88:4","type":"typo","wrong":"விட்டெறியும்","right":"விட்டெரியும்","why":"Wrong ற instead of ர: விட்டெறியும் (throwing out) should be விட்டெரியும் (blazing/burning)"}
+{"done": true, "ayahs_read": 260}

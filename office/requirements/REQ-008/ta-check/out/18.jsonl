@@ -1,0 +1,85 @@
+{"key":"44:7","type":"typo","wrong":"இவ்விரண்டிற்கு மிடையிலுள்ளவை","right":"இவ்விரண்டிற்கும் இடையிலுள்ளவை","why":"Broken word boundary: ம் moved to next word (மிடை is not a word)"}
+{"key":"44:14","type":"typo","wrong":"அவதை விட்டுப்","right":"அவரை விட்டுப்","why":"Wrong letter: அவதை should be அவரை (him)"}
+{"key":"44:21","type":"typo","wrong":"கொள்ளங்கள்","right":"கொள்ளுங்கள்","why":"Missing vowel sign: கொள்ளங்கள் should be கொள்ளுங்கள்"}
+{"key":"44:23","type":"typo","wrong":"நீங்கள பின்","right":"நீங்கள் பின்","why":"Missing pulli: நீங்கள should be நீங்கள்"}
+{"key":"44:37","type":"typo","wrong":"முன்னருந்தவர்களுமா","right":"முன்னிருந்தவர்களுமா","why":"Wrong vowel: முன்னருந்தவர்களுமா should be முன்னிருந்தவர்களுமா"}
+{"key":"44:57","type":"typo","wrong":"வெற்றியமாகும்","right":"வெற்றியுமாகும்","why":"Missing vowel sign: வெற்றியமாகும் should be வெற்றியுமாகும்"}
+{"key":"45:11","type":"typo","wrong":"நேர்வழிகாட்யாகும்","right":"நேர்வழிகாட்டியாகும்","why":"Missing letters: நேர்வழிகாட்யாகும் should be நேர்வழிகாட்டியாகும்"}
+{"key":"45:14","type":"typo","wrong":"பரஞ் சாட்டிவிடட்டும்","right":"பாரஞ் சாட்டிவிடட்டும்","why":"Missing vowel sign: பரஞ் should be பாரஞ் (or பாரம், entrusting the burden)"}
+{"key":"45:15","type":"typo","wrong":"அவருக்Nகு","right":"அவருக்கே","why":"Encoding glitch/corrupted letter: அவருக்Nகு should be அவருக்கே"}
+{"key":"45:17","type":"typo","wrong":"கடடளைகளையும்","right":"கட்டளைகளையும்","why":"Missing pulli: கடடளைகளையும் should be கட்டளைகளையும்"}
+{"key":"45:18","type":"meaning","wrong":"வழியில் நாம் ஆக்கியுள்ளோம்.","right":"வழியில் நாம் உம்மை ஆக்கியுள்ளோம்.","why":"Missing object pronoun 'you' (உம்மை): Allah placed the Prophet on the straight way"}
+{"key":"45:22","type":"typo","wrong":"கொடுக்கப்படுவதறாகாக","right":"கொடுக்கப்படுவதற்காக","why":"Spelling mistake: கொடுக்கப்படுவதறாகாக should be கொடுக்கப்படுவதற்காக"}
+{"key":"45:30","type":"typo","wrong":"ரஹமத்தில்","right":"ரஹ்மத்தில்","why":"Missing pulli: ரஹமத்தில் should be ரஹ்மத்தில்"}
+{"key":"45:34","type":"typo","wrong":"இன்றை தினம்","right":"இன்றைய தினம்","why":"Missing letter: இன்றை தினம் should be இன்றைய தினம்"}
+{"key":"45:35","type":"typo","wrong":"அல்லஹ்வின்","right":"அல்லாஹ்வின்","why":"Missing vowel sign: அல்லஹ்வின் should be அல்லாஹ்வின்"}
+{"key":"46:8","type":"meaning","wrong":"எனக்கும் எங்களுக்குமிடையே","right":"எனக்கும் உங்களுக்குமிடையே","why":"Wrong pronoun: எங்களுக்கு (to us) should be உங்களுக்கு (to you) — between me and you"}
+{"key":"46:9","type":"meaning","wrong":"தூதர்களில் நாம் புதிதாக வந்தவனல்லன்","right":"தூதர்களில் நான் புதிதாக வந்தவனல்லன்","why":"Wrong pronoun: நாம் (we) should be நான் (I), matching singular வந்தவனல்லன்"}
+{"key":"46:20","type":"meaning","wrong":"வீண் செலவு இன்பம் தேடினீர்கள்,","right":"வீண் செலவு செய்து அவற்றில் இன்பம் தேடினீர்கள்;","why":"Missing verb/connector (செய்து அவற்றில்): phrase reads broken without it"}
+{"key":"46:21","type":"typo","wrong":"எச்சரிக்கை செய்தவை (நபியே!)","right":"எச்சரிக்கை செய்ததை (நபியே!)","why":"Wrong letter: செய்தவை (plural things) should be செய்ததை (when he warned)"}
+{"key":"46:26","type":"typo","wrong":"எ(வ்வே)தனைப் பற்றி","right":"எ(வ்வே)தனையைப் பற்றி","why":"Missing accusative suffix: எ(வ்வே)தனைப் should be எ(வ்வே)தனையைப்"}
+{"key":"46:28","type":"typo","wrong":"பொய்யாகக் கூறியதையும், இட்டுக் கட்டியவையுமாகும்","right":"பொய்யாகக் கூறியதும், இட்டுக் கட்டியவையுமாகும்","why":"Wrong suffix: கூறியதையும் should be கூறியதும் (matching இட்டுக் கட்டியவையுமாகும்)"}
+{"key":"46:34","type":"typo","wrong":"அதற்வர்கள்","right":"அதற்கவர்கள்","why":"Missing letter: அதற்வர்கள் should be அதற்கவர்கள்"}
+{"key":"46:35","type":"meaning","wrong":"பொறமையாக இருந்தது போல்","right":"பொறுமையாக இருந்தது போல்","why":"Wrong word changing meaning: பொறமையாக (jealous) should be பொறுமையாக (patient)"}
+{"key":"46:35","type":"typo","wrong":"வேணிடிதே!","right":"வேண்டியதே!","why":"Spelling mistake: வேணிடிதே should be வேண்டியதே"}
+{"key":"47:1","type":"meaning","wrong":"அல்லாஹ்வின் (மனிதர்களைத்) தடுத்தும்","right":"அல்லாஹ்வின் பாதையை விட்டும் (மனிதர்களைத்) தடுத்தும்","why":"Missing phrase பாதையை விட்டும் (from the path of Allah)"}
+{"key":"47:2","type":"typo","wrong":"இறைவினிடமிருந்து","right":"இறைவனிடமிருந்து","why":"Wrong vowel: இறைவினிடமிருந்து should be இறைவனிடமிருந்து"}
+{"key":"47:2","type":"typo","wrong":"அவர்களுடை நிலையையும்","right":"அவர்களுடைய நிலையையும்","why":"Missing letter: அவர்களுடை should be அவர்களுடைய"}
+{"key":"47:4","type":"typo","wrong":"வைக்கும் வரையில (","right":"வைக்கும் வரையில் (","why":"Missing pulli: வரையில should be வரையில்"}
+{"key":"47:9","type":"typo","wrong":"இற்ககிய","right":"இறக்கிய","why":"Swapped pulli: இற்ககிய should be இறக்கிய"}
+{"key":"47:12","type":"typo","wrong":"ஆறகள் ஓடிக்","right":"ஆறுகள் ஓடிக்","why":"Missing vowel sign: ஆறகள் should be ஆறுகள் (rivers)"}
+{"key":"47:13","type":"typo","wrong":"உம்முடைய ஊரை விடடு","right":"உம்முடைய ஊரை விட்டு","why":"Missing pulli: விடடு should be விட்டு"}
+{"key":"47:14","type":"typo","wrong":"அழகாக் காண்பிக்கப் பட்டுள்தோ","right":"அழகாகக் காண்பிக்கப் பட்டுள்ளதோ","why":"Missing letters: அழகாக் should be அழகாகக் and பட்டுள்தோ should be பட்டுள்ளதோ"}
+{"key":"47:15","type":"typo","wrong":"நரகத்தின் எவன் என்றென்றுமே தங்கியிருந்த,","right":"நரகத்தில் எவன் என்றென்றுமே தங்கியிருந்து,","why":"Wrong endings: நரகத்தின் should be நரகத்தில் (in hell) and தங்கியிருந்த should be தங்கியிருந்து"}
+{"key":"47:17","type":"typo","wrong":"அவர்களுடை நேர்வழியை","right":"அவர்களுடைய நேர்வழியை","why":"Missing letter: அவர்களுடை should be அவர்களுடைய"}
+{"key":"47:18","type":"typo","wrong":"திடுகூறாக (தீப்ப்புக்குரிய)","right":"திடீரென (தீர்ப்புக்குரிய)","why":"Spelling mistakes: திடுகூறாக should be திடீரென and தீப்ப்புக்குரிய should be தீர்ப்புக்குரிய"}
+{"key":"47:19","type":"typo","wrong":"முஃமின்களாகன","right":"முஃமின்களான","why":"Extra letter: முஃமின்களாகன should be முஃமின்களான"}
+{"key":"47:20","type":"typo","wrong":"இறக்கி வைப்படவேண்டாமா?","right":"இறக்கி வைக்கப்படவேண்டாமா?","why":"Missing letters: வைப்படவேண்டாமா should be வைக்கப்படவேண்டாமா"}
+{"key":"47:20","type":"typo","wrong":"இருக்கிறதேதா","right":"இருக்கிறதோ","why":"Corrupted ending: இருக்கிறதேதா should be இருக்கிறதோ"}
+{"key":"47:22","type":"typo","wrong":"துண்டித்து விடுவும்","right":"துண்டித்து விடவும்","why":"Wrong vowel: விடுவும் should be விடவும்"}
+{"key":"47:28","type":"typo","wrong":"அல்லஹ்வுக்குக்","right":"அல்லாஹ்வுக்குக்","why":"Missing vowel sign: அல்லஹ்வுக்குக் should be அல்லாஹ்வுக்குக்"}
+{"key":"47:30","type":"typo","wrong":"உங்களை செய்கைகளை","right":"உங்கள் செய்கைகளை","why":"Wrong form: உங்களை (you, object) should be உங்கள் (your)"}
+{"key":"47:32","type":"typo","wrong":"இருக்கன்றனரோ","right":"இருக்கின்றனரோ","why":"Missing vowel sign: இருக்கன்றனரோ should be இருக்கின்றனரோ"}
+{"key":"47:33","type":"meaning","wrong":"இன்னும் இத்தூதருக்கு வழிபடுங்கள். இன்னும் இத்தூதருக்கும் வழிபடுங்கள்","right":"இன்னும் இத்தூதருக்கும் வழிபடுங்கள்","why":"Duplicate phrase repeated"}
+{"key":"47:34","type":"typo","wrong":"நிச்சியமாக, எவர்களை நிராகரித்துக்","right":"நிச்சயமாக, எவர்கள் நிராகரித்துக்","why":"Typos: நிச்சியமாக should be நிச்சயமாக; எவர்களை should be எவர்கள் (subject)"}
+{"key":"47:36","type":"meaning","wrong":"கூலிகளை உங்களுக்கு அறிப்பான்.","right":"கூலிகளை உங்களுக்கு அளிப்பான்.","why":"Wrong word changing meaning: அறிப்பான் (will inform) should be அளிப்பான் (will give)"}
+{"key":"47:37","type":"typo","wrong":"வெளிப்படுத்தி வடுவான்.","right":"வெளிப்படுத்தி விடுவான்.","why":"Missing vowel sign: வடுவான் should be விடுவான்"}
+{"key":"47:38","type":"typo","wrong":"நீங்க்ள தேவையுடையவர்களாக","right":"நீங்கள் தேவையுடையவர்களாக","why":"Swapped pulli: நீங்க்ள should be நீங்கள்"}
+{"key":"48:4","type":"typo","wrong":"ஞானம் மிக்னோன்.","right":"ஞானம் மிக்கோன்.","why":"Wrong letter: மிக்னோன் should be மிக்கோன்"}
+{"key":"48:5","type":"typo","wrong":"சுவர்க்கங்களின் பிரவேசிக்கச்","right":"சுவர்க்கங்களில் பிரவேசிக்கச்","why":"Wrong case suffix: சுவர்க்கங்களின் should be சுவர்க்கங்களில் (in gardens)"}
+{"key":"48:5","type":"typo","wrong":"ஆறகள் ஓடிக்கொண்டிருக்கும்","right":"ஆறுகள் ஓடிக்கொண்டிருக்கும்","why":"Missing vowel sign: ஆறகள் should be ஆறுகள் (rivers)"}
+{"key":"48:5","type":"typo","wrong":"மகத்தான் வெற்றியாகும்","right":"மகத்தான வெற்றியாகும்","why":"Wrong ending: மகத்தான் should be மகத்தான"}
+{"key":"48:6","type":"typo","wrong":"(அவ்வேதணையின்) கேடு அவர்கள் மேல் சூழந்து","right":"(அவ்வேதனையின்) கேடு அவர்கள் மேல் சூழ்ந்து","why":"Typos: அவ்வேதணையின் should be அவ்வேதனையின்; சூழந்து should be சூழ்ந்து"}
+{"key":"48:10","type":"typo","wrong":"வைஅத்(வாக்குறுதி)","right":"பைஅத்(வாக்குறுதி)","why":"Wrong letter: வைஅத் should be பைஅத் (pledge)"}
+{"key":"48:12","type":"typo","wrong":"தங்கள் குடம்பத்தாரிடம்","right":"தங்கள் குடும்பத்தாரிடம்","why":"Missing vowel sign: குடம்பத்தாரிடம் should be குடும்பத்தாரிடம்"}
+{"key":"48:14","type":"typo","wrong":"வானங்களிடையவும்","right":"வானங்களுடையவும்","why":"Wrong letter: வானங்களிடையவும் should be வானங்களுடையவும்"}
+{"key":"48:16","type":"typo","wrong":"நீங்கள் சீக்கரத்தில்","right":"நீங்கள் சீக்கிரத்தில்","why":"Missing vowel sign: சீக்கரத்தில் should be சீக்கிரத்தில்"}
+{"key":"48:16","type":"typo","wrong":"அல்லஹ் உங்களுக்கு அழிகிய","right":"அல்லாஹ் உங்களுக்கு அழகிய","why":"Typos: அல்லஹ் should be அல்லாஹ்; அழிகிய should be அழகிய"}
+{"key":"48:17","type":"typo","wrong":"சுவர்க்கங்களில் விரவேசிக்கச்","right":"சுவர்க்கங்களில் பிரவேசிக்கச்","why":"Wrong letter: விரவேசிக்கச் should be பிரவேசிக்கச் (enter)"}
+{"key":"48:19","type":"typo","wrong":"யாவரையும் மிகைப்பனாகவும்","right":"யாவரையும் மிகைப்பவனாகவும்","why":"Missing letter: மிகைப்பனாகவும் should be மிகைப்பவனாகவும்"}
+{"key":"48:20","type":"typo","wrong":"துரிதமாக அளித்து, கொடுத்து மனிதர்களின்","right":"துரிதமாக அளித்து, மனிதர்களின்","why":"Duplicate verb: அளித்து, கொடுத்து should be அளித்து"}
+{"key":"48:25","type":"typo","wrong":"செல்லமுடியாத படியும் தடுத்து காஃபிர்கள்","right":"செல்லமுடியாத படியும் தடுத்த காஃபிர்கள்","why":"Wrong verb form: தடுத்து should be தடுத்த (who barred)"}
+{"key":"48:29","type":"typo","wrong":"இதுவெ தவ்றாத்திலுள்ள","right":"இதுவே தவ்றாத்திலுள்ள","why":"Wrong vowel sign: இதுவெ should be இதுவே"}
+{"key":"48:29","type":"typo","wrong":"இன்ஜீலுள்ள அவர்கள்","right":"இன்ஜீலிலுள்ள அவர்களின்","why":"Missing syllable: இன்ஜீலுள்ள should be இன்ஜீலிலுள்ள"}
+{"key":"48:29","type":"typo","wrong":"விவாசியிகளை","right":"விவசாயிகளை","why":"Swapped vowels: விவாசியிகளை should be விவசாயிகளை (farmers)"}
+{"key":"49:1","type":"typo","wrong":"(பேசவதற்கு)","right":"(பேசுவதற்கு)","why":"Missing vowel sign: பேசவதற்கு should be பேசுவதற்கு"}
+{"key":"49:2","type":"typo","wrong":"முஃமினகளே!","right":"முஃமின்களே!","why":"Missing pulli: முஃமினகளே should be முஃமின்களே"}
+{"key":"49:2","type":"typo","wrong":"இரைந்து பேசவதைப் போல், அவரிடம் நீங்கள் இரைந்து போசாதீர்கள்","right":"இரைந்து பேசுவதைப் போல், அவரிடம் நீங்கள் இரைந்து பேசாதீர்கள்","why":"Typos: பேசவதைப் should be பேசுவதைப்; போசாதீர்கள் should be பேசாதீர்கள்"}
+{"key":"49:3","type":"typo","wrong":"மகத்தான் கூலியும்","right":"மகத்தான கூலியும்","why":"Wrong ending: மகத்தான் should be மகத்தான"}
+{"key":"49:5","type":"typo","wrong":"அல்லாஹ் மிக மன்னப்பவன்","right":"அல்லாஹ் மிக மன்னிப்பவன்","why":"Missing vowel sign: மன்னப்பவன் should be மன்னிப்பவன்"}
+{"key":"49:8","type":"typo","wrong":"அனுக்கிரமும்","right":"அனுக்கிரகமும்","why":"Missing letter: அனுக்கிரமும் should be அனுக்கிரகமும்"}
+{"key":"49:8","type":"typo","wrong":"ஞானம் மிக்னோன்.","right":"ஞானம் மிக்கோன்.","why":"Wrong letter: மிக்னோன் should be மிக்கோன்"}
+{"key":"49:10","type":"typo","wrong":"சகோரர்களே","right":"சகோதரர்களே","why":"Missing letter: சகோரர்களே should be சகோதரர்களே"}
+{"key":"49:10","type":"typo","wrong":"அல்லாஹ்வை அஞ்சங்கள்.","right":"அல்லாஹ்வை அஞ்சுங்கள்.","why":"Missing vowel sign: அஞ்சங்கள் should be அஞ்சுங்கள்"}
+{"key":"49:11","type":"typo","wrong":"பிறியதொரு","right":"பிறிதொரு","why":"Extra letter: பிறியதொரு should be பிறிதொரு"}
+{"key":"49:12","type":"typo","wrong":"சிலலைப் பற்றிப்","right":"சிலரைப் பற்றிப்","why":"Wrong letter: சிலலைப் should be சிலரைப்"}
+{"key":"49:12","type":"typo","wrong":"அல்லாஹ்வை அஞ்சங்கள்.","right":"அல்லாஹ்வை அஞ்சுங்கள்.","why":"Missing vowel sign: அஞ்சங்கள் should be அஞ்சுங்கள்"}
+{"key":"49:13","type":"typo","wrong":"(யாவற்றையும் சூழந்து)","right":"(யாவற்றையும் சூழ்ந்து)","why":"Missing pulli: சூழந்து should be சூழ்ந்து"}
+{"key":"49:16","type":"typo","wrong":"அறிவிக்(க விரும்பு)கறீர்களோ?","right":"அறிவிக்(க விரும்பு)கிறீர்களோ?","why":"Missing vowel sign: கறீர்களோ should be கிறீர்களோ"}
+{"key":"50:20","type":"typo","wrong":"அச்சறுத்தி எச்சரிக்கப்பட்ட","right":"அச்சுறுத்தி எச்சரிக்கப்பட்ட","why":"Missing vowel sign: அச்சறுத்தி should be அச்சுறுத்தி"}
+{"key":"50:26","type":"meaning","wrong":"ஆகவே நீங்களிருவரும் இவனை","right":"இவன் அல்லாஹ்வுடன் வேறொரு இறைவனை ஏற்படுத்திக் கொண்டான்; ஆகவே நீங்களிருவரும் இவனை","why":"Missing opening clause: 'who set up another god alongside Allah' is dropped"}
+{"key":"50:34","type":"typo","wrong":"நித்தியமாக நீங்க்ள தங்கியிருக்கும்","right":"நித்தியமாக நீங்கள் தங்கியிருக்கும்","why":"Swapped pulli: நீங்க்ள should be நீங்கள்"}
+{"key":"50:36","type":"typo","wrong":"அவர்களைவிட பலசாளிகளாக","right":"அவர்களைவிட பலசாலிகளாக","why":"Wrong letter: பலசாளிகளாக should be பலசாலிகளாக"}
+{"key":"50:36","type":"typo","wrong":"பல ஊர்களிலிரும்","right":"பல ஊர்களிலும்","why":"Corrupted word: ஊர்களிலிரும் should be ஊர்களிலும்"}
+{"key":"50:45","type":"typo","wrong":"நல்லபதேசம் செய்வீராக.","right":"நல்லுபதேசம் செய்வீராக.","why":"Missing vowel sign: நல்லபதேசம் should be நல்லுபதேசம்"}
+{"done": true, "ayahs_read": 260}

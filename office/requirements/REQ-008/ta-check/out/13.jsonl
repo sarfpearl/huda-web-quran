@@ -1,0 +1,66 @@
+{"key":"26:207","type":"typo","wrong":"பயன்தாராது","right":"பயன்தராது","why":"misspelling: extra vowel sign in தாராது (should be தராது)"}
+{"key":"26:213","type":"typo","wrong":"வேறெரு","right":"வேறொரு","why":"misspelling: வேறெரு should be வேறொரு (another)"}
+{"key":"26:215","type":"typo","wrong":"நடந்துக்கொள்வீராக","right":"நடந்துகொள்வீராக","why":"extra doubling consonant க் after மென்தொடர் குற்றியலுகரம்"}
+{"key":"26:221","type":"meaning","wrong":"நான் உமக்கு அறிவிக்கட்டுமா?","right":"நான் உங்களுக்கு அறிவிக்கட்டுமா?","why":"wrong pronoun number: J uses singular உமக்கு whereas B and S both use plural உங்களுக்கு"}
+{"key":"26:223","type":"meaning","wrong":"(ஷைத்தான்களை அவர்களின் காதுகளில்) போடுகிறார்கள்","right":"(ஷைத்தான்கள் அவர்களின் காதுகளில்) போடுகிறார்கள்","why":"wrong case ending: accusative ஷைத்தான்களை makes shaitans the object instead of the subject throwing into their ears"}
+{"key":"27:5","type":"typo","wrong":"நஷ்டமடையவர்களாக","right":"நஷ்டமடைபவர்களாக","why":"broken/misspelled word form (missing ப்/wrong tense form)"}
+{"key":"27:8","type":"typo","wrong":"பாக்கயம்","right":"பாக்கியம்","why":"misspelling: missing ி vowel sign in பாக்கியம் (blessing)"}
+{"key":"27:12","type":"typo","wrong":"நுழையப்பீராக","right":"நுழைப்பீராக","why":"misspelling: extra ய in நுழையப்பீராக (should be நுழைப்பீராக)"}
+{"key":"27:37","type":"typo","wrong":"நிச்சமயாக","right":"நிச்சயமாக","why":"transposed letters: மய should be யம"}
+{"key":"27:40","type":"typo","wrong":"(நன்மை)யாவும்","right":"(நன்மை)யாகும்","why":"misspelling: வு instead of கு (should be ஆகும்)"}
+{"key":"27:44","type":"typo","wrong":"வழிபட்டு) முஸ்லிமாகிறேன்","right":"(வழிபட்டு) முஸ்லிமாகிறேன்","why":"missing opening parenthesis before வழிபட்டு"}
+{"key":"27:46","type":"typo","wrong":"கேட்கப்மாட்டீர்களா","right":"கேட்கமாட்டீர்களா","why":"extra ப் inside கேட்கமாட்டீர்களா"}
+{"key":"27:47","type":"typo","wrong":"துர்ச்சகுணமாகக்","right":"துர்ச்சகுனமாகக்","why":"misspelling: ண should be ன in சகுனம் (omen)"}
+{"key":"27:47","type":"typo","wrong":"துர்ச்சகுணம்","right":"துர்ச்சகுனம்","why":"misspelling: ண should be ன in சகுனம் (omen)"}
+{"key":"27:64","type":"typo","wrong":"யாh?","right":"யார்?","why":"OCR/typing corruption: Latin h instead of Tamil ர்"}
+{"key":"27:65","type":"typo","wrong":"கூறுவீராக்","right":"கூறுவீராக:","why":"extra pulli on க் (should be கூறுவீராக:)"}
+{"key":"27:68","type":"typo","wrong":"அச்சறுத்தலான","right":"அச்சுறுத்தலான","why":"misspelling: ச should be சு in அச்சுறுத்தல் (warning/threat)"}
+{"key":"27:68","type":"typo","wrong":"வாக்களிக்கப்பட்டடே","right":"வாக்களிக்கப்பட்டே","why":"misspelling: extra ட in வாக்களிக்கப்பட்டே"}
+{"key":"27:69","type":"typo","wrong":"பிராயாணம்","right":"பிரயாணம்","why":"misspelling: extra ா vowel sign (should be பிரயாணம்)"}
+{"key":"27:83","type":"meaning","wrong":"ஒரு படையாக நாம் சேகரிக்கும் நாளை (நபியே! நீர் நினைவூட்டுவீராக).","right":"ஒரு படையாக நாம் சேகரிக்கும் நாளை (நபியே! நீர் நினைவூட்டுவீராக); அப்போது அவர்கள் (தடுத்து நிறுத்தி) ஒழுங்குபடுத்தப்படுவார்கள்.","why":"missing final clause present in B and S ('so they will be held back / kept in ranks')"}
+{"key":"27:84","type":"meaning","wrong":"பொய்ப்பித்துக் கொண்டிருந்தீர்களா? நீங்கள் என்ன செய்து கொண்டிருந்தீர்கள்?","right":"பொய்ப்பித்துக் கொண்டிருந்தீர்களா? அல்லது நீங்கள் என்ன செய்து கொண்டிருந்தீர்கள்?","why":"missing 'or' (அல்லது) connecting the two questions, present in B and S"}
+{"key":"27:87","type":"typo","wrong":"இருப்வர்களும்","right":"இருப்பவர்களும்","why":"misspelling: missing ப in இருப்பவர்களும்"}
+{"key":"27:91","type":"typo","wrong":"வழிபட்டவானக","right":"வழிபட்டவனாக","why":"swapped vowel sign ா from ன to வ (should be வழிபட்டவனாக)"}
+{"key":"27:91","type":"typo","wrong":"நாhன்","right":"நான்","why":"OCR/typing corruption: Latin h inside Tamil word நான்"}
+{"key":"28:5","type":"typo","wrong":"வாரிசகளாக்கவும்","right":"வாரிசுகளாக்கவும்","why":"misspelling: missing ு vowel sign on ச (should be வாரிசுகளாக்கவும்)"}
+{"key":"28:7","type":"typo","wrong":"ஏதம் ஆபத்து","right":"ஏதும் ஆபத்து","why":"wrong word/vowel: ஏதம் instead of ஏதும் (any)"}
+{"key":"28:11","type":"typo","wrong":"அவதை கவனித்து","right":"அவரை கவனித்து","why":"misspelling: த instead of ர (referring to Musa)"}
+{"key":"28:12","type":"typo","wrong":"நாடுபவராக இருப்பார்கள்","right":"நாடுபவர்களாக இருப்பார்கள்","why":"plural subject agreement typo: நாடுபவராக should be நாடுபவர்களாக"}
+{"key":"28:14","type":"typo","wrong":"கல்வியைம்","right":"கல்வியையும்","why":"misspelling: missing யு (should be கல்வியையும்)"}
+{"key":"28:15","type":"typo","wrong":"இருண்டு மனிதர்கள்","right":"இரண்டு மனிதர்கள்","why":"wrong vowel changes meaning from two (இரண்டு) to darkened (இருண்டு)"}
+{"key":"28:15","type":"typo","wrong":"கொண்டியிருந்ததைக்","right":"கொண்டிருந்ததைக்","why":"misspelling: extra யி in கொண்டிருந்ததைக்"}
+{"key":"28:18","type":"typo","wrong":"உதவி கேரியவன்","right":"உதவி கோரியவன்","why":"misspelling: கே should be கோ (asked/sought)"}
+{"key":"28:18","type":"typo","wrong":"அதற்கு, மூஸர்","right":"அதற்கு, மூஸா","why":"misspelling: ர் instead of ா in name மூஸா"}
+{"key":"28:19","type":"typo","wrong":"(தன்னையே அவர் பிடிக்க) வருகிறார் என்று எண்ணி)","right":"(தன்னையே அவர் பிடிக்க வருகிறார் என்று எண்ணி)","why":"misplaced closing parenthesis causing unmatched bracket"}
+{"key":"28:20","type":"typo","wrong":"வேண்டுமெ ஆலோசனை","right":"வேண்டுமென்று ஆலோசனை","why":"truncated word: வேண்டுமெ missing ன்று"}
+{"key":"28:22","type":"typo","wrong":"பதையில் செலுத்தக்","right":"பாதையில் செலுத்தக்","why":"misspelling: missing ா vowel sign (should be பாதையில், path)"}
+{"key":"28:23","type":"typo","wrong":"புகட்டிக் விட்டு","right":"புகட்டி விட்டு","why":"extra க் after இகர வினையெச்சம் புகட்டி"}
+{"key":"28:28","type":"typo","wrong":"உங்களுக்கிமிடையே","right":"உங்களுக்கிடையே","why":"misspelling: extra மி in உங்களுக்கிடையே"}
+{"key":"28:38","type":"typo","wrong":"வேறெரு","right":"வேறொரு","why":"misspelling: வேறெரு should be வேறொரு (another)"}
+{"key":"28:45","type":"meaning","wrong":"அவர்களுக்கு நம் வசனங்களை நீர் ஓதிக் நாம் தூதர்களை அனுப்பி வைப்போராகவே இருந்தோம்.","right":"அவர்களுக்கு நம் வசனங்களை நீர் ஓதிக் காண்பிப்பவராகவும் இல்லை; எனினும் நாம் தூதர்களை அனுப்பி வைப்போராகவே இருந்தோம்.","why":"sentence cut off after ஓதிக்; missing verb, negation and contrast ('reciting... nor were you... yet We were sending messengers') present in B and S"}
+{"key":"28:46","type":"typo","wrong":"(இவைக் கூறப்படுகிறது)","right":"(இவை கூறப்படுகின்றன)","why":"extra க் after இவை and singular verb with plural subject இவை"}
+{"key":"28:47","type":"meaning","wrong":"அவர்களுக்கு ஏதேனும் சோதனை \"எங்கள் இறைவா!","right":"அவர்களுக்கு ஏதேனும் சோதனை ஏற்பட்டு, அதனால் அவர்கள் \"எங்கள் இறைவா!","why":"missing verb and conjunction between சோதனை and the quotation ('befalls them so they would say'), present in B and S"}
+{"key":"28:54","type":"typo","wrong":"இருமறை","right":"இருமுறை","why":"misspelling: ம should be மு in இருமுறை (twice)"}
+{"key":"28:57","type":"typo","wrong":"வாங்கள் தூக்கி","right":"நாங்கள் தூக்கி","why":"misspelling: வ instead of ந (should be நாங்கள், we)"}
+{"key":"28:58","type":"meaning","wrong":"மேலும் நாமே (அவர்களுக்கு) வாரிசுகளாக்கினோம்.","right":"மேலும் நாமே (அவற்றுக்கு) வாரிசுகளாக இருக்கிறோம்.","why":"wrong meaning/verb: J says 'We made (them) inheritors' instead of 'We Ourselves are the inheritors' as in B and S"}
+{"key":"28:66","type":"typo","wrong":"ஒருவரையெருவர்","right":"ஒருவரையொருவர்","why":"misspelling: யெ should be யொ (each other)"}
+{"key":"28:75","type":"typo","wrong":"அல்லாஹ்வுக்Nகு","right":"அல்லாஹ்வுக்கே","why":"OCR/typing corruption: Latin N and wrong vowel inside அல்லாஹ்வுக்கே"}
+{"key":"28:78","type":"typo","wrong":"வைத்திருந்தவர்களமான","right":"வைத்திருந்தவர்களுமான","why":"misspelling: missing ு vowel sign on ள (should be வைத்திருந்தவர்களுமான)"}
+{"key":"28:79","type":"typo","wrong":"சமூகத்தரிடையே","right":"சமூகத்தாரிடையே","why":"misspelling: missing ா vowel sign on த (should be சமூகத்தாரிடையே)"}
+{"key":"28:79","type":"typo","wrong":"கொடுக்கப்படடதைப்","right":"கொடுக்கப்பட்டதைப்","why":"misspelling: missing pulli on first ட (should be கொடுக்கப்பட்டதைப்)"}
+{"key":"28:87","type":"typo","wrong":"நிச்சமயாகத்","right":"நிச்சயமாகத்","why":"transposed letters: மய should be யம"}
+{"key":"29:5","type":"typo","wrong":"கொள்ளடடும்","right":"கொள்ளட்டும்","why":"misspelling: missing pulli on first ட (should be கொள்ளட்டும்)"}
+{"key":"29:5","type":"typo","wrong":"நிச்சமயாக","right":"நிச்சயமாக","why":"transposed letters: மய should be யம"}
+{"key":"29:7","type":"typo","wrong":"மிகக அழகான","right":"மிக அழகான","why":"misspelling: extra க in மிகக (should be மிக or மிக்க)"}
+{"key":"29:8","type":"typo","wrong":"கீழ்படிய","right":"கீழ்ப்படிய","why":"missing doubling consonant ப் in கீழ்ப்படிய"}
+{"key":"29:10","type":"typo","wrong":"நீங்கள் முனைந்து","right":"நீங்க முனைந்து","why":"corrupted word: நீங்கள் (you) should be நீங்க (to leave/withdraw)"}
+{"key":"29:12","type":"meaning","wrong":"அவர்கள் தம் குற்றங்களிலிருந்தும்","right":"அவர்கள் அ(ந்த நம்பிக்கையாளர்களின்) குற்றங்களிலிருந்தும்","why":"wrong pronoun: reflexive தம் implies their own sins, whereas B and S specify the believers' sins"}
+{"key":"29:12","type":"typo","wrong":"சுமப்பதற்காகச் சொல்லும்","right":"சுமப்பதாகச் சொல்லும்","why":"wrong word form: சுமப்பதற்காகச் ('in order to bear') instead of சுமப்பதாகச் ('who say they will bear')"}
+{"key":"29:25","type":"typo","wrong":"வாழ்ககையில்","right":"வாழ்க்கையில்","why":"misspelling: missing pulli on first க (should be வாழ்க்கையில்)"}
+{"key":"29:27","type":"typo","wrong":"சந்ததியலே,","right":"சந்ததியிலே,","why":"misspelling: missing ி vowel sign on ய (should be சந்ததியிலே)"}
+{"key":"29:29","type":"typo","wrong":"பிராயாணிகளைக்","right":"பிரயாணிகளைக்","why":"misspelling: extra ா vowel sign (should be பிரயாணிகளைக்)"}
+{"key":"29:29","type":"typo","wrong":"வருவீருhக","right":"வருவீராக","why":"OCR/typing corruption: ுh instead of ா (should be வருவீராக)"}
+{"key":"29:30","type":"typo","wrong":"இற்த சமூகத்தாருக்கு","right":"இந்த சமூகத்தாருக்கு","why":"misspelling: ற instead of ந (should be இந்த, this)"}
+{"key":"29:33","type":"typo","wrong":"உம்மையும் உன் மனைவியைத் தவிர உம் குடும்பத்தினரையும்","right":"உம்மையும் உம் மனைவியைத் தவிர உம் குடும்பத்தினரையும்","why":"inconsistent pronoun: உன் clashes with respectful உம் used elsewhere in the same sentence"}
+{"key":"29:39","type":"typo","wrong":"ஃபிர்அவ்ன்னையும்","right":"ஃபிர்அவ்னையும்","why":"misspelling: extra ன் in ஃபிர்அவ்னையும்"}
+{"done": true, "ayahs_read": 260}

@@ -1,0 +1,61 @@
+{"key":"2:255","type":"typo","wrong":"அரி துயிலே","right":"அரிதுயிலோ","why":"wrong vowel sign (-ே instead of -ோ) in neither...nor construction and extra space"}
+{"key":"2:255","type":"typo","wrong":"உறக்கமோ பீடிக்கா,","right":"உறக்கமோ பீடிக்காது,","why":"missing -து ending (reads பீடிக்கா instead of பீடிக்காது)"}
+{"key":"2:258","type":"typo","wrong":"அநியாயம் செய்யும்கூட்டத்தாருக்கு","right":"அநியாயம் செய்யும் கூட்டத்தாருக்கு","why":"missing space between joined words"}
+{"key":"2:259","type":"typo","wrong":"உயிர்பெற்றெழுப்படிச்","right":"உயிர்பெற்றெழும்படிச்","why":"missing ம் letter in உயிர்பெற்றெழும்படிச் (so as to rise alive)"}
+{"key":"2:264","type":"meaning","wrong":"பெருமளவு பெய்து","right":"பெருமழை பெய்து","why":"wrong word: பெருமளவு (large amount) instead of பெருமழை (heavy rain)"}
+{"key":"2:271","type":"typo","wrong":"வெளிப்டையாகச்","right":"வெளிப்படையாகச்","why":"missing ப letter in வெளிப்படையாகச் (openly)"}
+{"key":"2:271","type":"typo","wrong":"உங்களுக்க இன்னும்","right":"உங்களுக்கு இன்னும்","why":"missing ு vowel sign on க in உங்களுக்கு"}
+{"key":"2:282","type":"typo","wrong":"தவனையின்","right":"தவணையின்","why":"wrong letter ன instead of ண in தவணையின் (term/period)"}
+{"key":"2:282","type":"typo","wrong":"பொருப்பு","right":"பொறுப்பு","why":"wrong letter ரு instead of று in பொறுப்பு (responsibility); spelled பொறுப்பு later in same verse"}
+{"key":"2:282","type":"typo","wrong":"மீகவும்","right":"மிகவும்","why":"wrong vowel sign ீ instead of ி in மிகவும் (very/most)"}
+{"key":"2:282","type":"typo","wrong":"எழுதிக் கொள்ளாவிட்டலும்","right":"எழுதிக் கொள்ளாவிட்டாலும்","why":"missing ா vowel sign on ட in கொள்ளாவிட்டாலும்"}
+{"key":"2:282","type":"typo","wrong":"எழுதுபனையோ","right":"எழுதுபவனையோ","why":"missing வ letter in எழுதுபவனையோ (the scribe)"}
+{"key":"2:283","type":"typo","wrong":"வைக்கப்ட்டதோ","right":"வைக்கப்பட்டதோ","why":"missing ப letter in வைக்கப்பட்டதோ (was entrusted)"}
+{"key":"3:2","type":"meaning","wrong":"அவன் நித்திய ஜீவன்; என்றும் நிலைத்திருப்பவன்.","right":"அல்லாஹ் - அவனைத் தவிர (வணக்கத்திற்குரிய) நாயன் வேறு இல்லை; அவன் நித்திய ஜீவன்; என்றும் நிலைத்திருப்பவன்.","why":"missing opening clause stating Allah, there is no deity except Him"}
+{"key":"3:3","type":"meaning","wrong":"இது-இதற்கு முன்னாலுள்ள (வேதங்களை) உறுதிப்படுத்தும் தவ்ராத்தையும் இன்ஜீலையும் அவனே இறக்கி வைத்தான்.","right":"இது இதற்கு முன்னாலுள்ள (வேதங்களை) உறுதிப்படுத்துவதாகும்; தவ்ராத்தையும் இன்ஜீலையும் அவனே இறக்கி வைத்தான்.","why":"missing clause break/verb makes 'confirming what came before' wrongly modify Torah and Injil instead of this Book (the Quran)"}
+{"key":"3:4","type":"meaning","wrong":"இதற்கு முன்னால் மனிதர்களுக்கு நேர்வழி காட்டுவதற்காக (நன்மை, தீமை இவற்றைப் பிரித்தறிவிக்கும் ஃபுர்க்கா(ன் என்னும் குர்ஆ)னையும் இறக்கி வைத்தான்.","right":"(அவற்றை) இதற்கு முன்னால் மனிதர்களுக்கு நேர்வழி காட்டுவதற்காக (இறக்கினான்); (நன்மை, தீமை இவற்றைப் பிரித்தறிவிக்கும் ஃபுர்க்கா(ன் என்னும் குர்ஆ)னையும் இறக்கி வைத்தான்.","why":"missing clause break links 'before this, as guidance' (which refers to Torah and Injil from 3:3) to the Furqan/Quran instead"}
+{"key":"3:16","type":"meaning","wrong":"இத்தகையோர் (தம் இறைவனிடம்)","right":"இத்தகையோர் (தம் இறைவனிடம்), \"எங்கள் இறைவா! நிச்சயமாக நாங்கள் நம்பிக்கை கொண்டோம்; எனவே எங்கள் பாவங்களை மன்னித்து, நரக நெருப்பின் வேதனையிலிருந்து எங்களைக் காத்தருள்வாயாக!\" என்று பிரார்த்திப்பார்கள்.","why":"verse is cut off after opening words; entire supplication is missing"}
+{"key":"3:17","type":"typo","wrong":"அல்லாஹவுக்கு","right":"அல்லாஹ்வுக்கு","why":"missing pulli (்) on ஹ in அல்லாஹ்வுக்கு"}
+{"key":"3:24","type":"typo","wrong":"கூறிக் கொண்டிருப்பதுதான.;","right":"கூறிக் கொண்டிருப்பதுதான்.;","why":"missing pulli (்) on final ன in கொண்டிருப்பதுதான்"}
+{"key":"3:25","type":"typo","wrong":"பலன் பெருவதில்","right":"பலன் பெறுவதில்","why":"wrong letter ரு instead of று in பெறுவதில் (receiving); பெரு means large"}
+{"key":"3:26","type":"meaning","wrong":"(நபியே!) நீர் கூறுவீராக","right":"(நபியே!) நீர் கூறுவீராக: \"அல்லாஹ்வே! ஆட்சிகளின் அதிபதியே! நீ நாடியவருக்கு ஆட்சியைக் கொடுக்கிறாய்; நீ நாடியவரிடமிருந்து ஆட்சியைப் பறித்து விடுகிறாய்; நீ நாடியவரைக் கண்ணியப்படுத்துகிறாய்; நீ நாடியவரை இழிவுபடுத்துகிறாய்; நன்மை உன் கையில் உள்ளது; நிச்சயமாக நீ எல்லாப் பொருட்கள் மீதும் பேராற்றலுடையவன்.\"","why":"verse is cut off after opening words; entire supplication is missing"}
+{"key":"3:30","type":"typo","wrong":"தன்முன்கொண்டு","right":"தன் முன் கொண்டு","why":"missing spaces between joined words"}
+{"key":"3:35","type":"typo","wrong":"இரைவனே!","right":"இறைவனே!","why":"wrong letter ரை instead of றை in இறைவனே (Lord); இரை means prey/food"}
+{"key":"3:44","type":"typo","wrong":"பொருப்பில்","right":"பொறுப்பில்","why":"wrong letter ரு instead of று in பொறுப்பில் (custody/responsibility)"}
+{"key":"3:49","type":"typo","wrong":"சந்ததியனருக்குத்","right":"சந்ததியினருக்குத்","why":"missing ி vowel sign on ய in சந்ததியினருக்குத் (descendants)"}
+{"key":"3:50","type":"typo","wrong":"மெய்பிக்கவும்","right":"மெய்ப்பிக்கவும்","why":"missing ப letter in மெய்ப்பிக்கவும் (to confirm/verify)"}
+{"key":"3:51","type":"meaning","wrong":"நேரான விழியாகும்","right":"நேரான வழியாகும்","why":"wrong vowel sign வி instead of வ: விழி means eye, should be வழி (path/way)"}
+{"key":"3:52","type":"typo","wrong":"முஸ்லீம்களாக","right":"முஸ்லிம்களாக","why":"wrong long vowel லீ instead of short லி in முஸ்லிம்களாக"}
+{"key":"3:59","type":"typo","wrong":"படைத்துப்பின்","right":"படைத்துப் பின்","why":"missing space between joined words"}
+{"key":"3:65","type":"typo","wrong":"வீனாக","right":"வீணாக","why":"wrong letter ன instead of ண in வீணாக (in vain)"}
+{"key":"3:84","type":"typo","wrong":"விசவாசங்","right":"விசுவாசங்","why":"missing ு vowel sign on ச in விசுவாசங் (faith)"}
+{"key":"3:105","type":"typo","wrong":"அத்ததையோருக்குக்","right":"அத்தகையோருக்குக்","why":"wrong letter த instead of க in அத்தகையோருக்குக் (for such people)"}
+{"key":"3:115","type":"typo","wrong":"நன்மையம்","right":"நன்மையும்","why":"missing ு vowel sign on ய in நன்மையும் (good deed)"}
+{"key":"3:119","type":"typo","wrong":"அறிற்து","right":"அறிந்து","why":"wrong letter ற instead of ந in அறிந்து (know)"}
+{"key":"3:126","type":"typo","wrong":"அல்லாஹ் விடத்திலல்லாமல்","right":"அல்லாஹ்விடத்திலல்லாமல்","why":"extra space splitting a single word"}
+{"key":"3:132","type":"typo","wrong":"கீழ்படியுங்கள்","right":"கீழ்ப்படியுங்கள்","why":"missing ப letter in கீழ்ப்படியுங்கள் (obey)"}
+{"key":"3:139","type":"meaning","wrong":"கவலையும் கொல்லாதீர்கள்","right":"கவலையும் கொள்ளாதீர்கள்","why":"wrong letter ல instead of ள: கொல்லாதீர்கள் means do not kill, should be கொள்ளாதீர்கள் (do not grieve)"}
+{"key":"3:140","type":"typo","wrong":"கொணடடோரை","right":"கொண்டோரை","why":"garbled letters (missing pulli and extra ட) in கொண்டோரை (those who have)"}
+{"key":"3:143","type":"typo","wrong":"விரும்பினீர்ளே!","right":"விரும்பினீர்களே!","why":"missing க letter in விரும்பினீர்களே (you wished)"}
+{"key":"3:144","type":"meaning","wrong":"செய்துவிட அல்லாஹ்","right":"செய்துவிட மாட்டார். அல்லாஹ்","why":"dropped negation மாட்டார் (will not harm Allah), breaking the sentence meaning"}
+{"key":"3:145","type":"typo","wrong":"அல்லாஹவின்","right":"அல்லாஹ்வின்","why":"missing pulli (்) on ஹ in அல்லாஹ்வின்"}
+{"key":"3:145","type":"typo","wrong":"அதி சீக்கரமாக","right":"அதி சீக்கிரமாக","why":"missing ி vowel sign on க in சீக்கிரமாக (quickly/soon)"}
+{"key":"3:154","type":"meaning","wrong":"சத்தப்படுத்துவதற்காகவும்","right":"சுத்தப்படுத்துவதற்காகவும்","why":"missing ு vowel sign on ச: சத்தப்படுத்து means make noise, should be சுத்தப்படுத்து (purify)"}
+{"key":"3:155","type":"typo","wrong":"விட்டர்களோ","right":"விட்டார்களோ","why":"missing ா vowel sign on ட in விட்டார்களோ"}
+{"key":"3:168","type":"typo","wrong":"மரனம்","right":"மரணம்","why":"wrong letter ன instead of ண in மரணம் (death)"}
+{"key":"3:172","type":"typo","wrong":"எத்ததையோரென்றால்","right":"எத்தகையோரென்றால்","why":"wrong letter த instead of க in எத்தகையோரென்றால்"}
+{"key":"3:179","type":"typo","wrong":"கெண்டு","right":"கொண்டு","why":"wrong vowel sign ெ instead of ொ in கொண்டு"}
+{"key":"3:183","type":"typo","wrong":"விசவாசம்","right":"விசுவாசம்","why":"missing ு vowel sign on ச in விசுவாசம் (faith)"}
+{"key":"3:184","type":"typo","wrong":"பொய்ப்பிக்க பட்டிருக்கின்றனர்.","right":"பொய்ப்பிக்கப்பட்டிருக்கின்றனர்.","why":"extra space and missing ப letter splitting compound verb"}
+{"key":"3:186","type":"typo","wrong":"கொடுக்கப்பட்டோரிடமிருந்து, இணை","right":"கொடுக்கப்பட்டோரிடமிருந்தும், இணை","why":"missing ம் in -இடமிருந்தும் parallel to வணங்குவோரிடமிருந்தும் (both...and)"}
+{"key":"3:188","type":"typo","wrong":"விருப்புகிறார்களோ","right":"விரும்புகிறார்களோ","why":"wrong spelling விருப்புகிறார்களோ instead of விரும்புகிறார்களோ (desire/love)"}
+{"key":"3:194","type":"typo","wrong":"வாக்களித்தை","right":"வாக்களித்ததை","why":"missing த letter in வாக்களித்ததை (what You promised)"}
+{"key":"3:195","type":"typo","wrong":"இப்பிரார்த்னையை","right":"இப்பிரார்த்தனையை","why":"missing த letter in இப்பிரார்த்தனையை (this prayer)"}
+{"key":"3:195","type":"typo","wrong":"ஆனாகவோ","right":"ஆணாகவோ","why":"wrong letter ன instead of ண in ஆணாகவோ (male)"}
+{"key":"3:198","type":"typo","wrong":"மேன்னையுடையதாகும்","right":"மேன்மையுடையதாகும்","why":"wrong letter ன instead of ம in மேன்மையுடையதாகும் (superior/better)"}
+{"key":"4:3","type":"typo","wrong":"நன்னான்காவோ","right":"நன்னான்காகவோ","why":"missing க letter in நன்னான்காகவோ (in fours)"}
+{"key":"4:10","type":"meaning","wrong":"கொழுந்து விட்டெறியும்","right":"கொழுந்து விட்டெரியும்","why":"wrong letter றி instead of ரி: எறியும் means throws, should be எரியும் (blazing/burning)"}
+{"key":"4:11","type":"typo","wrong":"நிரைவேற்றிய","right":"நிறைவேற்றிய","why":"wrong letter ரை instead of றை in நிறைவேற்றிய (fulfilled/executed)"}
+{"key":"4:12","type":"typo","wrong":"கடனையம்","right":"கடனையும்","why":"missing ு vowel sign on ய in கடனையும் (debt)"}
+{"key":"4:13","type":"typo","wrong":"கீழ்படிந்து","right":"கீழ்ப்படிந்து","why":"missing ப letter in கீழ்ப்படிந்து (obey)"}
+{"done": true, "ayahs_read": 260}

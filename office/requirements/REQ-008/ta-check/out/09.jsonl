@@ -1,0 +1,73 @@
+{"key":"17:55","type":"typo","wrong":"வானங்களிலிம்","right":"வானங்களிலும்","why":"Wrong vowel sign 'லி' instead of 'லு'"}
+{"key":"17:55","type":"typo","wrong":"மேன்மையாக்கியிருக்றோம்","right":"மேன்மையாக்கியிருக்கிறோம்","why":"Missing letter 'கி'"}
+{"key":"17:56","type":"meaning","wrong":"அவனையன்றி (வேறு தெய்வங்கள் இருப்பதாக)","right":"(நபியே!) கூறுவீராக: அவனையன்றி (வேறு தெய்வங்கள் இருப்பதாக)","why":"Missing 'Say' command at the start of the verse, present in both B and S"}
+{"key":"17:57","type":"meaning","wrong":"ஏன் அவர்களில் மிகவும் (இறைவனுக்கு) நெருக்கமானவர்கள் கூட தங்கள் இறைவன்பால் (கொண்டு செல்ல) நற்கருமங்களை செய்து கொண்டும்","right":"அவர்கள் தங்கள் இறைவன் பக்கம் நெருங்கும் வழியைத் தங்களில் யார் மிக நெருக்கமானவர் எனத் தேடிக்கொண்டும்","why":"Changes 'seeking which of them is nearest to their Lord' into 'even the nearest ones among them do good deeds'"}
+{"key":"17:58","type":"typo","wrong":"கடுமையான வேதனைக் கொண்டு","right":"கடுமையான வேதனையைக் கொண்டு","why":"Missing accusative 'யை' before 'க்கொண்டு' (or extra 'க்')"}
+{"key":"17:59","type":"typo","wrong":"எச்சரிப்பதற்காவே","right":"எச்சரிப்பதற்காகவே","why":"Missing letter 'க'"}
+{"key":"17:60","type":"typo","wrong":"இவைன்","right":"இறைவன்","why":"Misspelled word for 'Lord' (இறைவன்)"}
+{"key":"17:60","type":"typo","wrong":"சபிக்கப்பட்டும் (ஜக்கூம்)","right":"சபிக்கப்பட்ட (ஜக்கூம்)","why":"Wrong suffix 'டும்' instead of 'ட'"}
+{"key":"17:62","type":"typo","wrong":"சொடுத்தால்","right":"கொடுத்தால்","why":"Wrong letter 'சொ' instead of 'கொ'"}
+{"key":"17:62","type":"meaning","wrong":"நாம் இவருடைய சந்ததிகளில்","right":"நான் இவருடைய சந்ததிகளில்","why":"Wrong pronoun 'we' (நாம்) instead of 'I' (நான்) for Iblees; matches singular verb விடுவேன் and B/S"}
+{"key":"17:62","type":"typo","wrong":"(இப்லீஸை) கூறினான்","right":"(இப்லீஸ்) கூறினான்","why":"Wrong accusative ending 'ஸை' instead of subject form 'ஸ்'"}
+{"key":"17:63","type":"typo","wrong":"உங்கள் கூலியில் நிரப்பமான கூலியாக","right":"உங்கள் கூலியாக நிரப்பமான கூலியாக","why":"'கூலியில்' (in reward) should be 'கூலியாக' (as reward)"}
+{"key":"17:67","type":"typo","wrong":"தங்கடம்","right":"சங்கடம்","why":"Wrong first letter 'த' instead of 'ச'"}
+{"key":"17:70","type":"typo","wrong":"கறையிலும்","right":"கரையிலும்","why":"Wrong letter 'றை' (stain) instead of 'ரை' (land/shore)"}
+{"key":"17:71","type":"typo","wrong":"அ(த்தகை நற்பேறுடைய)வர்கள்","right":"அ(த்தகைய நற்பேறுடைய)வர்கள்","why":"Missing letter 'ய' in 'அத்தகைய'"}
+{"key":"17:71","type":"typo","wrong":"அவர்கன்","right":"அவர்கள்","why":"Wrong final letter 'ன்' instead of 'ள்'"}
+{"key":"17:79","type":"typo","wrong":"தஹஜ்ஜத்","right":"தஹஜ்ஜுத்","why":"Missing vowel sign 'ு' in 'தஹஜ்ஜுத்' (Tahajjud)"}
+{"key":"17:86","type":"typo","wrong":"உமக்கு நாம் வஹீயாக நாம் அறிவித்ததை","right":"உமக்கு நாம் வஹீயாக அறிவித்ததை","why":"Duplicate word 'நாம்'"}
+{"key":"17:91","type":"typo","wrong":"ஒலித்தோடச் செய்ய வேண்டும்","right":"வழிந்தோடச் செய்ய வேண்டும்","why":"Wrong word 'ஒலித்தோடச்' (running with sound) instead of 'வழிந்தோடச்' / 'ஓடச்' (flow/gush)"}
+{"key":"17:98","type":"meaning","wrong":"அவர்கள் தம் வசனங்களை நிராகரித்து","right":"அவர்கள் நம் வசனங்களை நிராகரித்து","why":"Wrong pronoun 'தம்' (their) instead of 'நம்' (Our signs/verses); both B and S say 'நம்'"}
+{"key":"17:99","type":"typo","wrong":"அறியவிலலையா?","right":"அறியவில்லையா?","why":"Missing pulli dot on 'ல' (should be 'ல்')"}
+{"key":"17:99","type":"typo","wrong":"குறிப்பட்ட தவணையையும்","right":"குறிப்பிட்ட தவணையையும்","why":"Missing vowel sign 'ி' in 'குறிப்பிட்ட'"}
+{"key":"17:111","type":"typo","wrong":"புகழ் அமைத்தும்","right":"புகழ் அனைத்தும்","why":"Wrong letter 'மை' instead of 'னை' ('அனைத்தும்' = all)"}
+{"key":"18:16","type":"meaning","wrong":"உங்கள் காரியத்தில் உணவு பிரச்சனையை உங்களுக்கு எளிதாக்கித் தருவான்","right":"உங்கள் காரியத்தில் உங்களுக்கு (தேவையான) வசதியை எளிதாக்கித் தருவான்","why":"Unbracketed extra phrase 'உணவு பிரச்சனையை' (food problem) not present in B or S or Arabic (மிர்பகா = ease/comfort)"}
+{"key":"18:19","type":"meaning","wrong":"அவர்கள் சுத்தமான ஆகாரம் எது என்பதை நன்கு கவனித்து","right":"அவர் சுத்தமான ஆகாரம் எது என்பதை நன்கு கவனித்து","why":"Wrong pronoun plural 'அவர்கள்' (they) instead of singular 'அவர்' (he), referring to the one person sent; B and S use 'அவர்'"}
+{"key":"18:22","type":"typo","wrong":"(வேறு எதும் பற்றியும்)","right":"(வேறு எது பற்றியும்)","why":"Misspelled word 'எதும்' instead of 'எது' (or 'எதையும்')"}
+{"key":"18:23","type":"meaning","wrong":"நிச்சயமாக நாம் நாளை அதைச் செய்பவனாக இருக்கிறேன்","right":"நிச்சயமாக நான் நாளை அதைச் செய்பவனாக இருக்கிறேன்","why":"Wrong pronoun 'நாம்' (we) instead of 'நான்' (I); verb is singular இருக்கிறேன் and B/S say நான்"}
+{"key":"18:24","type":"meaning","wrong":"(இதை) நீர் மறந்து விடுங்கள் உம் இறைவனை நினைவு படுத்திக் கொள்வீராக்","right":"(இதை) நீர் மறந்துவிட்டால் உம் இறைவனை நினைவு கூருவீராக;","why":"'நீர் மறந்து விடுங்கள்' (forget it!) reverses 'if you forget' (நீர் மறந்துவிட்டால்); also wrong final pulli in கொள்வீராக்"}
+{"key":"18:26","type":"typo","wrong":"தரிப்பட்டிருந்த","right":"தரித்திருந்த","why":"Misspelled verb; should be 'தரித்திருந்த' (or 'தங்கியிருந்த' = stayed/remained)"}
+{"key":"18:28","type":"typo","wrong":"திருப்பொருத்த்தை","right":"திருப்பொருத்தத்தை","why":"Missing letter 'த' before 'த்' in 'திருப்பொருத்தத்தை'"}
+{"key":"18:28","type":"meaning","wrong":"அவனை நீர் வழிபடாதீர்;","right":"அவனுக்கு நீர் கீழ்ப்படியாதீர்;","why":"'வழிபடாதீர்' means 'do not worship him' instead of 'do not obey him' (கீழ்ப்படியாதீர்); both B and S say obey"}
+{"key":"18:28","type":"typo","wrong":"வரம்பு மீறியமாகி விட்டது","right":"வரம்பு மீறியதாகி விட்டது","why":"Wrong letter 'ம' instead of 'த' in 'மீறியதாகி'"}
+{"key":"18:29","type":"typo","wrong":"இனனும் விரும்புபவர்","right":"இன்னும் விரும்புபவர்","why":"Missing pulli dot on first 'ன' (should be 'ன்')"}
+{"key":"18:31","type":"typo","wrong":"மிக அழகியதாற்று.","right":"மிக அழகியதாயிற்று.","why":"Wrong letters 'ற்று' instead of 'யிற்று' (cf. பாக்கியமிக்கதாயிற்று earlier in the same verse)"}
+{"key":"18:33","type":"typo","wrong":"ஒலித்தோடச் செய்தோம்","right":"வழிந்தோடச் செய்தோம்","why":"Wrong word 'ஒலித்தோடச்' (running with sound) instead of 'வழிந்தோடச்' / 'ஓடச்' (flow/gush)"}
+{"key":"18:34","type":"typo","wrong":"நான் உன்மை விடப்","right":"நான் உன்னை விடப்","why":"Wrong letter 'ம' instead of 'ன' in 'உன்னை'"}
+{"key":"18:40","type":"typo","wrong":"வானத்திலிருந்தும் இடிகளை அனுப்பி","right":"வானத்திலிருந்து இடிகளை அனுப்பி","why":"Extraneous 'ம்' turning 'from the sky' into 'also from the sky'"}
+{"key":"18:43","type":"meaning","wrong":"செய்யும் கூட்டத்தார் எவரும் அவனுக்கு இருக்கவில்லை","right":"உதவி செய்யும் கூட்டத்தார் எவரும் அவனுக்கு இருக்கவில்லை","why":"Missing word 'உதவி' (help); Arabic/B/S say a group to help him"}
+{"key":"18:45","type":"typo","wrong":"அதனுடன் கலந்(து செழித்)தன்","right":"அதனுடன் கலந்(து செழித்)தன","why":"Wrong final letter 'ன்' (singular masculine) instead of 'ன' (plural for தாவரங்கள்)"}
+{"key":"18:49","type":"typo","wrong":"விட்டுவைக்கவ வில்லையே!","right":"விட்டுவைக்க வில்லையே!","why":"Extra letter 'வ' at the end of 'விட்டுவைக்க'"}
+{"key":"18:50","type":"typo","wrong":"பகைவர்களாக இருக்கிறர்கள்;","right":"பகைவர்களாக இருக்கிறார்கள்;","why":"Missing vowel sign 'ா' in 'இருக்கிறார்கள்'"}
+{"key":"18:52","type":"typo","wrong":"எனக்கு இணையானவர்கனெ","right":"எனக்கு இணையானவர்களென","why":"Garbled ending 'னெ' instead of 'ளென' (இணையானவர்கள் + என)"}
+{"key":"18:55","type":"typo","wrong":"பிழை பொறுக்கத் தேடுவரையும்","right":"பிழை பொறுக்கத் தேடுவதையும்","why":"Wrong letter 'ர' ('one who seeks') instead of 'த' ('seeking forgiveness'); B and S use verbal noun"}
+{"key":"18:56","type":"typo","wrong":"நன்மாரங் கூறுபவர்களாகவும்","right":"நன்மாராயங் கூறுபவர்களாகவும்","why":"Missing syllable 'ாய' in 'நன்மாராயங்' (cf. 17:105)"}
+{"key":"18:63","type":"meaning","wrong":"நிச்சயமாக நாம் மீனை மறந்து விட்டேன்.","right":"நிச்சயமாக நான் மீனை மறந்து விட்டேன்.","why":"Wrong pronoun 'நாம்' (we) instead of 'நான்' (I); verb is singular விட்டேன் and B/S say நான்"}
+{"key":"18:69","type":"typo","wrong":"எவ்விஷயத்திலும் உமக்கு மாறு செய்யாதவனாகவும் நான் இருப்பதை","right":"எவ்விஷயத்திலும் உமக்கு மாறு செய்யாதவனாகவும் இருப்பதை","why":"Duplicate pronoun 'நான்' already stated at start of sentence"}
+{"key":"18:75","type":"meaning","wrong":"என்று உமக்கு நாம் சொல்லவில்லையா?","right":"என்று உமக்கு நான் சொல்லவில்லையா?","why":"Wrong pronoun 'நாம்' (we) instead of 'நான்' (I); Khidr speaks in first person singular as in 18:72 and B/S"}
+{"key":"18:76","type":"meaning","wrong":"நீங்கள் உங்கள் தோழனாக வைத்துக் கொள்ள வேண்டாம்","right":"நீங்கள் என்னை உங்கள் தோழனாக வைத்துக் கொள்ள வேண்டாம்","why":"Missing object pronoun 'என்னை' (me); B and S say do not keep me as companion"}
+{"key":"18:77","type":"typo","wrong":"விழும் நிலையிலிருந்து ஒரு சுவரை","right":"விழும் நிலையிலிருந்த ஒரு சுவரை","why":"Wrong suffix 'து' ('from the state') instead of participle 'த' ('that was in the state of collapsing')"}
+{"key":"18:82","type":"typo","wrong":"சொந்தாமான புதையல்","right":"சொந்தமான புதையல்","why":"Extra vowel sign 'ா' in 'சொந்தமான'"}
+{"key":"18:82","type":"typo","wrong":"தக்க பிராயமடைந்த தம்மிருவரின்","right":"தக்க பிராயமடைந்து தம்மிருவரின்","why":"Should be adverbial participle 'பிராயமடைந்து' (having reached maturity), not adjective 'பிராயமடைந்த'"}
+{"key":"18:90","type":"typo","wrong":"எத்திய போது","right":"எய்திய போது","why":"Misspelled 'எய்திய' (reached) as 'எத்திய'"}
+{"key":"18:93","type":"typo","wrong":"எத்தியபோது","right":"எய்தியபோது","why":"Misspelled 'எய்திய' (reached) as 'எத்திய'"}
+{"key":"18:95","type":"meaning","wrong":"அது (நீங்கள் மேலானது","right":"அது (நீங்கள் தருவதைவிட) மேலானது","why":"Missing words inside unclosed parenthesis ('தருவதைவிட)' dropped), leaving broken text 'நீங்கள் மேலானது'"}
+{"key":"18:100","type":"meaning","wrong":"ஒரே பரபரப்பாக பரப்பி வைப்போம்","right":"முழுமையாக வெளிப்படுத்திக் காட்டுவோம்","why":"'ஒரே பரபரப்பாக' (in great commotion/hurry) misrenders 'عرضا' (fully exposed/presented); B and S say placed before/revealed to them"}
+{"key":"19:5","type":"typo","wrong":"நிச்சயமாக நான் அஞ்சகிறேன்;","right":"நிச்சயமாக நான் அஞ்சுகிறேன்;","why":"Missing vowel sign 'ு' in 'அஞ்சுகிறேன்'"}
+{"key":"19:9","type":"typo","wrong":"(நடைபெரும்)","right":"(நடைபெறும்)","why":"Wrong letter 'ர' instead of 'ற' in 'நடைபெறும்' (will happen)"}
+{"key":"19:11","type":"typo","wrong":"(பேச முடியாத நிலையில் சயிக்கினையாக)","right":"(பேச முடியாத நிலையில் சமிக்ஞையாக)","why":"Misspelled 'சமிக்ஞையாக' (by gesture/sign) as 'சயிக்கினையாக'"}
+{"key":"19:11","type":"typo","wrong":"தஸ்பீஹீ செய்யுங்கள்","right":"தஸ்பீஹ் செய்யுங்கள்","why":"Wrong vowel sign 'ஹீ' instead of 'ஹ்' in 'தஸ்பீஹ்'"}
+{"key":"19:17","type":"meaning","wrong":"நம் ரூஹை (ஜிப்ரயீலை) அனுப்பி வைத்தோம்; (மர்யமிடம்) சரியான மனித உருவில் தோன்றினார்.","right":"நம் ரூஹை (ஜிப்ரயீலை) அனுப்பி வைத்தோம்; அவர் (மர்யமிடம்) சரியான மனித உருவில் தோன்றினார்.","why":"Missing subject 'அவர்' (he, i.e., Jibreel), making it read as if 'We' (God) appeared in human form"}
+{"key":"19:18","type":"meaning","wrong":"நிச்சயமாக நாம் உம்மை விட்டும் ரஹ்மானிடம் காவல் தேடுகிறேன்;","right":"நிச்சயமாக நான் உம்மை விட்டும் ரஹ்மானிடம் காவல் தேடுகிறேன்;","why":"Wrong pronoun 'நாம்' (we) instead of 'நான்' (I) for Maryam; verb is singular தேடுகிறேன் and B/S say நான்"}
+{"key":"19:31","type":"typo","wrong":"முபாரக்கினாவனாக","right":"முபாரக்கானவனாக","why":"Garbled word 'முபாரக்கினாவனாக' instead of 'முபாரக்கானவனாக' (blessed one)"}
+{"key":"19:64","type":"typo","wrong":"இவ்விரண்டிற்குமிடையில் இருப்பது அவனுக்கே (சொந்தமாக) இருக்கின்றன","right":"இவ்விரண்டிற்குமிடையில் இருப்பதும் அவனுக்கே (சொந்தமாக) இருக்கின்றன","why":"Missing 'ம்' in 'இருப்பதும்' (and singular 'இருப்பது' disagrees with plural verb 'இருக்கின்றன')"}
+{"key":"19:66","type":"meaning","wrong":"உயிருள்ளவனாக மேலும் எழுப்பப்படுவேனா?","right":"உயிருள்ளவனாக மீண்டும் எழுப்பப்படுவேனா?","why":"'மேலும்' (further/moreover) should be 'மீண்டும்' (again); matches B and S"}
+{"key":"19:69","type":"typo","wrong":"இருந்தவர்கள் யாவற்றையும் நிச்சயமாக வேறு பிரிப்போம்.","right":"இருந்தவர்கள் யாவரையும் நிச்சயமாக வேறு பிரிப்போம்.","why":"Neuter 'யாவற்றையும்' (all things) instead of human plural 'யாவரையும்' (all persons)"}
+{"key":"19:70","type":"typo","wrong":"முதல் தகுதிவுடையவர்கள்","right":"முதல் தகுதியுடையவர்கள்","why":"Wrong glide 'வு' instead of 'யு' in 'தகுதியுடையவர்கள்'"}
+{"key":"19:73","type":"typo","wrong":"யாருடை சபை மிக அழகானதாகவும் இருக்கிறது?","right":"யாருடைய சபை மிக அழகானதாகவும் இருக்கிறது?","why":"Missing letter 'ய' in 'யாருடைய'"}
+{"key":"19:75","type":"typo","wrong":"அர்ரஹ்மான அவர்களுக்கு அவகாசம் கொடுக்கிறான்;","right":"அர்ரஹ்மான் அவர்களுக்கு அவகாசம் கொடுக்கிறான்;","why":"Missing pulli dot on final 'ன' (should be 'ன்') in 'அர்ரஹ்மான்'"}
+{"key":"19:82","type":"meaning","wrong":"இவர்களுக்கு விரோதமாக மாறிவிடுவீர்.","right":"இவர்களுக்கு விரோதமாக மாறிவிடும்.","why":"Wrong verb person 'மாறிவிடுவீர்' (you will become) instead of 'மாறிவிடும்' (they/false gods will become); matches B and S"}
+{"key":"19:84","type":"typo","wrong":"கணக்கிட்டுக் கொண்டுதானிக்கிறோம்.","right":"கணக்கிட்டுக் கொண்டுதானிருக்கிறோம்.","why":"Missing syllable 'ரு' in 'கொண்டுதானிருக்கிறோம்'"}
+{"key":"19:86","type":"meaning","wrong":"குற்றவாளிகளை (அவர்கள்) தாகம் தீர்த்துக் கொள்வதற்காக நரகை நோக்கி நாம் விரட்டுவோம்.","right":"குற்றவாளிகளை தாகத்துடன் நரகை நோக்கி நாம் விரட்டுவோம்.","why":"'தாகம் தீர்த்துக் கொள்வதற்காக' (to quench their thirst) reverses the meaning; Arabic/B/S say driven thirsty (தாகத்துடன்) to Hell"}
+{"key":"19:90","type":"meaning","wrong":"மலைகள் சிதறுண்டு விடும் போதிலும்.","right":"மலைகள் சிதறுண்டு விடும் போலிருக்கிறது.","why":"'போதிலும்' (although/even though) reverses 'almost/about to happen'; Arabic/B/S say nearly/about to split and collapse"}
+{"done": true, "ayahs_read": 260}

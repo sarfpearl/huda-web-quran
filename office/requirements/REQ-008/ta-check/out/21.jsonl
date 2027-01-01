@@ -1,0 +1,33 @@
+{"key":"64:2","type":"typo","wrong":"நோக்கிவாறே இருக்கின்றான்","right":"நோக்கியவாறே இருக்கின்றான்","why":"Missing letter ய in நோக்கியவாறே."}
+{"key":"64:4","type":"typo","wrong":"இரசியமாக்கி","right":"இரகசியமாக்கி","why":"Missing letter க in இரகசியமாக்கி (secretly)."}
+{"key":"64:7","type":"typo","wrong":"நிராரிப்பவர்கள்","right":"நிராகரிப்பவர்கள்","why":"Missing letter க in நிராகரிப்பவர்கள் (disbelievers)."}
+{"key":"64:8","type":"typo","wrong":"நாம்இறக்கி","right":"நாம் இறக்கி","why":"Joined words; missing space between நாம் and இறக்கி."}
+{"key":"64:11","type":"meaning","wrong":"நிகழும் நிகழ்ச்சியெல்லாம்","right":"ஏற்படும் எந்தத் துன்பமும்","why":"Arabic musibah means calamity/trial (B: தீங்கும், S: சோதனையும்), whereas J generalizes to any event."}
+{"key":"64:14","type":"typo","wrong":"எச்சரிக்கையாக இருங்கள்; அதையும் (அவர்களின் குற்றங் குறைகளை) மன்னித்தும்","right":"எச்சரிக்கையாக இருங்கள்; ஆயினும் (அவர்களின் குற்றங் குறைகளை) மன்னித்தும்","why":"Wrong/garbled word அதையும் ('that too', singular mismatching plural gloss) instead of ஆயினும் ('however/yet')."}
+{"key":"65:1","type":"meaning","wrong":"அவர்களின் 'இத்தா'வைக் கணக்கிட ஏற்ற வகையில் (மாதவிடாய் அல்லாத காலங்களில்) தலாக் கூறுங்கள்.","right":"அவர்களின் 'இத்தா'வைக் கணக்கிட ஏற்ற வகையில் (மாதவிடாய் அல்லாத காலங்களில்) தலாக் கூறுங்கள்; மேலும் 'இத்தா'வை (சரியாகக்) கணக்கிடுங்கள்.","why":"Missing separate command to count the iddah (B: இத்தாவைக் கணக்கிட்டு வாருங்கள், S: இன்னும் இத்தாவை சரியாகக் கணக்கிடுங்கள்)."}
+{"key":"65:1","type":"typo","wrong":"வெறியேற்றாதீர்கள்","right":"வெளியேற்றாதீர்கள்","why":"Wrong letter ற instead of ள in வெளியேற்றாதீர்கள் (do not expel)."}
+{"key":"65:7","type":"typo","wrong":"அதி சீக்கரத்தில்","right":"அதி சீக்கிரத்தில்","why":"Missing vowel sign ி in சீக்கிரத்தில் (soon; written சீக்கரத்தில்)."}
+{"key":"65:12","type":"typo","wrong":"நிச்சமயாக","right":"நிச்சயமாக","why":"Transposed letters in நிச்சயமாக (written நிச்சமயாக)."}
+{"key":"66:3","type":"typo","wrong":"என்குத் தெரிவித்தான்","right":"எனக்குத் தெரிவித்தான்","why":"Missing letter க் in எனக்குத் (to me)."}
+{"key":"66:6","type":"typo","wrong":"அல்லாஹ் அவர்களை ஏவி எதிலும்","right":"அல்லாஹ் அவர்களை ஏவிய எதிலும்","why":"Missing letter ய in ஏவிய (that which He commanded)."}
+{"key":"66:7","type":"meaning","wrong":"எந்தப்புகழும் கூறாதீர்கள்","right":"எந்தப் புகலும் கூறாதீர்கள்","why":"Wrong word புகழும் ('praise') instead of புகலும் ('excuse'); B says புகல், S says காரணம் (make excuses)."}
+{"key":"66:8","type":"typo","wrong":"ஆறகள்","right":"ஆறுகள்","why":"Missing vowel sign ு in ஆறுகள் (rivers; written ஆறகள்)."}
+{"key":"66:10","type":"typo","wrong":"வைக்கிறான,;","right":"வைக்கிறான்;","why":"Missing pulli on ன and stray comma before semicolon in வைக்கிறான்;."}
+{"key":"66:10","type":"typo","wrong":"மனiவிகளாகவே","right":"மனைவிகளாகவே","why":"Latin letter i instead of Tamil vowel sign ை in மனைவிகளாகவே (wives)."}
+{"key":"67:7","type":"typo","wrong":"அது கொதிக்கும் நிலை (கழுதையின்","right":"அது கொதிக்கும் நிலையில் (கழுதையின்","why":"Missing suffix யில் in நிலையில் ('while boiling')."}
+{"key":"67:14","type":"typo","wrong":"யாவற்; றையும்","right":"யாவற்றையும்","why":"Broken word with stray semicolon and space in யாவற்றையும்."}
+{"key":"67:14","type":"typo","wrong":"தெறிந்தவன்","right":"தெரிந்தவன்","why":"Wrong letter ற instead of ர in தெரிந்தவன் ('one who knows')."}
+{"key":"67:16","type":"typo","wrong":"சொறுகிவிடுவான்","right":"சொருகிவிடுவான்","why":"Wrong letter ற instead of ர in சொருகிவிடுவான் (B and S use சொருகி)."}
+{"key":"67:19","type":"typo","wrong":"நோட்டமிடுகிபவன்","right":"நோட்டமிடுபவன்","why":"Garbled spelling நோட்டமிடுகிபவன் (should be நோட்டமிடுபவன் or நோட்டமிடுகிறவன்)."}
+{"key":"67:29","type":"typo","wrong":"ஈமாக் கொண்டோம்","right":"ஈமான் கொண்டோம்","why":"Wrong letter க் instead of ன் in ஈமான் (faith)."}
+{"key":"68:29","type":"typo","wrong":"நிச்சமயாக","right":"நிச்சயமாக","why":"Transposed letters in நிச்சயமாக (written நிச்சமயாக)."}
+{"key":"68:30","type":"typo","wrong":"முன்னோகினர்","right":"முன்னோக்கினர்","why":"Missing letter க் in முன்னோக்கினர் ('turned toward each other')."}
+{"key":"68:39","type":"meaning","wrong":"கியாம உங்களுக்கு நிச்சயமாகக்","right":"கியாம நாள் வரை உங்களுக்கு நிச்சயமாகக்","why":"Missing words 'நாள் வரை' ('until the Day of...'); B and S both say மறுமை நாள் வரை (until the Day of Resurrection)."}
+{"key":"68:52","type":"typo","wrong":"நல்லுபதேசயேன்றி","right":"நல்லுபதேசமேயன்றி","why":"Garbled spelling நல்லுபதேசயேன்றி (should be நல்லுபதேசமேயன்றி)."}
+{"key":"69:5","type":"typo","wrong":"கிடுகிடச் செய்யும்","right":"கிடுகிடுக்கச் செய்யும்","why":"Corrupted spelling கிடுகிடச் instead of கிடுகிடுக்கச் (shaking/trembling)."}
+{"key":"69:20","type":"meaning","wrong":"நாம் உன்னுடைய கேள்வி கணக்கை","right":"நான் என்னுடைய கேள்வி கணக்கை","why":"Wrong pronouns: நாம் ('we') instead of நான் ('I') and உன்னுடைய ('your') instead of என்னுடைய ('my'); B says நான் என், S says நான் எனது."}
+{"key":"69:46","type":"meaning","wrong":"தரித்திருப்போம்","right":"தறித்திருப்போம்","why":"Wrong letter ர instead of ற: தரித்திருப்போம் means 'we would wear/keep', whereas B says தறித்து and S says வெட்டி ('cut/sever')."}
+{"key":"70:11","type":"meaning","wrong":"அந்நாளின் வேதனைக்கு ஈடாகக் பிரியப்படுவான்:","right":"குற்றவாளி அந்நாளின் வேதனைக்கு ஈடாகக் கொடுக்கப் பிரியப்படுவான்:","why":"Missing subject குற்றவாளி ('the criminal') and missing verb கொடுக்கப் ('to give', leaving broken sandhi ஈடாகக் பிரியப்படுவான்)."}
+{"key":"71:7","type":"typo","wrong":"பெரும் மமதை பெருமையடித்துக் கொள்வோராகவுமே","right":"பெரும் மமதை கொண்டு பெருமையடித்துக் கொள்வோராகவுமே","why":"Missing word கொண்டு after மமதை, leaving the noun phrase broken."}
+{"key":"72:9","type":"typo","wrong":"கண்பான்","right":"காண்பான்","why":"Missing vowel sign ா in காண்பான் ('will see'; written கண்பான்)."}
+{"done": true, "ayahs_read": 260}

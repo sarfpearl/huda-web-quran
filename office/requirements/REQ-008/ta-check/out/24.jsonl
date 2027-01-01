@@ -1,0 +1,15 @@
+{"key":"89:10","type":"meaning","wrong":"(உம் இறைவன் என்பதை நீர் பார்க்கவில்லையா?)","right":"(உம் இறைவன் என்ன செய்தான் என்பதை நீர் பார்க்கவில்லையா?)","why":"Missing phrase 'என்ன செய்தான்' (what He did), leaving the clause incomplete compared to 89:6/89:9 and B/S."}
+{"key":"89:14","type":"typo","wrong":"இருக்கிறன்றான்.","right":"இருக்கின்றான்.","why":"Garbled verb ending with extra 'ற' (merged 'இருக்கிறான்' and 'இருக்கின்றான்')."}
+{"key":"89:15","type":"typo","wrong":"மனிதனுக்கு கண்ணியப்படுத்தி","right":"மனிதனைக் கண்ணியப்படுத்தி","why":"Wrong case suffix 'கு' (dative) instead of 'ஐ' (accusative) for the verb 'கண்ணியப்படுத்தி' (honor)."}
+{"key":"90:8","type":"typo","wrong":"நாம் இரண்டு கண்களை நாம் ஆக்கவில்லையா?","right":"நாம் இரண்டு கண்களை ஆக்கவில்லையா?","why":"Duplicate word 'நாம்' (we) in the same clause."}
+{"key":"91:5","type":"typo","wrong":"அதை(ஒழுங்குற) அமைந்திருப்பதின் மீதும்","right":"அதை(ஒழுங்குற) அமைத்திருப்பதின் மீதும்","why":"Wrong intransitive verb form 'அமைந்திருப்பதின்' with direct object 'அதை'; should be transitive 'அமைத்திருப்பதின்' (note B and S translate as 'He who built it')."}
+{"key":"92:14","type":"typo","wrong":"கொழுந்துவிட்டெறியும்","right":"கொழுந்துவிட்டெரியும்","why":"Wrong letter 'றி' (throw) instead of 'ரி' (burn/blaze)."}
+{"key":"94:3","type":"typo","wrong":"கொண்டுடிருந்தது.","right":"கொண்டிருந்தது.","why":"Broken/garbled spelling 'கொண்டுடிருந்தது' instead of 'கொண்டிருந்தது'."}
+{"key":"95:7","type":"meaning","wrong":"உம்மிடம் எது பொய்யாக்க முடியும்?","right":"உம்மை எது பொய்யாக்க முடியும்?","why":"Wrong case 'உம்மிடம்' (with/to you) instead of 'உம்மை' (you), distorting the verb object compared to B and S."}
+{"key":"96:13","type":"typo","wrong":"நிர் பார்த்தீரா,","right":"நீர் பார்த்தீரா?","why":"Spelling mistake 'நிர்' instead of 'நீர்' (you), and missing question mark."}
+{"key":"98:5","type":"meaning","wrong":"(தவறான சரியான வழியில்)","right":"(தவறான வழிகளை விட்டு சரியான வழியில்)","why":"Missing phrase 'வழிகளை விட்டு' (turning away from false ways), leaving contradictory 'wrong right way'."}
+{"key":"99:5","type":"typo","wrong":"அறித்ததனால்.","right":"அறிவித்ததனால்.","why":"Missing syllable 'வி' in 'அறிவித்ததனால்' (revealed/informed)."}
+{"key":"99:8","type":"typo","wrong":"அனுவளவு","right":"அணுவளவு","why":"Wrong letter 'ன' instead of retroflex 'ண' in 'அணுவளவு' (atom's weight; cf. 99:7)."}
+{"key":"104:8","type":"typo","wrong":"மூட்டப்படும்.","right":"மூடப்படும்.","why":"Wrong spelling 'மூட்டப்படும்' (kindled/bundled) instead of 'மூடப்படும்' (closed/sealed over them; cf. B and S)."}
+{"key":"110:2","type":"meaning","wrong":"நீங்கள் காணும் போதும்,","right":"நீர் காணும் போதும்,","why":"Wrong pronoun number: plural 'நீங்கள்' instead of singular 'நீர்' addressing the Prophet (cf. 110:3 and B/S)."}
+{"done": true, "ayahs_read": 256}

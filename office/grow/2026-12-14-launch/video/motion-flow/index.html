@@ -1,0 +1,1731 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440, initial-scale=1">
+<title>HuDa Quran — Motion Flow</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  :root {
+    --canvas: #ECEAE6;
+    --ink: #111110;
+    --paper: #FFFFFF;
+    --emerald: #0F7B5F;
+    --emerald-soft: rgba(15, 123, 95, 0.11);
+    --line: #E2DFDA;
+    --line-strong: #CECAC3;
+    --muted: #6F6B64;
+    --faint: #9E9991;
+    --track: #EAE7E1;
+  }
+
+  html, body {
+    width: 1440px;
+    height: 1440px;
+    overflow: hidden;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    font-feature-settings: "tnum" 0, "cv02" 1, "cv03" 1;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 1440px;
+    height: 1440px;
+    overflow: hidden;
+    background: var(--canvas);
+  }
+
+  /* Camera container centered at (720, 720) */
+  #camera {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1440px;
+    height: 1440px;
+    transform-origin: 720px 720px;
+    will-change: transform;
+  }
+
+  /* Press ring emitted strictly in neutral ink alpha on clicks */
+  #click-ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid rgba(17, 17, 16, 0.25);
+    pointer-events: none;
+    transform-origin: center center;
+    opacity: 0;
+  }
+
+  /* The ONE morphing shape */
+  #morph-shell {
+    position: absolute;
+    left: 720px;
+    top: 720px;
+    width: 264px;
+    height: 74px;
+    border-radius: 37px;
+    background: var(--ink);
+    border-style: solid;
+    border-width: 1px;
+    border-color: rgba(17, 17, 16, 0.08);
+    overflow: hidden;
+    transform-origin: 50% 50%;
+    will-change: transform, width, height, border-radius, background-color;
+  }
+
+  /* Content layers inside the one shell */
+  .layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    will-change: opacity, filter, transform;
+  }
+
+  /* === Layer 1: Button "Play Surah" === */
+  .btn-play-inner {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    white-space: nowrap;
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+  }
+  .btn-play-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--emerald);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* === Layer 2: Loader ring === */
+  .loader-wrap {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* === Layer 3: Check mark === */
+  .check-wrap {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* === Layer 4: Dynamic-island pill === */
+  .island-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 22px;
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 520;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .island-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .island-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--emerald);
+    flex-shrink: 0;
+  }
+  .island-chev {
+    width: 18px;
+    height: 18px;
+    color: rgba(255, 255, 255, 0.58);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* === Layer 5: Reciter list (47 reciters) === */
+  .reciter-card {
+    width: 360px;
+    height: 268px;
+    padding: 18px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .reciter-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px 12px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .reciter-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .reciter-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--emerald);
+    background: var(--emerald-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+  .reciter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .reciter-row {
+    height: 46px;
+    padding: 0 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .reciter-row-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .reciter-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--track);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .reciter-meta {
+    font-size: 12px;
+    color: var(--faint);
+    font-weight: 500;
+    margin-left: 4px;
+  }
+  .reciter-check {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--emerald);
+  }
+
+  /* === Layer 6: Music-player card === */
+  .player-card {
+    width: 520px;
+    height: 270px;
+    padding: 24px 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .player-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .player-meta-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .player-surah {
+    font-size: 19px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .player-surah-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--emerald);
+    background: var(--emerald-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .player-reciter {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: -0.01em;
+  }
+  .player-btn {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--emerald);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transform-origin: center center;
+  }
+  .arabic-line {
+    direction: rtl;
+    unicode-bidi: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    font-family: "Geeza Pro", "Amiri", "Traditional Arabic", "Noto Naskh Arabic", -apple-system, serif;
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 1.5;
+    padding: 6px 0 8px;
+    white-space: nowrap;
+  }
+  .ar-word {
+    position: relative;
+    display: inline-block;
+    padding: 2px 6px 6px;
+    border-radius: 10px;
+    color: var(--ink);
+    transform-origin: center bottom;
+  }
+  .ar-underline {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 2px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--emerald);
+    transform-origin: center center;
+    transform: scaleX(0);
+  }
+  .progress-zone {
+    position: relative;
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .progress-tooltip {
+    position: absolute;
+    top: -28px;
+    left: 0;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 9px;
+    border-radius: 8px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .progress-track {
+    position: relative;
+    width: 464px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--track);
+  }
+  .progress-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 120px;
+    border-radius: 999px;
+    background: var(--emerald);
+  }
+  .progress-knob {
+    position: absolute;
+    top: 50%;
+    left: 120px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2.5px solid var(--emerald);
+    transform: translate(-50%, -50%);
+  }
+  .progress-times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 520;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  /* === Layer 7: Speed slider === */
+  .speed-card {
+    width: 440px;
+    height: 128px;
+    padding: 20px 28px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .speed-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .speed-label {
+    font-size: 15px;
+    font-weight: 580;
+    color: var(--muted);
+    letter-spacing: -0.01em;
+  }
+  .speed-value {
+    font-size: 28px;
+    font-weight: 660;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    color: var(--emerald);
+  }
+  .speed-slider-wrap {
+    position: relative;
+    height: 28px;
+    display: flex;
+    align-items: center;
+  }
+  .speed-track {
+    position: relative;
+    width: 384px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--track);
+  }
+  .speed-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: var(--emerald);
+  }
+  .speed-knob {
+    position: absolute;
+    top: 50%;
+    left: 128px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2.5px solid var(--ink);
+    transform: translate(-50%, -50%);
+  }
+  .speed-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 520;
+    font-variant-numeric: tabular-nums;
+    color: var(--faint);
+    padding: 0 2px;
+  }
+
+  /* === Layer 8: Toggle "Meaning aloud" === */
+  .toggle-card {
+    width: 396px;
+    height: 106px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .toggle-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .toggle-title {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .toggle-sub {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .switch-track {
+    position: relative;
+    width: 74px;
+    height: 42px;
+    border-radius: 21px;
+    background: #D6D2CB;
+    flex-shrink: 0;
+  }
+  .switch-knob {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    background: #FFFFFF;
+    transform-origin: center center;
+  }
+
+  /* === Layer 9: Tabs English / தமிழ் === */
+  .tabs-card {
+    width: 384px;
+    height: 92px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .tabs-track {
+    position: relative;
+    width: 356px;
+    height: 64px;
+    border-radius: 32px;
+    background: var(--track);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .tab-indicator {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: 172px;
+    border-radius: 26px;
+    background: var(--emerald);
+  }
+  .tabs-labels {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .tab-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 590;
+    letter-spacing: -0.015em;
+    height: 100%;
+    white-space: nowrap;
+  }
+  .tab-label.tamil {
+    font-family: "Kohinoor Tamil", "Tamil Sangam MN", "Noto Sans Tamil", -apple-system, sans-serif;
+    font-size: 17.5px;
+    font-weight: 600;
+  }
+  .tabs-labels.base .tab-label {
+    color: var(--ink);
+  }
+  .tabs-labels.inverted {
+    clip-path: inset(6px 178px 6px 6px round 26px);
+  }
+  .tabs-labels.inverted .tab-label {
+    color: #FFFFFF;
+  }
+  .tabs-preview {
+    width: 100%;
+    text-align: center;
+    font-family: "Kohinoor Tamil", "Tamil Sangam MN", "Noto Sans Tamil", -apple-system, sans-serif;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    letter-spacing: -0.005em;
+    opacity: 0;
+  }
+
+  /* === Layer 10: ⌘K Command Box === */
+  .cmd-card {
+    width: 440px;
+    height: 220px;
+    padding: 14px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .cmd-input-row {
+    height: 50px;
+    padding: 0 10px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .cmd-search-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--faint);
+    flex-shrink: 0;
+  }
+  .cmd-text-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 520;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .cmd-placeholder {
+    color: var(--faint);
+  }
+  .cmd-caret {
+    width: 2px;
+    height: 22px;
+    border-radius: 1px;
+    background: var(--emerald);
+    margin-left: 1px;
+    flex-shrink: 0;
+  }
+  .cmd-kbd {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--track);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 3px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transform-origin: center center;
+  }
+  .cmd-list {
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cmd-item {
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .cmd-item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .cmd-item-num {
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--faint);
+    width: 22px;
+  }
+  .cmd-item-name {
+    font-size: 15.5px;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .cmd-item-sub {
+    font-size: 12.5px;
+    color: var(--faint);
+    font-weight: 500;
+  }
+  .cmd-enter-badge {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--emerald);
+    background: var(--emerald-soft);
+    border: 1px solid rgba(15, 123, 95, 0.25);
+    border-radius: 7px;
+    padding: 3px 8px;
+    white-space: nowrap;
+    transform-origin: center center;
+  }
+
+  /* === Layer 11: Toast "Bookmarked ✓" === */
+  .toast-inner {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    white-space: nowrap;
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+  }
+  .toast-check-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--emerald);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transform-origin: center center;
+  }
+
+  /* === Drawn Arrow Cursor === */
+  #cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 34px;
+    height: 42px;
+    pointer-events: none;
+    transform-origin: 4px 3px;
+    z-index: 50;
+    will-change: transform;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="camera">
+    <!-- Subtle monochrome press ring -->
+    <div id="click-ring"></div>
+
+    <!-- Single morphing shape -->
+    <div id="morph-shell">
+
+      <!-- 1. Button: Play Surah -->
+      <div class="layer" id="layer-button">
+        <div class="btn-play-inner">
+          <div class="btn-play-icon">
+            <svg width="10" height="12" viewBox="0 0 10 12" fill="none">
+              <path d="M1.2 1.1L9 6L1.2 10.9V1.1Z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <span>Play Surah</span>
+        </div>
+      </div>
+
+      <!-- 2. Loader Ring -->
+      <div class="layer" id="layer-loader">
+        <div class="loader-wrap">
+          <svg id="loader-svg" width="54" height="54" viewBox="0 0 54 54" fill="none">
+            <circle cx="27" cy="27" r="21" stroke="#E2DFDA" stroke-width="4.5"/>
+            <circle id="loader-arc" cx="27" cy="27" r="21" stroke="#0F7B5F" stroke-width="4.5" stroke-linecap="round"
+              stroke-dasharray="131.9469" stroke-dashoffset="95" transform="rotate(-90 27 27)"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 3. Check Mark -->
+      <div class="layer" id="layer-check">
+        <div class="check-wrap">
+          <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
+            <path id="check-path" d="M11.5 24L19.5 32L35 15" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"
+              stroke-dasharray="36" stroke-dashoffset="36"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 4. Dynamic-island pill -->
+      <div class="layer" id="layer-island">
+        <div class="island-inner">
+          <div class="island-left">
+            <span class="island-dot"></span>
+            <span id="island-text">Reciter: Shuraim</span>
+          </div>
+          <span class="island-chev">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M4 6.2L8 10L12 6.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- 5. Reciter List (47 reciters) -->
+      <div class="layer" id="layer-reciters">
+        <div class="reciter-card">
+          <div class="reciter-header">
+            <span class="reciter-title">Reciter</span>
+            <span class="reciter-badge">47 reciters</span>
+          </div>
+          <div class="reciter-list">
+            <div class="reciter-row" id="rec-row-0">
+              <div class="reciter-row-left">
+                <span class="reciter-avatar">SS</span>
+                <span>Saud Al-Shuraim</span>
+              </div>
+              <span class="reciter-check" id="rec-chk-0">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 8.4L6.4 11.8L13 4.6" stroke="#0F7B5F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+            <div class="reciter-row" id="rec-row-1">
+              <div class="reciter-row-left">
+                <span class="reciter-avatar" id="rec-av-1">MA</span>
+                <span>Mishary Alafasy</span>
+              </div>
+              <span class="reciter-check" id="rec-chk-1" style="opacity:0">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 8.4L6.4 11.8L13 4.6" stroke="#0F7B5F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+            <div class="reciter-row" id="rec-row-2">
+              <div class="reciter-row-left">
+                <span class="reciter-avatar">AB</span>
+                <span>Abdul Basit</span>
+              </div>
+              <span class="reciter-meta">Murattal</span>
+            </div>
+            <div class="reciter-row" id="rec-row-3">
+              <div class="reciter-row-left">
+                <span class="reciter-avatar">MH</span>
+                <span>Al-Husary</span>
+              </div>
+              <span class="reciter-meta">Tajweed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Music-player Card -->
+      <div class="layer" id="layer-player">
+        <div class="player-card">
+          <div class="player-top">
+            <div class="player-meta-block">
+              <div class="player-surah">
+                <span>Al-Fatihah</span>
+                <span class="player-surah-num">01</span>
+              </div>
+              <div class="player-reciter">Mishary Alafasy · 47 reciters</div>
+            </div>
+            <div class="player-btn" id="player-pp-btn">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <polygon id="pp-half-1" points="6,5 10,5 10,19 6,19" fill="#FFFFFF"/>
+                <polygon id="pp-half-2" points="14,5 18,5 18,19 14,19" fill="#FFFFFF"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="arabic-line" lang="ar">
+            <span class="ar-word" id="ar-w-0">بِسْمِ<span class="ar-underline" id="ar-u-0"></span></span>
+            <span class="ar-word" id="ar-w-1">ٱللَّهِ<span class="ar-underline" id="ar-u-1"></span></span>
+            <span class="ar-word" id="ar-w-2">ٱلرَّحْمَٰنِ<span class="ar-underline" id="ar-u-2"></span></span>
+            <span class="ar-word" id="ar-w-3">ٱلرَّحِيمِ<span class="ar-underline" id="ar-u-3"></span></span>
+          </div>
+
+          <div class="progress-zone">
+            <div class="progress-tooltip" id="prog-tip">0:42</div>
+            <div class="progress-track" id="prog-track">
+              <div class="progress-fill" id="prog-fill"></div>
+              <div class="progress-knob" id="prog-knob"></div>
+            </div>
+            <div class="progress-times">
+              <span id="prog-cur">0:42</span>
+              <span>2:40</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Speed Slider -->
+      <div class="layer" id="layer-speed">
+        <div class="speed-card">
+          <div class="speed-top">
+            <span class="speed-label">Playback speed</span>
+            <span class="speed-value" id="speed-val">1.0×</span>
+          </div>
+          <div class="speed-slider-wrap">
+            <div class="speed-track" id="speed-track">
+              <div class="speed-fill" id="speed-fill"></div>
+              <div class="speed-knob" id="speed-knob"></div>
+            </div>
+          </div>
+          <div class="speed-ticks">
+            <span>0.5×</span>
+            <span>1.0×</span>
+            <span>1.5×</span>
+            <span>2.0×</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. Toggle: Meaning aloud -->
+      <div class="layer" id="layer-toggle">
+        <div class="toggle-card">
+          <div class="toggle-text">
+            <span class="toggle-title">Meaning aloud</span>
+            <span class="toggle-sub" id="toggle-sub">Translation voice · Off</span>
+          </div>
+          <div class="switch-track" id="switch-track">
+            <div class="switch-knob" id="switch-knob"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. Tabs: English / தமிழ் -->
+      <div class="layer" id="layer-tabs">
+        <div class="tabs-card" id="tabs-card">
+          <div class="tabs-track">
+            <div class="tab-indicator" id="tab-indicator"></div>
+            <div class="tabs-labels base">
+              <span class="tab-label">English</span>
+              <span class="tab-label tamil" lang="ta">தமிழ்</span>
+            </div>
+            <div class="tabs-labels inverted" id="tabs-inverted">
+              <span class="tab-label">English</span>
+              <span class="tab-label tamil" lang="ta">தமிழ்</span>
+            </div>
+          </div>
+          <div class="tabs-preview" id="tabs-preview" lang="ta">அளவற்ற அருளாளனும், நிகரற்ற அன்புடையோனும்</div>
+        </div>
+      </div>
+
+      <!-- 10. ⌘K Command Box -->
+      <div class="layer" id="layer-cmd">
+        <div class="cmd-card">
+          <div class="cmd-input-row">
+            <svg class="cmd-search-icon" viewBox="0 0 18 18" fill="none">
+              <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M12.2 12.2L15.8 15.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <div class="cmd-text-wrap">
+              <span id="cmd-typed"></span><span id="cmd-placeholder" class="cmd-placeholder">Jump to surah…</span><span id="cmd-caret" class="cmd-caret"></span>
+            </div>
+            <span class="cmd-kbd">⌘K</span>
+          </div>
+          <div class="cmd-list">
+            <div class="cmd-item" id="cmd-item-0">
+              <div class="cmd-item-left">
+                <span class="cmd-item-num">01</span>
+                <span class="cmd-item-name">Al-Fatihah</span>
+              </div>
+              <span class="cmd-item-sub">7 ayahs</span>
+            </div>
+            <div class="cmd-item" id="cmd-item-1">
+              <div class="cmd-item-left">
+                <span class="cmd-item-num" id="cmd-num-1">18</span>
+                <span class="cmd-item-name">Al-Kahf</span>
+              </div>
+              <span class="cmd-enter-badge" id="cmd-enter-badge" style="opacity:0">↵ Enter</span>
+            </div>
+            <div class="cmd-item" id="cmd-item-2">
+              <div class="cmd-item-left">
+                <span class="cmd-item-num">36</span>
+                <span class="cmd-item-name">Ya-Sin</span>
+              </div>
+              <span class="cmd-item-sub">83 ayahs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. Toast: Bookmarked ✓ -->
+      <div class="layer" id="layer-toast">
+        <div class="toast-inner">
+          <span>Bookmarked</span>
+          <div class="toast-check-circle" id="toast-circle">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path id="toast-chk-path" d="M3.2 8.4L6.6 11.7L12.8 4.8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                stroke-dasharray="15" stroke-dashoffset="15"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /#morph-shell -->
+
+    <!-- Crisp drawn arrow cursor -->
+    <svg id="cursor" viewBox="0 0 34 42" fill="none">
+      <path d="M4.5 3.2L4.5 31.8L11.4 25.1L16.3 36.1L21.0 34.0L16.1 23.2L26.2 23.2L4.5 3.2Z"
+        fill="#111110" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>
+    </svg>
+  </div><!-- /#camera -->
+</div><!-- /#stage -->
+
+<script>
+(() => {
+  "use strict";
+
+  const BEATS = 28;
+  const DURATION = 14;
+  window.BEATS = BEATS;
+  window.DURATION = DURATION;
+
+  // =========================================================================
+  // Closed-form damped harmonic oscillator step response (mass = 1)
+  // =========================================================================
+  function springStep(dt, k = 320, d = 30) {
+    if (dt <= 0) return 0;
+    const w0 = Math.sqrt(k);
+    const zeta = d / (2 * w0);
+    if (zeta < 0.999) {
+      const wd = w0 * Math.sqrt(1 - zeta * zeta);
+      const env = Math.exp(-zeta * w0 * dt);
+      return 1 - env * (Math.cos(wd * dt) + ((zeta * w0) / wd) * Math.sin(wd * dt));
+    }
+    if (zeta <= 1.001) {
+      const env = Math.exp(-w0 * dt);
+      return 1 - env * (1 + w0 * dt);
+    }
+    const r = w0 * Math.sqrt(zeta * zeta - 1);
+    const r1 = -zeta * w0 + r;
+    const r2 = -zeta * w0 - r;
+    return 1 - (r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1);
+  }
+
+  // Periodic sum of one spring per change -> guarantees f(0) === f(14) identically
+  // whenever the final event target equals initial!
+  function track(t, initial, events) {
+    let v = initial;
+    let prev = initial;
+    for (let i = 0; i < events.length; i++) {
+      const e = events[i];
+      const delta = e.to - prev;
+      prev = e.to;
+      if (delta === 0) continue;
+      const k = e.k !== undefined ? e.k : 320;
+      const d = e.d !== undefined ? e.d : 30;
+      const dt = t - e.t;
+      if (dt > 0) v += delta * springStep(dt, k, d);
+      // Tail from previous loop cycle
+      const dtPrev = t + DURATION - e.t;
+      if (dtPrev > 0) v += delta * (springStep(dtPrev, k, d) - 1);
+    }
+    return v;
+  }
+
+  // Pulse event (goes up on t0, returns to 0 on t0 + hold)
+  function pulse(t, tStart, tEnd, peak = 1, kUp = 420, dUp = 28, kDn = 320, dDn = 30) {
+    return track(t, 0, [
+      { t: tStart, to: peak, k: kUp, d: dUp },
+      { t: tEnd,   to: 0,    k: kDn, d: dDn },
+    ]);
+  }
+
+  // Smooth clamped helper
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function easeInOutCubic(u) {
+    u = clamp(u, 0, 1);
+    return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  }
+  function rgbStr(r, g, b, a) {
+    const rr = Math.round(clamp(r, 0, 255));
+    const gg = Math.round(clamp(g, 0, 255));
+    const bb = Math.round(clamp(b, 0, 255));
+    return a === undefined ? `rgb(${rr},${gg},${bb})` : `rgba(${rr},${gg},${bb},${clamp(a,0,1).toFixed(4)})`;
+  }
+  function formatTime(sec) {
+    sec = Math.max(0, Math.round(sec));
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  }
+
+  // Palette constants
+  const INK     = [17, 17, 16];
+  const PAPER   = [255, 255, 255];
+  const EMERALD = [15, 123, 95];
+  const SWITCH_OFF = [214, 210, 203];
+
+  // =========================================================================
+  // Beat-aligned Timeline Events (120 BPM · 0.5 s/beat · 28 beats = 14.0 s)
+  // =========================================================================
+  // Beat boundaries:
+  //   1: 0.0-0.5   Button "Play Surah" (move in, hover)
+  //   2: 0.5-1.0   Button click
+  //   3: 1.0-1.5   Loader ring
+  //   4: 1.5-2.0   Loader ring closes
+  //   5: 2.0-2.5   Check mark (emerald circle)
+  //   6: 2.5-3.0   Dynamic-island pill "Reciter: Shuraim"
+  //   7: 3.0-3.5   Expands to reciter list (47 reciters), cursor hovers Mishary
+  //   8: 3.5-4.0   Cursor picks Mishary Alafasy
+  //   9: 4.0-4.5   Music-player card, Arabic word 1 (بِسْمِ)
+  //  10: 4.5-5.0   Arabic word 2 (ٱللَّهِ)
+  //  11: 5.0-5.5   Pause click + morph to play, word 3 (ٱلرَّحْمَٰنِ)
+  //  12: 5.5-6.0   Play click + morph to pause, word 4 (ٱلرَّحِيمِ)
+  //  13: 6.0-6.5   Progress bar drag start
+  //  14: 6.5-7.0   Progress bar drag across
+  //  15: 7.0-7.5   Progress bar release
+  //  16: 7.5-8.0   Speed slider morph in
+  //  17: 8.0-8.5   Speed slider drag past max (shell stretches!)
+  //  18: 8.5-9.0   Speed slider release & snap back
+  //  19: 9.0-9.5   Toggle "Meaning aloud"
+  //  20: 9.5-10.0  Toggle flips ON (knob spring)
+  //  21: 10.0-10.5 Tabs English / தமிழ்
+  //  22: 10.5-11.0 Liquid indicator leaps English -> தமிழ் (two springs)
+  //  23: 11.0-11.5 Preview translation slips in below tabs
+  //  24: 11.5-12.0 ⌘K box opens, starts typing "Al-Kahf"
+  //  25: 12.0-12.5 Finishes typing, filters list, Enter!
+  //  26: 12.5-13.0 Toast "Bookmarked ✓"
+  //  27: 13.0-13.5 Toast checkmark nod & wind-down
+  //  28: 13.5-14.0 Collapses back to initial Button "Play Surah"
+
+  // Morph shell geometry tracks
+  const shellW = [
+    { t: 1.00, to: 84,  k: 340, d: 31 },  // Beat 3: loader circle
+    { t: 2.00, to: 92,  k: 380, d: 28 },  // Beat 5: check circle
+    { t: 2.50, to: 310, k: 310, d: 29 },  // Beat 6: dynamic island
+    { t: 3.00, to: 360, k: 300, d: 30 },  // Beat 7: reciter list
+    { t: 4.00, to: 520, k: 290, d: 29 },  // Beat 9: music player
+    { t: 7.50, to: 440, k: 300, d: 30 },  // Beat 16: speed slider
+    { t: 9.00, to: 396, k: 310, d: 30 },  // Beat 19: toggle row
+    { t: 10.00, to: 384, k: 310, d: 30 }, // Beat 21: tabs
+    { t: 11.50, to: 440, k: 300, d: 30 }, // Beat 24: ⌘K palette
+    { t: 12.50, to: 286, k: 330, d: 31 }, // Beat 26: toast
+    { t: 13.50, to: 264, k: 360, d: 34 }, // Beat 28: back to Play Surah
+  ];
+
+  const shellH = [
+    { t: 1.00, to: 84,  k: 340, d: 31 },
+    { t: 2.00, to: 92,  k: 380, d: 28 },
+    { t: 2.50, to: 62,  k: 320, d: 30 },
+    { t: 3.00, to: 268, k: 290, d: 29 },
+    { t: 4.00, to: 270, k: 290, d: 29 },
+    { t: 7.50, to: 128, k: 310, d: 30 },
+    { t: 9.00, to: 106, k: 310, d: 30 },
+    { t: 10.00, to: 92,  k: 320, d: 30 },
+    { t: 11.00, to: 136, k: 300, d: 29 }, // Beat 23: Tamil preview unfolds
+    { t: 11.50, to: 220, k: 300, d: 29 }, // Beat 24: ⌘K full list
+    { t: 12.02, to: 138, k: 320, d: 31 }, // Beat 25: ⌘K filtered to 1 item
+    { t: 12.50, to: 68,  k: 340, d: 31 }, // Beat 26: toast
+    { t: 13.50, to: 74,  k: 360, d: 34 }, // Beat 28: back to button
+  ];
+
+  const shellR = [
+    { t: 1.00, to: 42, k: 340, d: 31 },
+    { t: 2.00, to: 46, k: 360, d: 30 },
+    { t: 2.50, to: 31, k: 320, d: 30 },
+    { t: 3.00, to: 28, k: 300, d: 30 },
+    { t: 4.00, to: 32, k: 300, d: 30 },
+    { t: 9.00, to: 32, k: 310, d: 30 },
+    { t: 10.00, to: 46, k: 320, d: 30 },
+    { t: 11.00, to: 32, k: 300, d: 30 },
+    { t: 11.50, to: 24, k: 310, d: 30 },
+    { t: 12.50, to: 34, k: 330, d: 31 },
+    { t: 13.50, to: 37, k: 360, d: 34 },
+  ];
+
+  // Shell background color channels (starts INK, returns INK)
+  const bgEvents = [
+    { t: 1.00, c: PAPER,   k: 340, d: 34 },
+    { t: 2.00, c: EMERALD, k: 380, d: 34 },
+    { t: 2.50, c: INK,     k: 340, d: 34 },
+    { t: 3.00, c: PAPER,   k: 320, d: 34 },
+    { t: 12.50, c: INK,    k: 340, d: 34 },
+    { t: 13.50, c: INK,    k: 360, d: 34 },
+  ];
+  const bgR = bgEvents.map(e => ({ t: e.t, to: e.c[0], k: e.k, d: e.d }));
+  const bgG = bgEvents.map(e => ({ t: e.t, to: e.c[1], k: e.k, d: e.d }));
+  const bgB = bgEvents.map(e => ({ t: e.t, to: e.c[2], k: e.k, d: e.d }));
+
+  // Camera zoom so every state comfortably fills the 1440x1440 frame
+  const camZoomEv = [
+    { t: 1.00, to: 3.35, k: 220, d: 28 }, // Loader
+    { t: 2.00, to: 3.25, k: 240, d: 28 }, // Check
+    { t: 2.50, to: 2.55, k: 230, d: 28 }, // Dynamic island
+    { t: 3.00, to: 2.15, k: 220, d: 27 }, // Reciter list
+    { t: 4.00, to: 1.98, k: 210, d: 27 }, // Music player
+    { t: 6.00, to: 2.15, k: 210, d: 27 }, // Scrub focus
+    { t: 7.50, to: 2.28, k: 220, d: 27 }, // Speed slider
+    { t: 9.00, to: 2.48, k: 230, d: 28 }, // Toggle
+    { t: 10.00, to: 2.56, k: 230, d: 28 }, // Tabs
+    { t: 11.00, to: 2.42, k: 220, d: 28 }, // Tabs with preview
+    { t: 11.50, to: 2.25, k: 220, d: 28 }, // ⌘K palette
+    { t: 12.50, to: 2.75, k: 230, d: 28 }, // Toast
+    { t: 13.50, to: 2.65, k: 260, d: 31 }, // Return to Play Surah
+  ];
+  const camPanYEv = [
+    { t: 6.00, to: -68, k: 210, d: 27 },  // Slight focus down onto progress bar
+    { t: 7.50, to: 0,   k: 210, d: 27 },
+    { t: 13.50, to: 0,  k: 240, d: 30 },
+  ];
+
+  // Click timestamps (cursor presses + subtle monochrome ring)
+  const clickTimes = [
+    { t: 0.56, dur: 0.14 },  // Beat 2: Play Surah
+    { t: 3.55, dur: 0.14 },  // Beat 8: Pick Mishary Alafasy
+    { t: 5.08, dur: 0.13 },  // Beat 11: Pause
+    { t: 5.56, dur: 0.13 },  // Beat 12: Play
+    { t: 9.55, dur: 0.14 },  // Beat 20: Toggle ON
+    { t: 10.55, dur: 0.14 }, // Beat 22: தமிழ் tab
+    { t: 12.34, dur: 0.13 }, // Beat 25: Enter Al-Kahf
+  ];
+
+  // Cursor path (coordinates in #camera space, center = 720, 720)
+  const CUR_HOME_X = 818;
+  const CUR_HOME_Y = 762;
+
+  const cursorXEv = [
+    { t: 0.08, to: 742, k: 220, d: 28 },  // Beat 1: glide onto Play Surah
+    { t: 1.05, to: 816, k: 180, d: 26 },  // Beat 3: step aside for loader
+    { t: 2.55, to: 822, k: 190, d: 26 },  // Beat 6: near island
+    { t: 3.12, to: 724, k: 220, d: 28 },  // Beat 7: hover Mishary Alafasy
+    { t: 4.10, to: 925, k: 200, d: 27 },  // Beat 9: move toward play/pause button
+    { t: 4.65, to: 925, k: 220, d: 28 },  // Beat 10: hover play/pause
+    { t: 5.88, to: 608, k: 220, d: 28 },  // Beat 12->13: move to progress knob (26% = 488+120=608)
+    { t: 6.18, to: 775, k: 170, d: 24 },  // Beat 14: scrub right (~62%)
+    { t: 6.90, to: 868, k: 210, d: 27 },  // Beat 15: scrub further (~82%)
+    { t: 7.52, to: 656, k: 220, d: 28 },  // Beat 16: land on speed knob (1.0×)
+    { t: 7.98, to: 992, k: 155, d: 22 },  // Beat 17: pull past 2.0× max (stretch!)
+    { t: 8.55, to: 912, k: 210, d: 26 },  // Beat 18: release knob settles
+    { t: 9.05, to: 853, k: 220, d: 28 },  // Beat 19: hover toggle switch
+    { t: 10.08, to: 806, k: 220, d: 28 }, // Beat 21: hover தமிழ் tab
+    { t: 11.12, to: 842, k: 190, d: 26 }, // Beat 23: calm position while preview shows
+    { t: 11.62, to: 760, k: 210, d: 28 }, // Beat 24: near ⌘K input
+    { t: 12.14, to: 882, k: 220, d: 28 }, // Beat 25: hover Enter badge
+    { t: 12.60, to: 850, k: 190, d: 26 }, // Beat 26: step clear of toast
+    { t: 13.15, to: CUR_HOME_X, k: 200, d: 29 }, // Beat 27-28: settle near Play Surah (exact t=0)
+  ];
+
+  const cursorYEv = [
+    { t: 0.08, to: 726, k: 220, d: 28 },  // Beat 1: Play Surah
+    { t: 1.05, to: 794, k: 180, d: 26 },  // Beat 3: aside
+    { t: 2.55, to: 738, k: 190, d: 26 },  // Beat 6: island
+    { t: 3.12, to: 732, k: 220, d: 28 },  // Beat 7: Mishary row
+    { t: 4.10, to: 636, k: 200, d: 27 },  // Beat 9: player top-right play/pause
+    { t: 4.65, to: 636, k: 220, d: 28 },  // Beat 10: steady on play/pause
+    { t: 5.88, to: 802, k: 220, d: 28 },  // Beat 12->13: progress knob center
+    { t: 6.18, to: 802, k: 240, d: 29 },  // Beat 14: drag level
+    { t: 6.90, to: 802, k: 240, d: 29 },  // Beat 15: drag level
+    { t: 7.52, to: 738, k: 220, d: 28 },  // Beat 16: speed knob center
+    { t: 7.98, to: 738, k: 240, d: 29 },  // Beat 17: horizontal stretch
+    { t: 8.55, to: 738, k: 240, d: 29 },  // Beat 18: release
+    { t: 9.05, to: 720, k: 220, d: 28 },  // Beat 19: toggle switch center
+    { t: 10.08, to: 720, k: 220, d: 28 }, // Beat 21: தமிழ் tab center
+    { t: 11.12, to: 752, k: 190, d: 26 }, // Beat 23: step down gently
+    { t: 11.62, to: 650, k: 210, d: 28 }, // Beat 24: ⌘K input
+    { t: 12.14, to: 745, k: 220, d: 28 }, // Beat 25: Al-Kahf Enter badge
+    { t: 12.60, to: 786, k: 190, d: 26 }, // Beat 26: clear of toast
+    { t: 13.15, to: CUR_HOME_Y, k: 200, d: 29 }, // Beat 27-28: settle near Play Surah (exact t=0)
+  ];
+
+  // =========================================================================
+  // Element References
+  // =========================================================================
+  const elCamera = document.getElementById("camera");
+  const elShell = document.getElementById("morph-shell");
+  const elCursor = document.getElementById("cursor");
+  const elRing = document.getElementById("click-ring");
+
+  const layers = {
+    button:   document.getElementById("layer-button"),
+    loader:   document.getElementById("layer-loader"),
+    check:    document.getElementById("layer-check"),
+    island:   document.getElementById("layer-island"),
+    reciters: document.getElementById("layer-reciters"),
+    player:   document.getElementById("layer-player"),
+    speed:    document.getElementById("layer-speed"),
+    toggle:   document.getElementById("layer-toggle"),
+    tabs:     document.getElementById("layer-tabs"),
+    cmd:      document.getElementById("layer-cmd"),
+    toast:    document.getElementById("layer-toast"),
+  };
+
+  const elLoaderSvg = document.getElementById("loader-svg");
+  const elLoaderArc = document.getElementById("loader-arc");
+  const elCheckPath = document.getElementById("check-path");
+
+  const elRecRow0 = document.getElementById("rec-row-0");
+  const elRecRow1 = document.getElementById("rec-row-1");
+  const elRecAv1 = document.getElementById("rec-av-1");
+  const elRecChk0 = document.getElementById("rec-chk-0");
+  const elRecChk1 = document.getElementById("rec-chk-1");
+
+  const elPlayerPP = document.getElementById("player-pp-btn");
+  const elPPHalf1 = document.getElementById("pp-half-1");
+  const elPPHalf2 = document.getElementById("pp-half-2");
+
+  const arWords = [0, 1, 2, 3].map(i => ({
+    el: document.getElementById(`ar-w-${i}`),
+    ul: document.getElementById(`ar-u-${i}`),
+  }));
+
+  const elProgTrack = document.getElementById("prog-track");
+  const elProgFill = document.getElementById("prog-fill");
+  const elProgKnob = document.getElementById("prog-knob");
+  const elProgTip = document.getElementById("prog-tip");
+  const elProgCur = document.getElementById("prog-cur");
+
+  const elSpeedVal = document.getElementById("speed-val");
+  const elSpeedFill = document.getElementById("speed-fill");
+  const elSpeedKnob = document.getElementById("speed-knob");
+
+  const elSwitchTrack = document.getElementById("switch-track");
+  const elSwitchKnob = document.getElementById("switch-knob");
+  const elToggleSub = document.getElementById("toggle-sub");
+
+  const elTabIndicator = document.getElementById("tab-indicator");
+  const elTabsInverted = document.getElementById("tabs-inverted");
+  const elTabsPreview = document.getElementById("tabs-preview");
+
+  const elCmdTyped = document.getElementById("cmd-typed");
+  const elCmdPlaceholder = document.getElementById("cmd-placeholder");
+  const elCmdCaret = document.getElementById("cmd-caret");
+  const elCmdItem0 = document.getElementById("cmd-item-0");
+  const elCmdItem1 = document.getElementById("cmd-item-1");
+  const elCmdItem2 = document.getElementById("cmd-item-2");
+  const elCmdNum1 = document.getElementById("cmd-num-1");
+  const elCmdEnterBadge = document.getElementById("cmd-enter-badge");
+
+  const elToastCircle = document.getElementById("toast-circle");
+  const elToastChkPath = document.getElementById("toast-chk-path");
+
+  // Helper: apply layer crossfade with short crisp blur
+  function setLayer(el, visibility, shiftY = 0) {
+    const op = clamp(visibility, 0, 1);
+    el.style.opacity = op.toFixed(4);
+    const blur = (1 - op) * 6.5;
+    const sc = 0.94 + 0.06 * op;
+    el.style.filter = op > 0.995 ? "none" : `blur(${blur.toFixed(2)}px)`;
+    el.style.transform = `translateY(${shiftY.toFixed(2)}px) scale(${sc.toFixed(4)})`;
+    el.style.visibility = op < 0.004 ? "hidden" : "visible";
+  }
+
+  // Helper: layer active window using periodic springs
+  function layerWin(t, tIn, tOut, kIn = 340, dIn = 32, kOut = 480, dOut = 40) {
+    return clamp(track(t, 0, [
+      { t: tIn,  to: 1, k: kIn,  d: dIn },
+      { t: tOut, to: 0, k: kOut, d: dOut },
+    ]), 0, 1);
+  }
+
+  // Helper: button window wraps across loop seam (active 0..1.0 and 13.5..14.0)
+  function buttonWin(t) {
+    return clamp(track(t, 1, [
+      { t: 0.94, to: 0, k: 500, d: 40 },
+      { t: 13.56, to: 1, k: 340, d: 31 },
+    ]), 0, 1);
+  }
+
+  // =========================================================================
+  // Master pure deterministic render function: window.seek(t)
+  // =========================================================================
+  window.seek = function seek(rawT) {
+    // Map exact loop boundary t=14 to t=0 so seek(14) renders identical pixels to seek(0)
+    let t = Number(rawT);
+    if (!Number.isFinite(t)) t = 0;
+    if (t < 0) t = ((t % DURATION) + DURATION) % DURATION;
+    if (t >= DURATION) t = t % DURATION;
+
+    // -----------------------------------------------------------------------
+    // 1. Camera zoom & subtle pan
+    // -----------------------------------------------------------------------
+    const camZoom = track(t, 2.65, camZoomEv);
+    const camPanY = track(t, 0, camPanYEv);
+    elCamera.style.transform = `translate(0px, ${camPanY.toFixed(2)}px) scale(${camZoom.toFixed(5)})`;
+
+    // -----------------------------------------------------------------------
+    // 2. Shell geometry & color
+    // -----------------------------------------------------------------------
+    const w = track(t, 264, shellW);
+    const h = track(t, 74, shellH);
+    const r = track(t, 37, shellR);
+    const br = track(t, INK[0], bgR);
+    const bg = track(t, INK[1], bgG);
+    const bb = track(t, INK[2], bgB);
+
+    // Subtle elevation & press scale on Beat 1-2
+    const btnHover = pulse(t, 0.28, 0.96, 1, 320, 28, 360, 32);
+    const btnPress = pulse(t, 0.54, 0.72, 1, 560, 34, 420, 28);
+    // Check mark pop on Beat 5
+    const checkPop = pulse(t, 2.00, 2.34, 1, 420, 24, 300, 30);
+
+    // Speed slider rubber-band stretch past max (Beat 17: 8.0-8.5, snap back Beat 18: 8.5-9.0)
+    const speedRawNorm = track(t, 0.3333, [
+      { t: 7.98, to: 1.46, k: 165, d: 22 }, // drag well past 2.0x max!
+      { t: 8.55, to: 1.00, k: 340, d: 24 }, // release -> elastic snap back
+      { t: 9.00, to: 0.3333, k: 220, d: 30 }, // reset cleanly after layer exits
+    ]);
+    const overMax = Math.max(0, speedRawNorm - 1.0);
+    const stretchFactor = Math.tanh(overMax * 2.1); // 0..~0.75
+    const stretchX = 1 + 0.135 * stretchFactor;
+    const stretchY = 1 / Math.sqrt(stretchX);
+    const stretchShiftX = 24 * stretchFactor;
+
+    let shellScaleX = (1 + 0.032 * btnHover - 0.068 * btnPress + 0.075 * checkPop) * stretchX;
+    let shellScaleY = (1 + 0.032 * btnHover - 0.068 * btnPress + 0.075 * checkPop) * stretchY;
+
+    // Slight elastic settle during Beat 26 toast arrival
+    const toastPop = pulse(t, 12.50, 12.82, 1, 360, 26, 300, 30);
+    shellScaleX += 0.025 * toastPop;
+    shellScaleY += 0.025 * toastPop;
+
+    // Border tone adapts cleanly: light surface gets crisp neutral border
+    const isLight = clamp((br - 60) / 195, 0, 1);
+    const borderAlpha = lerp(0.06, 0.90, isLight);
+    const borderCol = isLight > 0.5
+      ? `rgba(210, 206, 198, ${borderAlpha.toFixed(3)})`
+      : `rgba(255, 255, 255, 0.06)`;
+
+    // Soft editorial elevation shadow (neutral ink only — zero glow!)
+    const shadowY = lerp(12, 22, isLight);
+    const shadowBlur = lerp(28, 52, isLight);
+    const shadowAlpha = lerp(0.14, 0.095, isLight);
+    elShell.style.width = `${w.toFixed(2)}px`;
+    elShell.style.height = `${h.toFixed(2)}px`;
+    elShell.style.borderRadius = `${Math.min(r, h * 0.5, w * 0.5).toFixed(2)}px`;
+    elShell.style.backgroundColor = rgbStr(br, bg, bb);
+    elShell.style.borderColor = borderCol;
+    elShell.style.boxShadow = `0 ${shadowY.toFixed(1)}px ${shadowBlur.toFixed(1)}px rgba(17,17,16,${shadowAlpha.toFixed(3)}), 0 2px 6px rgba(17,17,16,0.05)`;
+    // Anchor left edge subtly during rubber-band stretch
+    elShell.style.transformOrigin = overMax > 0.002 ? "28% 50%" : "50% 50%";
+    elShell.style.transform =
+      `translate(${(-w * 0.5 + stretchShiftX).toFixed(2)}px, ${(-h * 0.5).toFixed(2)}px) ` +
+      `scale(${shellScaleX.toFixed(5)}, ${shellScaleY.toFixed(5)})`;
+
+    // -----------------------------------------------------------------------
+    // 3. Layer 1: Button "Play Surah" (Beats 1–2 & Beat 28)
+    // -----------------------------------------------------------------------
+    setLayer(layers.button, buttonWin(t));
+
+    // -----------------------------------------------------------------------
+    // 4. Layer 2: Loader ring (Beats 3–4)
+    // -----------------------------------------------------------------------
+    const loaderOp = layerWin(t, 1.00, 1.94, 380, 33, 520, 42);
+    setLayer(layers.loader, loaderOp);
+    const loaderU = clamp((t - 1.0) / 0.96, 0, 1);
+    const loaderAngle = loaderU * loaderU * 380 + loaderU * 260;
+    const arcFrac = 0.24 + 0.68 * easeInOutCubic(loaderU);
+    const circ = 131.9469;
+    elLoaderSvg.style.transform = `rotate(${loaderAngle.toFixed(2)}deg)`;
+    elLoaderArc.setAttribute("stroke-dashoffset", (circ * (1 - arcFrac)).toFixed(2));
+
+    // -----------------------------------------------------------------------
+    // 5. Layer 3: Check mark (Beat 5)
+    // -----------------------------------------------------------------------
+    const checkOp = layerWin(t, 2.00, 2.46, 400, 31, 520, 42);
+    setLayer(layers.check, checkOp);
+    const checkDraw = clamp(track(t, 0, [
+      { t: 2.06, to: 1, k: 260, d: 28 },
+      { t: 2.55, to: 0, k: 400, d: 34 },
+    ]), 0, 1);
+    elCheckPath.setAttribute("stroke-dashoffset", (36 * (1 - checkDraw)).toFixed(2));
+
+    // -----------------------------------------------------------------------
+    // 6. Layer 4: Dynamic-island pill (Beat 6)
+    // -----------------------------------------------------------------------
+    setLayer(layers.island, layerWin(t, 2.50, 2.94, 340, 32, 520, 42));
+
+    // -----------------------------------------------------------------------
+    // 7. Layer 5: Reciter list — 47 reciters (Beats 7–8)
+    // -----------------------------------------------------------------------
+    setLayer(layers.reciters, layerWin(t, 3.00, 3.92, 310, 30, 500, 40));
+    const recHover = pulse(t, 3.16, 4.02, 1, 320, 30, 360, 32);
+    const recSelected = clamp(track(t, 0, [
+      { t: 3.55, to: 1, k: 380, d: 32 },
+      { t: 4.10, to: 0, k: 300, d: 30 },
+    ]), 0, 1);
+    elRecRow0.style.backgroundColor = `rgba(17,17,16,${((1 - recSelected) * 0.04).toFixed(4)})`;
+    elRecChk0.style.opacity = (1 - recSelected).toFixed(3);
+    elRecChk0.style.transform = `scale(${lerp(1, 0.5, recSelected).toFixed(3)})`;
+
+    const row1Alpha = recHover * 0.045 + recSelected * 0.075;
+    elRecRow1.style.backgroundColor = recSelected > 0.2
+      ? `rgba(15,123,95,${row1Alpha.toFixed(4)})`
+      : `rgba(17,17,16,${(recHover * 0.048).toFixed(4)})`;
+    elRecAv1.style.backgroundColor = recSelected > 0.25 ? "var(--emerald)" : "var(--track)";
+    elRecAv1.style.color = recSelected > 0.25 ? "#FFFFFF" : "var(--muted)";
+    elRecChk1.style.opacity = recSelected.toFixed(3);
+    elRecChk1.style.transform = `scale(${lerp(0.5, 1, recSelected).toFixed(3)})`;
+
+    // -----------------------------------------------------------------------
+    // 8. Layer 6: Music-player card + Arabic words + scrub (Beats 9–15)
+    // -----------------------------------------------------------------------
+    setLayer(layers.player, layerWin(t, 4.00, 7.42, 300, 30, 480, 40));
+
+    // Play/Pause morph: 0 = Pause bars (playing), 1 = Play triangle (paused)
+    const isPaused = track(t, 0, [
+      { t: 5.08, to: 1, k: 380, d: 30 }, // Beat 11: click -> pause
+      { t: 5.56, to: 0, k: 380, d: 30 }, // Beat 12: click -> resume
+    ]);
+    const ppPress = pulse(t, 5.07, 5.20, 1, 560, 34, 420, 28)
+                  + pulse(t, 5.55, 5.68, 1, 560, 34, 420, 28);
+    const m = clamp(isPaused, 0, 1);
+    // Morph pause bars smoothly into play triangle (overlapping at seam x=13.2 to prevent hairline)
+    const p1 = [
+      [lerp(6,  6.5, m), lerp(5,  4.4, m)],
+      [lerp(10, 13.3, m), lerp(5,  8.3, m)],
+      [lerp(10, 13.3, m), lerp(19, 15.7, m)],
+      [lerp(6,  6.5, m), lerp(19, 19.6, m)],
+    ];
+    const p2 = [
+      [lerp(14, 13.0, m), lerp(5,  8.2, m)],
+      [lerp(18, 20.0, m), lerp(5,  12.0, m)],
+      [lerp(18, 20.0, m), lerp(19, 12.0, m)],
+      [lerp(14, 13.0, m), lerp(19, 15.8, m)],
+    ];
+    elPPHalf1.setAttribute("points", p1.map(pt => `${pt[0].toFixed(2)},${pt[1].toFixed(2)}`).join(" "));
+    elPPHalf2.setAttribute("points", p2.map(pt => `${pt[0].toFixed(2)},${pt[1].toFixed(2)}`).join(" "));
+    elPlayerPP.style.backgroundColor = rgbStr(
+      lerp(EMERALD[0], INK[0], m),
+      lerp(EMERALD[1], INK[1], m),
+      lerp(EMERALD[2], INK[2], m)
+    );
+    elPlayerPP.style.transform = `scale(${(1 - 0.10 * ppPress).toFixed(4)})`;
+
+    // Arabic words highlighting one by one on Beats 9, 10, 11, 12
+    const wordTimes = [
+      { t0: 4.08, t1: 4.54 }, // بِسْمِ
+      { t0: 4.54, t1: 5.04 }, // ٱللَّهِ
+      { t0: 5.04, t1: 5.54 }, // ٱلرَّحْمَٰنِ
+      { t0: 5.54, t1: 6.18 }, // ٱلرَّحِيمِ
+    ];
+    for (let i = 0; i < 4; i++) {
+      const wt = wordTimes[i];
+      const active = clamp(track(t, 0, [
+        { t: wt.t0, to: 1, k: 340, d: 28 },
+        { t: wt.t1, to: 0, k: 260, d: 30 },
+      ]), 0, 1);
+      arWords[i].el.style.color = rgbStr(
+        lerp(INK[0], EMERALD[0], active),
+        lerp(INK[1], EMERALD[1], active),
+        lerp(INK[2], EMERALD[2], active)
+      );
+      arWords[i].el.style.backgroundColor = `rgba(15,123,95,${(active * 0.08).toFixed(4)})`;
+      arWords[i].el.style.transform = `translateY(${(-2.5 * active).toFixed(2)}px)`;
+      arWords[i].ul.style.transform = `scaleX(${active.toFixed(4)})`;
+    }
+
+    // Progress bar scrub (Beats 13–15)
+    const progPct = clamp(track(t, 0.22, [
+      { t: 4.00, to: 0.26, k: 120, d: 22 }, // subtle playback advance
+      { t: 6.18, to: 0.62, k: 170, d: 24 }, // Beat 14: scrub drag
+      { t: 6.90, to: 0.82, k: 210, d: 27 }, // Beat 15: finish drag
+      { t: 7.50, to: 0.22, k: 200, d: 28 }, // reset silently off-screen
+    ]), 0, 1);
+    const scrubActive = clamp(track(t, 0, [
+      { t: 6.08, to: 1, k: 360, d: 30 },
+      { t: 7.30, to: 0, k: 300, d: 30 },
+    ]), 0, 1);
+    const trackW = 464;
+    const knobX = progPct * trackW;
+    elProgTrack.style.height = `${lerp(6, 10, scrubActive).toFixed(2)}px`;
+    elProgFill.style.width = `${knobX.toFixed(2)}px`;
+    elProgKnob.style.left = `${knobX.toFixed(2)}px`;
+    const knobSz = lerp(16, 22, scrubActive);
+    elProgKnob.style.width = `${knobSz.toFixed(2)}px`;
+    elProgKnob.style.height = `${knobSz.toFixed(2)}px`;
+    const secVal = progPct * 160; // 2:40 surah duration
+    const timeStr = formatTime(secVal);
+    elProgCur.textContent = timeStr;
+    elProgTip.textContent = timeStr;
+    elProgTip.style.left = `${knobX.toFixed(2)}px`;
+    elProgTip.style.opacity = scrubActive.toFixed(3);
+    elProgTip.style.transform = `translate(-50%, ${lerp(6, 0, scrubActive).toFixed(2)}px)`;
+
+    // -----------------------------------------------------------------------
+    // 9. Layer 7: Speed slider (Beats 16–18)
+    // -----------------------------------------------------------------------
+    setLayer(layers.speed, layerWin(t, 7.50, 8.92, 310, 30, 480, 40));
+    const speedTrackW = 384;
+    const clampedNorm = clamp(speedRawNorm, 0, 1);
+    // Tiny rubber-band travel of knob slightly beyond 384px edge
+    const knobOvershootPx = overMax > 0 ? 12 * Math.tanh(overMax * 2.2) : 0;
+    const speedKnobX = clampedNorm * speedTrackW + knobOvershootPx;
+    elSpeedFill.style.width = `${Math.min(speedTrackW, clampedNorm * speedTrackW).toFixed(2)}px`;
+    elSpeedKnob.style.left = `${speedKnobX.toFixed(2)}px`;
+    const speedNum = lerp(0.5, 2.0, clampedNorm);
+    elSpeedVal.textContent = `${speedNum.toFixed(1)}×`;
+
+    const speedHold = pulse(t, 7.98, 8.58, 1, 360, 30, 300, 30);
+    const spKnobSz = lerp(24, 28, speedHold);
+    elSpeedKnob.style.width = `${spKnobSz.toFixed(2)}px`;
+    elSpeedKnob.style.height = `${spKnobSz.toFixed(2)}px`;
+    elSpeedKnob.style.borderColor = overMax > 0.02 ? "var(--emerald)" : "var(--ink)";
+
+    // -----------------------------------------------------------------------
+    // 10. Layer 8: Toggle "Meaning aloud" (Beats 19–20)
+    // -----------------------------------------------------------------------
+    setLayer(layers.toggle, layerWin(t, 9.00, 9.92, 310, 30, 480, 40));
+    const togOn = track(t, 0, [
+      { t: 9.55, to: 1, k: 340, d: 24 },  // crisp spring with tiny overshoot!
+      { t: 10.05, to: 0, k: 280, d: 30 }, // reset off-screen
+    ]);
+    const togC = clamp(togOn, 0, 1);
+    // Tactile stretch of knob during travel (bell curve from velocity proxy togC*(1-togC))
+    const knobStretch = 1 + 0.34 * Math.sin(togC * Math.PI);
+    const knobLeft = 4 + togOn * 32;
+    elSwitchTrack.style.backgroundColor = rgbStr(
+      lerp(SWITCH_OFF[0], EMERALD[0], togC),
+      lerp(SWITCH_OFF[1], EMERALD[1], togC),
+      lerp(SWITCH_OFF[2], EMERALD[2], togC)
+    );
+    elSwitchKnob.style.left = `${knobLeft.toFixed(2)}px`;
+    elSwitchKnob.style.transform = `scaleX(${knobStretch.toFixed(4)})`;
+    elToggleSub.textContent = togC > 0.5 ? "Tamil voice · On" : "Translation voice · Off";
+    elToggleSub.style.color = togC > 0.5 ? "var(--emerald)" : "var(--muted)";
+
+    // -----------------------------------------------------------------------
+    // 11. Layer 9: Tabs English / தமிழ் with LIQUID indicator (Beats 21–23)
+    //     Two edges on DIFFERENT springs -> stretches like liquid droplet!
+    // -----------------------------------------------------------------------
+    setLayer(layers.tabs, layerWin(t, 10.00, 11.42, 310, 30, 480, 40));
+    // Track inner coords: English = [6, 178], தமிழ் = [178, 350]
+    const tabRightEdge = track(t, 178, [
+      { t: 10.55, to: 350, k: 470, d: 33 }, // LEADING edge (FAST spring!)
+      { t: 11.55, to: 178, k: 300, d: 30 }, // reset off-screen
+    ]);
+    const tabLeftEdge = track(t, 6, [
+      { t: 10.55, to: 178, k: 155, d: 21 }, // TRAILING edge (SLOW spring -> liquid stretch!)
+      { t: 11.55, to: 6,   k: 300, d: 30 }, // reset off-screen
+    ]);
+    const indL = clamp(tabLeftEdge, 6, 344);
+    const indR = clamp(tabRightEdge, indL + 24, 350);
+    const indW = indR - indL;
+    elTabIndicator.style.left = `${indL.toFixed(2)}px`;
+    elTabIndicator.style.width = `${indW.toFixed(2)}px`;
+    // Clip-path inverted white text so letters flip pixel-by-pixel inside the liquid pill!
+    elTabsInverted.style.clipPath = `inset(6px ${(356 - indR).toFixed(2)}px 6px ${indL.toFixed(2)}px round 26px)`;
+
+    // Beat 23: Tamil translation preview unfolds gently beneath the tabs
+    const previewOp = clamp(track(t, 0, [
+      { t: 11.02, to: 1, k: 320, d: 30 },
+      { t: 11.46, to: 0, k: 480, d: 40 },
+    ]), 0, 1);
+    elTabsPreview.style.opacity = previewOp.toFixed(3);
+    elTabsPreview.style.transform = `translateY(${lerp(-8, 0, previewOp).toFixed(2)}px)`;
+
+    // -----------------------------------------------------------------------
+    // 12. Layer 10: ⌘K Command Box (Beats 24–25)
+    // -----------------------------------------------------------------------
+    setLayer(layers.cmd, layerWin(t, 11.50, 12.44, 310, 30, 500, 42));
+    const fullQuery = "Al-Kahf";
+    // Type deterministically across 11.66s..12.16s
+    const charCount = clamp(Math.floor(((t - 11.64) / 0.46) * (fullQuery.length + 0.2)), 0, fullQuery.length);
+    const typed = t >= 11.50 && t < 12.60 ? fullQuery.slice(0, charCount) : "";
+    elCmdTyped.textContent = typed;
+    elCmdPlaceholder.style.display = typed.length === 0 ? "inline" : "none";
+    // Crisp deterministic caret blink (steady while typing, slow blink idle)
+    const caretBlink = (t >= 11.64 && t <= 12.18) ? 1 : (Math.floor(t * 3.5) % 2 === 0 ? 1 : 0.15);
+    elCmdCaret.style.opacity = caretBlink.toFixed(2);
+
+    // Filter non-matching rows smoothly once "Al-K" starts (t=12.00)
+    const filterOut = clamp(track(t, 0, [
+      { t: 11.98, to: 1, k: 340, d: 32 },
+      { t: 12.55, to: 0, k: 300, d: 30 },
+    ]), 0, 1);
+    const keepH = lerp(44, 0, filterOut);
+    elCmdItem0.style.height = `${keepH.toFixed(2)}px`;
+    elCmdItem0.style.opacity = (1 - filterOut).toFixed(3);
+    elCmdItem2.style.height = `${keepH.toFixed(2)}px`;
+    elCmdItem2.style.opacity = (1 - filterOut).toFixed(3);
+
+    const enterPress = pulse(t, 12.33, 12.46, 1, 560, 32, 360, 28);
+    elCmdItem1.style.backgroundColor = filterOut > 0.1
+      ? `rgba(15,123,95,${(0.085 * filterOut + 0.08 * enterPress).toFixed(4)})`
+      : "transparent";
+    elCmdNum1.style.color = filterOut > 0.3 ? "var(--emerald)" : "var(--faint)";
+    elCmdEnterBadge.style.opacity = filterOut.toFixed(3);
+    elCmdEnterBadge.style.transform = `scale(${(1 - 0.10 * enterPress).toFixed(4)})`;
+
+    // -----------------------------------------------------------------------
+    // 13. Layer 11: Toast "Bookmarked ✓" (Beats 26–27)
+    // -----------------------------------------------------------------------
+    setLayer(layers.toast, layerWin(t, 12.50, 13.44, 340, 32, 500, 40));
+    const toastDraw = clamp(track(t, 0, [
+      { t: 12.58, to: 1, k: 260, d: 28 },
+      { t: 13.50, to: 0, k: 360, d: 32 },
+    ]), 0, 1);
+    const toastPulse = pulse(t, 13.02, 13.24, 1, 420, 24, 300, 30);
+    elToastChkPath.setAttribute("stroke-dashoffset", (15 * (1 - toastDraw)).toFixed(2));
+    elToastCircle.style.transform = `scale(${(1 + 0.14 * toastPulse).toFixed(4)})`;
+
+    // -----------------------------------------------------------------------
+    // 14. Drawn Arrow Cursor + Monochrome Click Ring
+    // -----------------------------------------------------------------------
+    const cx = track(t, CUR_HOME_X, cursorXEv);
+    const cy = track(t, CUR_HOME_Y, cursorYEv);
+
+    let clickDepress = 0;
+    let ringOp = 0;
+    let ringScale = 0.25;
+    let ringX = cx;
+    let ringY = cy;
+
+    for (let i = 0; i < clickTimes.length; i++) {
+      const ck = clickTimes[i];
+      clickDepress += pulse(t, ck.t, ck.t + ck.dur, 1, 580, 34, 420, 28);
+      const dt = t - ck.t;
+      if (dt >= 0 && dt < 0.34) {
+        const u = dt / 0.34;
+        ringOp = Math.max(ringOp, (1 - u) * (1 - u) * 0.72);
+        ringScale = 0.22 + 0.96 * (1 - Math.pow(1 - u, 3));
+        ringX = cx;
+        ringY = cy;
+      }
+    }
+    // Slight hold depress during drags (progress scrub & speed slider)
+    const dragHold = pulse(t, 6.12, 7.28, 1, 420, 30, 340, 28)
+                   + pulse(t, 7.92, 8.54, 1, 420, 30, 340, 28);
+
+    // Keep cursor crisp and proportionally balanced across zoom levels
+    const curScaleBase = 1.18 / Math.pow(camZoom, 0.48);
+    const curScale = curScaleBase * (1 - 0.14 * clamp(clickDepress + dragHold * 0.55, 0, 1.2));
+    // Tip of arrow path is at (4.5, 3.2)
+    elCursor.style.transform = `translate(${(cx - 4.5).toFixed(2)}px, ${(cy - 3.2).toFixed(2)}px) scale(${curScale.toFixed(4)})`;
+
+    elRing.style.opacity = ringOp.toFixed(4);
+    elRing.style.transform = `translate(${(ringX - 24).toFixed(2)}px, ${(ringY - 24).toFixed(2)}px) scale(${(ringScale * curScaleBase).toFixed(4)})`;
+  };
+
+  // Initial exact frame at t = 0
+  window.seek(0);
+})();
+</script>
+</body>
+</html>

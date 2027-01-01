@@ -1,0 +1,38 @@
+{"key":"15:19","type":"typo","wrong":"அளிவின் படி","right":"அளவின் படி","why":"Wrong letter ளி instead of ள; should mean measure/proportion (அளவு)"}
+{"key":"15:22","type":"meaning","wrong":"காற்றுகளை சூல் கொண்ட மேகங்களாக","right":"காற்றுகளை (மேகத்தைச்) சூல் கொள்ளச் செய்பவையாக","why":"Says winds are pregnant clouds instead of fertilizing winds that impregnate clouds (as in B and S)"}
+{"key":"15:37","type":"typo","wrong":"ஒருவானாவாய்","right":"ஒருவனாவாய்","why":"Extra vowel sign ா in ஒருவனாவாய்"}
+{"key":"15:43","type":"typo","wrong":"உன்மைப் பின்பற்றும்","right":"உன்னைப் பின்பற்றும்","why":"Wrong letter ம் instead of ன் in உன்னைப்"}
+{"key":"15:63","type":"typo","wrong":"கூட்டதாராகிய","right":"கூட்டத்தாராகிய","why":"Missing consonant த் in கூட்டத்தாராகிய"}
+{"key":"16:22","type":"typo","wrong":"நம்பவில்லையே,","right":"நம்பவில்லையோ,","why":"Wrong vowel யே instead of correlative யோ matching எவர்கள்"}
+{"key":"16:34","type":"typo","wrong":"வந்தடைந்தன்","right":"வந்தடைந்தன","why":"Wrong final letter ன் instead of ன for neuter plural subject தீமைகளே"}
+{"key":"16:43","type":"typo","wrong":"வேறெல்லர்","right":"வேறல்லர்","why":"Wrong vowel லெ instead of ல in வேறல்லர்"}
+{"key":"16:48","type":"typo","wrong":"அல்லாஹ் வழிபடுகின்றன.","right":"அல்லாஹ்வை வழிபடுகின்றன.","why":"Missing accusative case suffix -வை on அல்லாஹ்வை"}
+{"key":"16:49","type":"typo","wrong":"அவாகள்","right":"அவர்கள்","why":"Missing letter ர் in அவர்கள்"}
+{"key":"16:51","type":"typo","wrong":"அஞ்சங்கள்.","right":"அஞ்சுங்கள்.","why":"Missing vowel sign ு in அஞ்சுங்கள்"}
+{"key":"16:52","type":"typo","wrong":"அஞ்சகிறீர்கள்?","right":"அஞ்சுகிறீர்கள்?","why":"Missing vowel sign ு in அஞ்சுகிறீர்கள்"}
+{"key":"16:55","type":"typo","wrong":"நனிறியில்லாது","right":"நன்றியில்லாது","why":"Wrong letter னி instead of ன் in நன்றியில்லாது"}
+{"key":"16:55","type":"meaning","wrong":"சகித்திருங்கள்","right":"சுகித்திருங்கள்","why":"Means endure/be patient instead of enjoy yourselves (as in B and S)"}
+{"key":"16:62","type":"meaning","wrong":"விரும்பதவைகளை","right":"விரும்பாதவைகளை","why":"Missing vowel sign ா changes disliked things to a broken word matching desired"}
+{"key":"16:62","type":"typo","wrong":"பொய்யுரைக்கின்றான்","right":"பொய்யுரைக்கின்றன","why":"Masculine singular verb used for neuter plural subject நாவுகள்"}
+{"key":"16:70","type":"typo","wrong":"செயகிறான்;","right":"செய்கிறான்;","why":"Missing pulli on ய; should be செய்கிறான்"}
+{"key":"16:77","type":"meaning","wrong":"வேலையின் விஷயம்","right":"வேளையின் விஷயம்","why":"வேலை means work instead of வேளை meaning the Hour/time of Judgement (as in B and S)"}
+{"key":"16:77","type":"typo","wrong":"இருக்கின்றான.","right":"இருக்கின்றான்.","why":"Missing pulli on final ன; should be இருக்கின்றான்"}
+{"key":"16:84","type":"meaning","wrong":"புகழ் கூறுவதற்கு","right":"புகல் கூறுவதற்கு","why":"புகழ் means praise instead of புகல் meaning excuse/plea (as in B and S)"}
+{"key":"16:86","type":"typo","wrong":"பொய்யர்களோ","right":"பொய்யர்களே","why":"Wrong vowel ளோ turns the emphatic statement you are liars into a question"}
+{"key":"16:90","type":"typo","wrong":"நீங்கள நினைவு","right":"நீங்கள் நினைவு","why":"Missing pulli on ள; should be நீங்கள்"}
+{"key":"16:103","type":"typo","wrong":"அரபியல்லது","right":"அரபியல்லாதது","why":"Missing ாத makes it read Arab-or instead of non-Arabic (as in B and S)"}
+{"key":"16:105","type":"meaning","wrong":"பொய்யை அல்லாஹ்வின் வசனங்களை","right":"பொய்யை இட்டுக்கட்டுபவர்கள் அல்லாஹ்வின் வசனங்களை","why":"Missing verb இட்டுக்கட்டுபவர்கள் (who fabricate), leaving the sentence incomplete compared to B and S"}
+{"key":"16:108","type":"typo","wrong":"பராமுக அலட்சியமாகயிருப்பவர்கள்","right":"பராமுகமாக, அலட்சியமாக இருப்பவர்கள்","why":"Truncated adverb பராமுக and joined words அலட்சியமாகயிருப்பவர்கள்"}
+{"key":"16:113","type":"typo","wrong":"செயதவர்களாக","right":"செய்தவர்களாக","why":"Missing pulli on ய; should be செய்தவர்களாக"}
+{"key":"16:115","type":"typo","wrong":"உச்சரிக்கப்பட்டதொ","right":"உச்சரிக்கப்பட்டதோ","why":"Wrong vowel தொ instead of தோ"}
+{"key":"16:116","type":"typo","wrong":"பெய்யை இட்டுக்கட்டுகிறார்களோ","right":"பொய்யை இட்டுக்கட்டுகிறார்களோ","why":"Wrong vowel பெ instead of பொ in பொய்யை"}
+{"key":"16:117","type":"meaning","wrong":"சொற்ப இன்பம் தான்; நோவினை செய்யும் வேதனையுண்டு.","right":"சொற்ப இன்பம் தான்; அவர்களுக்கு நோவினை செய்யும் வேதனையுண்டு.","why":"Missing அவர்களுக்கு (for them), present in B and S"}
+{"key":"17:7","type":"typo","wrong":"ஆனுப்பினோம்","right":"அனுப்பினோம்","why":"Wrong initial vowel ஆ instead of அ in அனுப்பினோம்"}
+{"key":"17:22","type":"typo","wrong":"ஆன்டவனை","right":"ஆண்டவனை","why":"Wrong nasal letter ன் instead of ண் in ஆண்டவனை"}
+{"key":"17:25","type":"typo","wrong":"கோருகிறாறோ","right":"கோருகிறாரோ","why":"Wrong letter றோ instead of ரோ in கோருகிறாரோ"}
+{"key":"17:35","type":"meaning","wrong":"முடிவில் (பலன் தருவதில்) அழகானதுமாகவும்.","right":"முடிவில் (பலன் தருவதில்) அழகானதுமாகவும் இருக்கும்.","why":"Sentence is cut off without a closing verb (இருக்கும்)"}
+{"key":"17:43","type":"typo","wrong":"பரிசத்தமானவுன்","right":"பரிசுத்தமானவன்","why":"Missing ு in பரிசுத்த and wrong vowel வு instead of வ in மானவன்"}
+{"key":"17:47","type":"typo","wrong":"பின்பற்றிவில்லை","right":"பின்பற்றவில்லை","why":"Wrong vowel றி instead of ற in பின்பற்றவில்லை"}
+{"key":"17:48","type":"typo","wrong":"எத்தகை உவமைகளைச்","right":"எத்தகைய உவமைகளைச்","why":"Missing letter ய in எத்தகைய"}
+{"key":"17:49","type":"typo","wrong":"எழுப்பப்படுகிறவர்களாக?","right":"எழுப்பப்படுகிறவர்களா?","why":"Extra க breaks the Tamil question ending"}
+{"done": true, "ayahs_read": 260}

@@ -1,0 +1,73 @@
+{"key":"34:41","type":"typo","wrong":"எஙகள்","right":"எங்கள்","why":"Missing pulli on ங (should be ங்)"}
+{"key":"34:42","type":"typo","wrong":"அறியாயம்","right":"அநியாயம்","why":"Wrong letter றி instead of நி (should be அநியாயம், wrongdoing)"}
+{"key":"34:44","type":"meaning","wrong":"அச்சமூட்டி செய்பவரையும்","right":"அச்சமூட்டி எச்சரிக்கை செய்பவரையும்","why":"Missing word எச்சரிக்கை ('warner') between அச்சமூட்டி and செய்பவரையும்"}
+{"key":"34:45","type":"meaning","wrong":"அந்த நிராகரிப்பு","right":"எனது நிராகரிப்பு","why":"B ('நான் தண்டித்தது') and S ('எனது மாற்றம்') attribute this to God, while J says 'that rejection' instead of 'My rejection'"}
+{"key":"34:46","type":"typo","wrong":"வரவதற்கு","right":"வருவதற்கு","why":"Missing vowel sign ு on ர (should be வருவதற்கு)"}
+{"key":"34:47","type":"typo","wrong":"சாட்கியாக","right":"சாட்சியாக","why":"Wrong letter கி instead of சி (should be சாட்சியாக, witness)"}
+{"key":"34:50","type":"meaning","wrong":"நான் நேர்வழியில் என்னுடைய இறைவன்","right":"நான் நேர்வழியில் இருந்தால் அது என்னுடைய இறைவன்","why":"Missing conditional verb and pronoun ('if I am guided, it is...') present in B and S"}
+{"key":"34:50","type":"typo","wrong":"நிச்சமயாக","right":"நிச்சயமாக","why":"Transposed letters ம and ய (should be நிச்சயமாக)"}
+{"key":"34:51","type":"typo","wrong":"நிர்","right":"நீர்","why":"Short vowel ி instead of long ீ (should be நீர், meaning you)"}
+{"key":"35:1","type":"typo","wrong":"எல்லாப் புகழ்","right":"எல்லாப் புகழும்","why":"Missing suffix ும் (should be எல்லாப் புகழும், 'all praise')"}
+{"key":"35:1","type":"typo","wrong":"செல்போராக","right":"செல்வோராக","why":"Wrong letter போ instead of வோ (should be செல்வோராக, 'carriers')"}
+{"key":"35:1","type":"typo","wrong":"மிகுதப்படுத்துவான்","right":"மிகுதிப்படுத்துவான்","why":"Missing vowel sign ி on த (should be மிகுதிப்படுத்துவான்)"}
+{"key":"35:2","type":"typo","wrong":"ரஹமத்தில்","right":"ரஹ்மத்தில்","why":"Missing pulli on ஹ (should be ரஹ்மத்தில், 'in mercy')"}
+{"key":"35:6","type":"typo","wrong":"இருப்பதற்காவே","right":"இருப்பதற்காகவே","why":"Missing letter க (should be இருப்பதற்காகவே)"}
+{"key":"35:7","type":"typo","wrong":"ஸாரிஹான","right":"ஸாலிஹான","why":"Wrong letter ரி instead of லி (should be ஸாலிஹான, 'righteous')"}
+{"key":"35:8","type":"typo","wrong":"அதைஅழகாகக்","right":"அதை அழகாகக்","why":"Missing space between அதை and அழகாகக்"}
+{"key":"35:9","type":"typo","wrong":"(வரண்டு) இறந்துகிடக்கும்","right":"(வறண்டு) இறந்துகிடக்கும்","why":"Wrong letter ர instead of ற (should be வறண்டு, 'dry/barren')"}
+{"key":"35:9","type":"typo","wrong":"(வரண்டு) இறந்து போனபின்","right":"(வறண்டு) இறந்து போனபின்","why":"Wrong letter ர instead of ற (should be வறண்டு, 'dry/barren')"}
+{"key":"35:12","type":"typo","wrong":"(தாகந்தீராக்)","right":"(தாகந்தீரக்)","why":"Extra vowel sign ா turns 'thirst-quenching' (தீர) into negative 'unquenched' (தீரா)"}
+{"key":"35:13","type":"typo","wrong":"அரசாட்சிகயெல்லாம்","right":"அரசாட்சியெல்லாம்","why":"Extra stray letter க (should be அரசாட்சியெல்லாம்)"}
+{"key":"35:14","type":"typo","wrong":"செவியோற்கார்","right":"செவியேற்கார்","why":"Wrong vowel sign ோ instead of ே (should be செவியேற்கார், 'will not hear')"}
+{"key":"35:16","type":"typo","wrong":"புதியபடைப்பைக்","right":"புதிய படைப்பைக்","why":"Missing space between புதிய and படைப்பைக்"}
+{"key":"35:18","type":"typo","wrong":"சுமையைக் சுமக்கும்","right":"சுமையைச் சுமக்கும்","why":"Wrong sandhi letter க் instead of ச் before சுமக்கும்"}
+{"key":"35:18","type":"typo","wrong":"அடைத்தாலும்","right":"அழைத்தாலும்","why":"Wrong letter டை instead of ழை (அடைத்தாலும் means closes/blocks; B and S mean calls, அழைத்தாலும்)"}
+{"key":"35:20","type":"typo","wrong":"இருளம்","right":"இருளும்","why":"Missing vowel sign ு on ள (should be இருளும், 'and darkness')"}
+{"key":"35:25","type":"typo","wrong":"பொய்பித்தார்களானால்","right":"பொய்ப்பித்தார்களானால்","why":"Missing consonant ப் (compare பொய்ப்பித்தனர் later in the same ayah)"}
+{"key":"35:25","type":"typo","wrong":"ஒளிவீசம்","right":"ஒளிவீசும்","why":"Missing vowel sign ு on ச (should be ஒளிவீசும், 'illuminating')"}
+{"key":"35:25","type":"typo","wrong":"வந்திருந்தார்க்ள","right":"வந்திருந்தார்கள்","why":"Transposed pulli (க்ள instead of கள்)"}
+{"key":"35:27","type":"typo","wrong":"நிறமுடையவும்","right":"நிறமுடையவையும்","why":"Missing letters ை/ய (should be நிறமுடையவையும், 'and those of that color')"}
+{"key":"35:28","type":"typo","wrong":"அஞ்சவோரெல்லாம்","right":"அஞ்சுவோரெல்லாம்","why":"Missing vowel sign ு on ச (should be அஞ்சுவோரெல்லாம், 'those who fear')"}
+{"key":"35:30","type":"typo","wrong":"முழமையாகக்","right":"முழுமையாகக்","why":"Missing vowel sign ு on ழ (should be முழுமையாகக், 'in full')"}
+{"key":"35:30","type":"typo","wrong":"மிகுதப்படுத்துவான்","right":"மிகுதிப்படுத்துவான்","why":"Missing vowel sign ி on த (should be மிகுதிப்படுத்துவான்)"}
+{"key":"35:30","type":"typo","wrong":"மன்னப்பவன்","right":"மன்னிப்பவன்","why":"Missing vowel sign ி on ன (should be மன்னிப்பவன், 'Most Forgiving')"}
+{"key":"35:31","type":"typo","wrong":"மெய்ப்பிப்தும்","right":"மெய்ப்பிப்பதும்","why":"Missing/garbled letter ப (should be மெய்ப்பிப்பதும், 'confirming')"}
+{"key":"35:32","type":"typo","wrong":"நடுநிலையா","right":"நடுநிலையாக","why":"Missing final க (should be நடுநிலையாக, 'in moderation')"}
+{"key":"35:33","type":"typo","wrong":"ஆடைககள்","right":"ஆடைகள்","why":"Duplicate letter க (should be ஆடைகள், 'garments')"}
+{"key":"35:34","type":"typo","wrong":"மன்னப்பவன்","right":"மன்னிப்பவன்","why":"Missing vowel sign ி on ன (should be மன்னிப்பவன், 'Most Forgiving')"}
+{"key":"35:35","type":"typo","wrong":"தங்கடமும்","right":"சங்கடமும்","why":"Wrong letter த instead of ச (should be சங்கடமும், hardship/trouble)"}
+{"key":"35:40","type":"typo","wrong":"எனபதை","right":"என்பதை","why":"Missing pulli on ன (should be என்பதை)"}
+{"key":"35:41","type":"typo","wrong":"மன்னிப்வன்","right":"மன்னிப்பவன்","why":"Missing letter ப (should be மன்னிப்பவன், 'Most Forgiving')"}
+{"key":"35:42","type":"typo","wrong":"பிராமாணங்களைக்","right":"பிரமாணங்களைக்","why":"Extra vowel sign ா on ர (should be பிரமாணங்களைக், 'oaths')"}
+{"key":"35:42","type":"typo","wrong":"எந்த போது","right":"வந்த போது","why":"Wrong letter எ instead of வ (எந்த = which; should be வந்த போது = when [he] came, as in B and S)"}
+{"key":"35:44","type":"typo","wrong":"முடியது","right":"முடியாது","why":"Missing vowel sign ா on ய (should be முடியாது, 'cannot')"}
+{"key":"36:2","type":"typo","wrong":"நிறம்பிய","right":"நிரம்பிய","why":"Wrong letter ற instead of ர (should be நிரம்பிய, 'full of')"}
+{"key":"36:17","type":"meaning","wrong":"(என்றும் கூறினார்)","right":"(என்றும் கூறினார்கள்)","why":"Singular verb 'he said' instead of plural 'they said' (three messengers are speaking; B has கூறினார்கள்)"}
+{"key":"36:33","type":"typo","wrong":"அன்றியம்","right":"அன்றியும்","why":"Missing vowel sign ு on ய (should be அன்றியும்)"}
+{"key":"36:34","type":"typo","wrong":"திராட்டசை","right":"திராட்சை","why":"Misplaced pulli/letter ட (should be திராட்சை, 'grapes')"}
+{"key":"36:38","type":"typo","wrong":"வரையரைக்குள்","right":"வரையறைக்குள்","why":"Wrong letter ர instead of ற (should be வரையறைக்குள், matching B)"}
+{"key":"36:38","type":"typo","wrong":"வித்ததாகும்","right":"விதித்ததாகும்","why":"Missing vowel sign ி on த (should be விதித்ததாகும், 'ordained/decreed')"}
+{"key":"36:41","type":"typo","wrong":"நிறப்பப்பட்ட","right":"நிரப்பப்பட்ட","why":"Wrong letter ற instead of ர (should be நிரப்பப்பட்ட, 'filled/laden')"}
+{"key":"36:46","type":"typo","wrong":"புற்ககணிக்காமல்","right":"புறக்கணிக்காமல்","why":"Misplaced pulli/letters ற்கக instead of றக்க (should be புறக்கணிக்காமல்)"}
+{"key":"36:51","type":"typo","wrong":"ஊதப்படடதும்","right":"ஊதப்பட்டதும்","why":"Missing pulli on ட (should be ஊதப்பட்டதும், 'is blown')"}
+{"key":"36:53","type":"typo","wrong":"பேரொளி","right":"பேரொலி","why":"Wrong letter ளி instead of லி (பேரொளி means great light; should be பேரொலி, great sound/blast as in B and S)"}
+{"key":"36:54","type":"typo","wrong":"ஏதம்","right":"ஏதும்","why":"Missing vowel sign ு on த (should be ஏதும், 'any')"}
+{"key":"36:56","type":"typo","wrong":"சாய்தவர்களாக","right":"சாய்ந்தவர்களாக","why":"Missing consonant ந் (should be சாய்ந்தவர்களாக, 'reclining')"}
+{"key":"36:57","type":"typo","wrong":"அவர்களுக்க அவர்கள்","right":"அவர்களுக்கு அவர்கள்","why":"Missing vowel sign ு on க (should be அவர்களுக்கு)"}
+{"key":"36:60","type":"typo","wrong":"உங்ளுக்குப்","right":"உங்களுக்குப்","why":"Missing letter க (should be உங்களுக்குப்)"}
+{"key":"36:60","type":"typo","wrong":"பகிரங்மான","right":"பகிரங்கமான","why":"Missing letter க (should be பகிரங்கமான)"}
+{"key":"36:62","type":"typo","wrong":"மிகுதமான","right":"மிகுதியான","why":"Missing vowel sign ி/letter ய (should be மிகுதியான, 'great many')"}
+{"key":"36:69","type":"typo","wrong":"நல்லுப தேசமும்","right":"நல்லுபதேசமும்","why":"Stray space inside word (should be நல்லுபதேசமும்)"}
+{"key":"36:76","type":"typo","wrong":"மறைப்பபதையும்","right":"மறைப்பதையும்","why":"Duplicate letter ப (should be மறைப்பதையும், 'what they conceal')"}
+{"key":"36:81","type":"typo","wrong":"போன்றவர்களபை;","right":"போன்றவர்களைப்","why":"Corrupted ending ளபை; instead of ளைப் (should be போன்றவர்களைப்)"}
+{"key":"37:10","type":"meaning","wrong":"இறைஞ்சிச் செல்ல","right":"பறித்துச் செல்ல","why":"இறைஞ்சிச் means 'begging/imploring', whereas B ('பறித்துச் செல்ல') and S ('திருடுகின்றாரோ') mean snatching/stealing"}
+{"key":"37:11","type":"typo","wrong":"பிசுபிசுப்பன","right":"பிசுபிசுப்பான","why":"Missing vowel sign ா on ப (should be பிசுபிசுப்பான, 'sticky')"}
+{"key":"37:41","type":"meaning","wrong":"அவர்களுக்கு அறியப்பட்டுள்ள உணவு அவர்களுக்கு","right":"அறியப்பட்டுள்ள உணவு அவர்களுக்கு","why":"Accidental duplicate pronoun அவர்களுக்கு (B and S have only one)"}
+{"key":"37:45","type":"typo","wrong":"அவர்களசை;","right":"அவர்களைச்","why":"Corrupted ending ளசை; instead of ளைச் (should be அவர்களைச்)"}
+{"key":"37:49","type":"meaning","wrong":"(தூய்மையில் அவர்கள் சிப்பிகளில்) மறைக்கப்பட்ட முத்துக்களைப் போல்","right":"(தூய்மையில் அவர்கள்) மறைக்கப்பட்ட முட்டைகளைப் போல்","why":"Both B and S translate the Arabic 'baydun maknun' as hidden eggs (முட்டைகள்), not pearls (முத்துக்கள்) in shells"}
+{"key":"37:79","type":"typo","wrong":"அலாநூஹ்","right":"அலா நூஹ்","why":"Missing space between அலா and நூஹ் (compare 37:109 அலா இப்ராஹீம்)"}
+{"key":"37:80","type":"typo","wrong":"நிச்யமாக","right":"நிச்சயமாக","why":"Missing letter ச (should be நிச்சயமாக)"}
+{"key":"37:89","type":"meaning","wrong":"நாம் நோயாளியாக இருக்கிறேன்","right":"நான் நோயாளியாக இருக்கிறேன்","why":"Wrong pronoun நாம் ('we') instead of நான் ('I'), conflicting with verb இருக்கிறேன் and B/S"}
+{"key":"37:107","type":"typo","wrong":"மகத்தான்","right":"மகத்தான","why":"Missing vowel sign ா on த (should be மகத்தான, 'great')"}
+{"key":"37:107","type":"typo","wrong":"அவருக்குப்ப","right":"அவருக்குப்","why":"Extra letter ப (should be அவருக்குப்)"}
+{"done": true, "ayahs_read": 260}

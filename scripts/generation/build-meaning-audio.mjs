@@ -19,6 +19,7 @@
 //    node scripts/generation/build-meaning-audio.mjs --surah=1 --voice=cruz --lang=ta   # pilot
 //    node scripts/generation/build-meaning-audio.mjs --surah=1-114 --voice=all --lang=all
 //    node scripts/generation/build-meaning-audio.mjs --surah=78-114 --batch --max-usd=3   # half price
+//    node scripts/generation/build-meaning-audio.mjs --surah=108 --voice=cruz --lang=fa --out=/tmp/meaning-pilot
 //    node scripts/generation/build-meaning-audio.mjs --manifest   # after the upload
 //  then: node scripts/tools/upload-to-r2.mjs --category=audio-meaning --execute
 //  and:  node scripts/generation/build-meaning-stops.mjs   # where each reciter's ayah ends
@@ -31,6 +32,14 @@
 //                         read in full, see spokenText in
 //                         scripts/lib/meaning-text.mjs; male only, so with
 //                         --voice=cruz
+//    --lang=<pilot>       pilot languages (fa, tr, ha, fr, ps, ms, uz, sw,
+//                         ku, az, sd, so, yo, ru, kk, ug, zh, ml, am, tg, gu):
+//                         male only (--voice=cruz), requires --out=<folder>
+//                         except with --estimate; skipped by --lang=all,
+//                         --manifest, --clean-report and --istiadhah
+//    --out=<folder>       write clips, parts, ledger.jsonl and batches.json
+//                         here instead of the live copy (required for pilot
+//                         languages)
 //    --clean-report       print every ayah text cleanText still changes (0 now
 //                         the shown text is fixed) and the honorifics read in
 //                         full, per language; no API calls
@@ -69,7 +78,7 @@
 
 import { GoogleGenAI } from "@google/genai";
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { appendFile, mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -78,9 +87,6 @@ import { mediaPath } from "../lib/paths.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const VERSION = 1;
-const OUT_ROOT = path.join(mediaPath("assets/audio/meaning"), `v${VERSION}`);
-const LEDGER = path.join(OUT_ROOT, "ledger.jsonl");
-const BATCHES = path.join(OUT_ROOT, "batches.json");
 const MANIFEST = path.join(ROOT, "src/lib/data/meaningAudioManifest.json");
 const MODEL = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-tts";
 
@@ -102,6 +108,30 @@ const LANGS = {
   id: { translation: true, maleOnly: true, name: "Indonesian", charsPerSecond: 14.4 },
   ur: { translation: true, maleOnly: true, name: "Urdu", charsPerSecond: 11.9 },
   bn: { translation: true, maleOnly: true, name: "Bengali", charsPerSecond: 13 },
+  // Pilot languages: charsPerSecond values below are guesses, not measured.
+  // Never written to the live copy (requires --out=<folder>); skipped by
+  // --lang=all, --manifest, --clean-report and --istiadhah.
+  fa: { translation: true, maleOnly: true, pilot: true, name: "Persian", charsPerSecond: 13 },
+  tr: { translation: true, maleOnly: true, pilot: true, name: "Turkish", charsPerSecond: 13 },
+  ha: { translation: true, maleOnly: true, pilot: true, name: "Hausa", charsPerSecond: 13 },
+  fr: { translation: true, maleOnly: true, pilot: true, name: "French", charsPerSecond: 13 },
+  ps: { translation: true, maleOnly: true, pilot: true, name: "Pashto", charsPerSecond: 13 },
+  ms: { translation: true, maleOnly: true, pilot: true, name: "Malay", charsPerSecond: 13 },
+  uz: { translation: true, maleOnly: true, pilot: true, name: "Uzbek", charsPerSecond: 13 },
+  sw: { translation: true, maleOnly: true, pilot: true, name: "Swahili", charsPerSecond: 13 },
+  ku: { translation: true, maleOnly: true, pilot: true, name: "Central Kurdish", charsPerSecond: 13 },
+  az: { translation: true, maleOnly: true, pilot: true, name: "Azerbaijani", charsPerSecond: 13 },
+  sd: { translation: true, maleOnly: true, pilot: true, name: "Sindhi", charsPerSecond: 13 },
+  so: { translation: true, maleOnly: true, pilot: true, name: "Somali", charsPerSecond: 13 },
+  yo: { translation: true, maleOnly: true, pilot: true, name: "Yoruba", charsPerSecond: 13 },
+  ru: { translation: true, maleOnly: true, pilot: true, name: "Russian", charsPerSecond: 13 },
+  kk: { translation: true, maleOnly: true, pilot: true, name: "Kazakh", charsPerSecond: 13 },
+  ug: { translation: true, maleOnly: true, pilot: true, name: "Uyghur", charsPerSecond: 13 },
+  zh: { translation: true, maleOnly: true, pilot: true, name: "Chinese", charsPerSecond: 4.5 },
+  ml: { translation: true, maleOnly: true, pilot: true, name: "Malayalam", charsPerSecond: 13 },
+  am: { translation: true, maleOnly: true, pilot: true, name: "Amharic", charsPerSecond: 9 },
+  tg: { translation: true, maleOnly: true, pilot: true, name: "Tajik", charsPerSecond: 13 },
+  gu: { translation: true, maleOnly: true, pilot: true, name: "Gujarati", charsPerSecond: 13 },
 };
 const ORIGINAL_LANGS = ["en", "ta"];
 
@@ -124,10 +154,18 @@ const GST = 1.18; // 18% GST on top of Google's bill
 // ── args ───────────────────────────────────────────────────────────────────
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => {
-    const [k, v] = a.replace(/^--/, "").split("=");
-    return [k, v ?? true];
+    const s = a.replace(/^--/, "");
+    const i = s.indexOf("=");
+    return i === -1 ? [s, true] : [s.slice(0, i), s.slice(i + 1)];
   })
 );
+if ("out" in args && (args.out === true || !String(args.out).trim()))
+  fail("--out needs a folder path (e.g. --out=/tmp/meaning-pilot).");
+const OUT_ROOT = "out" in args
+  ? path.resolve(String(args.out))
+  : path.join(mediaPath("assets/audio/meaning"), `v${VERSION}`);
+const LEDGER = path.join(OUT_ROOT, "ledger.jsonl");
+const BATCHES = path.join(OUT_ROOT, "batches.json");
 const pick = (value, all) => (!value || value === "all" ? all : String(value).split(","));
 const voices = pick(args.voice, Object.keys(VOICES));
 const langs = pick(args.lang, ORIGINAL_LANGS);
@@ -136,6 +174,34 @@ for (const l of langs) if (!LANGS[l]) fail(`Unknown language "${l}" (${Object.ke
 const maleOnly = langs.filter((l) => LANGS[l].maleOnly);
 if (maleOnly.length && voices.some((v) => v !== "cruz"))
   fail(`${maleOnly.join(", ")}: male voice only — use --voice=cruz.`);
+const pilotLangs = langs.filter((l) => LANGS[l].pilot);
+if (args.manifest && "out" in args)
+  fail("--manifest cannot be used with --out (it would overwrite the app's real manifest from a test folder).");
+if (pilotLangs.length && !("out" in args) && !args.estimate)
+  fail(`${pilotLangs.join(", ")}: pilot language(s) require --out=<folder> so they never write to the live copy.`);
+if (pilotLangs.length && !args.estimate) {
+  const realPathWithMissing = (p) => {
+    let cur = path.resolve(p);
+    const missing = [];
+    while (!existsSync(cur)) {
+      const parent = path.dirname(cur);
+      if (parent === cur) break;
+      missing.unshift(path.basename(cur));
+      cur = parent;
+    }
+    const base = existsSync(cur) ? realpathSync.native(cur) : cur;
+    return path.join(base, ...missing);
+  };
+  const liveAudio = path.resolve(mediaPath("assets/audio"));
+  const rel = path.relative(
+    realPathWithMissing(liveAudio).toLowerCase(),
+    realPathWithMissing(OUT_ROOT).toLowerCase()
+  );
+  if (rel === "" || (rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel)))
+    fail(`${pilotLangs.join(", ")}: --out cannot be inside the live audio folder (${liveAudio}).`);
+}
+if (pilotLangs.length && args.istiadhah)
+  fail(`${pilotLangs.join(", ")}: --istiadhah is not supported for pilot language(s) (no Isti'adhah meaning yet).`);
 const [fromSurah, toSurah] = String(args.istiadhah ? 1 : args.surah ?? "1-114").split("-").map(Number);
 const surahs = range(fromSurah, Number.isFinite(toSurah) ? toSurah : fromSurah);
 if (!surahs.length || surahs[0] < 1 || surahs.at(-1) > 114) fail(`Bad --surah "${args.surah}".`);
@@ -181,7 +247,7 @@ function istiadhah() {
   const field = (name) => /"(.*)"/.exec(new RegExp(`${name}:.*`).exec(block)?.[0] ?? "")?.[1];
   const v = { ayahNumber: 0, textEnglish: field("textEnglish"), textTamil: field("textTamil") };
   if (!v.textEnglish || !v.textTamil) fail("CANONICAL_ISTIADHAH not found in quranVerses.ts.");
-  for (const lang of Object.keys(LANGS).filter((l) => LANGS[l].translation)) {
+  for (const lang of Object.keys(LANGS).filter((l) => LANGS[l].translation && !LANGS[l].pilot)) {
     if (!ISTIADHAH_MEANINGS[lang]) fail(`No Isti'adhah meaning for ${lang} in src/lib/data/istiadhahMeanings.json.`);
     v[`meaning_${lang}`] = ISTIADHAH_MEANINGS[lang];
   }
@@ -227,7 +293,7 @@ function verses(surah) {
 // and the honorifics read in full (no API calls).
 if (args["clean-report"]) {
   const report = {};
-  for (const lang of Object.keys(LANGS).filter((l) => LANGS[l].translation)) {
+  for (const lang of Object.keys(LANGS).filter((l) => LANGS[l].translation && !LANGS[l].pilot)) {
     const r = (report[lang] = { cleaned: 0, honorifics: {}, ayahs: 0, shownChars: 0, spokenChars: 0 });
     for (const s of range(1, 114))
       translation(lang, s).forEach((t, i) => {
@@ -586,10 +652,14 @@ async function runBatches() {
 
   // Every clip this run could need, by key (texts / files for the responses).
   const byKey = new Map();
+  const batchKeys = [...pending.flatMap((b) => b.keys), ...todo.map(keyOf)];
+  const batchLangs = new Set([...langs, ...batchKeys.map((k) => k.split("/")[1])]);
+  const batchSurahs = new Set(batchKeys.map((k) => Number(k.split("/")[2].split(":")[0])));
   for (const voice of Object.keys(VOICES))
     for (const lang of Object.keys(LANGS)) {
+      if (LANGS[lang].pilot && !batchLangs.has(lang)) continue;
       if (LANGS[lang].maleOnly && voice !== "cruz") continue;
-      for (const s of new Set([...pending.flatMap((b) => b.keys), ...todo.map(keyOf)].map((k) => Number(k.split("/")[2].split(":")[0]))))
+      for (const s of batchSurahs)
         for (const v of verses(s)) for (const j of jobsFor(voice, lang, s, v)) byKey.set(keyOf(j), j);
     }
 

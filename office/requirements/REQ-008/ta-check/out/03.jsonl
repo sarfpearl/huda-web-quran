@@ -1,0 +1,66 @@
+{"key":"4:32","type":"typo","wrong":"முலம்","right":"மூலம்","why":"Missing long vowel mark in மூலம்"}
+{"key":"4:32","type":"typo","wrong":"சம்பாதித்(வற்றில்","right":"சம்பாதித்த(வற்றில்","why":"Missing letter த in சம்பாதித்த"}
+{"key":"4:46","type":"typo","wrong":"(உள்ளுர்னா)","right":"(உன்ளுர்னா)","why":"Misspelled transliteration of Arabic unzurna; should be உன்ளுர்னா as in B and S"}
+{"key":"4:52","type":"meaning","wrong":"எவர்களை அல்லாஹ் சபிக்கிறானோ செய்பவர் எவரையும் நீர் காணமாட்டீர்.","right":"எவர்களை அல்லாஹ் சபிக்கிறானோ அவர்களுக்கு உதவி செய்பவர் எவரையும் நீர் காணமாட்டீர்.","why":"Missing phrase 'அவர்களுக்கு உதவி' (a helper for them) before 'செய்பவர்', leaving the sentence broken"}
+{"key":"4:77","type":"typo","wrong":"பயப்படுபவதைப்","right":"பயப்படுவதைப்","why":"Extra syllable பு in பயப்படுவதைப்"}
+{"key":"4:81","type":"meaning","wrong":"உம்மை விட்டு அவர் வெளியேறிவிட்டாலோ,","right":"உம்மை விட்டு அவர்கள் வெளியேறிவிட்டாலோ,","why":"Singular pronoun 'அவர்' instead of plural 'அவர்கள்'; B and S both refer to 'they'"}
+{"key":"4:94","type":"typo","wrong":"கூறியாவாறு","right":"கூறியவாறு","why":"Extra vowel mark ா in கூறியவாறு"}
+{"key":"4:94","type":"typo","wrong":"நீஙகள்","right":"நீங்கள்","why":"Missing pulli on ங in நீங்கள்"}
+{"key":"4:95","type":"typo","wrong":"சமமாகமாட்டர்கள்","right":"சமமாகமாட்டார்கள்","why":"Missing vowel mark ா in சமமாகமாட்டார்கள்"}
+{"key":"4:97","type":"typo","wrong":"(அல்லாஹ்வின்ஆணையை","right":"(அல்லாஹ்வின் ஆணையை","why":"Two words joined without a space"}
+{"key":"4:99","type":"meaning","wrong":"அத்தகையோரை அல்லாஹ் மன்னிக்கப் போதுமானவன்;.","right":"அத்தகையோரை அல்லாஹ் மன்னிக்கக் கூடும்;.","why":"Changes 'may forgive/pardon them' (as in B and S) to 'is sufficient to forgive them'"}
+{"key":"4:100","type":"meaning","wrong":"இன்னும், தம் வீட்டைவிட்டு வெளிப்பட்டு","right":"எவர் அல்லாஹ்வின் பாதையில் ஹிஜ்ரத் செல்கிறாரோ அவர் பூமியில் தங்கியிருப்பதற்குரிய விசாலமான பல இடங்களையும் வசதியையும் பெறுவார். இன்னும், தம் வீட்டைவிட்டு வெளிப்பட்டு","why":"Entire first sentence of the ayah (emigrating in Allah's path brings many refuges and abundance) is missing"}
+{"key":"4:102","type":"typo","wrong":"கவனனக் குறைவாக","right":"கவனக் குறைவாக","why":"Extra letter ன in கவனக்"}
+{"key":"4:104","type":"typo","wrong":"(நற்கூலியும் வெற்றியும்)","right":"(நற்கூலியையும் வெற்றியையும்)","why":"Missing accusative case suffix ஐ on both object nouns"}
+{"key":"4:106","type":"typo","wrong":"நிச்சமாக","right":"நிச்சயமாக","why":"Missing letter ய in நிச்சயமாக"}
+{"key":"4:107","type":"meaning","wrong":"ஏனென்றால் கொடிய பாவியான","right":"(நபியே!) தங்களுக்குத்தாமே சதி செய்துகொண்டவர்களுக்காக நீர் வாதாட வேண்டாம். ஏனென்றால் கொடிய பாவியான","why":"Entire opening command 'do not argue on behalf of those who deceive themselves' is missing"}
+{"key":"4:111","type":"typo","wrong":"சம்பாதிக்காறானோ","right":"சம்பாதிக்கிறானோ","why":"Misspelled verb; should be சம்பாதிக்கிறானோ"}
+{"key":"4:112","type":"typo","wrong":"அவதூற்றையும்","right":"அவதூறையும்","why":"Misspelled noun; அவதூறு inflects as அவதூறையும்"}
+{"key":"4:119","type":"typo","wrong":"படைப்புகளையுடைய","right":"படைப்புகளுடைய","why":"Wrong suffix -ஐ- instead of -உ- in possessive படைப்புகளுடைய"}
+{"key":"4:124","type":"meaning","wrong":"ஆகவே, ஆணாயினும் சரி, யார்","right":"ஆகவே, ஆணாயினும் சரி, பெண்ணாயினும் சரி, யார்","why":"Missing 'பெண்ணாயினும் சரி' (or a woman); B and S both include both male and female"}
+{"key":"4:127","type":"typo","wrong":"(மார்க்கக் கட்டளைக்) கேட்டகிறார்கள்;","right":"(மார்க்கக் கட்டளை) கேட்கிறார்கள்;","why":"Extra letter ட in கேட்கிறார்கள் and extra க் in கட்டளை"}
+{"key":"4:127","type":"typo","wrong":"உங்ளுக்கு","right":"உங்களுக்கு","why":"Missing letter க in உங்களுக்கு"}
+{"key":"4:136","type":"typo","wrong":"வெது தூரம்","right":"வெகு தூரம்","why":"Wrong letter து instead of கு in வெகு"}
+{"key":"4:143","type":"typo","wrong":"தத்தளிதுக்","right":"தத்தளித்துக்","why":"Missing letter த் in தத்தளித்துக்"}
+{"key":"4:173","type":"typo","wrong":"வேதனைக் கொண்டு","right":"வேதனையைக் கொண்டு","why":"Missing accusative case suffix யை in வேதனையைக்"}
+{"key":"4:173","type":"meaning","wrong":"காணப்படமாட்டார்கள்.","right":"காணமாட்டார்கள்.","why":"Passive 'will not be found' instead of active 'will not find' (as in B and S)"}
+{"key":"4:175","type":"typo","wrong":"ரஹமத்திலும்","right":"ரஹ்மத்திலும்","why":"Missing pulli on ஹ in ரஹ்மத்திலும்"}
+{"key":"5:2","type":"typo","wrong":"அல்லாஹ்வின","right":"அல்லாஹ்வின்","why":"Missing pulli on ன in அல்லாஹ்வின்"}
+{"key":"5:2","type":"typo","wrong":"கட்டப்பெற்றவையும்,","right":"கட்டப்பெற்றவற்றையும்,","why":"Wrong case form in list; should be accusative கட்டப்பெற்றவற்றையும்"}
+{"key":"5:3","type":"typo","wrong":"(தானகச்)","right":"(தானாகச்)","why":"Missing vowel mark ா in தானாகச்"}
+{"key":"5:3","type":"typo","wrong":"கீNழு","right":"கீழே","why":"Corrupted OCR character 'N' and wrong vowel in கீழே"}
+{"key":"5:5","type":"typo","wrong":"மறுமையில","right":"மறுமையில்","why":"Missing pulli on ல in மறுமையில்"}
+{"key":"5:6","type":"typo","wrong":"நீங்கள","right":"நீங்கள்","why":"Missing pulli on ல in நீங்கள்"}
+{"key":"5:13","type":"typo","wrong":"மன்னத்துப்","right":"மன்னித்துப்","why":"Missing vowel mark ி in மன்னித்துப்"}
+{"key":"5:15","type":"typo","wrong":"உஙகளிடம்","right":"உங்களிடம்","why":"Missing pulli on ங in உங்களிடம்"}
+{"key":"5:17","type":"typo","wrong":"அத்ததையோர்","right":"அத்தகையோர்","why":"Wrong letter த instead of க in அத்தகையோர்"}
+{"key":"5:17","type":"typo","wrong":"அவருமடைய","right":"அவருடைய","why":"Extra letter ம in அவருடைய"}
+{"key":"5:18","type":"typo","wrong":"கிறிஸதவர்களும்","right":"கிறிஸ்தவர்களும்","why":"Missing pulli on ஸ in கிறிஸ்தவர்களும்"}
+{"key":"5:18","type":"typo","wrong":"பூமிலும்","right":"பூமியிலும்","why":"Missing letters யி in பூமியிலும்"}
+{"key":"5:27","type":"typo","wrong":"(ஒப்வொருவரும்)","right":"(ஒவ்வொருவரும்)","why":"Wrong letter ப் instead of வ் in ஒவ்வொருவரும்"}
+{"key":"5:28","type":"typo","wrong":"வெட்டுவற்காக","right":"வெட்டுவதற்காக","why":"Missing letter த in வெட்டுவதற்காக"}
+{"key":"5:31","type":"typo","wrong":"சதோதரரின்","right":"சகோதரரின்","why":"Wrong letter த instead of க in சகோதரரின்"}
+{"key":"5:33","type":"typo","wrong":"துதருடனும்","right":"தூதருடனும்","why":"Missing long vowel mark ூ in தூதருடனும்"}
+{"key":"5:33","type":"typo","wrong":"தண்டணை","right":"தண்டனை","why":"Wrong letter ண instead of ன in தண்டனை"}
+{"key":"5:37","type":"typo","wrong":"வெளியோறுகிறவர்களாக","right":"வெளியேறுகிறவர்களாக","why":"Wrong vowel mark யோ instead of யே in வெளியேறுகிறவர்களாக"}
+{"key":"5:38","type":"typo","wrong":"தண்டணையாக","right":"தண்டனையாக","why":"Wrong letter ண instead of ன in தண்டனையாக"}
+{"key":"5:38","type":"meaning","wrong":"தரித்து விடுங்கள்.","right":"தறித்து விடுங்கள்.","why":"Wrong letter ர instead of ற changes 'cut off' (தறித்து) to 'wear/put on' (தரித்து)"}
+{"key":"5:41","type":"typo","wrong":"மிகுதம்","right":"மிகுதியும்","why":"Missing letters in மிகுதியும்"}
+{"key":"5:53","type":"meaning","wrong":"(மறுமையில் இவர்களைச் சுட்டிக் காண்பித்து) கூறுவார்கள்; \"நிச்சயமாக","right":"(மறுமையில் இவர்களைச் சுட்டிக் காண்பித்து) \"நிச்சயமாக","why":"Extra duplicated verb 'கூறுவார்கள்;' at the start; the clause already ends with 'முஃமின்கள் கூறுவார்கள்'"}
+{"key":"5:56","type":"typo","wrong":"அல்லஹ்வையும்","right":"அல்லாஹ்வையும்","why":"Missing long vowel mark ா in அல்லாஹ்வையும்"}
+{"key":"5:57","type":"typo","wrong":"பாதுபாவலர்களாக","right":"பாதுகாவலர்களாக","why":"Wrong letter ப instead of க in பாதுகாவலர்களாக"}
+{"key":"5:59","type":"meaning","wrong":"நீங்கள் எங்களைப் பழிக்கவில்லை.","right":"நீங்கள் எங்களைப் பழிக்கிறீர்களா?","why":"Rhetorical question turned into a negative statement; B and S both ask 'Do you resent/punish us except because we believe?'"}
+{"key":"5:60","type":"typo","wrong":"வழிப்பட்டவர்களும்","right":"வழிபட்டவர்களும்","why":"Extra consonant: வழிபட்டவர்களும் means 'those who worshipped', not வழிப்பட்டவர்களும்"}
+{"key":"5:63","type":"typo","wrong":"அவர்ளைத்","right":"அவர்களைத்","why":"Missing letter க in அவர்களைத்"}
+{"key":"5:71","type":"typo","wrong":"குருடர்களாகபும்","right":"குருடர்களாகவும்","why":"Wrong letter ப instead of வ in குருடர்களாகவும்"}
+{"key":"5:72","type":"typo","wrong":"ஆகிவிடடார்கள்","right":"ஆகிவிட்டார்கள்","why":"Missing pulli on ட in ஆகிவிட்டார்கள்"}
+{"key":"5:74","type":"typo","wrong":"அல்லாஹவின்","right":"அல்லாஹ்வின்","why":"Missing pulli on ஹ in அல்லாஹ்வின்"}
+{"key":"5:84","type":"typo","wrong":"எங்ளை","right":"எங்களை","why":"Missing letter க in எங்களை"}
+{"key":"5:89","type":"typo","wrong":"நள்றி","right":"நன்றி","why":"Wrong letter ள் instead of ன் in நன்றி"}
+{"key":"5:95","type":"typo","wrong":"தனதுவினையின்","right":"தனது வினையின்","why":"Two words joined without a space"}
+{"key":"5:96","type":"typo","wrong":"காலமெல்லம்","right":"காலமெல்லாம்","why":"Missing long vowel mark ா in காலமெல்லாம்"}
+{"key":"5:103","type":"typo","wrong":"விடப்பபடும்","right":"விடப்படும்","why":"Extra letter ப in விடப்படும்"}
+{"key":"5:108","type":"typo","wrong":"கவனாமாய்க்","right":"கவனமாய்க்","why":"Extra vowel mark ா in கவனமாய்க்"}
+{"key":"5:110","type":"typo","wrong":"கொடையயை","right":"கொடையை","why":"Extra letter ய in கொடையை"}
+{"key":"5:110","type":"typo","wrong":"குஷ்டக்காரளையும்","right":"குஷ்டக்காரரையும்","why":"Wrong letter ள instead of ர in குஷ்டக்காரரையும்"}
+{"done": true, "ayahs_read": 260}

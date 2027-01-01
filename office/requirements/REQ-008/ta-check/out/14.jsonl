@@ -1,0 +1,75 @@
+{"key":"29:50","type":"typo","wrong":"அச்ச மூட்டி","right":"அச்சமூட்டி","why":"Broken word (extra space in அச்சமூட்டி)."}
+{"key":"29:54","type":"typo","wrong":"அவசரப்படுத்து மாறு","right":"அவசரப்படுத்துமாறு","why":"Broken word (extra space in அவசரப்படுத்துமாறு)."}
+{"key":"29:57","type":"typo","wrong":"கூடியதே யாகும்;","right":"கூடியதேயாகும்;","why":"Broken word (extra space in கூடியதேயாகும்)."}
+{"key":"29:58","type":"typo","wrong":"ஆறகள்","right":"ஆறுகள்","why":"Missing vowel sign 'ு' in ஆறுகள் (rivers)."}
+{"key":"29:58","type":"typo","wrong":"சவனபதியிலுள்ள","right":"சுவனபதியிலுள்ள","why":"Missing vowel sign 'ு' in சுவனபதியிலுள்ள (Paradise)."}
+{"key":"29:60","type":"typo","wrong":"(யாவற்றையும் செவிமடுப்பவனாகவும்","right":"(யாவற்றையும்) செவிமடுப்பவனாகவும்","why":"Missing closing parenthesis after யாவற்றையும்."}
+{"key":"29:61","type":"typo","wrong":"வசப்படுத்திருப்பவன்","right":"வசப்படுத்தியிருப்பவன்","why":"Missing 'யி' in வசப்படுத்தியிருப்பவன்."}
+{"key":"29:64","type":"typo","wrong":"வாழ்கை","right":"வாழ்க்கை","why":"Missing 'க்' in வாழ்க்கை."}
+{"key":"29:65","type":"typo","wrong":"வழிப்படடவர்களாக","right":"வழிப்பட்டவர்களாக","why":"Missing pulli on 'ட' (should be 'ட்') in வழிப்பட்டவர்களாக."}
+{"key":"29:67","type":"typo","wrong":"இறஞ்சிச் செல்லப்படும்","right":"இறாஞ்சிச் செல்லப்படும்","why":"Missing vowel sign 'ா' in இறாஞ்சிச் (snatched away); இறஞ்சி means begging/pleading."}
+{"key":"30:8","type":"typo","wrong":"(இத பற்றிச்)","right":"(இதைப் பற்றிச்)","why":"Missing 'ைப்' in இதை; should be இதைத்/இதைப் பற்றிச்."}
+{"key":"30:8","type":"typo","wrong":"குறிப்பட்ட","right":"குறிப்பிட்ட","why":"Missing vowel sign 'ி' in குறிப்பிட்ட."}
+{"key":"30:13","type":"typo","wrong":"பேசவதாக","right":"பேசுவதாக","why":"Missing vowel sign 'ு' in பேசுவதாக."}
+{"key":"30:16","type":"typo","wrong":"வசனங்களை, மறுமையின்","right":"வசனங்களையும், மறுமையின்","why":"Missing conjunction '-யும்' on வசனங்களை (our verses AND the meeting of the Hereafter)."}
+{"key":"30:16","type":"typo","wrong":"சந்திபபையும்","right":"சந்திப்பையும்","why":"Missing pulli on first 'ப' (should be 'ப்') in சந்திப்பையும்."}
+{"key":"30:21","type":"typo","wrong":"ஆறதல்","right":"ஆறுதல்","why":"Missing vowel sign 'ு' in ஆறுதல்."}
+{"key":"30:22","type":"typo","wrong":"கற்றரிந்தோருக்கு","right":"கற்றறிந்தோருக்கு","why":"Wrong letter 'ர' instead of 'ற' in கற்றறிந்தோருக்கு."}
+{"key":"30:24","type":"typo","wrong":"(வரண்டு)","right":"(வறண்டு)","why":"Wrong letter 'ர' instead of 'ற' in வறண்டு (parched/dry)."}
+{"key":"30:24","type":"typo","wrong":"அத்தாட்சகள்","right":"அத்தாட்சிகள்","why":"Missing vowel sign 'ி' in அத்தாட்சிகள்."}
+{"key":"30:28","type":"typo","wrong":"உங்களுக் அளித்திருப்ப(தான","right":"உங்களுக்கு அளித்திருப்ப(தான","why":"Missing 'கு' in உங்களுக்கு."}
+{"key":"30:32","type":"typo","wrong":"மிகிழ்வடைகிறார்கள்.","right":"மகிழ்வடைகிறார்கள்.","why":"Wrong vowel sign 'ி' on 'ம' in மகிழ்வடைகிறார்கள்."}
+{"key":"30:33","type":"meaning","wrong":"இறை வைக்கின்றனர்.","right":"இணை வைக்கின்றனர்.","why":"Wrong letter 'ற' instead of 'ண' turns 'associate partners (shirk)' into 'இறை வைக்கின்றனர்'."}
+{"key":"30:34","type":"meaning","wrong":"அவர்களை நிராகரித்துக் கொண்டிருக்கட்டும்;","right":"அவர்கள் நிராகரித்துக் கொண்டிருக்கட்டும்;","why":"Object pronoun 'அவர்களை' instead of subject 'அவர்கள்' changes the meaning (let them be ungrateful/reject)."}
+{"key":"30:39","type":"typo","wrong":"(அது அல்லாஹ்விடத்தில் பெருகும்.","right":"(அது அல்லாஹ்விடத்தில் பெருகும்).","why":"Missing closing parenthesis after பெருகும்."}
+{"key":"30:41","type":"typo","wrong":"மனிதர்களில் கைகள்","right":"மனிதர்களின் கைகள்","why":"Wrong case suffix 'இல்' (among) instead of 'இன்' (of); should be 'hands of humans'."}
+{"key":"30:41","type":"meaning","wrong":"குழப்பமும் தோன்றின்","right":"குழப்பமும் தோன்றின;","why":"Conditional 'தோன்றின்' (if it appears) instead of past tense 'தோன்றின' (has appeared), matching B and S."}
+{"key":"30:44","type":"typo","wrong":"நிராகரிக்கின்றானனோ","right":"நிராகரிக்கின்றானோ","why":"Extra 'ன' in நிராகரிக்கின்றானோ."}
+{"key":"30:50","type":"typo","wrong":"(வரண்டு)","right":"(வறண்டு)","why":"Wrong letter 'ர' instead of 'ற' in வறண்டு (dry)."}
+{"key":"30:50","type":"typo","wrong":"உயிர்ப்பிபவனாக","right":"உயிர்ப்பிப்பவனாக","why":"Missing 'ப்' in உயிர்ப்பிப்பவனாக."}
+{"key":"30:51","type":"typo","wrong":"(வரண்ட)","right":"(வறண்ட)","why":"Wrong letter 'ர' instead of 'ற' in வறண்ட (dry)."}
+{"key":"30:53","type":"typo","wrong":"முடியது.","right":"முடியாது.","why":"Missing vowel sign 'ா' in முடியாது."}
+{"key":"30:54","type":"typo","wrong":"பஹீனத்தையும்","right":"பலஹீனத்தையும்","why":"Missing 'ல' in பலஹீனத்தையும் (weakness)."}
+{"key":"30:58","type":"typo","wrong":"நிராகரிப்வோர்","right":"நிராகரிப்போர்","why":"Missing 'ப' in நிராகரிப்போர்."}
+{"key":"31:6","type":"typo","wrong":"பேச்சக்களை","right":"பேச்சுக்களை","why":"Missing vowel sign 'ு' in பேச்சுக்களை."}
+{"key":"31:7","type":"typo","wrong":"ஓதிக்க காண்பிக்கப்பட்டால்,","right":"ஓதிக் காண்பிக்கப்பட்டால்,","why":"Extra 'க' in ஓதிக் காண்பிக்கப்பட்டால்."}
+{"key":"31:12","type":"typo","wrong":"தன(து நன்மை)க்காவே","right":"தன(து நன்மை)க்காகவே","why":"Missing 'க' in தன(து நன்மை)க்காகவே."}
+{"key":"31:12","type":"typo","wrong":"(எவரிடத்தருந்தும்)","right":"(எவரிடத்திருந்தும்)","why":"Missing vowel sign 'ி' in எவரிடத்திருந்தும்."}
+{"key":"31:14","type":"typo","wrong":"ஆகின்றன்","right":"ஆகின்றன;","why":"Wrong ending 'ன்' instead of 'ன' in ஆகின்றன."}
+{"key":"31:15","type":"typo","wrong":"வேணடாம்;","right":"வேண்டாம்;","why":"Missing pulli on 'ண' (should be 'ண்') in வேண்டாம்."}
+{"key":"31:17","type":"typo","wrong":"கொள்வாயாக்","right":"கொள்வாயாக;","why":"Stray pulli on final 'க' (should be 'கொள்வாயாக;')."}
+{"key":"31:22","type":"typo","wrong":"காhயங்களின்","right":"காரியங்களின்","why":"Latin letter 'h' instead of Tamil 'ரி' (encoding/OCR error) in காரியங்களின்."}
+{"key":"31:25","type":"typo","wrong":"கூறுவீராக்","right":"கூறுவீராக;","why":"Stray pulli on final 'க' (should be 'கூறுவீராக;')."}
+{"key":"31:29","type":"typo","wrong":"நீங்கள செய்பவற்றை","right":"நீங்கள் செய்பவற்றை","why":"Missing pulli on 'ள' (should be 'ள்') in நீங்கள்."}
+{"key":"31:31","type":"typo","wrong":"நிச்சமயாகக்","right":"நிச்சயமாகக்","why":"Swapped characters 'மய' instead of 'யம' in நிச்சயமாகக்."}
+{"key":"31:33","type":"typo","wrong":"இறைவனையஞ்ச","right":"இறைவனையஞ்சி","why":"Missing vowel sign 'ி' in அஞ்சி (fearing)."}
+{"key":"31:33","type":"typo","wrong":"அல்லாவின்","right":"அல்லாஹ்வின்","why":"Missing 'ஹ்' in அல்லாஹ்வின்."}
+{"key":"32:19","type":"typo","wrong":"(உப சரிக்கப்படுவார்கள்)","right":"(உபசரிக்கப்படுவார்கள்)","why":"Broken word (extra space in உபசரிக்கப்படுவார்கள்)."}
+{"key":"32:26","type":"typo","wrong":"செவிசாய்க மாட்டார்களா?","right":"செவிசாய்க்க மாட்டார்களா?","why":"Missing 'க்' in செவிசாய்க்க."}
+{"key":"32:27","type":"typo","wrong":"வரண்ட பூமியின்","right":"வறண்ட பூமியின்","why":"Wrong letter 'ர' instead of 'ற' in வறண்ட (dry)."}
+{"key":"32:29","type":"meaning","wrong":"\"அந்த வெற்றி(த் தீர்ப்பு) நாளின் போது","right":"\"அந்த வெற்றி(த் தீர்ப்பு) நாளின் போது ... என்று (நபியே!) நீர் கூறுவீராக.","why":"Missing 'Say:' ('கூறுவீராக') framing from the verse; B and S both include it."}
+{"key":"32:29","type":"typo","wrong":"அவர்களுகு; குத்தவணையும்","right":"அவர்களுக்குத் தவணையும்","why":"Corrupted characters 'கு; கு' instead of 'க்குத்' in அவர்களுக்குத் தவணையும்."}
+{"key":"33:4","type":"meaning","wrong":"இவை யாவும் உங்களுடைய வாய்களால் சொல்லும்","right":"அல்லாஹ் எந்த மனிதனின் உள்ளத்திலும் இரண்டு இருதயங்களை அமைக்கவில்லை; நீங்கள் ளிஹார் செய்யும் உங்கள் மனைவியரை உங்கள் தாய்மார்களாக அவன் ஆக்கவில்லை; உங்கள் வளர்ப்புப் பிள்ளைகளை உங்கள் (உண்மையான) பிள்ளைகளாகவும் அவன் ஆக்கவில்லை. இவை யாவும் உங்களுடைய வாய்களால் சொல்லும்","why":"The first three clauses of the verse are completely missing in J compared to B and S."}
+{"key":"33:10","type":"meaning","wrong":"வந்த போது, (உங்களுடைய) இருதயங்கள்","right":"வந்த போது, (பயத்தால் உங்கள்) பார்வைகள் நிலைகுத்தி, (உங்களுடைய) இருதயங்கள்","why":"Missing phrase 'eyes grew wild/turned aside' (பார்வைகள் சொருகி/நிலைகுத்தி), present in both B and S."}
+{"key":"33:13","type":"typo","wrong":"ஓடவதைத் தவிர","right":"ஓடுவதைத் தவிர","why":"Missing vowel sign 'ு' in ஓடுவதைத்."}
+{"key":"33:26","type":"typo","wrong":"ஒரு பிரிவாரை நீங்கள் கொன்று விட்டீர்கள்; இன்னும் ஒரு பிரிவாரைச்","right":"ஒரு பிரிவினரை நீங்கள் கொன்று விட்டீர்கள்; இன்னும் ஒரு பிரிவினரைச்","why":"Misspelled 'பிரிவாரை' (twice) instead of 'பிரிவினரை'."}
+{"key":"33:36","type":"typo","wrong":"பகிரங்மான","right":"பகிரங்கமான","why":"Missing 'க' in பகிரங்கமான."}
+{"key":"33:50","type":"typo","wrong":"மன்னப்பவன்;","right":"மன்னிப்பவன்;","why":"Missing vowel sign 'ி' in மன்னிப்பவன்."}
+{"key":"33:53","type":"typo","wrong":"மனiவிகளிடம்","right":"மனைவிகளிடம்","why":"Latin letter 'i' instead of Tamil vowel sign 'ை' (encoding error) in மனைவிகளிடம்."}
+{"key":"33:53","type":"typo","wrong":"இருதயங்களைளும்","right":"இருதயங்களையும்","why":"Wrong letter 'ள' instead of 'ய' in இருதயங்களையும்."}
+{"key":"33:53","type":"typo","wrong":"நோவினை செய்வது செய்வது உங்களுக்கு","right":"நோவினை செய்வது உங்களுக்கு","why":"Duplicate word 'செய்வது'."}
+{"key":"33:54","type":"typo","wrong":"நிச்சமயாக","right":"நிச்சயமாக","why":"Swapped characters 'மய' instead of 'யம' in நிச்சயமாக."}
+{"key":"33:65","type":"typo","wrong":"காப்பாவரையோ,","right":"காப்பவரையோ,","why":"Extra vowel sign 'ா' in காப்பவரையோ (protector)."}
+{"key":"34:1","type":"meaning","wrong":"பூமியியல் உள்ளவையும்","right":"பூமியில் உள்ளவையும்","why":"Extra 'யி' turns 'in the earth' (பூமியில்) into 'geography' (பூமியியல்)."}
+{"key":"34:3","type":"typo","wrong":"மறைவன(யா)வற்றையும்","right":"மறைவான(யா)வற்றையும்","why":"Missing vowel sign 'ா' in மறைவான."}
+{"key":"34:14","type":"typo","wrong":"தரி பட்டிந்திருக்க","right":"தரிப்பட்டிருந்திருக்க","why":"Broken and misspelled word (missing 'ப்' and 'ரு') in தரிப்பட்டிருந்திருக்க."}
+{"key":"34:18","type":"typo","wrong":"(போக்குவரத்து(ப் பதைகளையு)ம்","right":"(போக்குவரத்துப் பாதைகளையு)ம்","why":"Missing vowel sign 'ா' in பாதைகளையும் and stray inner opening parenthesis."}
+{"key":"34:20","type":"typo","wrong":"நிச்சயாக","right":"நிச்சயமாக","why":"Missing 'ம' in நிச்சயமாக."}
+{"key":"34:21","type":"typo","wrong":"அறி(வித்திடு)வற்காகவே","right":"அறி(வித்திடு)வதற்காகவே","why":"Missing 'த' in அறி(வித்திடு)வதற்காகவே."}
+{"key":"34:22","type":"meaning","wrong":"அவற்றில் இவர்களுக்கு எத்தகைய - இன்னும்","right":"அவற்றில் இவர்களுக்கு எத்தகைய பங்கும் இல்லை - இன்னும்","why":"Dropped phrase 'பங்கும் இல்லை' (no share in them), present in both B and S."}
+{"key":"34:29","type":"typo","wrong":"இன்னும,","right":"இன்னும்,","why":"Missing pulli on 'ம' (should be 'ம்') in இன்னும்."}
+{"key":"34:32","type":"typo","wrong":"குற்றாவளிகளாக","right":"குற்றவாளிகளாக","why":"Misplaced vowel sign 'ா' in குற்றவாளிகளாக."}
+{"key":"34:33","type":"typo","wrong":"நிராரித்தவர்களுடைய","right":"நிராகரித்தவர்களுடைய","why":"Missing 'க' in நிராகரித்தவர்களுடைய."}
+{"key":"34:34","type":"typo","wrong":"எச்சிரிப்போரை","right":"எச்சரிப்போரை","why":"Wrong vowel sign 'ி' on 'ச' in எச்சரிப்போரை."}
+{"key":"34:34","type":"typo","wrong":"நிரரிக்கின்றோம்","right":"நிராகரிக்கின்றோம்","why":"Missing 'ாக' in நிராகரிக்கின்றோம்."}
+{"done": true, "ayahs_read": 260}

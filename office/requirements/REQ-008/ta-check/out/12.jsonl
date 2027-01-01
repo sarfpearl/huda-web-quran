@@ -1,0 +1,42 @@
+{"key":"25:10","type":"typo","wrong":"இந்நிராகரிப்போர் சொல்வதைவிட)","right":"(இந்நிராகரிப்போர் சொல்வதைவிட)","why":"Missing opening parenthesis before 'இந்நிராகரிப்போர்'"}
+{"key":"25:11","type":"typo","wrong":"(இறுதி விசாரணக்)","right":"(இறுதி விசாரணைக்)","why":"Missing vowel sign 'ை' in 'விசாரணைக்'"}
+{"key":"25:15","type":"typo","wrong":"(அவர்களிம் நபியே!)","right":"(அவர்களிடம் நபியே!)","why":"Missing letter 'ட' in 'அவர்களிடம்'"}
+{"key":"25:24","type":"typo","wrong":"மேலானவர்களாககவும்,","right":"மேலானவர்களாகவும்,","why":"Extra letter 'க' in 'மேலானவர்களாககவும்'"}
+{"key":"25:24","type":"typo","wrong":"சகமனுபவிக்கும்","right":"சுகமனுபவிக்கும்","why":"Missing vowel sign 'ு' in 'சுகமனுபவிக்கும்'"}
+{"key":"25:37","type":"typo","wrong":"நூஹின் சமூத்தவர்","right":"நூஹின் சமூகத்தவர்","why":"Missing letter 'க' in 'சமூகத்தவர்'"}
+{"key":"25:71","type":"typo","wrong":"தேடியாவராவார்.","right":"தேடியவராவார்.","why":"Extra vowel sign 'ா' in 'தேடியாவராவார்'"}
+{"key":"25:73","type":"typo","wrong":"சாய்ப்பர்கள்.","right":"சாய்ப்பார்கள்.","why":"Missing vowel sign 'ா' in 'சாய்ப்பார்கள்'"}
+{"key":"25:75","type":"typo","wrong":"(ச் சுவனபதியிலி)","right":"(ச் சுவனபதியில்)","why":"Wrong ending 'லி' instead of 'ல்' in 'சுவனபதியில்'"}
+{"key":"26:2","type":"typo","wrong":"வசனங்களாகவும்.","right":"வசனங்களாகும்.","why":"Wrong word ending 'வசனங்களாகவும்' instead of 'வசனங்களாகும்'"}
+{"key":"26:6","type":"typo","wrong":"கொண்டிருக்கிறர்களோ,","right":"கொண்டிருக்கிறார்களோ,","why":"Missing vowel sign 'ா' in 'கொண்டிருக்கிறார்களோ'"}
+{"key":"26:11","type":"typo","wrong":"ஃபிர்அவ்னின் சமூத்தாரிடம்;","right":"ஃபிர்அவ்னின் சமூகத்தாரிடம்;","why":"Missing letter 'க' in 'சமூகத்தாரிடம்'"}
+{"key":"26:12","type":"typo","wrong":"பொய்பிப்பதை","right":"பொய்ப்பிப்பதை","why":"Missing consonant 'ப்' in 'பொய்ப்பிப்பதை'"}
+{"key":"26:19","type":"meaning","wrong":"நீர் செய்த (கூடாத செய்துவிட்டீர்;","right":"நீர் செய்த (கூடாத செயலைச்) செய்துவிட்டீர்;","why":"Missing noun 'செயலைச்' and closing parenthesis leaves the clause incomplete compared to B and S"}
+{"key":"26:36","type":"typo","wrong":"பட்டிணங்களுக்கு","right":"பட்டினங்களுக்கு","why":"Wrong nasal 'ண' instead of 'ன' in 'பட்டினங்களுக்கு'"}
+{"key":"26:41","type":"typo","wrong":"கிடைக்குமல்லலா?","right":"கிடைக்குமல்லவா?","why":"Wrong letter 'ல' instead of 'வ' in 'கிடைக்குமல்லவா'"}
+{"key":"26:49","type":"meaning","wrong":"இவர் உங்களைவிடப் பெரியவராக அவர் இருக்கிறார்","right":"உங்களுக்குச் சூனியம் கற்றுக்கொடுத்த உங்கள் பெரியவராக இவர் இருக்கிறார்","why":"Drops 'who taught you magic' present in both B and S, and garbles the pronouns as 'greater than you'"}
+{"key":"26:98","type":"typo","wrong":"சரிசமமான முள்ளவையாக","right":"சரிசமமுள்ளவையாக","why":"Corrupted/broken word combining 'சரிசமமான' and 'சரிசமமுள்ளவையாக'"}
+{"key":"26:108","type":"typo","wrong":"அஞ்சங்கள்;","right":"அஞ்சுங்கள்;","why":"Missing vowel sign 'ு' in 'அஞ்சுங்கள்'"}
+{"key":"26:113","type":"typo","wrong":"அறிய்ககூடியவர்களாக","right":"அறியக்கூடியவர்களாக","why":"Broken/misplaced pulli and letters 'ய்ககூ' instead of 'யக்கூ'"}
+{"key":"26:126","type":"typo","wrong":"எனக்கும் வழிப்படுங்கள்.","right":"எனக்கும் வழிபடுங்கள்.","why":"Incorrect double 'ப்' in 'வழிபடுங்கள்' (compare 26:108 and 26:110)"}
+{"key":"26:131","type":"typo","wrong":"அஞ்சங்கள்;","right":"அஞ்சுங்கள்;","why":"Missing vowel sign 'ு' in 'அஞ்சுங்கள்'"}
+{"key":"26:131","type":"typo","wrong":"எனக்கும் வழிப்படுங்கள்.","right":"எனக்கும் வழிபடுங்கள்.","why":"Incorrect double 'ப்' in 'வழிபடுங்கள்'"}
+{"key":"26:135","type":"typo","wrong":"வேதனைப் பற்றி","right":"வேதனையைப் பற்றி","why":"Missing accusative suffix 'யை' in 'வேதனையைப் பற்றி'"}
+{"key":"26:144","type":"typo","wrong":"எனக்கும் வழிப்படுங்கள்.","right":"எனக்கும் வழிபடுங்கள்.","why":"Incorrect double 'ப்' in 'வழிபடுங்கள்'"}
+{"key":"26:149","type":"typo","wrong":"ஆணவம் மலைகளைக்","right":"ஆணவமாக மலைகளைக்","why":"Noun 'ஆணவம்' lacks adverbial suffix; also note B and S translate the Arabic term as 'skillfully'"}
+{"key":"26:149","type":"typo","wrong":"விட்டுவைக்கப்படுவீர்காளா?","right":"விட்டுவைக்கப்படுவீர்களா?","why":"Extra vowel sign 'ா' in 'காளா'"}
+{"key":"26:150","type":"typo","wrong":"அஞ்சங்கள்;","right":"அஞ்சுங்கள்;","why":"Missing vowel sign 'ு' in 'அஞ்சுங்கள்'"}
+{"key":"26:150","type":"typo","wrong":"எனக்கும் வழிப்படுங்கள்.","right":"எனக்கும் வழிபடுங்கள்.","why":"Incorrect double 'ப்' in 'வழிபடுங்கள்'"}
+{"key":"26:151","type":"typo","wrong":"வழிப்படாதீர்கள்.","right":"வழிபடாதீர்கள்.","why":"Incorrect double 'ப்' in 'வழிபடாதீர்கள்'"}
+{"key":"26:153","type":"typo","wrong":"மிகுதம் சூனியம்","right":"மிகவும் சூனியம்","why":"Wrong letter 'த' and missing 'ு' in 'மிகுதம்' instead of 'மிகவும்'"}
+{"key":"26:155","type":"typo","wrong":"குறிப்படப்பட்ட","right":"குறிப்பிடப்பட்ட","why":"Missing vowel sign 'ி' in 'குறிப்பிடப்பட்ட'"}
+{"key":"26:156","type":"typo","wrong":"அவ்விதமாக(க எதுவும் செய்வீர்களா)யின்,","right":"அவ்விதமாக (எதுவும் செய்வீர்களா)யின்,","why":"Extra stray letter 'க' after opening parenthesis"}
+{"key":"26:157","type":"typo","wrong":"கால் நரம்பதை; துண்டித்து","right":"கால் நரம்பைத் துண்டித்து","why":"Corrupted word and stray semicolon 'நரம்பதை;' instead of 'நரம்பைத்'"}
+{"key":"26:163","type":"typo","wrong":"எனக்கும் வழிப்படுங்கள்.","right":"எனக்கும் வழிபடுங்கள்.","why":"Incorrect double 'ப்' in 'வழிபடுங்கள்'"}
+{"key":"26:164","type":"typo","wrong":"கேட்கவிலலை.","right":"கேட்கவில்லை.","why":"Missing pulli '்' in 'கேட்கவில்லை'"}
+{"key":"26:179","type":"typo","wrong":"அஞ்சங்கள்;","right":"அஞ்சுங்கள்;","why":"Missing vowel sign 'ு' in 'அஞ்சுங்கள்'"}
+{"key":"26:179","type":"typo","wrong":"எனக்கும் வழிப்படுங்கள்.","right":"எனக்கும் வழிபடுங்கள்.","why":"Incorrect double 'ப்' in 'வழிபடுங்கள்'"}
+{"key":"26:182","type":"typo","wrong":"தாராசைக்","right":"தராசைக்","why":"Extra vowel sign 'ா' in 'தாராசைக்'"}
+{"key":"26:184","type":"typo","wrong":"அவனுக்கே அஞ்சங்கள்","right":"அவனுக்கே அஞ்சுங்கள்","why":"Missing vowel sign 'ு' in 'அஞ்சுங்கள்'"}
+{"key":"26:185","type":"typo","wrong":"மிகுதம் சூனியம்","right":"மிகவும் சூனியம்","why":"Wrong letter 'த' and missing 'ு' in 'மிகுதம்' instead of 'மிகவும்'"}
+{"done": true, "ayahs_read": 260}

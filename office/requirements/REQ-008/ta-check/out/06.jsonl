@@ -1,0 +1,164 @@
+{"key":"9:66","type":"meaning","wrong":"புகழ் கூற வேண்டாம்","right":"புகல் கூற வேண்டாம்","why":"wrong word 'praise' (புகழ்) instead of 'excuse' (புகல்); S says புகல் and Arabic means 'do not make excuses' (B also has புகழ்)"}
+{"key":"9:68","type":"typo","wrong":"நயவஞ்சர்களான","right":"நயவஞ்சகர்களான","why":"missing letter க"}
+{"key":"9:68","type":"typo","wrong":"நிரந்தராமான","right":"நிரந்தரமான","why":"extra vowel sign ா after ர"}
+{"key":"9:71","type":"typo","wrong":"துண்டுகிறார்கள்;","right":"தூண்டுகிறார்கள்;","why":"wrong vowel து instead of தூ ('pieces' instead of 'urge')"}
+{"key":"9:71","type":"typo","wrong":"கடைப்படிக்கிறார்கள்;","right":"கடைப்பிடிக்கிறார்கள்;","why":"missing vowel sign ி (ப instead of பி)"}
+{"key":"9:71","type":"typo","wrong":"வழிப் படுகிறார்கள்;","right":"வழிபடுகிறார்கள்;","why":"broken word with extra ப் and space"}
+{"key":"9:72","type":"typo","wrong":"ஆண்களும் முஃமினான பெண்களுக்கும்","right":"ஆண்களுக்கும் முஃமினான பெண்களுக்கும்","why":"missing dative suffix -க்கு on ஆண்களும்"}
+{"key":"9:72","type":"typo","wrong":"கழே","right":"கீழே","why":"missing vowel sign ீ (க instead of கீ)"}
+{"key":"9:74","type":"typo","wrong":"நிச்சமயாக","right":"நிச்சயமாக","why":"swapped letters ம and ய"}
+{"key":"9:75","type":"meaning","wrong":"அளித்ததால்","right":"அளித்தால்","why":"extra த turns conditional 'if He gives' (B/S) into causal 'because He gave'"}
+{"key":"9:80","type":"meaning","wrong":"ஏனென்றால் இவர்கள் அல்லாஹ்வையும்,","right":"(நபியே!) நீர் அவர்களுக்காக மன்னிப்புக் கோரினாலும் கோராவிட்டாலும் சமமே; அவர்களுக்காக நீர் எழுபது முறை மன்னிப்புக் கோரினாலும் அல்லாஹ் அவர்களை மன்னிக்கவே மாட்டான். ஏனென்றால் இவர்கள் அல்லாஹ்வையும்,","why":"entire opening sentence missing compared to B and S (asking forgiveness seventy times will not be forgiven)"}
+{"key":"9:83","type":"typo","wrong":"எந்ந விரோதியுடனும்","right":"எந்த விரோதியுடனும்","why":"wrong letter ந instead of த"}
+{"key":"9:83","type":"meaning","wrong":"தன் வீடுகளில்","right":"தம் வீடுகளில்","why":"singular pronoun தன் disagrees with plural நீங்கள் and வீடுகளில்"}
+{"key":"9:87","type":"typo","wrong":"கலந்துககொள்ள","right":"கலந்துகொள்ள","why":"extra letter க"}
+{"key":"9:88","type":"typo","wrong":"தூரும்,","right":"தூதரும்,","why":"missing letter த ('Messenger')"}
+{"key":"9:90","type":"meaning","wrong":"புகழ் சொல்லிக் கொண்டு,","right":"புகல் சொல்லிக் கொண்டு,","why":"wrong word 'praise' (புகழ்) instead of 'excuse' (புகல்); B says காரணம், S says புகல்"}
+{"key":"9:94","type":"typo","wrong":"திரும்பி போது,","right":"திரும்பிய போது,","why":"missing letter ய in participle திரும்பிய"}
+{"key":"9:94","type":"meaning","wrong":"புகழ் கூறுகின்றனர்;","right":"புகல் கூறுகின்றனர்;","why":"wrong word 'praise' (புகழ்) instead of 'excuse' (புகல்); B says காரணம், S says புகல்"}
+{"key":"9:94","type":"meaning","wrong":"புகழ் கூறாதீர்கள்;","right":"புகல் கூறாதீர்கள்;","why":"wrong word 'praise' (புகழ்) instead of 'excuse' (புகல்); B says காரணம், S says புகல்"}
+{"key":"9:97","type":"typo","wrong":"நயவஞ்சத்திலும்","right":"நயவஞ்சகத்திலும்","why":"missing letter க"}
+{"key":"9:98","type":"typo","wrong":"எதிர்பார்க்றார்கள்","right":"எதிர்பார்க்கிறார்கள்","why":"missing letters கி"}
+{"key":"9:98","type":"typo","wrong":"(யாவற்றையம்)","right":"(யாவற்றையும்)","why":"missing vowel sign ு on ய"}
+{"key":"9:99","type":"meaning","wrong":"இறுதிநாள் நம்பிக்கை","right":"இறுதி நாளிலும் நம்பிக்கை","why":"missing case suffix -இலும் ('in the Last Day')"}
+{"key":"9:99","type":"typo","wrong":"பிரார்த்தனையும்","right":"பிரார்த்தனையையும்","why":"missing accusative suffix -யை"}
+{"key":"9:100","type":"meaning","wrong":"முந்திக்கொண்டவர்களிலும் பின் தொடர்ந்தவர்களும்","right":"முந்திக்கொண்டவர்களும், நற்செயல்களில் அவர்களைப் பின்தொடர்ந்தவர்களும்","why":"wrong suffix -ளிலும் and missing 'in good deeds' (நற்செயல்களில் / நல்லறத்தில்) present in B and S"}
+{"key":"9:100","type":"typo","wrong":"கீNழு","right":"கீழே","why":"corrupted ASCII letter N and wrong vowel sign in கீழே"}
+{"key":"9:102","type":"typo","wrong":"மன்னிக்கப் போதும்,","right":"மன்னிக்கக் கூடும்,","why":"garbled phrase; 'போதும்' ('enough') instead of 'கூடும்' ('might/perhaps' as in B/S)"}
+{"key":"9:103","type":"typo","wrong":"செவியுறுவோனகவும்,","right":"செவியுறுவோனாகவும்,","why":"missing vowel sign ா on ன"}
+{"key":"9:105","type":"typo","wrong":"பரகசிங்களையும்","right":"பரகசியங்களையும்","why":"missing letter ய"}
+{"key":"9:106","type":"typo","wrong":"எதிர்ப்பர்க்கப்படுகின்ற","right":"எதிர்பார்க்கப்படுகின்ற","why":"extra ப் and missing vowel sign ா on ப"}
+{"key":"9:107","type":"typo","wrong":"உண்டுபன்னவும்,","right":"உண்டுபண்ணவும்,","why":"wrong nasal ன instead of ண"}
+{"key":"9:114","type":"typo","wrong":"வேறிலலை","right":"வேறில்லை;","why":"missing pulli on first ல"}
+{"key":"9:118","type":"meaning","wrong":"அல்லாஹ்(வின் புகழ்) அன்றி","right":"அல்லாஹ்(வின் புகலிடம்) அன்றி","why":"wrong word 'praise' (புகழ்) instead of 'refuge' (புகலிடம்); B/S say no refuge from Allah except in Him"}
+{"key":"9:118","type":"typo","wrong":"அவர்கள் பாவத்திலிருந்து அவர்கள் விலகிக்","right":"அவர்கள் பாவத்திலிருந்து விலகிக்","why":"duplicated word அவர்கள்"}
+{"key":"9:122","type":"typo","wrong":"வெறியேறி சென்ற","right":"வெளியேறி சென்ற","why":"wrong letter றி instead of ளி ('frenzied' instead of 'gone out')"}
+{"key":"9:123","type":"typo","wrong":"இருக்கிறன்.","right":"இருக்கிறான்","why":"missing vowel sign ா on ற"}
+{"key":"9:125","type":"meaning","wrong":"மரிப்பார்கள்.","right":"மரித்தார்கள்.","why":"future tense 'will die' instead of past tense 'died' as in B and S"}
+{"key":"10:3","type":"typo","wrong":"சம்பந்நப்பட்ட","right":"சம்பந்தப்பட்ட","why":"wrong letter ந instead of த"}
+{"key":"10:3","type":"typo","wrong":"(அவனநிடம்)","right":"(அவனிடம்)","why":"extra letter ந"}
+{"key":"10:3","type":"typo","wrong":"பேசபவர்","right":"பேசுபவர்","why":"missing vowel sign ு on ச"}
+{"key":"10:4","type":"meaning","wrong":"செய்தவர்களுக்கு கூலி வழங்குவதற்காக","right":"செய்தவர்களுக்கு நீதமாக கூலி வழங்குவதற்காக","why":"missing 'in justice' (நீதமாக) present in both B and S"}
+{"key":"10:5","type":"typo","wrong":"(சடர்விடும்)","right":"(சுடர்விடும்)","why":"missing vowel sign ு on ச"}
+{"key":"10:5","type":"typo","wrong":"சந்திரணை","right":"சந்திரனை","why":"wrong letter ணை instead of னை"}
+{"key":"10:5","type":"typo","wrong":"விவிரிக்கின்றான்.","right":"விவரிக்கின்றான்.","why":"wrong vowel வி instead of வ"}
+{"key":"10:9","type":"typo","wrong":"சவனபதிகளில்","right":"சுவனபதிகளில்","why":"missing vowel sign ு on ச"}
+{"key":"10:10","type":"typo","wrong":"பரிசத்தமானவன்","right":"பரிசுத்தமானவன்","why":"missing vowel sign ு on ச"}
+{"key":"10:10","type":"typo","wrong":"முடிவாகும் இருக்கும்.","right":"முடிவாக இருக்கும்.","why":"extra suffix -உம் on முடிவாக"}
+{"key":"10:11","type":"typo","wrong":"தீங்கிழைதக்க","right":"தீங்கிழைக்க","why":"extra letter த"}
+{"key":"10:12","type":"typo","wrong":"அழைக்ககாதது","right":"அழைக்காதது","why":"extra letter க"}
+{"key":"10:14","type":"typo","wrong":"கொள்கறீர்கள்","right":"கொள்கிறீர்கள்","why":"missing vowel sign ி on க"}
+{"key":"10:15","type":"meaning","wrong":"நாம் மாற்றிவிட","right":"நான் மாற்றிவிட","why":"wrong pronoun நாம் ('we') instead of நான் ('I'); Prophet speaks in first person singular"}
+{"key":"10:16","type":"typo","wrong":"உஙக்ளுக்கு","right":"உங்களுக்கு","why":"misplaced pulli (ஙக் instead of ங்க்)"}
+{"key":"10:16","type":"meaning","wrong":"நிச்சயமாக நாம் இதற்கு","right":"நிச்சயமாக நான் இதற்கு","why":"wrong pronoun நாம் ('we') instead of நான் ('I'); disagrees with singular verb வசித்திருக்கிறேன்"}
+{"key":"10:18","type":"typo","wrong":"பரிசத்தமானவன்.","right":"பரிசுத்தமானவன்.","why":"missing vowel sign ு on ச"}
+{"key":"10:18","type":"meaning","wrong":"இறைவைப்பவற்றை","right":"இணைவைப்பவற்றை","why":"wrong letter றை instead of ணை ('associating partners', not இறை)"}
+{"key":"10:19","type":"typo","wrong":"வேறுல்லை;","right":"வேறில்லை;","why":"wrong vowel signs in வேறில்லை"}
+{"key":"10:20","type":"typo","wrong":"நிச்சமாக","right":"நிச்சயமாக","why":"missing letter ய"}
+{"key":"10:22","type":"typo","wrong":"(சமந்து)","right":"(சுமந்து)","why":"missing vowel sign ு on ச"}
+{"key":"10:23","type":"typo","wrong":"சிறுது சகம்","right":"சிறிது சுகம்","why":"wrong vowel சிறுது (for சிறிது) and missing ு in சகம் ('world' instead of 'pleasure')"}
+{"key":"10:24","type":"typo","wrong":"பல்வேளு வகைகளாகின்றனர்;","right":"பல்வேறு வகைகளாகின்றன;","why":"wrong letter ளு instead of று and human plural verb instead of neuter plural for crops"}
+{"key":"10:26","type":"typo","wrong":"சவனபதிக்கு","right":"சுவனபதிக்கு","why":"missing vowel sign ு on ச"}
+{"key":"10:27","type":"typo","wrong":"சற்றிக் கொள்ளப்பட்டது","right":"சுற்றிக் கொள்ளப்பட்டது","why":"missing vowel sign ு on ச"}
+{"key":"10:31","type":"typo","wrong":"(அகிலங்களின் அமைத்துக்)","right":"(அகிலங்களின் அனைத்துக்)","why":"wrong letter மை instead of னை ('all' affairs, not 'built')"}
+{"key":"10:32","type":"typo","wrong":"நீங்ள்","right":"நீங்கள்","why":"missing letter க"}
+{"key":"10:34","type":"typo","wrong":"கேட்பீராக்","right":"கேட்பீராக.","why":"extra pulli on க (garbled punctuation)"}
+{"key":"10:35","type":"typo","wrong":"கேட்பீராக்","right":"கேட்பீராக.","why":"extra pulli on க (garbled punctuation)"}
+{"key":"10:37","type":"typo","wrong":"அவற்றிலிள்ளவற்றை","right":"அவற்றிலுள்ளவற்றை","why":"wrong vowel லி instead of லு"}
+{"key":"10:38","type":"typo","wrong":"அத்தியாத்தைக்","right":"அத்தியாயத்தைக்","why":"missing letter ய"}
+{"key":"10:38","type":"typo","wrong":"சாத்தியமானர்வகளை","right":"சாத்தியமானவர்களை","why":"swapped letters ர் and வ"}
+{"key":"10:39","type":"typo","wrong":"அப்படியல்ல்","right":"அப்படியல்ல;","why":"extra pulli on final ல"}
+{"key":"10:40","type":"typo","wrong":"நன்றானக","right":"நன்றாக","why":"extra letter ன"}
+{"key":"10:46","type":"typo","wrong":"மன்னமேயே)","right":"முன்னமேயே)","why":"missing vowel sign ு on ம"}
+{"key":"10:48","type":"meaning","wrong":"உண்மையாளராக","right":"உண்மையாளர்களாக","why":"singular noun disagrees with plural subject நீங்கள் (B/S plural)"}
+{"key":"10:49","type":"meaning","wrong":"நீர் கூறும்; தவிர","right":"நீர் கூறும்; \"அல்லாஹ் நாடியதைத் தவிர","why":"missing 'except what Allah wills' (அல்லாஹ் நாடியதைத்) before தவிர; B and S both have it"}
+{"key":"10:49","type":"typo","wrong":"நன்மையே,","right":"நன்மையோ,","why":"wrong vowel sign ே instead of ோ"}
+{"key":"10:49","type":"typo","wrong":"(குறிப்பட்ட","right":"(குறிப்பிட்ட","why":"missing vowel sign ி on ப"}
+{"key":"10:50","type":"typo","wrong":"கூறுவீராக்","right":"கூறுவீராக:","why":"extra pulli on க (garbled punctuation)"}
+{"key":"10:52","type":"typo","wrong":"சவைத்துக்","right":"சுவைத்துக்","why":"missing vowel sign ு on ச"}
+{"key":"10:54","type":"typo","wrong":"காணும்போதுகள்ர்ர்கள்ற","right":"காணும்போது","why":"corrupted OCR characters appended to காணும்போது"}
+{"key":"10:55","type":"typo","wrong":"பெரும்பாரோர்","right":"பெரும்பாலோர்","why":"wrong letter ர instead of ல"}
+{"key":"10:56","type":"typo","wrong":"செல்லப்படவீர்கள்.","right":"செல்லப்படுவீர்கள்.","why":"missing vowel sign ு on ட"}
+{"key":"10:58","type":"typo","wrong":"மகிழ்ச்சிடையட்டும்,","right":"மகிழ்ச்சியடையட்டும்,","why":"missing letter ய"}
+{"key":"10:59","type":"typo","wrong":"கொள்கறீர்கள்;","right":"கொள்கிறீர்கள்;","why":"missing vowel sign ி on க"}
+{"key":"10:60","type":"typo","wrong":"றாளைப்பற்றி","right":"நாளைப்பற்றி","why":"wrong letter ற instead of ந ('Day')"}
+{"key":"10:61","type":"typo","wrong":"சிறயதாயினும்","right":"சிறியதாயினும்","why":"missing vowel sign ி on ற"}
+{"key":"10:64","type":"typo","wrong":"இதுவெ மகத்தான பொரும் வெற்றி ஆகம்.","right":"இதுவே மகத்தான பெரும் வெற்றி ஆகும்.","why":"three typos: வெ->வே, பொ->பெ, ஆகம்->ஆகும்"}
+{"key":"10:65","type":"typo","wrong":"வேச்ச","right":"பேச்சு","why":"wrong letters வேச்ச instead of பேச்சு ('speech')"}
+{"key":"10:65","type":"typo","wrong":"(வல்லனையும்)","right":"(வல்லமையும்)","why":"wrong letter ன instead of ம ('power')"}
+{"key":"10:66","type":"typo","wrong":"வானங்கிளல்","right":"வானங்களில்","why":"swapped vowel/letters in வானங்களில்"}
+{"key":"10:67","type":"typo","wrong":"சகம்","right":"சுகம்","why":"missing vowel sign ு on ச"}
+{"key":"10:68","type":"typo","wrong":"உரியன்","right":"உரியன","why":"extra pulli on ன (masculine singular instead of neuter plural)"}
+{"key":"10:70","type":"typo","wrong":"சிறு சகமே","right":"சிறு சுகமே","why":"missing vowel sign ு on ச"}
+{"key":"10:70","type":"typo","wrong":"அவார்கள்","right":"அவர்கள்","why":"extra vowel sign ா on வ"}
+{"key":"10:70","type":"typo","wrong":"சவைக்கச்","right":"சுவைக்கச்","why":"missing vowel sign ு on ச"}
+{"key":"10:71","type":"typo","wrong":"சமூகத்தாதை","right":"சமூகத்தாரை","why":"wrong letter த instead of ர"}
+{"key":"10:72","type":"typo","wrong":"நிங்கள்","right":"நீங்கள்","why":"wrong vowel நி instead of நீ"}
+{"key":"10:72","type":"typo","wrong":"கூறினார்0.","right":"கூறினார்).","why":"digit 0 instead of closing parenthesis )"}
+{"key":"10:74","type":"typo","wrong":"இவ்hவறே","right":"இவ்வாறே","why":"corrupted ASCII letter h inside Tamil word"}
+{"key":"10:77","type":"typo","wrong":"மூஸர்","right":"மூஸா","why":"OCR error ர் instead of ா in prophet's name மூஸா"}
+{"key":"10:81","type":"typo","wrong":"மூஸர்","right":"மூஸா","why":"OCR error ர் instead of ா in prophet's name மூஸா"}
+{"key":"10:83","type":"meaning","wrong":"நிச்சயமாக பூமியில் வலிமை மிக்கவனாக இருந்தான்;","right":"நிச்சயமாக ஃபிர்அவ்ன் பூமியில் வலிமை மிக்கவனாக இருந்தான்;","why":"missing subject ஃபிர்அவ்ன் (Pharaoh), present in B and S"}
+{"key":"10:87","type":"typo","wrong":"ஆக்கிக் அவற்றில்","right":"ஆக்கிக் கொண்டு அவற்றில்","why":"missing word கொண்டு after ஆக்கிக்"}
+{"key":"10:89","type":"typo","wrong":"(ஒருபோதுமு;)","right":"(ஒருபோதும்)","why":"extra ு and stray semicolon"}
+{"key":"10:92","type":"meaning","wrong":"உம் உடலைப்","right":"உன் உடலைப்","why":"honorific உம் disagrees with familiar உனக்கு/நீ used for Pharaoh in same verse"}
+{"key":"10:93","type":"typo","wrong":"சந்ததியனரை,","right":"சந்ததியினரை,","why":"missing vowel sign ி on ய"}
+{"key":"10:93","type":"typo","wrong":"எத பற்றி","right":"எதைப் பற்றி","why":"missing vowel sign ை and ப் on எத"}
+{"key":"10:94","type":"typo","wrong":"கொளிவீராயின்,","right":"கொள்வீராயின்,","why":"wrong letter ளி instead of ள்"}
+{"key":"10:94","type":"typo","wrong":"பார்ப்பீராக்","right":"பார்ப்பீராக.","why":"extra pulli on க (garbled punctuation)"}
+{"key":"10:97","type":"typo","wrong":"அத்தாட்சிளும்","right":"அத்தாட்சிகளும்","why":"missing letter க"}
+{"key":"10:98","type":"meaning","wrong":"ஏன் ஈமான் கொள்ளாமல் இருக்கவில்லை?","right":"ஏன் ஈமான் கொண்டிருக்கவில்லை?","why":"double negative reverses meaning ('why were they not without believing' instead of 'why did they not believe')"}
+{"key":"10:98","type":"typo","wrong":"சகம் அனுபவிக்கும்","right":"சுகம் அனுபவிக்கும்","why":"missing vowel sign ு on ச"}
+{"key":"10:101","type":"typo","wrong":"கூறுவீராக்","right":"கூறுவீராக.","why":"extra pulli on க (garbled punctuation)"}
+{"key":"10:101","type":"typo","wrong":"பலனளிக் மாட்டா.","right":"பலனளிக்க மாட்டா.","why":"missing letter க"}
+{"key":"10:102","type":"typo","wrong":"எதனiயும்","right":"எதனையும்","why":"corrupted ASCII letter i inside Tamil word"}
+{"key":"10:102","type":"typo","wrong":"எதிர்பார்திருங்கள்","right":"எதிர்பார்த்திருங்கள்","why":"missing letter த்"}
+{"key":"10:103","type":"typo","wrong":"கொண்டவாகளையும்","right":"கொண்டவர்களையும்","why":"wrong letter வ instead of ர்"}
+{"key":"10:104","type":"meaning","wrong":"ஏவப்பட்டுள்ளேம்","right":"ஏவப்பட்டுள்ளேன்","why":"plural ending -ம் disagrees with singular pronoun நான்"}
+{"key":"10:106","type":"typo","wrong":"ஒருவராகிவிடவீர்.","right":"ஒருவராகிவிடுவீர்.","why":"missing vowel sign ு on ட"}
+{"key":"10:108","type":"typo","wrong":"கூறுவீராக்","right":"கூறுவீராக:","why":"extra pulli on க (garbled punctuation)"}
+{"key":"10:108","type":"typo","wrong":"அவர்க தமக்குக்","right":"அவர் தமக்குக்","why":"extra letter க"}
+{"key":"10:109","type":"typo","wrong":"கொள்வீராக்","right":"கொள்வீராக.","why":"extra pulli on க (garbled punctuation)"}
+{"key":"11:3","type":"typo","wrong":"பயப்பகிறேன்","right":"பயப்படுகிறேன்","why":"missing syllable டு"}
+{"key":"11:5","type":"typo","wrong":"கொள்வதற்காககத்","right":"கொள்வதற்காகத்","why":"extra letter க"}
+{"key":"11:16","type":"typo","wrong":"அழிந்துவிட்டன்","right":"அழிந்துவிட்டன;","why":"extra pulli on ன (masculine singular instead of neuter plural)"}
+{"key":"11:17","type":"typo","wrong":"கூட்டதார்களில்","right":"கூட்டத்தார்களில்","why":"missing letter த்"}
+{"key":"11:17","type":"typo","wrong":"சந்தேகத்தித்திலிருக்க","right":"சந்தேகத்திலிருக்க","why":"duplicated syllable த்தி"}
+{"key":"11:20","type":"meaning","wrong":"சக்தியை இறந்து விட்டார்கள்","right":"சக்தியை இழந்து விட்டார்கள்","why":"wrong letter ற instead of ழ ('died' instead of 'lost' the ability to hear)"}
+{"key":"11:23","type":"typo","wrong":"சவனபதிக்குரியவர்கள்;","right":"சுவனபதிக்குரியவர்கள்;","why":"missing vowel sign ு on ச"}
+{"key":"11:26","type":"typo","wrong":"அஞ்சகிறேன்","right":"அஞ்சுகிறேன்","why":"missing vowel sign ு on ச"}
+{"key":"11:30","type":"typo","wrong":"அல்லாஹ்வி(ன் தண்டனையி)லிருந் எனக்கு","right":"அல்லாஹ்வி(ன் தண்டனையி)லிருந்து எனக்கு","why":"missing syllable து"}
+{"key":"11:31","type":"typo","wrong":"யாரொரு நன்மையும்","right":"யாதொரு நன்மையும்","why":"wrong letter ர instead of த ('which person' instead of 'any')"}
+{"key":"11:34","type":"typo","wrong":"(பாதொரு)","right":"(யாதொரு)","why":"wrong letter ப instead of ய"}
+{"key":"11:35","type":"typo","wrong":"ஆவென்.","right":"ஆவேன்.","why":"wrong vowel வெ instead of வே"}
+{"key":"11:36","type":"typo","wrong":"விசாரப்படாதீர்ர்க.","right":"விசாரப்படாதீர்கள்.","why":"wrong/garbled ending ர்ர்க instead of ர்கள்"}
+{"key":"11:40","type":"typo","wrong":"தவிர் உம்","right":"தவிர உம்","why":"extra pulli on ர ('avoid' instead of 'except')"}
+{"key":"11:42","type":"typo","wrong":"சமந்து கொண்டு","right":"சுமந்து கொண்டு","why":"missing vowel sign ு on ச"}
+{"key":"11:42","type":"typo","wrong":"விலகி ந்ன்ற","right":"விலகி நின்ற","why":"missing vowel sign ி on ந"}
+{"key":"11:43","type":"typo","wrong":"கட்டiளியிலிருந்து","right":"கட்டளையிலிருந்து","why":"corrupted ASCII letter i and wrong vowel sign"}
+{"key":"11:43","type":"typo","wrong":"ஒருவனாகவி விட்டான்.","right":"ஒருவனாகி விட்டான்.","why":"wrong letter வி instead of கி"}
+{"key":"11:48","type":"typo","wrong":"இறங்குவீராக்","right":"இறங்குவீராக.","why":"extra pulli on க (garbled punctuation)"}
+{"key":"11:48","type":"typo","wrong":"சகம் அனுபவிக்கச்","right":"சுகம் அனுபவிக்கச்","why":"missing vowel sign ு on ச"}
+{"key":"11:52","type":"typo","wrong":"பொளுக்குத்","right":"பொறுக்கத்","why":"wrong letters ளு instead of று and கு instead of க ('to forgive')"}
+{"key":"11:53","type":"meaning","wrong":"என்று (பதில்) கூறினார்.","right":"என்று (பதில்) கூறினார்கள்.","why":"singular verb கூறினார் disagrees with plural subject அவர்கள் (B/S plural)"}
+{"key":"11:54","type":"typo","wrong":"சிலகேட்டைக் கொண்டும்","right":"சில கேட்டைக் கொண்டு","why":"joined words சிலகேட்டைக் and extra -ம் on கொண்டும்"}
+{"key":"11:56","type":"typo","wrong":"எனக்கும் உங்களுக்கு","right":"எனக்கும் உங்களுக்கும்","why":"missing dative suffix -க்கும் ('to you')"}
+{"key":"11:56","type":"typo","wrong":"வழிpயலிருக்கின்றான்.","right":"வழியிலிருக்கின்றான்.","why":"corrupted ASCII letter p inside Tamil word"}
+{"key":"11:57","type":"typo","wrong":"எனற்காக","right":"எதற்காக","why":"wrong letter ன instead of த"}
+{"key":"11:61","type":"typo","wrong":"ஸமுது","right":"ஸமூது","why":"wrong vowel மு instead of மூ in Thamud name"}
+{"key":"11:65","type":"typo","wrong":"சகமனுபவியுங்கள்;","right":"சுகமனுபவியுங்கள்;","why":"missing vowel sign ு on ச"}
+{"key":"11:68","type":"typo","wrong":"கூட்டதினர்","right":"கூட்டத்தினர்","why":"missing letter த்"}
+{"key":"11:75","type":"typo","wrong":"இப்றாஹீமை சகிப்புத்","right":"இப்றாஹீம் சகிப்புத்","why":"extra accusative suffix -ை on subject இப்றாஹீம்"}
+{"key":"11:77","type":"typo","wrong":"லுத்திடம்","right":"லூத்திடம்","why":"wrong vowel லு instead of லூ in prophet Lut's name"}
+{"key":"11:77","type":"typo","wrong":"சரங்கியவராக்","right":"சுருங்கியவராக,","why":"missing ு vowel signs on ச and ர, and extra pulli on க"}
+{"key":"11:78","type":"typo","wrong":"பரிசத்தமானவர்கள்;","right":"பரிசுத்தமானவர்கள்;","why":"missing vowel sign ு on ச"}
+{"key":"11:78","type":"typo","wrong":"அஞ்சங்கள்;","right":"அஞ்சுங்கள்;","why":"missing vowel sign ு on ச"}
+{"key":"11:81","type":"meaning","wrong":"கூறினார்கள்; \"மெய்யாகவே","right":"கூறினார்கள்; \"லூத்தே! மெய்யாகவே","why":"missing vocative name லூத்தே! ('O Lut!'), present in both B and S"}
+{"key":"11:82","type":"typo","wrong":"சடப்பட்ட","right":"சுடப்பட்ட","why":"missing vowel sign ு on ச"}
+{"key":"11:83","type":"typo","wrong":"இடப்பட்டிருந்தன்","right":"இடப்பட்டிருந்தன;","why":"extra pulli on ன (masculine singular instead of neuter plural)"}
+{"key":"11:84","type":"typo","wrong":"மத்யனி","right":"மத்யன்","why":"wrong ending னி instead of ன் in place name மத்யன்"}
+{"key":"11:84","type":"typo","wrong":"நிங்கள்","right":"நீங்கள்","why":"wrong vowel நி instead of நீ"}
+{"key":"11:84","type":"typo","wrong":"நிலையையிலிருப்பதை","right":"நிலையிலிருப்பதை","why":"duplicated syllable யை"}
+{"key":"11:87","type":"typo","wrong":"ஷுஐபெ!","right":"ஷுஐபே!","why":"wrong vowel பெ instead of பே in prophet Shuayb's name"}
+{"key":"11:87","type":"typo","wrong":"(ஏளனாமாக)","right":"(ஏளனமாக)","why":"extra vowel sign ா on ன"}
+{"done": true, "ayahs_read": 260}

@@ -1,0 +1,74 @@
+{"key":"40:41","type":"meaning","wrong":"நெருப்பினால்","right":"நெருப்பின்பால்","why":"says 'by/with fire' instead of 'toward the fire' (B: நரகத்திற்கு, S: நரகத்தின் பக்கம்)"}
+{"key":"40:42","type":"meaning","wrong":"ஆனால் நானோ யாவரையும்","right":"ஆனால் நானோ உங்களை யாவரையும்","why":"missing object pronoun 'you' (உங்களை); B and S both include it"}
+{"key":"40:47","type":"typo","wrong":"நினைவுட்டுவீராக!","right":"நினைவூட்டுவீராக!","why":"missing long vowel ூ (உ -> ஊ)"}
+{"key":"40:47","type":"meaning","wrong":"வைப்பீர்களாக?","right":"வைப்பீர்களா?","why":"imperative ending instead of question 'will you avert?' (B: தடுத்துவிட முடியுமா?, S: தடுப்பீர்களா?)"}
+{"key":"40:50","type":"typo","wrong":"வழி கேட்டிலில்லாமல்","right":"வழிகேட்டிலில்லாமல்","why":"broken compound word"}
+{"key":"40:52","type":"meaning","wrong":"புகழ் கூறுதல்","right":"புகல் கூறுதல்","why":"says 'praise' (புகழ்) instead of 'excuses' (புகல்) (B: புகல்கள், S: சாக்குபோக்குகள்)"}
+{"key":"40:64","type":"typo","wrong":"அகிலதாருக்கெல்லாம்","right":"அகிலத்தாருக்கெல்லாம்","why":"missing consonant த்"}
+{"key":"41:21","type":"typo","wrong":"கூறுனீர்கள்?","right":"கூறினீர்கள்?","why":"wrong vowel ு instead of ி in verb"}
+{"key":"41:25","type":"typo","wrong":"உறுதியாககிவிட்டது","right":"உறுதியாகிவிட்டது","why":"extra letter க"}
+{"key":"41:26","type":"typo","wrong":"செவி ஏற்காதீர்கள.","right":"செவி ஏற்காதீர்கள்.","why":"missing pulli on ள"}
+{"key":"41:33","type":"meaning","wrong":"அவரைவிட யார்?\" (இருக்கின்றார்?)","right":"அவரைவிட அழகான வார்த்தை கூறுபவர் யார்?","why":"missing phrase 'better in speech' (B: அழகான வார்த்தை கூறுபவர், S: பேச்சால் மிக அழகானவர்); also stray quote"}
+{"key":"41:34","type":"meaning","wrong":"நீங்கள் (தீமையை)","right":"நீர் (தீமையை)","why":"plural pronoun நீங்கள் mismatches singular verb கொள்வீராக and singular address in B and S"}
+{"key":"41:36","type":"meaning","wrong":"உங்களுக்கு ஷைத்தானிடத்திலிருந்து","right":"ஷைத்தானிடத்திலிருந்து","why":"extra plural pronoun உங்களுக்கு conflicts with singular உம்மைத் தூண்டுமாயின்"}
+{"key":"41:40","type":"typo","wrong":"விரும்பதைச்","right":"விரும்பியதைச்","why":"missing ிய"}
+{"key":"41:43","type":"typo","wrong":"மன்னிபோனாகவும்","right":"மன்னிப்போனாகவும்","why":"missing consonant ப்"}
+{"key":"41:44","type":"meaning","wrong":"அவர் (கண்)களில்","right":"அவர்களின் (கண்)களில்","why":"singular 'his' instead of plural 'their' (B: அவர்களுடைய, S: அவர்கள்)"}
+{"key":"41:44","type":"typo","wrong":"குருட்டுதனமும்","right":"குருட்டுத்தனமும்","why":"missing consonant த்"}
+{"key":"41:45","type":"typo","wrong":"இருக்கினறனர்.","right":"இருக்கின்றனர்.","why":"missing pulli on ன"}
+{"key":"41:50","type":"typo","wrong":"சவைக்கச்","right":"சுவைக்கச்","why":"missing ு; சவைக்கச் means 'chew' instead of 'taste'"}
+{"key":"42:5","type":"typo","wrong":"மன்னப்பவன்;","right":"மன்னிப்பவன்;","why":"missing vowel sign ி"}
+{"key":"42:7","type":"typo","wrong":"பொழியிலான","right":"மொழியிலான","why":"wrong letter பொ instead of மொ ('language')"}
+{"key":"42:7","type":"typo","wrong":"வஹீஅறிவிக்கிறோம்;","right":"வஹீ அறிவிக்கிறோம்;","why":"joined words"}
+{"key":"42:14","type":"typo","wrong":"ஏற்பட்டடிருக்காவிடில்,","right":"ஏற்பட்டிருக்காவிடில்,","why":"extra letter ட"}
+{"key":"42:15","type":"typo","wrong":"சேர்ப்பன்,","right":"சேர்ப்பான்,","why":"missing long vowel sign ா"}
+{"key":"42:25","type":"typo","wrong":"கோறுதலை","right":"கோருதலை","why":"wrong letter ற instead of ர"}
+{"key":"42:27","type":"typo","wrong":"பூமியியல்","right":"பூமியில்","why":"extra யி; பூமியியல் means 'geography' instead of 'on earth'"}
+{"key":"42:28","type":"meaning","wrong":"மறையை","right":"மழையை","why":"says 'scripture/secret' (மறை) instead of 'rain' (மழை) (B and S: மழையை)"}
+{"key":"42:36","type":"typo","wrong":"வாழ்ககையின்","right":"வாழ்க்கையின்","why":"missing pulli on first க"}
+{"key":"42:37","type":"typo","wrong":"எத்தகையொரென்றால்","right":"எத்தகையோரென்றால்","why":"short vowel ொ instead of long ோ"}
+{"key":"42:40","type":"typo","wrong":"தீமைக்கும் கூலி","right":"தீமைக்குக் கூலி","why":"wrong ending ம் instead of க்"}
+{"key":"42:45","type":"typo","wrong":"(மறைவகாக்)","right":"(மறைவாகக்)","why":"misplaced vowel sign ா"}
+{"key":"42:45","type":"typo","wrong":"கடைக்ககண்ணால்","right":"கடைக்கண்ணால்","why":"extra letter க"}
+{"key":"42:45","type":"typo","wrong":"கொண்டவரப்","right":"கொண்டுவரப்","why":"missing vowel sign ு (ட -> டு)"}
+{"key":"42:48","type":"typo","wrong":"(பாவத்தின காரணத்)தால்","right":"(பாவத்தின் காரணத்)தால்","why":"missing pulli on ன"}
+{"key":"42:51","type":"typo","wrong":"பேசவதில்லை","right":"பேசுவதில்லை","why":"missing vowel sign ு"}
+{"key":"42:52","type":"typo","wrong":"அடியார்களில","right":"அடியார்களில்","why":"missing pulli on ல"}
+{"key":"42:52","type":"typo","wrong":"பதையில்","right":"பாதையில்","why":"missing long vowel sign ா"}
+{"key":"43:8","type":"typo","wrong":"முன்னருந்தோரின்","right":"முன்னிருந்தோரின்","why":"wrong vowel ு instead of ி (ரு -> ரி)"}
+{"key":"43:10","type":"typo","wrong":"விரும்பி இடத்திற்குச்","right":"விரும்பிய இடத்திற்குச்","why":"missing letter ய"}
+{"key":"43:13","type":"typo","wrong":"கொள்வதற்காக்","right":"கொள்வதற்காக;","why":"wrong ending க் instead of க"}
+{"key":"43:22","type":"typo","wrong":"அடிச்சவடுகளையே","right":"அடிச்சுவடுகளையே","why":"missing vowel sign ு"}
+{"key":"43:24","type":"typo","wrong":"சொன்hர்கள்.","right":"சொன்னார்கள்.","why":"corrupted ASCII letter h instead of னா"}
+{"key":"43:32","type":"typo","wrong":"இவர்களிடையோ","right":"இவர்களிடையே","why":"wrong vowel sign ோ instead of ே"}
+{"key":"43:32","type":"typo","wrong":"ஊழயத்திற்கு","right":"ஊழியத்திற்கு","why":"missing vowel sign ி"}
+{"key":"43:32","type":"typo","wrong":"இவர்களா பங்கிடுகிறார்களா?","right":"இவர்களா பங்கிடுகிறார்கள்?","why":"duplicate question suffix -ஆ"}
+{"key":"43:33","type":"meaning","wrong":"நிராகரிப்போருக்கு நாம்","right":"அர் ரஹ்மானை நிராகரிப்போருக்கு நாம்","why":"omits 'the Most Merciful' (B and S: ரஹ்மானை நிராகரிப்பவர்களுக்கு)"}
+{"key":"43:33","type":"meaning","wrong":"மனிதர்கள் (நிராகரிக்கும்) சமுதாயமாக","right":"மனிதர்கள் (நிராகரிக்கும்) ஒரே சமுதாயமாக","why":"missing 'one' (ஒரே) community (B: ஒரே வகுப்பினராக, S: ஒரே ஒரு சமுதாயமாக)"}
+{"key":"43:34","type":"typo","wrong":"வாயல்களையும்,","right":"வாயில்களையும்,","why":"missing vowel sign ி (ய -> யி)"}
+{"key":"43:35","type":"typo","wrong":"வாழ்ககையிலுள்ள","right":"வாழ்க்கையிலுள்ள","why":"missing pulli on first க"}
+{"key":"43:35","type":"typo","wrong":"வெறில்லை","right":"வேறில்லை","why":"short vowel ெ instead of long ே"}
+{"key":"43:46","type":"typo","wrong":"திடடமாக","right":"திட்டமாக","why":"missing pulli on first ட"}
+{"key":"43:46","type":"meaning","wrong":"நிச்சயமாக நாம் அகிலங்களின்","right":"நிச்சயமாக நான் அகிலங்களின்","why":"wrong pronoun 'we' (நாம்) instead of 'I' (நான்); Musa speaking (B and S: நான்)"}
+{"key":"43:48","type":"typo","wrong":"காட்டி ஒவ்வோர்","right":"காட்டிய ஒவ்வோர்","why":"missing letter ய"}
+{"key":"43:49","type":"typo","wrong":"சூனியக்காரரேச","right":"சூனியக்காரரே!","why":"corrupted letter ச instead of exclamation mark"}
+{"key":"43:49","type":"typo","wrong":"அறுதிமானம் செய்திருப்பதால்,","right":"வாக்குறுதி அளித்திருப்பதால்,","why":"non-standard/corrupted word அறுதிமானம் for 'covenant/promise' (B: வாக்குறுதி, S: வாக்களித்ததை)"}
+{"key":"43:62","type":"typo","wrong":"விடடும்)","right":"விட்டும்)","why":"missing pulli on first ட"}
+{"key":"43:63","type":"typo","wrong":"கீழ்படியுங்கள்","right":"கீழ்ப்படியுங்கள்","why":"missing consonant ப்"}
+{"key":"43:65","type":"typo","wrong":"செயதார்களே","right":"செய்தார்களே","why":"missing pulli on ய"}
+{"key":"43:66","type":"typo","wrong":"திடுகூறாக","right":"திடீரென","why":"corrupted/non-standard word for 'suddenly' (B: திடீரென, S: திடீரென்று)"}
+{"key":"43:69","type":"typo","wrong":"வழிப்பட்டு நடந்த","right":"வழிபட்டு நடந்த","why":"extra consonant ப்"}
+{"key":"43:71","type":"typo","wrong":"அதிலுள்ளன்","right":"அதிலுள்ளன","why":"wrong ending ன் instead of ன (plural neuter)"}
+{"key":"43:72","type":"typo","wrong":"(நன்மையான) தன்","right":"(நன்மையான)தின்","why":"broken word missing ி"}
+{"key":"43:77","type":"typo","wrong":"சப்பதமிடுவார்கள்;","right":"சப்தமிடுவார்கள்;","why":"misspelling reads 'oath' instead of 'shout/cry' (B: சப்தமிடுவார்கள்)"}
+{"key":"43:80","type":"typo","wrong":"தனித்திருந்த","right":"தனித்திருந்து","why":"wrong ending த instead of து"}
+{"key":"43:80","type":"typo","wrong":"பேசவதையும்","right":"பேசுவதையும்","why":"missing vowel sign ு"}
+{"key":"43:80","type":"meaning","wrong":"நம் தூதர்களை","right":"நம் தூதர்கள்","why":"accusative case instead of nominative subject; reads 'write our messengers' instead of 'our messengers write' (B: வானவர்கள், S: தூதர்கள்)"}
+{"key":"43:82","type":"typo","wrong":"பரிசத்தமானவன்.","right":"பரிசுத்தமானவன்.","why":"missing vowel sign ு"}
+{"key":"43:85","type":"typo","wrong":"ஆடசி","right":"ஆட்சி","why":"missing pulli on ட"}
+{"key":"43:85","type":"typo","wrong":"அவனுக்குடையதே,","right":"அவனுடையதே,","why":"blended/misspelled word (அவனுக்கு + உடையதே)"}
+{"key":"43:86","type":"typo","wrong":"(ஏற்றவர்காளாக","right":"(ஏற்றவர்களாக","why":"extra vowel sign ா on கா"}
+{"key":"43:86","type":"typo","wrong":"பேசவர்).","right":"பேசுவர்).","why":"missing vowel sign ு"}
+{"key":"43:87","type":"typo","wrong":"அவ்வாறிக்கும்","right":"அவ்வாறிருக்கும்","why":"missing syllable ரு"}
+{"key":"43:89","type":"typo","wrong":"(உண்மைமை பின்னர்)","right":"(உண்மையை பின்னர்)","why":"wrong suffix மை instead of யை"}
+{"done": true, "ayahs_read": 260}

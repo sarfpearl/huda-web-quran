@@ -1,0 +1,29 @@
+{"key":"72:23","type":"typo","wrong":"தூதுவத்துவத்தையும்","right":"தூதுத்துவத்தையும்","why":"Extra letter 'வ'; J writes 'தூதுத்துவச்' in 72:28."}
+{"key":"72:26","type":"typo","wrong":"மறைவனாவற்றை","right":"மறைவானவற்றை","why":"Misplaced vowel sign 'ா': should be 'வானவற்றை' (the unseen things)."}
+{"key":"72:27","type":"typo","wrong":"நடத்தாட்டுகிறான்","right":"நடாத்துகிறான்","why":"Garbled verb spelling; should be 'நடாத்துகிறான்' (or 'நடத்துகிறான்', sends/conducts)."}
+{"key":"73:6","type":"meaning","wrong":"(அகத்தையும் வல்லது.","right":"(அகத்தையும் அடக்க) வல்லது.","why":"Unclosed parenthesis and missing verb; Arabic 'ashaddu wat'an' means stronger in restraining/taming the inner self (cf. B)."}
+{"key":"73:11","type":"typo","wrong":"பொய்ப்பிப்வர்களாகிய","right":"பொய்ப்பிப்பவர்களாகிய","why":"Missing letter 'ப' in 'பொய்ப்பிப்பவர்களாகிய' (deniers)."}
+{"key":"73:12","type":"typo","wrong":"நிச்சமயாக","right":"நிச்சயமாக","why":"Swapped letters 'ம' and 'ய' in 'நிச்சயமாக' (surely)."}
+{"key":"73:19","type":"typo","wrong":"நல்லுபபதேசமாகும்","right":"நல்லுபதேசமாகும்","why":"Duplicated letter 'ப' in 'நல்லுபதேசமாகும்' (good admonition)."}
+{"key":"73:20","type":"meaning","wrong":"இன்னும் இதில் மூன்றில் ஒரு பாகத்திலோ","right":"இன்னும் அதில் மூன்றில் ஒரு பாகத்திலோ","why":"'இதில்' (in this) should be 'அதில்' (in it, i.e., the night), matching 'அதில் பாதியோ' just before it."}
+{"key":"73:20","type":"typo","wrong":"ஆத்மாக்களுக்காச்","right":"ஆத்மாக்களுக்காகச்","why":"Missing letter 'க' in 'ஆத்மாக்களுக்காகச்' (for your souls)."}
+{"key":"73:20","type":"typo","wrong":"நிச்சயமா அல்லாஹ்","right":"நிச்சயமாக அல்லாஹ்","why":"Missing letter 'க' in 'நிச்சயமாக' (surely)."}
+{"key":"74:6","type":"typo","wrong":"அதிமாகப்","right":"அதிகமாகப்","why":"Missing letter 'க' in 'அதிகமாகப்' (more)."}
+{"key":"74:6","type":"meaning","wrong":"பொறும்","right":"பெறும்","why":"Wrong vowel sign: 'பொறும்' means endure, whereas 'பெறும்' (gain/receive) matches B and Arabic 'tastakthir'."}
+{"key":"75:5","type":"typo","wrong":"வர விருப்பதை","right":"வரவிருப்பதை","why":"Broken word: extraneous space inside 'வரவிருப்பதை'."}
+{"key":"75:6","type":"typo","wrong":"எப்போழுது","right":"எப்பொழுது","why":"Wrong vowel sign 'போ' instead of 'பொ' (conflating 'எப்போது' and 'எப்பொழுது')."}
+{"key":"75:16","type":"typo","wrong":"ஓதவதற்காக","right":"ஓதுவதற்காக","why":"Missing vowel sign 'ு' in 'ஓதுவதற்காக' (in order to recite)."}
+{"key":"75:23","type":"typo","wrong":"நோக்கிய வையாக","right":"நோக்கியவையாக","why":"Broken word: extraneous space inside 'நோக்கியவையாக'."}
+{"key":"76:1","type":"typo","wrong":"கூறுவற்கில்லாத","right":"கூறுவதற்கில்லாத","why":"Missing letter 'த' in 'கூறுவதற்கில்லாத' (cf. B)."}
+{"key":"76:16","type":"typo","wrong":"அமைந்திருப்பார்கள்","right":"அமைத்திருப்பார்கள்","why":"Wrong consonant 'ந்' instead of 'த்': object 'அவற்றை' requires transitive 'அமைத்திருப்பார்கள்' (measured/determined them out), not intransitive 'அமைந்திருப்பார்கள்'."}
+{"key":"77:22","type":"typo","wrong":"குறிப்பிடட","right":"குறிப்பிட்ட","why":"Missing pulli (virama) on first 'ட' in 'குறிப்பிட்ட' (appointed/fixed)."}
+{"key":"77:24","type":"typo","wrong":"பொய்ப்பிப்வர்களுக்கு","right":"பொய்ப்பிப்பவர்களுக்கு","why":"Missing letter 'ப' in 'பொய்ப்பிப்பவர்களுக்கு' (deniers)."}
+{"key":"77:28","type":"typo","wrong":"பொய்ப்பிப்வர்களுக்கு","right":"பொய்ப்பிப்பவர்களுக்கு","why":"Missing letter 'ப' in 'பொய்ப்பிப்பவர்களுக்கு' (deniers)."}
+{"key":"77:36","type":"meaning","wrong":"புகழ் கூறவும்","right":"புகல் கூறவும்","why":"Wrong word 'புகழ்' (praise) instead of 'புகல்' (excuse/pretext); matches B 'புகல் கூறவும்' and J 75:15 'புகல்களை'."}
+{"key":"77:37","type":"typo","wrong":"பொய்பிப்பவர்களுக்கு","right":"பொய்ப்பிப்பவர்களுக்கு","why":"Missing letter 'ப்' in 'பொய்ப்பிப்பவர்களுக்கு' (deniers)."}
+{"key":"77:40","type":"typo","wrong":"பொய்ப்பிப்வர்களுக்கு","right":"பொய்ப்பிப்பவர்களுக்கு","why":"Missing letter 'ப' in 'பொய்ப்பிப்பவர்களுக்கு' (deniers)."}
+{"key":"78:22","type":"typo","wrong":"மீறிவர்களுக்குத்","right":"மீறியவர்களுக்குத்","why":"Missing letter 'ய' in 'மீறியவர்களுக்குத்' (transgressors)."}
+{"key":"78:37","type":"typo","wrong":"இடையேயுள்ள வற்றிற்கும்","right":"இடையேயுள்ளவற்றிற்கும்","why":"Broken word: extraneous space before suffix 'வற்றிற்கும்'."}
+{"key":"78:38","type":"typo","wrong":"கொடுகிறானோ","right":"கொடுக்கிறானோ","why":"Missing letter 'க்' in 'கொடுக்கிறானோ' (grants/gives)."}
+{"key":"79:2","type":"typo","wrong":"இலோசாகக்","right":"இலேசாகக்","why":"Wrong vowel sign 'லோ' instead of 'லே' in 'இலேசாகக்' (gently/lightly; cf. J 74:10 'இலேசானதல்ல')."}
+{"done": true, "ayahs_read": 260}

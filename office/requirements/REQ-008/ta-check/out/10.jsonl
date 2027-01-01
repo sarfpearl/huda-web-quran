@@ -1,0 +1,45 @@
+{"key":"19:92","type":"meaning","wrong":"அல்லாஹ்வுக்குத் தேவையில்லாதது","right":"அர்ரஹ்மானுக்குத் தகுமானதல்ல","why":"J says 'unnecessary for Allah' while B and S both say 'not befitting for Ar-Rahman'."}
+{"key":"20:12","type":"meaning","wrong":"நாம் தான் உம்முடைய இறைவன்","right":"நான் தான் உம்முடைய இறைவன்","why":"Pronoun mismatch: J uses plural 'we' (நாம்) instead of singular 'I' (நான்) as in B and S."}
+{"key":"20:13","type":"meaning","wrong":"நாம் உம்மை (என் தூதராக)த் தேர்ந்தெடுத்தேன்","right":"நான் உம்மை (என் தூதராக)த் தேர்ந்தெடுத்தேன்","why":"Pronoun-verb mismatch: 'we' (நாம்) conflicts with singular 'என்' and 'தேர்ந்தெடுத்தேன்'; B and S both say 'I' (நான்)."}
+{"key":"20:14","type":"meaning","wrong":"நாம் தான் அல்லாஹ்! என்னைத் தவிர","right":"நான் தான் அல்லாஹ்! என்னைத் தவிர","why":"Pronoun mismatch: 'we' (நாம்) conflicts with singular 'என்னைத் தவிர'; B and S both say 'I' (நான்)."}
+{"key":"20:16","type":"meaning","wrong":"தன் பின்பற்றுபவன்","right":"தன் மன இச்சையைப் பின்பற்றுபவன்","why":"Missing object 'desires' (மன இச்சையை / சரீர இச்சையை) present in both B and S."}
+{"key":"20:40","type":"typo","wrong":"தங்கியிந்தீர்","right":"தங்கியிருந்தீர்","why":"Missing syllable 'ரு' in 'தங்கியிருந்தீர்'."}
+{"key":"20:60","type":"meaning","wrong":"சூழ்ச்சிக்காரர்களை","right":"சூழ்ச்சிகளையெல்லாம்","why":"J says 'plotters/conspirators' (people) while B and S both say 'all his schemes/plot'."}
+{"key":"20:72","type":"typo","wrong":"என்று கூறினார்.","right":"என்று கூறினார்கள்.","why":"Singular verb 'கூறினார்' used for plural subject 'அவர்கள்' (the magicians, as in 20:73)."}
+{"key":"20:73","type":"meaning","wrong":"கட்டாயப் படுத்தினால்","right":"கட்டாயப் படுத்தியதால்","why":"Conditional 'if you force us' instead of past causal 'because you forced us' as in B and S."}
+{"key":"20:80","type":"typo","wrong":"தூர்(ஸினாய்) மலையின்)","right":"தூர்(ஸினாய்) மலையின்","why":"Extra unmatched closing parenthesis after 'மலையின்'."}
+{"key":"20:84","type":"typo","wrong":"என்று கூறினான்.","right":"என்று கூறினார்.","why":"Inconsistent non-honorific verb 'கூறினான்' for Prophet Musa (sentence begins with 'அதற்கவர்')."}
+{"key":"20:84","type":"typo","wrong":"பற்றித்திருப்திப் படுவதற்காக","right":"பற்றித் திருப்திப்படுவதற்காக","why":"Incorrect word break joining 'பற்றித்' with 'திருப்திப்' and splitting 'திருப்திப்படுவதற்காக'."}
+{"key":"20:87","type":"meaning","wrong":"உங்களுக்குக் கொடுத்திருந்த வாக்குறுதிக்கு","right":"உமக்குக் கொடுத்திருந்த வாக்குறுதிக்கு","why":"Plural 'to you all' (உங்களுக்கு) instead of singular 'to you' (உமக்கு) spoken to Musa, as in B, S, and 20:86."}
+{"key":"20:90","type":"typo","wrong":"சோதிக்கப்ட்டிருக்கிறீர்கள்","right":"சோதிக்கப்பட்டிருக்கிறீர்கள்","why":"Missing letter 'ப' in 'சோதிக்கப்பட்டிருக்கிறீர்கள்'."}
+{"key":"20:102","type":"typo","wrong":"கண்ணுடையோராக்","right":"கண்ணுடையோராக","why":"Extra pulli (்) on final 'க'."}
+{"key":"20:112","type":"typo","wrong":"பயப்படமாட்டார்கள்","right":"பயப்படமாட்டார்","why":"Plural verb 'பயப்படமாட்டார்கள்' used for singular subject 'எவர் ... அவர்'."}
+{"key":"20:119","type":"typo","wrong":"வெயிளில்","right":"வெயிலில்","why":"Wrong letter 'ள' instead of 'ல' in 'வெயிலில்'."}
+{"key":"20:124","type":"typo","wrong":"குருடனாவே","right":"குருடனாகவே","why":"Missing letter 'க' in 'குருடனாகவே'."}
+{"key":"20:130","type":"meaning","wrong":"அது அடைவதற்கு முன்னும்","right":"அது மறைவதற்கு முன்னும்","why":"J says 'before it reaches' (அடைவதற்கு) instead of 'before it sets' (மறைவதற்கு) as in B and S."}
+{"key":"20:135","type":"typo","wrong":"எதிர்பார்த்திருப்பார்களே!","right":"எதிர்பார்த்திருப்பவர்களே!","why":"Verb 'they will wait' instead of nominal 'those who are waiting' (எதிர்பார்த்திருப்பவர்களே) as in B and S."}
+{"key":"21:27","type":"typo","wrong":"எந்க","right":"எந்த","why":"Wrong letter 'க' instead of 'த' in 'எந்த'."}
+{"key":"21:34","type":"typo","wrong":"என்றென்னும்","right":"என்றென்றும்","why":"Spelling error 'என்றென்னும்' instead of 'என்றென்றும்'."}
+{"key":"21:34","type":"typo","wrong":"எனறென்றும்","right":"என்றென்றும்","why":"Missing pulli on 'ன்' in 'என்றென்றும்'."}
+{"key":"21:39","type":"meaning","wrong":"தம் முகங்களையும், தம் முதுகுகளையும்","right":"தம் முகங்களைவிட்டும், தம் முதுகுகளைவிட்டும்","why":"Accusative case instead of ablative 'from their faces and backs', as in B and S."}
+{"key":"21:39","type":"typo","wrong":"செய்யப்படமாலும்","right":"செய்யப்படாமலும்","why":"Missing vowel sign 'ா' in 'செய்யப்படாமலும்'."}
+{"key":"21:41","type":"typo","wrong":"பரிகசிக்கப்ப பட்டார்கள்","right":"பரிகசிக்கப்பட்டார்கள்","why":"Extra 'ப' and space splitting 'பரிகசிக்கப்பட்டார்கள்'."}
+{"key":"21:41","type":"typo","wrong":"சூழ்நது","right":"சூழ்ந்து","why":"Missing pulli (்) on 'ந' in 'சூழ்ந்து'."}
+{"key":"21:43","type":"meaning","wrong":"அவர்களைக் காப்பாற்றும் இருக்கின்றனவா?","right":"அவர்களைக் காப்பாற்றும் தெய்வங்கள் இருக்கின்றனவா?","why":"Missing noun 'gods/deities' (தெய்வங்கள் / கடவுள்கள்) present in both B and S."}
+{"key":"21:47","type":"meaning","wrong":"எனவே எந்த ஓர் ஆத்மாவும்","right":"கியாம நாளில் நீதமான தராசுகளை நாம் நிறுத்துவோம்; எனவே எந்த ஓர் ஆத்மாவும்","why":"Missing opening clause 'We will set up the scales of justice on the Day of Resurrection' present in both B and S."}
+{"key":"21:54","type":"typo","wrong":"என்று கூறினர்.","right":"என்று கூறினார்.","why":"Plural verb 'கூறினர்' used for singular subject 'அவர்' (Prophet Ibrahim)."}
+{"key":"21:73","type":"typo","wrong":"செயல்களைக் புரியுமாறும்","right":"செயல்களைப் புரியுமாறும்","why":"Wrong sandhi consonant 'க்' instead of 'ப்' before 'புரியுமாறும்'."}
+{"key":"21:74","type":"typo","wrong":"அறுவறுப்பான","right":"அருவருப்பான","why":"Wrong letter 'ற' used twice instead of 'ர' in 'அருவருப்பான'."}
+{"key":"21:76","type":"typo","wrong":"ஏற்று))","right":"ஏற்று)","why":"Extra unmatched closing parenthesis."}
+{"key":"21:80","type":"meaning","wrong":"பேரிடும் போது","right":"போரிடும் போது","why":"Wrong vowel 'பே' ('when naming') instead of 'போ' ('when fighting/in war'), as in B and S."}
+{"key":"21:82","type":"typo","wrong":"மற்றி","right":"மற்ற","why":"Extra vowel sign 'ி' on 'ற' in 'மற்ற'."}
+{"key":"21:83","type":"typo","wrong":"பிரார்த்தித் போது","right":"பிரார்த்தித்த போது","why":"Missing letter 'த' in 'பிரார்த்தித்த'."}
+{"key":"21:89","type":"typo","wrong":"பிரார்த்தித் போது","right":"பிரார்த்தித்த போது","why":"Missing letter 'த' in 'பிரார்த்தித்த'."}
+{"key":"21:104","type":"typo","wrong":"சருட்டுவதைப்","right":"சுருட்டுவதைப்","why":"Missing vowel sign 'ு' on 'ச' in 'சுருட்டுவதைப்'."}
+{"key":"21:111","type":"typo","wrong":"குறிப்பட்ட","right":"குறிப்பிட்ட","why":"Missing vowel sign 'ி' on 'ப' in 'குறிப்பிட்ட'."}
+{"key":"22:1","type":"typo","wrong":"மகத்தான்","right":"மகத்தான","why":"Wrong ending 'ன்' instead of 'ன' in 'மகத்தான'."}
+{"key":"22:5","type":"typo","wrong":"கருப்பப்பையில்","right":"கர்ப்பப்பையில்","why":"Extra vowel sign 'ு' in 'கர்ப்பப்பையில்' (should be 'கர்ப்பப்பையில்' or 'கருப்பையில்')."}
+{"key":"22:5","type":"typo","wrong":"நீங்கள","right":"நீங்கள்","why":"Missing pulli (்) on 'ள' in 'நீங்கள்'."}
+{"key":"22:5","type":"typo","wrong":"வரண்ட","right":"வறண்ட","why":"Wrong letter 'ர' instead of 'ற' in 'வறண்ட' (as in B)."}
+{"key":"22:5","type":"typo","wrong":"பசமையாகி","right":"பசுமையாகி","why":"Missing vowel sign 'ு' on 'ச' in 'பசுமையாகி' (as in B)."}
+{"done": true, "ayahs_read": 260}

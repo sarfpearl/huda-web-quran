@@ -1,0 +1,52 @@
+{"key":"6:6","type":"typo","wrong":"தாரை தரையாக","right":"தாரை தாரையாக","why":"Missing vowel sign in second word (தரையாக instead of தாரையாக)"}
+{"key":"6:11","type":"meaning","wrong":"சுற்றி வசனங்களைப்) பொய்ப்பித்தவர்களின்","right":"சுற்றித் திரிந்து (வசனங்களைப்) பொய்ப்பித்தவர்களின்","why":"Missing word திரிந்து and opening parenthesis, breaking the sentence"}
+{"key":"6:16","type":"typo","wrong":"அந்தாளில்","right":"அந்நாளில்","why":"Wrong letter (அந்தாளில் instead of அந்நாளில்)"}
+{"key":"6:18","type":"typo","wrong":"பூரன","right":"பூரண","why":"Wrong nasal consonant (ன instead of ண)"}
+{"key":"6:19","type":"meaning","wrong":"(என்று அவரிடம் கேட்பீராக)","right":"(என்று அவர்களிடம் கேட்பீராக)","why":"Singular pronoun அவரிடம் instead of plural அவர்களிடம்"}
+{"key":"6:33","type":"typo","wrong":"வசனங்களையல்லலவா","right":"வசனங்களையல்லவா","why":"Extra duplicate letter ல"}
+{"key":"6:46","type":"typo","wrong":"கவனிப்பீர்ராக","right":"கவனிப்பீராக","why":"Extra letter ர்"}
+{"key":"6:46","type":"typo","wrong":"இருந்தும);","right":"இருந்தும்);","why":"Missing pulli dot on ம"}
+{"key":"6:50","type":"typo","wrong":"பார்வையுடைவனும்","right":"பார்வையுடையவனும்","why":"Missing letter ய"}
+{"key":"6:52","type":"typo","wrong":"(நயியே!)","right":"(நபியே!)","why":"Wrong letter ய instead of ப"}
+{"key":"6:58","type":"typo","wrong":"அசவரப்படுகின்றீர்களோ","right":"அவசரப்படுகின்றீர்களோ","why":"Transposed letters ச and வ"}
+{"key":"6:60","type":"typo","wrong":"குறிப்பிட்டதவணை","right":"குறிப்பிட்ட தவணை","why":"Two words joined without a space"}
+{"key":"6:66","type":"typo","wrong":"பொருப்பாளன்","right":"பொறுப்பாளன்","why":"Wrong letter ரு instead of று"}
+{"key":"6:67","type":"typo","wrong":"சீக்கரமே","right":"சீக்கிரமே","why":"Missing vowel sign ி on க"}
+{"key":"6:69","type":"typo","wrong":"பொருப்பாகும்","right":"பொறுப்பாகும்","why":"Wrong letter ரு instead of று"}
+{"key":"6:87","type":"typo","wrong":"சதோதரர்களிலிருந்தும்","right":"சகோதரர்களிலிருந்தும்","why":"Wrong letter த instead of க"}
+{"key":"6:91","type":"typo","wrong":"அந்த வேத்தை","right":"அந்த வேதத்தை","why":"Missing letter த in வேதத்தை"}
+{"key":"6:97","type":"meaning","wrong":"நீங்கள் கரையிலும், கடலிலும் உள்ள இருள்களில் நீங்கள் வழியறிந்து","right":"நீங்கள் கரையிலும், கடலிலும் உள்ள இருள்களில் வழியறிந்து","why":"Duplicated pronoun நீங்கள் in the same clause"}
+{"key":"6:101","type":"meaning","wrong":"பொருட்களையும் படைத்தான்.","right":"அவனே எல்லாப் பொருட்களையும் படைத்தான்.","why":"Missing அவனே எல்லாப் (all things), leaving clause incomplete compared to B and S"}
+{"key":"6:128","type":"typo","wrong":"தவனையை","right":"தவணையை","why":"Wrong nasal consonant (ன instead of ண)"}
+{"key":"6:132","type":"typo","wrong":"ஒவ்வொருக்கும்","right":"ஒவ்வொருவருக்கும்","why":"Missing syllable வர in ஒவ்வொருவருக்கும்"}
+{"key":"6:133","type":"typo","wrong":"உங்களைபோக்கி","right":"உங்களைப் போக்கி","why":"Joined words missing space and sandhi ப்"}
+{"key":"6:139","type":"typo","wrong":"அநிந்தவனுமாக","right":"அறிந்தவனுமாக","why":"Wrong letter நி instead of றி"}
+{"key":"6:140","type":"meaning","wrong":"அவர்கள் வழிகெட்டு விட்டனர்,","right":"அவர்கள் நிச்சயமாக நஷ்டமடைந்து விட்டனர்; வழிகெட்டு விட்டனர்,","why":"Dropped statement that they have lost (present in both B and S)"}
+{"key":"6:145","type":"typo","wrong":"நிர்ப்பந்திக்கபட்டு,","right":"நிர்ப்பந்திக்கப்பட்டு,","why":"Missing letter ப்"}
+{"key":"6:145","type":"meaning","wrong":"நிச்சயமாக உங்கள் இறைவன்","right":"நிச்சயமாக உம் இறைவன்","why":"Plural pronoun உங்கள் instead of singular உம் addressing the Prophet as in B and S"}
+{"key":"6:151","type":"meaning","wrong":"நாம் ஓதிக் காண்பிக்கிறேன்;","right":"நான் ஓதிக் காண்பிக்கிறேன்;","why":"Plural pronoun நாம் mismatches singular verb காண்பிக்கிறேன் and B/S (நான்)"}
+{"key":"6:151","type":"typo","wrong":"வெளிப்டையான","right":"வெளிப்படையான","why":"Missing letter ப"}
+{"key":"6:158","type":"typo","wrong":"எதிர்ப் பார்க்கின்றோம்","right":"எதிர்பார்க்கின்றோம்","why":"Single word broken with space and extra pulli"}
+{"key":"6:160","type":"typo","wrong":"வர் ஒருவர்","right":"எவர் ஒருவர்","why":"Missing initial letter எ in எவர்"}
+{"key":"6:161","type":"typo","wrong":"இணைவைப்வர்களில்","right":"இணைவைப்பவர்களில்","why":"Missing letter ப"}
+{"key":"6:163","type":"typo","wrong":"முஸ்லீம்களில்","right":"முஸ்லிம்களில்","why":"Long vowel லீ instead of short லி"}
+{"key":"6:165","type":"typo","wrong":"கருணையுடயவன்.","right":"கருணையுடையவன்.","why":"Missing vowel sign ெ on ட"}
+{"key":"7:20","type":"typo","wrong":"என்றென்னும்","right":"என்றென்றும்","why":"Wrong letters ன்னு instead of ன்று"}
+{"key":"7:30","type":"typo","wrong":"கூட்டதாருக்கு","right":"கூட்டத்தாருக்கு","why":"Missing letter த்"}
+{"key":"7:33","type":"typo","wrong":"அறியாவற்றை","right":"அறியாதவற்றை","why":"Missing letter த"}
+{"key":"7:34","type":"typo","wrong":"ஒவ்வோரு","right":"ஒவ்வொரு","why":"Long vowel ோ instead of short ொ"}
+{"key":"7:34","type":"typo","wrong":"கூட்டதாருக்கும்","right":"கூட்டத்தாருக்கும்","why":"Missing letter த்"}
+{"key":"7:36","type":"typo","wrong":"பொய்பித்து","right":"பொய்ப்பித்து","why":"Missing letter ப்"}
+{"key":"7:36","type":"typo","wrong":"பெருமையடித்தார்வளோ","right":"பெருமையடித்தார்களோ","why":"Wrong letter வ instead of க"}
+{"key":"7:47","type":"typo","wrong":"அக்கரமக்காரர்களுடனே","right":"அக்கிரமக்காரர்களுடனே","why":"Missing vowel sign ி on க"}
+{"key":"7:55","type":"typo","wrong":"மீறியவர்கவளை","right":"மீறியவர்களை","why":"Extra letter வ"}
+{"key":"7:64","type":"typo","wrong":"கூட்டதாராகவே","right":"கூட்டத்தாராகவே","why":"Missing letter த்"}
+{"key":"7:65","type":"typo","wrong":"சதோரர்","right":"சகோதரர்","why":"Missing க syllable in சகோதரர்"}
+{"key":"7:72","type":"typo","wrong":"காப்பற்றினோம்","right":"காப்பாற்றினோம்","why":"Missing vowel sign ா on ப"}
+{"key":"7:73","type":"typo","wrong":"கூட்டதாரிடம்","right":"கூட்டத்தாரிடம்","why":"Missing letter த்"}
+{"key":"7:74","type":"typo","wrong":"வீடகளை","right":"வீடுகளை","why":"Missing vowel sign ு on ட"}
+{"key":"7:74","type":"typo","wrong":"என்றும கூறினார்","right":"என்றும் கூறினார்","why":"Missing pulli dot on ம"}
+{"key":"7:77","type":"typo","wrong":"அச்சறுத்துவதை","right":"அச்சுறுத்துவதை","why":"Wrong letter ச instead of சு"}
+{"key":"7:85","type":"typo","wrong":"அவர்களுடை சகோதரராகிய","right":"அவர்களுடைய சகோதரராகிய","why":"Missing final letter ய"}
+{"key":"7:86","type":"typo","wrong":"என்னுவாயிற்று","right":"என்னவாயிற்று","why":"Extra vowel sign ு on ன"}
+{"done": true, "ayahs_read": 260}

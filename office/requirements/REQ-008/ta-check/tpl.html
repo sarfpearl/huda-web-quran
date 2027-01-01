@@ -1,0 +1,69 @@
+<!doctype html><html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>தமிழ் பிழை சரிபார்ப்பு</title><style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6a6a64;--line:#ddd9cf;--acc:#0b6b53;--hl:#ffe45c}
+@media(prefers-color-scheme:dark){:root{--bg:#121211;--card:#1c1c1a;--tx:#ecebe6;--mut:#a3a29a;--line:#34332f;--acc:#46b898}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.75 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:16px}h1{font-size:22px;margin:8px 0}
+.note{color:var(--mut);font-size:14px}
+.bar{background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}#tabs{position:sticky;top:0;z-index:2}
+button,input{font:inherit;font-size:14px;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.h{display:flex;justify-content:space-between;font-weight:700}
+.l{margin:8px 0}.l b{display:block;font-size:12px;color:var(--mut);font-weight:600}
+mark{background:var(--hl);color:#111;border-radius:3px;padding:0 2px}
+.ev{font-size:14px;color:var(--mut);margin:0;padding-left:18px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}details{font-size:14px;margin-top:8px}
+.ar{direction:rtl;text-align:right;font-size:20px}
+.pg{display:flex;gap:10px;justify-content:center;align-items:center;margin:16px 0}
+textarea{width:100%;height:160px}
+</style></head><body><main>
+<h1>தமிழ் அர்த்தம் (Jan Trust): பிழை சரிபார்ப்பு</h1>
+<p class="note">6236 ஆயத்தும் பார்த்தாச்சு. பட்டியல்ல __NAYAH__ ஆயத். <b>எந்த file-உம் உங்க OK இல்லாம மாறாது.</b></p>
+<details class="note"><summary>என்ன பார்க்கல, எவ்வளவு நம்பலாம்</summary>
+<ul><li>எல்லா வார்த்தையும் எண்ணிப் பார்த்தாச்சு; எல்லா ஆயத்தையும் Antigravity (computer) பாகவி, உமர் ஷரீஃப் அர்த்தத்தோட ஒப்பிட்டது. ஒவ்வொரு கண்டுபிடிப்பையும் மனுஷன் சரிபார்க்கல.</li>
+<li>நாங்களே மறைச்சு வெச்ச 48 சோதனைப் பிழைகள்ல 43-ஐ தான் பிடிச்சது (சுமார் 90%). அதனால இன்னும் சில பிழைகள் இருக்கலாம்.</li>
+<li>Jan Trust அச்சுப் புத்தகமோ scan-ஓ online-ல கிடைக்கல. அரபி மூலத்தோட எல்லா ஆயத்தையும் ஒப்பிடல.</li>
+<li>மற்ற மொழிகள் பார்க்கல.</li>
+<li>61:5 “சருகிய”: உமர் ஷரீஃப்-லயும் இதே spelling, அதனால பட்டியல்ல சேர்க்கல. 28:57 வகை ஆறு ஆயத் வேற conversation-ல சரி பண்ணியாச்சு.</li></ul></details>
+<div class="bar" id="tabs"></div>
+<div class="bar"><input id="q" placeholder="ஆயத் எண் (2:16) அல்லது வார்த்தை"><button id="todo">முடிவு செய்யாதது மட்டும்</button><button id="all">இந்தப் பக்கத்துல மீதி எல்லாம் “மாத்தலாமா”</button><button id="copy">முடிவுகளை copy பண்ணு</button></div>
+<p class="note" id="stat"></p><textarea id="out" hidden readonly></textarea>
+<div id="list"></div><div class="pg"><button id="prev">‹ முந்தையது</button><span id="pn"></span><button id="next">அடுத்தது ›</button></div>
+</main><script>
+const D=__DATA__,G={sure:'உறுதியான எழுத்துப்பிழை',doubt:'சந்தேகம்',meaning:'அர்த்தம் மாறுது'},V={y:'மாத்தலாமா',n:'வேண்டாமா',u:'தெரியல'},N=25;
+const $=i=>document.getElementById(i),KEY='ta-proof-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+D.items.forEach(o=>{if(o.pre&&!S[o.id])S[o.id]=o.pre});
+let tab='sure',page=0,todo=false,shown=[];
+const E=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function hl(x,o){const h=new Set(o.split(/\s+/));return x.split(/(\s+)/).map(p=>p.trim()&&!h.has(p)?'<mark>'+E(p)+'</mark>':E(p)).join('')}
+function line(t,w,r,o){const i=t.indexOf(w);if(!w||i<0)return E(t);let a=Math.max(0,i-110),b=Math.min(t.length,i+w.length+110);
+if(a)a=t.lastIndexOf(' ',a)+1;if(b<t.length){const j=t.indexOf(' ',b);b=j<0?t.length:j}
+return (a?'… ':'')+E(t.slice(a,i))+hl(r,o)+E(t.slice(i+w.length,b))+(b<t.length?' …':'')}
+function draw(){const q=$('q').value.trim();
+const f=D.items.filter(o=>(q?(/^\d+:\d+$/.test(q)?o.k===q:(o.w+' '+o.r+' '+D.a[o.k][0]).includes(q)):o.g===tab)&&(!todo||!S[o.id]));
+const P=Math.max(1,Math.ceil(f.length/N));page=Math.min(page,P-1);shown=f.slice(page*N,page*N+N);
+$('list').innerHTML=shown.map(o=>{const [t,b,s,ar]=D.a[o.k];const miss=o.kd==='miss';
+return `<div class="c"><div class="h"><span>${o.k}</span><span class="note">${G[o.g]}</span></div>
+<div class="l"><b>இப்போ உள்ளது</b>${miss?E(t):line(t,o.w,o.w,o.r)}</div>
+${miss?`<div class="l"><b>ஒப்பிட: பாகவி (இதைச் சேர்க்கப் போறதில்ல)</b>${E(b)}</div>`:`<div class="l"><b>${o.kd==='add'||o.kd==='reword'?'பரிந்துரை (யூகம்)':'திருத்தியது'}</b>${line(t,o.w,o.r,o.w)}</div>`}
+<ul class="ev">${o.ev.map(x=>'<li>'+E(x)+'</li>').join('')}</ul>
+<details><summary>ஆதாரம்: அரபி, பாகவி, உமர் ஷரீஃப், முழு ஆயத்</summary><div class="ar" lang="ar">${ar}</div><div class="l"><b>Jan Trust</b>${E(t)}</div><div class="l"><b>பாகவி</b>${E(b)}</div><div class="l"><b>உமர் ஷரீஃப்</b>${E(s)}</div></details>
+<div class="btns" data-id="${E(o.id)}">${Object.keys(V).map(v=>`<button data-v="${v}" class="${S[o.id]===v?'on':''}">${V[v]}</button>`).join('')}</div></div>`}).join('')||'<p>எதுவும் இல்ல.</p>';
+$('tabs').innerHTML=Object.keys(G).map(g=>`<button data-g="${g}" class="${g===tab&&!q?'on':''}">${G[g]} (${D.items.filter(o=>o.g===g).length})</button>`).join('');
+$('pn').textContent=`${page+1} / ${P}`;stat()}
+function stat(){const c={y:0,n:0,u:0};D.items.forEach(o=>S[o.id]&&c[S[o.id]]++);
+$('stat').textContent=`முடிவு: ${c.y+c.n+c.u} / ${D.items.length} — மாத்தலாமா ${c.y}, வேண்டாமா ${c.n}, தெரியல ${c.u}`}
+$('tabs').onclick=e=>{const g=e.target.dataset.g;if(g){tab=g;page=0;$('q').value='';draw()}};
+$('list').onclick=e=>{const v=e.target.dataset.v;if(!v)return;const p=e.target.parentNode,id=p.dataset.id;
+S[id]=S[id]===v?undefined:v;save();[...p.children].forEach(b=>b.classList.toggle('on',b.dataset.v===S[id]));stat()};
+$('all').onclick=()=>{shown.forEach(o=>{if(!S[o.id])S[o.id]='y'});save();draw()};
+$('todo').onclick=()=>{todo=!todo;$('todo').classList.toggle('on',todo);page=0;draw()};
+$('q').oninput=()=>{page=0;draw()};
+$('prev').onclick=()=>{if(page){page--;draw();scrollTo(0,0)}};$('next').onclick=()=>{page++;draw();scrollTo(0,0)};
+$('copy').onclick=async()=>{const txt='முடிவுகள்\n'+Object.keys(V).map(v=>{const x=D.items.filter(o=>S[o.id]===v);return `## ${V[v]} (${x.length})\n`+x.map(o=>`${o.k} | ${o.w||'(விடுபட்டது)'} → ${o.r}`).join('\n')}).join('\n');
+$('out').value=txt;$('out').hidden=false;try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copy ஆச்சு ✓'}catch(e){$('out').select();$('copy').textContent='கீழே இருந்து copy பண்ணுங்க'}};
+draw();
+</script></body></html>

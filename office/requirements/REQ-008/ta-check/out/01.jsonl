@@ -1,0 +1,57 @@
+{"key":"2:16","type":"typo","wrong":"பெறுபவர்ளும் அல்லர்.","right":"பெறுபவர்களும் அல்லர்.","why":"Missing letter க in பெறுபவர்களும்"}
+{"key":"2:19","type":"typo","wrong":"சூழ்ந்தனாகவே இருக்கின்றான்.","right":"சூழ்ந்தவனாகவே இருக்கின்றான்.","why":"Missing letter வ in சூழ்ந்தவனாகவே"}
+{"key":"2:21","type":"typo","wrong":"உடையோராகளாம்.","right":"உடையோராகலாம்.","why":"Wrong letter ள instead of ல in உடையோராகலாம்"}
+{"key":"2:23","type":"typo","wrong":"கொன்டு வாருங்கள்.","right":"கொண்டு வாருங்கள்.","why":"Wrong letter ன் instead of ண் in கொண்டு"}
+{"key":"2:30","type":"typo","wrong":"உன் பரிசுத்ததைப் போற்றியவர்களாக","right":"உன் பரிசுத்தத்தைப் போற்றியவர்களாக","why":"Missing letter த் in பரிசுத்தத்தைப்"}
+{"key":"2:37","type":"typo","wrong":"அவற்றின் முலமாக இறைவனிடம்","right":"அவற்றின் மூலமாக இறைவனிடம்","why":"Short vowel மு instead of long மூ in மூலமாக"}
+{"key":"2:39","type":"typo","wrong":"பொய்பிக்க முற்படுகிறார்களோ","right":"பொய்ப்பிக்க முற்படுகிறார்களோ","why":"Missing letter ப் in பொய்ப்பிக்க"}
+{"key":"2:40","type":"typo","wrong":"சந்ததியனரே!","right":"சந்ததியினரே!","why":"Missing vowel sign ி in சந்ததியினரே"}
+{"key":"2:41","type":"meaning","wrong":"முதன்மையானவர்களாக வேண்டாம்.","right":"முதன்மையானவர்களாக ஆக வேண்டாம்.","why":"Missing verb ஆக (become), matching B and S"}
+{"key":"2:44","type":"meaning","wrong":"தங்களையே மறந்து விடுகிறீர்களா?","right":"உங்களையே மறந்து விடுகிறீர்களா?","why":"Wrong reflexive pronoun (3rd person தங்களையே instead of 2nd person உங்களையே for நீங்கள்)"}
+{"key":"2:46","type":"typo","wrong":"கொண்டோராவார்;.","right":"கொண்டோராவர்;.","why":"Singular honorific ஆவார் instead of plural ஆவர் for அவர்கள்தாம்"}
+{"key":"2:48","type":"typo","wrong":"ஒர் ஆத்மா","right":"ஓர் ஆத்மா","why":"Short vowel ஒ instead of long ஓ in ஓர்"}
+{"key":"2:49","type":"meaning","wrong":"ஒரு சோதனை இருந்தது.","right":"ஒரு பெரும் சோதனை இருந்தது.","why":"Missing adjective பெரும் (great/severe); both B and S include it"}
+{"key":"2:63","type":"typo","wrong":"கொள்ளுங்குள்;","right":"கொள்ளுங்கள்;","why":"Wrong letter கு instead of க in கொள்ளுங்கள்"}
+{"key":"2:71","type":"meaning","wrong":"அவர்கள் செய்ய இயலாத நிலையில் அப்பசு மாட்டை அறுத்தார்கள்.","right":"அவர்கள் (செய்ய மனமின்றி) தயங்கிய நிலையில் அப்பசு மாட்டை அறுத்தார்கள்.","why":"இயலாத நிலையில் means unable, whereas B and S mean unwilling / scarcely did it"}
+{"key":"2:85","type":"typo","wrong":"அவர்களிமீது அக்கிரமம்","right":"அவர்கள்மீது அக்கிரமம்","why":"Wrong letter ளி instead of ள் in அவர்கள்மீது"}
+{"key":"2:86","type":"typo","wrong":"(அற்பமாள) இவ்வுலக","right":"(அற்பமான) இவ்வுலக","why":"Wrong letter ள instead of ன in அற்பமான"}
+{"key":"2:87","type":"meaning","wrong":"தொடர்ச்சியாக (இறை) தூதர்களை நாம் மர்யமின்","right":"தொடர்ச்சியாக (இறை) தூதர்களை நாம் அனுப்பி வைத்தோம்; மேலும் மர்யமின்","why":"Missing verb clause அனுப்பி வைத்தோம் (sent), matching B and S"}
+{"key":"2:87","type":"meaning","wrong":"தெளிவான அத்தாட்சிகளைக் ரூஹுல் குதுஸி","right":"தெளிவான அத்தாட்சிகளைக் கொடுத்து, ரூஹுல் குதுஸி","why":"Missing verb கொடுத்து (gave), leaving sandhi க் dangling before ரூஹுல்"}
+{"key":"2:88","type":"typo","wrong":"காரனத்தால், அல்லாஹ்","right":"காரணத்தால், அல்லாஹ்","why":"Wrong letter ன instead of ண in காரணத்தால்"}
+{"key":"2:89","type":"meaning","wrong":"வேதம் அவர்களிடம் வந்தது.","right":"வேதம் அல்லாஹ்விடமிருந்து அவர்களிடம் வந்தது.","why":"Missing அல்லாஹ்விடமிருந்து (from Allah); both B and S include it"}
+{"key":"2:89","type":"typo","wrong":"(இந்த குர்ஆன் முலமே அல்லாஹ்விடம்)","right":"(இந்த குர்ஆன் மூலமே அல்லாஹ்விடம்)","why":"Short vowel மு instead of long மூ in மூலமே"}
+{"key":"2:102","type":"typo","wrong":"ஹாருத், மாருத்","right":"ஹாரூத், மாரூத்","why":"Short vowel ரு instead of long ரூ in Harut and Marut"}
+{"key":"2:119","type":"typo","wrong":"அச்சமுட்டி எச்சரிக்கை","right":"அச்சமூட்டி எச்சரிக்கை","why":"Short vowel மு instead of long மூ in அச்சமூட்டி"}
+{"key":"2:126","type":"typo","wrong":"நிர்பந்திப்பேன்.","right":"நிர்ப்பந்திப்பேன்.","why":"Missing ப் in நிர்ப்பந்திப்பேன் (B and S use ப்)"}
+{"key":"2:132","type":"typo","wrong":"தம் குமாரார்களுக்கு","right":"தம் குமாரர்களுக்கு","why":"Extra long vowel ரா instead of ர in குமாரர்களுக்கு"}
+{"key":"2:140","type":"typo","wrong":"நீச்சயமாக யூதர்கள்","right":"நிச்சயமாக யூதர்கள்","why":"Long vowel நீ instead of short நி in நிச்சயமாக"}
+{"key":"2:143","type":"typo","wrong":"குதிங் கால்கள்","right":"குதிங்கால்கள்","why":"Broken compound word; should be குதிங்கால்கள்"}
+{"key":"2:150","type":"typo","wrong":"பள்ளவாயிலின் பக்கமே","right":"பள்ளிவாயிலின் பக்கமே","why":"Missing vowel sign ி in பள்ளிவாயிலின்"}
+{"key":"2:173","type":"typo","wrong":"ஹராமாக ஆக்கிருக்கிறான்;.","right":"ஹராமாக ஆக்கியிருக்கிறான்;.","why":"Missing syllable யி in ஆக்கியிருக்கிறான்"}
+{"key":"2:173","type":"typo","wrong":"நிர்பந்திக்கப்பட்டால்","right":"நிர்ப்பந்திக்கப்பட்டால்","why":"Missing ப் in நிர்ப்பந்திக்கப்பட்டால் (J uses நிர்ப்பந்திக்கப்பட in 2:233)"}
+{"key":"2:184","type":"typo","wrong":"சில குறிப்பட்ட நாட்களில்","right":"சில குறிப்பிட்ட நாட்களில்","why":"Missing syllable பி in குறிப்பிட்ட"}
+{"key":"2:184","type":"typo","wrong":"பலனை அறீவீர்களானால்","right":"பலனை அறிவீர்களானால்","why":"Long vowel றீ instead of short றி in அறிவீர்களானால்"}
+{"key":"2:189","type":"meaning","wrong":"வீடுகளுக்குள் மேற்புறமாக வருவதில்","right":"வீடுகளுக்குள் பின்புறமாக வருவதில்","why":"மேற்புறமாக means from the top, whereas B and S mean from the back/rear"}
+{"key":"2:189","type":"typo","wrong":"புண்ணியமுடையயோராவர்;","right":"புண்ணியமுடையோராவர்;","why":"Duplicate letter ய in புண்ணியமுடையோராவர்"}
+{"key":"2:194","type":"typo","wrong":"வரம்வு மீறுங்கள்;.","right":"வரம்பு மீறுங்கள்;.","why":"Wrong letter வ instead of ப in வரம்பு"}
+{"key":"2:198","type":"typo","wrong":"\"மஷ்அருள் ஹராம்\"","right":"\"மஷ்அருல் ஹராம்\"","why":"Wrong letter ள் instead of ல் in மஷ்அருல் ஹராம்"}
+{"key":"2:199","type":"typo","wrong":"மன்னிப்புப் கேளுங்கள்;.","right":"மன்னிப்புக் கேளுங்கள்;.","why":"Wrong sandhi consonant ப் instead of க் before கேளுங்கள்"}
+{"key":"2:200","type":"typo","wrong":"ஹஜ்ஜுகிரியைகளை","right":"ஹஜ்ஜுக் கிரியைகளை","why":"Joined word missing space and sandhi க்"}
+{"key":"2:203","type":"typo","wrong":"தங்குகிறாறோ","right":"தங்குகிறாரோ","why":"Wrong letter றோ instead of ரோ in தங்குகிறாரோ"}
+{"key":"2:208","type":"typo","wrong":"அடிச்சவடுகளை","right":"அடிச்சுவடுகளை","why":"Missing vowel sign ு in அடிச்சுவடுகளை (see 2:168)"}
+{"key":"2:209","type":"typo","wrong":"சருகிவிடுவீர்களானால்","right":"சறுகிவிடுவீர்களானால்","why":"Wrong letter ரு (dry leaf) instead of று (slip) in சறுகிவிடுவீர்களானால்"}
+{"key":"2:217","type":"meaning","wrong":"புனிதமான (விளக்கப்பட்ட) மாதங்களில்","right":"புனிதமான (விலக்கப்பட்ட) மாதங்களில்","why":"விளக்கப்பட்ட means explained instead of விலக்கப்பட்ட (prohibited); see J in 2:194"}
+{"key":"2:217","type":"meaning","wrong":"அதைவிடப் பெருங் குற்றங்களாகும்;.","right":"அதைவிட அல்லாஹ்விடத்தில் பெருங் குற்றங்களாகும்;.","why":"Missing அல்லாஹ்விடத்தில் (in the sight of Allah); both B and S include it"}
+{"key":"2:221","type":"typo","wrong":"படிப்பினை பெருவதற்காக","right":"படிப்பினை பெறுவதற்காக","why":"Wrong letter ரு (big) instead of று (obtain) in பெறுவதற்காக"}
+{"key":"2:227","type":"typo","wrong":"யாவற்றையும செவியுறுவோனாகவும்","right":"யாவற்றையும் செவியுறுவோனாகவும்","why":"Missing pulli dot on ம in யாவற்றையும்"}
+{"key":"2:229","type":"meaning","wrong":"பிரிந்து போக விட்டுவிடலாம்;;. அவ்விருவரும் அல்லாஹ்வின் வரம்புகளை நிலை நிறுத்த முடியாது என்று அஞ்சும் போது தவிர. நீங்கள் மனைவியருக்கு கொடுத்தவற்றிலிருந்து யாதொன்றையும் திருப்பி எடுத்துக் கொள்ளுதல் கூடாது","right":"பிரிந்து போக விட்டுவிடலாம். நீங்கள் மனைவியருக்கு கொடுத்தவற்றிலிருந்து யாதொன்றையும் திருப்பி எடுத்துக் கொள்ளுதல் கூடாது - அவ்விருவரும் அல்லாஹ்வின் வரம்புகளை நிலை நிறுத்த முடியாது என்று அஞ்சும் போது தவிர","why":"The exception clause is attached to releasing the wife instead of to taking back what was given to her (compare B and S)"}
+{"key":"2:233","type":"typo","wrong":"பாலூட்டும் தாய்மாகளுக்கு","right":"பாலூட்டும் தாய்மார்களுக்கு","why":"Missing letter ர் in தாய்மார்களுக்கு"}
+{"key":"2:233","type":"meaning","wrong":"வாரிசுகள் கடமையாகும்;","right":"வாரிசுகள் மீது கடமையாகும்;","why":"Missing postposition மீது (upon); both B and S have வாரிசுகள் மீது கடமையாகும்"}
+{"key":"2:237","type":"typo","wrong":"குறிப்பட்டிருந்த மஹர்","right":"குறிப்பிட்டிருந்த மஹர்","why":"Missing syllable பி in குறிப்பிட்டிருந்த"}
+{"key":"2:237","type":"typo","wrong":"இருக்கறதோ","right":"இருக்கிறதோ","why":"Missing vowel sign ி in இருக்கிறதோ"}
+{"key":"2:240","type":"typo","wrong":"(வாரிசகளுக்கு)","right":"(வாரிசுகளுக்கு)","why":"Missing vowel sign ு in வாரிசுகளுக்கு"}
+{"key":"2:246","type":"typo","wrong":"ஒரு சிலரரைத் தவிர","right":"ஒரு சிலரைத் தவிர","why":"Extra letter ர in சிலரைத்"}
+{"key":"2:246","type":"typo","wrong":"மற்றறெல்லோரும்","right":"மற்றெல்லோரும்","why":"Extra letter ற in மற்றெல்லோரும்"}
+{"key":"2:247","type":"typo","wrong":"கொடுக்கபடவில்லையே!","right":"கொடுக்கப்படவில்லையே!","why":"Missing letter ப் in கொடுக்கப்படவில்லையே"}
+{"key":"2:253","type":"typo","wrong":"அத்தூதுவர்களுக்குப்பின் வந்த மக்கள்","right":"அத்தூதர்களுக்குப் பின் வந்த மக்கள்","why":"Wrong vowel sign து instead of த in அத்தூதர்களுக்குப்"}
+{"done": true, "ayahs_read": 260}
