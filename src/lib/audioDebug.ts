@@ -11,12 +11,14 @@
  */
 const KEY = "huda:debug-audio";
 const LOG_KEY = "huda:debug-audio-log";
-const MAX = 400;
+const MAX = 1500;
+const BUILD_FLAG = process.env.NEXT_PUBLIC_AUDIO_DEBUG === "1";
 
 type Line = { t: string; msg: string };
 const lines: Line[] = [];
 const listeners = new Set<() => void>();
 let on: boolean | null = null;
+let byBuild = false;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
 function save() {
@@ -35,12 +37,23 @@ export function audioDebugOn(): boolean {
     const q = new URLSearchParams(window.location.search).get("debug");
     if (q === "audio") localStorage.setItem(KEY, "1");
     else if (q === "off") {
-      localStorage.removeItem(KEY);
+      localStorage.setItem(KEY, "0");
       localStorage.removeItem(LOG_KEY);
     }
-    on = localStorage.getItem(KEY) === "1";
+    const stored = localStorage.getItem(KEY);
+    if (stored === "1") {
+      on = true;
+      byBuild = false;
+    } else if (stored === "0") {
+      on = false;
+      byBuild = false;
+    } else {
+      on = BUILD_FLAG;
+      byBuild = BUILD_FLAG;
+    }
   } catch {
-    on = false;
+    on = BUILD_FLAG;
+    byBuild = BUILD_FLAG;
   }
   if (on) {
     try {
@@ -54,11 +67,18 @@ export function audioDebugOn(): boolean {
     document.addEventListener("visibilitychange", () => alog(`page: ${document.visibilityState}`));
     window.addEventListener("pagehide", page("pagehide"));
     window.addEventListener("pageshow", page("pageshow"));
+    window.addEventListener("blur", () => alog("page: blur"));
+    window.addEventListener("focus", () => alog("page: focus"));
     document.addEventListener("freeze", page("frozen"));
     document.addEventListener("resume", page("resumed"));
     alog(`page: loaded ${location.pathname} · ${navigator.userAgent.replace(/^Mozilla\/5\.0 /, "")}`);
   }
   return on;
+}
+
+export function audioDebugByBuild(): boolean {
+  if (on === null) audioDebugOn();
+  return byBuild;
 }
 
 export function alog(msg: string) {

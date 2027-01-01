@@ -749,7 +749,7 @@ function CommentBubble({
             <button
               type="button"
               onClick={() => onDelete(c.id)}
-              className={"rounded-full bg-red-500/80 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-red-500"}
+              className={"rounded-full bg-red-500/80 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-red-500"}
             >
               {t(lang, "Delete?")}
             </button>
@@ -973,6 +973,7 @@ export function EngagementOverlay({ e, lang = "en" }: { e: QuranEngagement; lang
         )}
         {composer}
         {errorLine}
+        <div data-tail-spacer="" />
       </div>
     </ActionSheet>
   );

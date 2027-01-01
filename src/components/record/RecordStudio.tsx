@@ -534,6 +534,7 @@ export default function RecordStudio(props: RecordStudioProps) {
             </span>
           </button>
         </div>
+        <div data-tail-spacer="" />
       </ActionSheet>
     );
   }

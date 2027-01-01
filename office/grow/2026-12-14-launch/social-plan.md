@@ -5,7 +5,7 @@ Written 2026-12-14 by marketing-specialist. Nothing is created, published or sen
 ## Rules carried from the owner's decisions (2026-12-14)
 - First 30 days: posts in Tamil and English only. Brand name: **HuDa team** (no founder names or photos).
 - No rival app names. No "uses less data" claim. No app dates ("coming soon, in shā’ Allāh", never a date). No support or donation promotion yet. About draft text is not quoted.
-- Copy says "51 reciters"; word-by-word follow is "with 9 of them". 47 meaning languages is final. Voice line: "a computer-made male voice reading a human translation".
+- Copy says "47 reciters"; word-by-word follow is "with 9 of them". 47 meaning languages is final. Voice line: "a computer-made male voice reading a human translation".
 - Ask before using any reciter's audio in a reel.
 - Images come only from `public/Huda_Logo_Master.png`; no star or khatam motifs. Colours: Deep Forest #0F2E25, HuDa Green #1A5140, Gold #D9B871.
 
@@ -66,16 +66,16 @@ The growth analyst may change these later.
 ### Bios (all use only proved claims; counts are characters, kept well under each limit)
 
 **Short bio, English (about 95):**
-`Free Quran app: 51 reciters, meaning in 47 languages, spoken in 6. Tamil + English posts. HuDa team`
+`Free Quran app: 47 reciters, meaning in 47 languages, spoken in 6. Tamil + English posts. HuDa team`
 
 **Short bio, Tamil (about 100):**
-`இலவச குர்ஆன் தளம்: 51 காரிகள், 47 மொழிகளில் பொருள், 6 மொழிகளில் ஒலியுடன். தமிழ் + English. HuDa team`
+`இலவச குர்ஆன் தளம்: 47 காரிகள், 47 மொழிகளில் பொருள், 6 மொழிகளில் ஒலியுடன். தமிழ் + English. HuDa team`
 
 **Long text for YouTube and Facebook "About", English:**
-`HuDa is a free Quran web app. Follow the recitation of 51 reciters (word by word with 9 of them), read the meaning beside the Arabic in 47 languages, and hear the meaning read after each ayah in Tamil, English, Hindi, Urdu, Bengali and Indonesian. The meaning voice is a computer-made male voice reading a human translation. A translation is not the Quran, and HuDa is not a replacement for a teacher. Posts in Tamil and English. Contact: the email on hudaguidance.com. HuDa team`
+`HuDa is a free Quran web app. Follow the recitation of 47 reciters (word by word with 9 of them), read the meaning beside the Arabic in 47 languages, and hear the meaning read after each ayah in Tamil, English, Hindi, Urdu, Bengali and Indonesian. The meaning voice is a computer-made male voice reading a human translation. A translation is not the Quran, and HuDa is not a replacement for a teacher. Posts in Tamil and English. Contact: the email on hudaguidance.com. HuDa team`
 
 **Long text, Tamil:**
-`HuDa ஒரு இலவச குர்ஆன் தளம். 51 காரிகளின் ஓதலைப் பின்தொடருங்கள் (அவர்களில் 9 பேருடன் சொல்லுக்குச் சொல்), அரபி வசனத்தின் அருகே 47 மொழிகளில் பொருளைப் படியுங்கள், ஒவ்வொரு வசனத்துக்குப் பின் தமிழ், ஆங்கிலம், இந்தி, உருது, வங்காளம், இந்தோனேசிய மொழிகளில் பொருளைக் கேளுங்கள். பொருள் குரல் என்பது கணினியால் உருவாக்கிய ஆண் குரல், மனிதர் எழுதிய மொழிபெயர்ப்பை வாசிக்கிறது. மொழிபெயர்ப்பு குர்ஆன் ஆகாது; ஆசிரியருக்கு மாற்றும் அல்ல. தமிழ், English பதிவுகள். தொடர்புக்கு: hudaguidance.com-இல் உள்ள மின்னஞ்சல். HuDa team`
+`HuDa ஒரு இலவச குர்ஆன் தளம். 47 காரிகளின் ஓதலைப் பின்தொடருங்கள் (அவர்களில் 9 பேருடன் சொல்லுக்குச் சொல்), அரபி வசனத்தின் அருகே 47 மொழிகளில் பொருளைப் படியுங்கள், ஒவ்வொரு வசனத்துக்குப் பின் தமிழ், ஆங்கிலம், இந்தி, உருது, வங்காளம், இந்தோனேசிய மொழிகளில் பொருளைக் கேளுங்கள். பொருள் குரல் என்பது கணினியால் உருவாக்கிய ஆண் குரல், மனிதர் எழுதிய மொழிபெயர்ப்பை வாசிக்கிறது. மொழிபெயர்ப்பு குர்ஆன் ஆகாது; ஆசிரியருக்கு மாற்றும் அல்ல. தமிழ், English பதிவுகள். தொடர்புக்கு: hudaguidance.com-இல் உள்ள மின்னஞ்சல். HuDa team`
 
 (Have a Tamil reader check the Tamil lines before they go live.)
 
@@ -89,7 +89,7 @@ The growth analyst may change these later.
 | Use bio | Short EN + TA line break (see below) | Long EN, then long TA | Short (intro, 101: use `Free Quran app with meaning in 47 languages. HuDa team`) + long About | Short EN (160) | Short + 1 line | same as Instagram |
 | Category / keywords | Category: Religious Organization or Education. Keywords in name field: "Quran", "Tamil" | Channel keywords: Quran, Quran Tamil, Quran with meaning, Quran translation, word by word Quran, Quran recitation, Islamic. Category: Education. Country: India. Set to "not made for kids" | Category: Religious Organization (add Education); Page action button: "Learn more" with the UTM link | Category via "Professional account": Education or Religion | Category: Education or Religion | none |
 
-Instagram bio (two short lines, fits 150): line 1 `Free Quran app · 51 reciters · meaning in 47 languages`; line 2 `இலவச குர்ஆன் தளம் · HuDa team`. Switch the account to **Professional (Creator/Business)** to set the category.
+Instagram bio (two short lines, fits 150): line 1 `Free Quran app · 47 reciters · meaning in 47 languages`; line 2 `இலவச குர்ஆன் தளம் · HuDa team`. Switch the account to **Professional (Creator/Business)** to set the category.
 
 ### Image sizes (made later from `Huda_Logo_Master.png` only; PNG; keep the important part in the centre)
 

@@ -4,7 +4,7 @@ import { landscapeQuery } from "@/lib/landscape";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import type { BayanWithRelations } from "@/types/bayan";
 import { AndroidIcon, AppleIcon, CheckIcon, ChevronRightIcon, CloseIcon, CopyIcon, FavouriteIcon, InfoCircleIcon, SettingsIcon, KeyboardMicIcon, SearchIcon, SearchIcon02, VoiceSearchIcon, VoiceWaveIcon } from "@/components/ui/Icon";
 import { playClick } from "@/lib/clickSound";
@@ -146,7 +146,7 @@ function pinToTrigger(el: HTMLElement, r: DOMRect) {
 /** A small section heading between result groups (Surah · Juz · Verses). */
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-1 pt-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-sand-200/50">
+    <p className="px-1 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-wider text-sand-200/50">
       {children}
     </p>
   );
@@ -215,6 +215,7 @@ export function TopicPickerModal({
   const origin = () => originRef.current ?? triggerRef.current;
   const searchInputRef = useRef<HTMLInputElement>(null);
   const isMobile = useIsMobile();
+  const sheetDrag = useDragControls();
   // Phones, browse list: the whole panel scrolls (header, tabs, topics, list),
   // only the search row stays at the top — a landscape phone has no room for
   // a fixed header above an inner list. Tablets keep the fixed header (the
@@ -740,10 +741,13 @@ export function TopicPickerModal({
           onOpenAyah?.(h.surah, h.ayah);
           setIsOpen(false);
         }}
-        className="group flex w-full items-stretch gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 text-left transition-colors hover:border-emerald-400/40 hover:bg-white/10 cursor-pointer"
+        className="group flex w-full items-stretch gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 phoneland:py-2 text-left transition-colors hover:border-emerald-400/40 hover:bg-white/10 cursor-pointer"
       >
         <span className="min-w-0 flex-1">
-          <span className="flex items-baseline gap-2">
+          {/* Sideways phone: name and reference share a line, so a whole card fits
+              between the search box and the mic. */}
+          <span className="block phoneland:flex phoneland:items-baseline phoneland:gap-3">
+          <span className="flex min-w-0 items-baseline gap-2">
             <span className="truncate text-sm font-bold text-white">
               {surahNameIn(h.surah, lang)}
             </span>
@@ -753,8 +757,9 @@ export function TopicPickerModal({
               </span>
             )}
           </span>
-          <span className="mt-0.5 block text-[11px] text-sand-200/70">
+          <span className="mt-0.5 block shrink-0 text-[11px] text-sand-200/70 phoneland:mt-0">
             {word("surah", lang)} {h.surah} · {word("ayah", lang)} {h.ayah}
+          </span>
           </span>
           <VerseLine hit={h} script={script} />
         </span>
@@ -893,6 +898,7 @@ export function TopicPickerModal({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.5, ease: "easeOut" }}
               onClick={closeModal}
+              data-scrim=""
               className="pointer-events-auto fixed inset-0 z-50 bg-black/40 cursor-pointer"
               aria-hidden="true"
             />
@@ -903,6 +909,7 @@ export function TopicPickerModal({
               role="dialog"
               aria-modal="true"
               data-tour-sheet="browse account"
+              data-tail-sheet={isMobile && !(kb.bottom > 0) ? (fitHeight ? "" : "full") : undefined}
               aria-labelledby={titleId}
               style={
                 isMobile && kb.bottom > 0
@@ -916,6 +923,15 @@ export function TopicPickerModal({
                     animate: { y: 0 },
                     exit: { y: "100%" },
                     transition: { type: "spring", damping: 30, stiffness: 320 },
+                    // Pull the handle down to close, like the other sheets.
+                    drag: "y" as const,
+                    dragControls: sheetDrag,
+                    dragListener: false,
+                    dragConstraints: { top: 0, bottom: 0 },
+                    dragElastic: { top: 0, bottom: 0.6 },
+                    onDragEnd: (_: unknown, info: { offset: { y: number }; velocity: { y: number } }) => {
+                      if (info.offset.y > 90 || info.velocity.y > 500) closeModal();
+                    },
                   }
                 : {
                     initial: { "--reveal": 0 } as never,
@@ -937,6 +953,15 @@ export function TopicPickerModal({
               className={`pointer-events-auto fixed z-50 flex flex-col ${PLAYER_GLASS} outline-none ${isMobile ? `inset-x-2 bottom-0 mx-auto ${fitHeight ? "h-auto max-h-[86dvh]" : "h-[86dvh]"} max-w-[520px] ${kb.bottom > 0 ? "rounded-[28px] border-b" : "rounded-t-[28px] border-b-0"} px-4 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]` : `top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+var(--header-gap,1rem))] ${fitHeight ? "max-h-[calc(100dvh-max(env(safe-area-inset-top),var(--vv-top,0px))-var(--header-gap,1rem)-1rem)]" : "bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] md:bottom-4"} right-2 sm:right-8 w-[88vw] max-w-md rounded-[28px] sm:rounded-[40px] p-4 md:p-6`} ${showSettings || showProfile || showAbout ? "!pb-0" : ""} [&>*:not([data-ring])]:[opacity:calc((var(--reveal,1)-0.4)/0.6)]`}
             >
               <span data-ring aria-hidden="true" style={MORPH_RING} className="pointer-events-none absolute" />
+              {isMobile && (
+                <div
+                  aria-hidden="true"
+                  onPointerDown={(ev) => sheetDrag.start(ev)}
+                  className="absolute left-1/2 top-0 z-30 flex h-7 w-32 -translate-x-1/2 cursor-grab touch-none justify-center pt-1.5"
+                >
+                  <span className="h-1 w-10 rounded-full bg-white/30" />
+                </div>
+              )}
               <HoverTooltips container={panelRef} placement="bottom" selector="[data-tooltip]" />
               {/* 1. Shared Header — phones: a dark backing fades in behind it once
                   the panel's content scrolls (joined to a stuck search row). */}
@@ -944,7 +969,7 @@ export function TopicPickerModal({
                 dir={isRtl(lang) && (showProfile || showSettings) ? "rtl" : undefined}
                 className="relative isolate flex items-center justify-between gap-3 pb-3 border-b border-white/10"
               >
-                {isMobile && <TitleBacking show={panelScrolled} joined={searchStuck} className="-inset-x-4 -top-4 bottom-0" />}
+                {isMobile && <TitleBacking show={panelScrolled} joined={searchStuck} className="-inset-x-4 -top-4 -bottom-px rounded-t-[27px]" />}
                 <div className="flex min-w-0 items-center gap-2">
                   {(showAbout || showSettings) && (
                     <button
@@ -971,7 +996,7 @@ export function TopicPickerModal({
                     </button>
                   )}
                   <div className="min-w-0">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">
+                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">
                       {isFavourites
                         ? t(lang, "Your Library")
                         : showAbout
@@ -1224,8 +1249,16 @@ export function TopicPickerModal({
                     }}
                     className={cn(
                       wholeScroll ? "space-y-2 pt-1" : "no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-2 pt-1",
-                      // Room for the About logo (and the mic) floating over the list's end.
-                      !isFavourites && (voiceSupported ? "pb-36" : "pb-20"),
+                      // Keeps the last row 12 px above the floating About logo and mic; on
+                      // phones those rise with the home bar, so the room does too.
+                      !isFavourites &&
+                        (wholeScroll
+                          ? voiceSupported
+                            ? "pb-[calc(9rem+max(0.75rem,env(safe-area-inset-bottom)))] phoneland:pb-[calc(5rem+max(0.75rem,env(safe-area-inset-bottom)))]"
+                            : "pb-[calc(5rem+max(0.75rem,env(safe-area-inset-bottom)))]"
+                          : voiceSupported
+                            ? "pb-[10.5rem]"
+                            : "pb-[6.5rem]"),
                       // Larger screens: run on through the panel's bottom padding
                       // to its edge; the bottom corners follow the panel's curve.
                       !wholeScroll && !isFavourites && "-mb-4 rounded-b-[12px] sm:rounded-b-[24px] md:-mb-6 md:rounded-b-[16px]",
@@ -1352,7 +1385,8 @@ export function TopicPickerModal({
                   {!isFavourites && voiceSupported && dictationHint && (
                     <p
                       role="status"
-                      className="pointer-events-auto absolute bottom-[4.75rem] right-3 z-10 max-w-[15rem] right-20rounded-2xl bg-black/80 px-3 py-2 text-xs leading-snug text-sand-100 shadow-lg ring-1 ring-white/10"
+                      data-tail-lift="high"
+                      className="pointer-events-auto absolute bottom-[4.75rem] right-3 z-10 max-w-[15rem] rounded-2xl bg-black/80 px-3 py-2 text-xs leading-snug text-sand-100 shadow-lg ring-1 ring-white/10"
                     >
                       {/* The keyboard's own mic, drawn where {mic} stands. */}
                       {t(lang, "Tap {mic} on the keyboard to search by voice.")
@@ -1366,6 +1400,7 @@ export function TopicPickerModal({
                       onClick={listening ? stopVoice : startVoice}
                       aria-label={listening ? t(lang, "Stop listening") : t(lang, "Search by voice")}
                       aria-pressed={listening}
+                      data-tail-lift=""
                       className={cn(
                         "pointer-events-auto absolute bottom-3 right-3 z-10 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-gold-300 via-gold-500 to-gold-600 text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)] ring-1 ring-gold-300/60 transition-transform cursor-pointer hover:scale-105 active:scale-90",
                       )}
@@ -1384,9 +1419,12 @@ export function TopicPickerModal({
                     <button
                       type="button"
                       onClick={() => setView("about")}
+                      data-tail-lift={voiceSupported ? "about" : ""}
                       className={cn(
                         "pointer-events-auto absolute right-3 z-10 grid h-14 w-14 place-items-center overflow-hidden rounded-full bg-white/10 shadow-[0_6px_18px_rgba(0,0,0,0.4)] ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-white/20 cursor-pointer active:scale-90",
-                        voiceSupported ? "bottom-[4.75rem]" : "bottom-3",
+                        // A sideways phone is short: the logo sits beside the mic, so the
+                        // list's last row still clears the search box.
+                        voiceSupported ? "bottom-[4.75rem] phoneland:bottom-3 phoneland:right-[4.75rem]" : "bottom-3",
                       )}
                       aria-label={t(lang, "About HuDa Web Quran")}
                       data-tooltip={t(lang, "About HuDa Web Quran")}
@@ -1453,7 +1491,7 @@ function AboutView() {
         <img src="/huda-logo-circle.webp" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-full object-contain" />
         <div className="text-left">
           <p className="text-lg font-black text-white">HuDa Web Quran</p>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-sand-200/60">{ABOUT.tagline}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-sand-200/60">{ABOUT.tagline}</p>
         </div>
       </div>
       <p className="text-center text-[13px] leading-relaxed text-sand-100/85">{ABOUT.intro}</p>
@@ -1469,7 +1507,7 @@ function AboutView() {
                 <span
                   key={p}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-black/20 px-2.5 py-1 text-[10px] font-semibold text-emerald-200",
+                    "inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-black/20 px-2.5 py-1 text-[11px] font-semibold text-emerald-200",
                   )}
                 >
                   {p === "iOS" ? <AppleIcon className="text-sm" /> : <AndroidIcon className="text-sm" />}
@@ -1535,7 +1573,7 @@ function AboutView() {
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-6 mx-auto h-24 w-56 rounded-full bg-[#E8C46E]/20 blur-3xl"
             />
-            <p className="relative text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#E8C46E]/80">
+            <p className="relative text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#E8C46E]/80">
               {t(lang, "Crafted by")}
             </p>
             {ABOUT.makerLogo ? (
@@ -1593,7 +1631,7 @@ function AboutView() {
       )}
 
       <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 space-y-2.5">
-        <p className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">
+        <p className="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">
           {t(lang, "Sources & credits")}
         </p>
         {ABOUT.credits.map((c) => (

@@ -464,7 +464,7 @@ export function SiteNav({ active = "none", tone = "light", tool }: { active?: Si
                               className={`flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-left text-[15px] ${on ? "bg-primary-50 text-primary-700" : ready ? "hover:bg-sand-100" : "cursor-not-allowed text-[#8a918d]"}`}
                             >
                               <span className={l.id === "ta" ? "font-site-tamil" : ""}>{l.label}</span>
-                              {on ? <SiteIcon name="check" size={18} /> : !ready && <span className="rounded-full bg-sand-100 px-2 py-0.5 text-[10px] font-semibold text-[#a97c33]">{t.soon}</span>}
+                              {on ? <SiteIcon name="check" size={18} /> : !ready && <span className="rounded-full bg-sand-100 px-2 py-0.5 text-[11px] font-semibold text-[#a97c33]">{t.soon}</span>}
                             </button>
                           );
                         })
@@ -486,7 +486,7 @@ export function SiteNav({ active = "none", tone = "light", tool }: { active?: Si
                                 <span dir={l.dir} className="text-[15px]" style={l.font ? { fontFamily: l.font } : undefined}>{l.label}</span>
                                 <span className="truncate text-[11px] font-normal text-[#8a918d]">{l.hint}</span>
                               </span>
-                              {on ? <SiteIcon name="check" size={18} /> : isSpokenMeaning(l.id) && <span className="flex-none rounded-full bg-sand-100 px-2 py-0.5 text-[10px] font-semibold text-[#a97c33]">{t.spoken}</span>}
+                              {on ? <SiteIcon name="check" size={18} /> : isSpokenMeaning(l.id) && <span className="flex-none rounded-full bg-sand-100 px-2 py-0.5 text-[11px] font-semibold text-[#a97c33]">{t.spoken}</span>}
                             </button>
                           );
                         })}

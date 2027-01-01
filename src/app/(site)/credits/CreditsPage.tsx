@@ -172,14 +172,14 @@ export function CreditsPage() {
                 {TR.map((r) => (
                   <div key={r.id} className="flex min-w-0 flex-col gap-0.5 rounded-[14px] border border-sand-200 bg-white px-3 py-2.5 sm:px-3.5 sm:py-3">
                     <span className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                      <span lang={r.id} dir="auto" className="min-w-0 truncate text-[15px] font-semibold text-primary-900" style={r.font ? { fontFamily: r.font } : undefined}>
+                      <span lang={r.id} dir="auto" className="min-w-0 break-words text-[15px] font-semibold text-primary-900" style={r.font ? { fontFamily: r.font } : undefined}>
                         {r.label}
                       </span>
                       <a
                         href={SRC_URL[r.src]}
                         data-tip={t.srcTip + r.src}
                         aria-label={t.srcTip + r.src}
-                        className={`flex-none rounded-full px-2 py-[3px] text-[10px] font-semibold no-underline hover:opacity-80 ${SRC_STYLE[r.src]}`}
+                        className={`relative before:absolute before:left-1/2 before:top-1/2 before:h-11 before:w-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] flex-none rounded-full px-2 py-[3px] text-[11px] font-semibold no-underline hover:opacity-80 ${SRC_STYLE[r.src]}`}
                       >
                         {r.src}
                       </a>

@@ -3,7 +3,7 @@ import { hudaLoaderEngine } from "@/lib/loaders/hudaLoaders";
 /**
  * Opening splash: logo, name and a loading bar, in the server HTML so it
  * paints before any JS. It fades once the page has loaded (the scene image and
- * fonts are in the HTML, so `load` waits for them), shown for at least 1.7s so
+ * fonts are in the HTML, so `load` waits for them), shown for at least 2s so
  * it doesn't flash, and never longer than MAX_MS. Hiding is a class on <html>
  * (which already takes suppressHydrationWarning) rather than removing the
  * node, so React hydration still matches; client navigations keep the class,
@@ -13,7 +13,7 @@ import { hudaLoaderEngine } from "@/lib/loaders/hudaLoaders";
  * (owner: the loader that starts must be the one that ends), the next of a
  * shuffled deck, so the next open shows a different one; ?loader=<name> pins one.
  */
-const MIN_MS = 1700;
+const MIN_MS = 2000;
 const MAX_MS = 8000;
 
 const hideScript = `(function(){

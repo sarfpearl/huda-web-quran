@@ -90,3 +90,56 @@ test("clip not sounding steadily for > 2 s is not treated as a call", () => {
   );
   assert.equal(out, "none");
 });
+
+test("while-sounding 5 s after an auto-resume is ignored", () => {
+  const out = guessCallFromStateChange(
+    baseInput({
+      now: 25_000,
+      autoResumeAt: 20_000,
+      lastPlayAt: 20_000,
+      elementPlayingSince: 20_000,
+    }),
+  );
+  assert.equal(out, "none");
+});
+
+test("while-sounding 60 s after an auto-resume is treated as a call", () => {
+  const out = guessCallFromStateChange(
+    baseInput({
+      now: 80_000,
+      autoResumeAt: 20_000,
+      lastPlayAt: 20_000,
+      elementPlayingSince: 20_000,
+    }),
+  );
+  assert.equal(out, "while-sounding");
+});
+
+test("after-pause 60 s after an auto-resume stays ignored", () => {
+  const out = guessCallFromStateChange(
+    baseInput({
+      now: 80_000,
+      autoResumeAt: 20_000,
+      sysPauseAt: 79_950,
+      lastPlayAt: 20_000,
+      userPaused: true,
+      elementSounding: false,
+    }),
+  );
+  assert.equal(out, "none");
+});
+
+test("recent sysPause inside 5 min auto-resume guard does not fall through to while-sounding", () => {
+  const out = guessCallFromStateChange(
+    baseInput({
+      now: 80_000,
+      autoResumeAt: 20_000,
+      sysPauseAt: 79_950,
+      lastPlayAt: 20_000,
+      userPaused: false,
+      elementSounding: true,
+      elementPlayingSince: 20_000,
+    }),
+  );
+  assert.equal(out, "none");
+});

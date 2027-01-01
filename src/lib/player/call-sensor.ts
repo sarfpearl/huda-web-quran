@@ -7,6 +7,7 @@
 
 export interface AudioContextLike {
   state: string;
+  currentTime?: number;
   resume: () => Promise<void>;
   suspend: () => Promise<void>;
   close: () => Promise<void>;
@@ -17,6 +18,8 @@ export interface CallSensorOptions {
   create: () => AudioContextLike | null;
   onInterrupted: () => void;
   onOver: (mayResume: boolean) => void;
+  mayTakeBack?: () => boolean;
+  onLost?: () => void;
   log?: (msg: string) => void;
 }
 
@@ -24,11 +27,13 @@ export interface CallSensor {
   start: () => void;
   stop: () => void;
   state: () => string | undefined;
+  clock: () => number | undefined;
   close: () => void;
 }
 
 export function createCallSensor(opts: CallSensorOptions): CallSensor {
-  const { create, onInterrupted, onOver, log } = opts;
+  const { create, onInterrupted, onOver, mayTakeBack, onLost, log } = opts;
+  const canTakeBack = () => mayTakeBack?.() ?? true;
   let ctx: AudioContextLike | null = null;
   let prevState: string | undefined;
   let ignoreState: "running" | "suspended" | null = null;
@@ -60,7 +65,7 @@ export function createCallSensor(opts: CallSensorOptions): CallSensor {
       ignoreState = null;
       // If start() ran while an earlier suspend() was still in flight, bring
       // the sensor back up as soon as that suspend lands.
-      if (next === "suspended" && wantRunning) resumeContext();
+      if (next === "suspended" && wantRunning && canTakeBack()) resumeContext();
       return;
     }
 
@@ -74,12 +79,13 @@ export function createCallSensor(opts: CallSensorOptions): CallSensor {
       ignoreState = null;
       onOver(next === "running");
       // Keep the sensor armed if start() was called while interrupted.
-      if (next === "suspended" && wantRunning) resumeContext();
+      if (next === "suspended" && wantRunning && canTakeBack()) resumeContext();
       return;
     }
 
-    if (next === "suspended" && wantRunning) {
-      resumeContext();
+    if (next === "suspended") {
+      if (prev === "running") onLost?.();
+      if (wantRunning && canTakeBack()) resumeContext();
     }
   };
 
@@ -115,6 +121,9 @@ export function createCallSensor(opts: CallSensorOptions): CallSensor {
     },
     state() {
       return ctx?.state;
+    },
+    clock() {
+      return ctx?.currentTime;
     },
     close() {
       closed = true;

@@ -179,3 +179,58 @@ test("start while interrupted then suspended reports onOver(false) and resumes c
   assert.equal(ctx.resumeCalls, resumesBefore + 1);
   assert.equal(sensor.state(), "running");
 });
+
+test("mayTakeBack false blocks auto resume, and running -> suspended calls onLost", async () => {
+  const ctx = makeFakeContext("running");
+  let lost = 0;
+  const overs = [];
+  const sensor = createCallSensor({
+    create: () => ctx,
+    onInterrupted: () => {},
+    onOver: (mayResume) => { overs.push(mayResume); },
+    mayTakeBack: () => false,
+    onLost: () => { lost += 1; },
+  });
+
+  sensor.start();
+  const resumesBefore = ctx.resumeCalls;
+  ctx.setState("suspended");
+  await Promise.resolve();
+  assert.equal(lost, 1);
+  assert.equal(ctx.resumeCalls, resumesBefore);
+
+  ctx.setState("interrupted");
+  ctx.setState("suspended");
+  await Promise.resolve();
+  assert.deepEqual(overs, [false]);
+  assert.equal(ctx.resumeCalls, resumesBefore);
+});
+
+test("own suspend does not fire onLost", () => {
+  const ctx = makeFakeContext("running");
+  let lost = 0;
+  const sensor = createCallSensor({
+    create: () => ctx,
+    onInterrupted: () => {},
+    onOver: () => {},
+    onLost: () => { lost += 1; },
+  });
+
+  sensor.start();
+  sensor.stop();
+  assert.equal(lost, 0);
+});
+
+test("clock returns AudioContext currentTime", () => {
+  const ctx = makeFakeContext("running");
+  ctx.currentTime = 12.5;
+  const sensor = createCallSensor({
+    create: () => ctx,
+    onInterrupted: () => {},
+    onOver: () => {},
+  });
+
+  assert.equal(sensor.clock(), undefined);
+  sensor.start();
+  assert.equal(sensor.clock(), 12.5);
+});

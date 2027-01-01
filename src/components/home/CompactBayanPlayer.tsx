@@ -248,7 +248,10 @@ export function CompactBayanPlayer({
     const dst = next ? compactCoverRef.current : fullCoverRef.current;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // A hidden end (no cover on very narrow screens) has nothing to fly to.
-    const shown = (el: Element | null): el is Element => Boolean(el && el.getBoundingClientRect().width > 0);
+    // Nor has a player that is hidden (⤢ text only): the cover flew alone
+    // over the scene (owner, 2026-12-31).
+    const shown = (el: Element | null): el is Element =>
+      Boolean(el && el.getBoundingClientRect().width > 0 && !el.closest(HIDDEN_DOCK));
     if (shown(src) && shown(dst) && !reduceMotion) {
       // Both views stay mounted (untransformed), but the frame around the card
       // still moves (its bottom strip opens / folds), so the flight follows the
@@ -972,7 +975,7 @@ export function CompactBayanPlayer({
 
         {/* Track Info — NOW PLAYING · Title · Arabic Name · Reciter/Speaker · Category */}
         <div className={`min-w-0 flex-1 flex flex-col ${hasAyahPill ? "justify-between" : "justify-center"}`}>
-          <span className={`text-[10px] sm:text-xs font-semibold text-sand-300/70 uppercase ${latin ? "tracking-widest" : "tracking-normal"}`}>
+          <span className={`text-[11px] sm:text-xs font-semibold text-sand-300/70 uppercase ${latin ? "tracking-widest" : "tracking-normal"}`}>
             {t(language, "Now Playing")}
           </span>
           <div
@@ -1111,7 +1114,7 @@ export function CompactBayanPlayer({
                 ? `Ayah ${ayahSeq.index + 1} of ${ayahSeq.total}`
                 : `${formatClock(currentTime)} of ${formatClock(totalDuration)}`
             }
-            className="quran-range relative z-20 h-5 w-full cursor-pointer appearance-none bg-transparent"
+            className="quran-range relative z-20 -my-3 h-11 w-full cursor-pointer appearance-none bg-transparent"
           />
         </div>
 
@@ -1532,6 +1535,11 @@ function CoverFlight({
     // animations are offsets from this anchor, so the landing stays exact.
     let raf = 0;
     const follow = () => {
+      // ⤢ pressed while it was still flying: gone with the player.
+      if (target.closest(HIDDEN_DOCK)) {
+        onDone();
+        return;
+      }
       const r = target.getBoundingClientRect();
       const el = xRef.current;
       if (el && r.width > 0) {
@@ -1576,6 +1584,9 @@ function CoverFlight({
   );
 }
 
+/** The player while ⤢ text only hides it (ImmersiveHomeClient). */
+const HIDDEN_DOCK = '[data-player-dock][aria-hidden="true"]';
+
 /** UI languages written in Latin script. */
 const LATIN_UI = new Set<UiLang>(["en", "id", "tr", "fr", "ms"]);
 
@@ -1617,7 +1628,7 @@ function RailTitle({ title }: { title: string }) {
   return (
     <span
       ref={boxRef}
-      className={`hidden w-[4.75rem] overflow-hidden whitespace-nowrap text-[10px] font-semibold leading-tight text-sand-100 phoneland:block ${shift ? "text-left [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]" : "text-center"}`}
+      className={`hidden w-[4.75rem] overflow-hidden whitespace-nowrap text-[11px] font-semibold leading-tight text-sand-100 phoneland:block ${shift ? "text-left [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]" : "text-center"}`}
       title={title}
     >
       <span

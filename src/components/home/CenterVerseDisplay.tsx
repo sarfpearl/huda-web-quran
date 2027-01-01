@@ -3,6 +3,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { landscapeQuery } from "@/lib/landscape";
 import { alongLine, followScroll, stopFollow } from "@/lib/followScroll";
+import { edgeFade, samePx } from "@/lib/fit-pane";
 import { isSajdah, isSajdahWord } from "@/lib/data/sajdah";
 import { PrayerRugIcon } from "@/components/ui/Icon";
 import { fitWaqfWords, onFontsLoaded, waqfProps } from "@/lib/waqf";
@@ -115,6 +116,7 @@ function Greeting({ language, style, tagline = true }: { language: UiLang; style
   return (
     <div
       ref={stageRef}
+      data-greeting=""
       className="absolute inset-0 z-20 flex flex-col items-center justify-center pointer-events-none px-4 sm:px-8 pt-[77px] sm:pt-24 pb-[343px] sm:pb-[371px]"
       data-verse-stage
       style={style}
@@ -278,6 +280,18 @@ function overflows(pane: HTMLElement) {
   return ((pane.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0) + pad > pane.clientHeight + 2;
 }
 
+/** Owner, 2026-12-29: fade only a scrolled-past edge, never the first line at scrollTop 0. */
+function applyPaneFade(pane: HTMLElement) {
+  let mask = "";
+  if (overflows(pane)) {
+    const maxScroll = Math.max(0, pane.scrollHeight - pane.clientHeight);
+    const { top, bottom } = edgeFade(pane.scrollTop, maxScroll);
+    mask = `linear-gradient(to bottom, transparent 0, #000 ${top}px, #000 calc(100% - ${bottom}px), transparent 100%)`;
+  }
+  if (pane.style.maskImage !== mask) pane.style.maskImage = mask;
+  if (pane.style.webkitMaskImage !== mask) pane.style.webkitMaskImage = mask;
+}
+
 function AyahOrnament({ n, indoPak = false, inRow = false }: { n: number; indoPak?: boolean; inRow?: boolean }) {
   const lang = useUiLang();
   return (
@@ -370,9 +384,13 @@ export function CenterVerseDisplay({
   const [topInset, setTopInset] = useState<number | null>(null);
   const [hasPills, setHasPills] = useState(false);
   const [sideInset, setSideInset] = useState<number | null>(null);
-  // ⤢ text only hid the player: the stage is padded alike top and bottom, so
-  // the ayah sits in the middle of the screen.
+  // ⤢ text only hid the header and the player: the text takes their room too
+  // (owner, 2026-12-31: a long meaning scrolled in a small part of the screen
+  // with the top and bottom left empty).
+  const FOCUS_EDGE = 12;
   const [dockAway, setDockAway] = useState(false);
+  const dockAwayRef = useRef(dockAway);
+  dockAwayRef.current = dockAway;
   const [sceneHeight, setSceneHeight] = useState<number | null>(null);
   const phoneLandscape = useMediaQuery(landscapeQuery());
   // Layout phase: measured before the first paint after hydration.
@@ -460,18 +478,19 @@ export function CenterVerseDisplay({
   // a short screen keeps at least LAND_MIN_STAGE px of room for the text.
   const LAND_MIN_STAGE = 180;
   const landBottom =
-    phoneLandscape && topInset != null && bottomInset != null && sceneHeight != null
+    !dockAway && phoneLandscape && topInset != null && bottomInset != null && sceneHeight != null
       ? Math.max(bottomInset, Math.min(topInset, sceneHeight - topInset - LAND_MIN_STAGE))
       : null;
   const stageInsets = {
     ...(landBottom != null
       ? { paddingBottom: landBottom }
       : dockAway && topInset != null
-        ? { paddingBottom: topInset }
+        ? { paddingBottom: `calc(max(env(safe-area-inset-bottom,0px),var(--vv-bottom,0px)) + ${FOCUS_EDGE}px)` }
         : bottomInset != null
           ? { paddingBottom: bottomInset }
           : {}),
-    ...(topInset != null ? { paddingTop: topInset } : {}),
+    // (Text only: up to just under ⤡, without the header's own gap.)
+    ...(topInset != null ? { paddingTop: dockAway ? Math.max(FOCUS_EDGE, topInset - 16) : topInset } : {}),
     ...(sideInset != null ? { paddingLeft: sideInset, paddingRight: sideInset } : {}),
   };
 
@@ -566,10 +585,10 @@ export function CenterVerseDisplay({
     const panes = () =>
       [arabicPaneRef.current, meaningPaneRef.current].filter((x): x is HTMLDivElement => !!x);
     const fit = (animate = false) => {
-      const paneEls = panes();
-      const prevScrollTops = paneEls.map((pn) => pn.scrollTop);
-      const shouldReset = pendingReset;
-      pendingReset = false;
+      // Owner, 2026-12-29: read scrollTop before measuring, since changing sizes
+      // lets the browser clamp scrollTop during layout.
+      const fitPanes = panes();
+      const savedScrolls = fitPanes.map((pn) => pn.scrollTop);
       // Owner, 2026-12-12: the Arabic ⇄ meaning hand-over must glide, not jump.
       // Sizes are measured at their final values (transitions off), then each
       // text is put back at its old size and eased to the new one.
@@ -709,7 +728,9 @@ export function CenterVerseDisplay({
         // meaning keeps that size in both states (the Arabic still steps back).
         const phoneLand =
           window.matchMedia(landscapeQuery()).matches && Math.min(1.7, Math.max(1, window.innerHeight / 400)) <= 1;
-        const restScale = phoneLand ? 1 : MN_REST;
+        // Text only, stacked: a smaller step up while read aloud, so more of a
+        // long meaning is on screen at once.
+        const restScale = phoneLand ? 1 : !side && dockAwayRef.current && !window.matchMedia(landscapeQuery()).matches ? 0.9 : MN_REST;
         // A word wider than the column was cut in two (overflow-wrap) at the
         // larger size: a size only fits when every word stays whole.
         const wordsWhole = () =>
@@ -746,9 +767,9 @@ export function CenterVerseDisplay({
             arMargin = arText.style.marginBottom; // read back browser-rounded px so unchanged checks match
           }
         } else if (restScale < 1) {
-          mnTransform = `scale(${MN_REST})`;
+          mnTransform = `scale(${restScale})`;
           if (!side) {
-            mnMargin = `${-mnText!.offsetHeight * (1 - MN_REST)}px`;
+            mnMargin = `${-mnText!.offsetHeight * (1 - restScale)}px`;
             mnText!.style.marginBottom = mnMargin;
             mnMargin = mnText!.style.marginBottom; // read back browser-rounded px so unchanged checks match
           }
@@ -791,31 +812,20 @@ export function CenterVerseDisplay({
           );
         }
       }
-      // Soft top/bottom fade only on a pane that still needs scrolling.
-      for (const pn of paneEls) {
-        if (shouldReset) {
-          stopFollow(pn);
-          pn.scrollTop = 0;
-        }
-        const mask =
-          overflows(pn)
-            ? "linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%)"
-            : "";
-        pn.style.maskImage = mask;
-        pn.style.webkitMaskImage = mask;
-      }
       const nextSizes = allTexts.map((t) => t.style.fontSize);
       if (arText) arText.style.transformOrigin = arOrigin;
       if (mnText) mnText.style.transformOrigin = mnOrigin;
+      // Owner, 2026-12-29: compare lengths numerically so browser rounding
+      // (e.g. "-58.739999999999995px" read back as "-58.74px") stops looping.
       if (
         animate &&
         !prefersReducedMotion() &&
         prevSizes.every(Boolean) &&
-        (prevSizes.some((v, i) => v !== nextSizes[i]) ||
+        (prevSizes.some((v, i) => !samePx(v, nextSizes[i])) ||
           prevArTransform !== arTransform ||
-          px0(prevArMargin) !== px0(arMargin) ||
+          !samePx(prevArMargin, arMargin) ||
           prevMnTransform !== mnTransform ||
-          px0(prevMnMargin) !== px0(mnMargin))
+          !samePx(prevMnMargin, mnMargin))
       ) {
         allTexts.forEach((t, i) => (t.style.fontSize = prevSizes[i]));
         // Margins glide from and to 0px: the texts carry m-auto, and a
@@ -859,9 +869,21 @@ export function CenterVerseDisplay({
           mnText.style.marginBottom = mnMargin;
         }
       }
-      if (!shouldReset) {
-        paneEls.forEach((pn, i) => (pn.scrollTop = prevScrollTops[i]));
+      // Owner, 2026-12-29: only reset scroll on a new ayah or Arabic ⇄ meaning
+      // hand-over; a re-fit of the same ayah keeps its scroll position.
+      if (toTop) {
+        toTop = false;
+        for (const pn of fitPanes) {
+          stopFollow(pn);
+          pn.scrollTop = 0;
+        }
+      } else {
+        fitPanes.forEach((pn, i) => {
+          const prev = savedScrolls[i];
+          if (pn.scrollTop !== prev) pn.scrollTop = prev;
+        });
       }
+      for (const pn of fitPanes) applyPaneFade(pn);
     };
     let glidingUntil = 0;
     let settleTimer = 0;
@@ -870,7 +892,6 @@ export function CenterVerseDisplay({
     // meaning; a new ayah crossfades instead (below), a resize snaps.
     const last = lastFitRef.current;
     const handOver = last.key === fitKey && last.speaking !== meaningSpeaking;
-    let pendingReset = last.key !== fitKey || last.speaking !== meaningSpeaking;
     // Owner, 2026-12-13: when the meaning finishes the ayah is about to change.
     // Don't grow the Arabic back up on the outgoing ayah — that re-grow read as
     // a "zoom in" right before the swap. Hold the meaning-state sizes so it just
@@ -879,6 +900,7 @@ export function CenterVerseDisplay({
     // end): the timer is cleared by this effect's cleanup when the next ayah
     // mounts, so a normal change never shows the grow.
     const leavingMeaning = last.key === fitKey && last.speaking && !meaningSpeaking;
+    let toTop = last.key !== fitKey || (last.speaking !== meaningSpeaking && !leavingMeaning);
     lastFitRef.current = { key: fitKey, speaking: meaningSpeaking };
     let growTimer = 0;
     fitRef.current = fit;
@@ -888,7 +910,6 @@ export function CenterVerseDisplay({
       // and leaves that way; only a pause (or this ayah recited again, a
       // tapped word) brings the recitation sizes back (effects below).
       heldRef.current = { key: fitKey, word: wordIdxRef.current };
-      pendingReset = false; // it leaves as it stood, not from its first line
     } else if (leavingMeaning) {
       growTimer = window.setTimeout(() => {
         if (!cancelled) fit(true);
@@ -910,11 +931,21 @@ export function CenterVerseDisplay({
       // (Already settled fonts resolve at once: don't cut a glide short.)
       if (!cancelled && performance.now() >= glidingUntil) fit(true);
     });
+    const onPaneScroll = (e: Event) => {
+      applyPaneFade(e.currentTarget as HTMLElement);
+    };
+    const listeningPanes = panes();
+    for (const pn of listeningPanes) {
+      pn.addEventListener("scroll", onPaneScroll, { passive: true });
+    }
     return () => {
       cancelled = true;
       window.clearTimeout(settleTimer);
       window.clearTimeout(growTimer);
       ro.disconnect();
+      for (const pn of listeningPanes) {
+        pn.removeEventListener("scroll", onPaneScroll);
+      }
     };
     // showGreeting: the first item (e.g. the Isti'adhah) can arrive while the
     // greeting is still up, so the stage mounts later with the same fitKey.
@@ -1418,7 +1449,7 @@ export function CenterVerseDisplay({
             data-fit-max-mobile={44}
             dir="rtl"
             lang="ar"
-            className={`font-arabic ${indoPak ? "quran-indopak" : ""} ${tanzilFallback ? "quran-tanzil" : ""} font-normal text-white text-center leading-[1.9] sm:leading-[2] md:leading-[2] lg:leading-[2] quran-arabic-shadow max-w-4xl ${showTranslation ? "md:max-w-none" : "min-[1800px]:max-w-[max(56rem,min(62vw,100vh))]"} m-auto px-2 sm:px-4 md:px-2 py-2 sm:py-3 ${arabicSizeClass}`}
+            className={`font-arabic ${indoPak ? "quran-indopak" : ""} ${tanzilFallback ? "quran-tanzil" : ""} font-normal text-white text-center leading-[1.9] sm:leading-[2] md:leading-[2] lg:leading-[2] phoneland:leading-[1.9] quran-arabic-shadow max-w-4xl ${showTranslation ? "md:max-w-none" : "min-[1800px]:max-w-[max(56rem,min(62vw,100vh))]"} m-auto px-2 sm:px-4 md:px-2 py-2 sm:py-3 ${arabicSizeClass}`}
           >
             {displayWords.length > 0 ? (
               <span
