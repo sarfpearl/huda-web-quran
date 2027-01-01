@@ -25,7 +25,7 @@ owner-of-file: video-producer
 - **ஓதல்: Shuraim மட்டும்,** app-இல் உள்ள clips-இலிருந்து (`src/audio/istiadhah-only-prelude.mp3`, `shuraim-001.mp3` வெட்டி). ஒவ்வொரு clip-இன் தொடக்கமும் முடிவும் சுத்தமாக இருக்க வேண்டும் (build-க்குப் பிறகு சோதனை).
 - **பொருள் குரல்: cruz,** ஏற்கனவே உள்ள clips (`en-001005.mp3`, `ta-001005.mp3`), "Read the meaning aloud" ON ஆன பிறகு மட்டும்; ஒரு clip-ஐயும் வெட்டுவதில்லை. திரை மொழி = குரல் மொழி.
 - மெல்லிய தட்டல் ஒலிகள்; மொத்த அளவு -14 LUFS; பொருள் clip உரத்த layer.
-- **Shuraim உரிமை உறுதி இன்னும் இல்லை:** video local-இல் மட்டும்; upload/publish இல்லை; site 2027-01-15 வரை paused.
+- **Shuraim உரிமை உறுதி இன்னும் இல்லை:** video local-இல் மட்டும்; upload/publish இல்லை; தளம் 2027-01-01 முதல் live (www.hudaguidance.com).
 
 ## அளக்கப்பட்ட clip நீளங்கள் (src/audio, quran-timings/shuraim/1.json)
 | clip | நீளம் |
@@ -44,7 +44,7 @@ owner-of-file: video-producer
 | 4 | 0:34–0:53 (19) | 1:5-இல் translate (1); popup 2.5 s; "Read the meaning aloud" ON (1); settle 2.5; மூடி (1); ஓதல் 1:5 (4.8); English பொருள் குரல் (3.7); 2 s நிற்கிறது | Now hear it too. / இப்போது கேளுங்கள். | Shuraim 1:5 -> cruz English 1:5 |
 | 5 | 0:53–1:17 (24) | translate popup திறக்கிறது (1.5); மொழிப் பகுதி 1.5 s நிற்கிறது; மொழி மாற்றும் வரி தட்டல் (1); மொழிப் பட்டியல் 2 s; Tamil தேர்வு (1); Tamil பொருள் எழுத்து 3 s; மூடி (1); 1:5 மீண்டும்: ஓதல் (4.8) + Tamil பொருள் குரல் (5.7); 2 s | Switch language, any time. / மொழியை எப்போதும் மாற்றலாம். | Shuraim 1:5 -> cruz Tamil 1:5 |
 | 6 | 1:17–1:25 (8) | Tajweed பலகை (1.5); Uthmani -> IndoPak ஒரு முறை (1); மாறிய எழுத்து 3 s நிற்கிறது | Your script, your way. / உங்கள் எழுத்து முறை. | தட்டல் |
-| 7 | 1:25–1:33 (8) | ஓதுபவர் தட்டல்; பட்டியல் திறக்கிறது; "51" 3 s தெளிவாக நிற்கிறது | 51 reciters. / 51 ஓதுபவர்கள். | தட்டல் |
+| 7 | 1:25–1:33 (8) | ஓதுபவர் தட்டல்; பட்டியல் திறக்கிறது; "47" 3 s தெளிவாக நிற்கிறது | 47 reciters. / 47 ஓதுபவர்கள். | தட்டல் |
 | 8 | 1:33–1:43 (10) | Reading mode / முழுப் பக்கம்; மெதுவாக scroll (4); player மறைகிறது; 3 s நிற்கிறது | Read the full page. / முழுப் பக்கமாக வாசியுங்கள். | தட்டல் |
 | 9 | 1:43–1:47 (4) | End card: Master logo, hudaguidance.com, tagline | HuDa / Guidance for every moment / ஒவ்வொரு தருணத்துக்கும் வழிகாட்டல் | மௌனம் |
 
@@ -115,7 +115,7 @@ owner-of-file: video-producer
 
 ### 5. 0:18–0:24 · ஓதுபவர்கள்
 - **திரை:** ஓதுபவர் பட்டியல் திறக்கிறது; ஒரு ஓதுபவரைத் தொடும்போது ஓதல் அதே ayah-இலிருந்து தொடர்கிறது. சிறு குறிப்பு: "Word-by-word glow with 9 reciters".
-- **எழுத்து EN:** 51 reciters. Switch any time. **TA:** 51 ஓதுபவர்கள். எப்போதும் மாற்றலாம்.
+- **எழுத்து EN:** 47 reciters. Switch any time. **TA:** 47 ஓதுபவர்கள். எப்போதும் மாற்றலாம்.
 - **ஒலி:** கீழ்க்காணும் "தொடர் ஒலிப் படுக்கை" (Al-Fatiha, மிக மெல்ல) + மெல்லிய தட்டல் ஒலி.
 
 ### 6. 0:24–0:28 · உங்கள் வாசிப்பு முறை
@@ -192,3 +192,7 @@ owner-of-file: video-producer
 ## விதி சரிபார்ப்பு
 - புதிய குரல்/narration இல்லை; ஏற்கனவே உள்ள cruz பொருள் clips மட்டும் (ஓதல் இல்லை). பொருள் ஒலி நடிப்பின்றி: ஆம். நட்சத்திர அலங்காரம்: இல்லை. Logo: Master மட்டும். "in shā’ Allāh": காட்சி 12-இல் (எதிர்காலச் சொல்). போட்டியாளர் பெயர்: இல்லை. தொலைபேசி எண்: இல்லை. "குறைந்த data" claim: இல்லை. App தேதி: இல்லை. Support/donation: இல்லை. நிறுவனர் பெயர்/புகைப்படம்: இல்லை. End card: hudaguidance.com.
 - Build நிலை: எதுவும் build/render செய்யப்படவில்லை. Owner yes-க்குப் பிறகு: screen capture, sound check, 3 frame check (தொடக்கம், நடு, முடிவு), 9:16 + 16:9 export, Tamil/English இரண்டும்.
+
+---
+## திருத்தம் 2027-01-01 (உண்மை: 47 reciters, 9 word-by-word; தளம் live)
+இந்த storyboard-இல் "51" என்பது **47** ஆக மாற்றப்பட்டது. பழைய videos-இல் திரையில் "51" தெரிகிறவை (மறு render செய்யவில்லை; பயன்படுத்த வேண்டாம்): `export/v1/intro-ta-9x16.mp4`, `export/v1/intro-en-9x16.mp4`, `export/v2-with-recitation/intro-ta-9x16.mp4`, `intro-en-9x16.mp4`, `export/v4/intro-9x16.mp4` (reciter scene), `motion-flow/motion-flow-1x1.mp4` (reciter list text). புதிய video = v5.
