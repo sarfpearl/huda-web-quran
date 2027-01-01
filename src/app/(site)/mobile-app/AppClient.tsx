@@ -21,10 +21,10 @@ function initialState() {
 
 /** Four design screens of the app being built. */
 const INSIDE = [
-  { src: "/app/v2/schedule.webp", enT: "Daily schedule", taT: "தினசரி அட்டவணை", en: "Every prayer time of the day, each with its own reminder.", ta: "அன்றைய எல்லா தொழுகை நேரங்களும், ஒவ்வொன்றுக்கும் நினைவூட்டல்." },
-  { src: "/app/v2/masjid.webp", enT: "When to leave", taT: "கிளம்பும் நேரம்", en: "Your masjid's Iqamah times, with walk or drive time so you arrive on time.", ta: "உங்கள் பள்ளிவாசலின் இகாமத் நேரமும், சரியான நேரத்தில் சேர நடக்க / செல்லும் நேரமும்." },
-  { src: "/app/v2/tasbih.webp", enT: "Tasbih", taT: "தஸ்பீஹ்", en: "Count your dhikr as a heart quietly comes alive with each tap.", ta: "ஒவ்வொரு திக்ரிலும் எண்ணிக்கையுடன் உயிர்பெறும் இதயம்." },
-  { src: "/app/v2/qada.webp", enT: "Missed a prayer?", taT: "தொழுகை தவறியதா?", en: "It offers a Qada reminder, so it is not forgotten.", ta: "கழா நினைவூட்டல் தரும், அதனால் மறந்துபோகாது." },
+  { src: "/assets/images/app-screens/v2/schedule.webp", enT: "Daily schedule", taT: "தினசரி அட்டவணை", en: "Every prayer time of the day, each with its own reminder.", ta: "அன்றைய எல்லா தொழுகை நேரங்களும், ஒவ்வொன்றுக்கும் நினைவூட்டல்." },
+  { src: "/assets/images/app-screens/v2/masjid.webp", enT: "When to leave", taT: "கிளம்பும் நேரம்", en: "Your masjid's Iqamah times, with walk or drive time so you arrive on time.", ta: "உங்கள் பள்ளிவாசலின் இகாமத் நேரமும், சரியான நேரத்தில் சேர நடக்க / செல்லும் நேரமும்." },
+  { src: "/assets/images/app-screens/v2/tasbih.webp", enT: "Tasbih", taT: "தஸ்பீஹ்", en: "Count your dhikr as a heart quietly comes alive with each tap.", ta: "ஒவ்வொரு திக்ரிலும் எண்ணிக்கையுடன் உயிர்பெறும் இதயம்." },
+  { src: "/assets/images/app-screens/v2/qada.webp", enT: "Missed a prayer?", taT: "தொழுகை தவறியதா?", en: "It offers a Qada reminder, so it is not forgotten.", ta: "கழா நினைவூட்டல் தரும், அதனால் மறந்துபோகாது." },
 ];
 
 /** The app is still being built: every screen shown here is an early prototype (owner 2026-11-23). */
@@ -381,7 +381,7 @@ export default function AppClient() {
         <li key={x.src}>
           <div className="inside-phone">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={x.src} alt={v.lang === "ta" ? x.ta : x.en} width={590} height={1278} loading="lazy" />
+            <img src={M(x.src)} alt={v.lang === "ta" ? x.ta : x.en} width={590} height={1278} loading="lazy" />
           </div>
           <p className="inside-t">{v.lang === "ta" ? x.taT : x.enT}</p>
           <p className="inside-b">{v.lang === "ta" ? x.ta : x.en}</p>
