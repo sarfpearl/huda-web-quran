@@ -11,10 +11,10 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // The immersive home is also served at its deep links (/surah/36, /juz/30),
   // and the address follows playback there (lib/deepLink) — so after the
-  // first play "/app" becomes /surah/1 and must stay locked.
+  // first play "/web-quran" becomes /surah/1 and must stay locked.
   // /surah/36/read (and /surah/36/read/<lang>) is the plain, scrollable reading page, not the app
   // (nor is /ayah/<slug>, which this test never matches).
-  const isHome = pathname === "/app" || (/^\/(surah|juz)\//.test(pathname) && !/\/read(\/[a-z]{2,3})?\/?$/.test(pathname));
+  const isHome = pathname === "/web-quran" || (/^\/(surah|juz)\//.test(pathname) && !/\/read(\/[a-z]{2,3})?\/?$/.test(pathname));
 
   // The immersive home is a fixed full-screen view — lock the document so
   // mobile browsers can't scroll or rubber-band it.
@@ -305,10 +305,10 @@ function iPhoneAppCorner(): number {
 }
 
 /** Website routes: full-width info pages with their own nav and footer.
- *  Never "app": it must get the same frame as /surah/N and /juz/N, which the
+ *  Never "web-quran": it must get the same frame as /surah/N and /juz/N, which the
  *  address moves to on Play. In another frame React rebuilt the whole home
  *  screen there, which opened the location sheet again, whose Back entry led to
- *  /app and back until Safari stopped the page (100 address changes in 10 s). */
+ *  /web-quran and back until Safari stopped the page (100 address changes in 10 s). */
 const SITE_ROOTS = ["home", "web", "features", "quran", "reciters", "languages", "learn", "faq", "blog", "about", "contact", "support", "whats-new", "credits", "legal", "press", "ayah"];
 export function isSitePage(pathname: string | null): boolean {
   if (!pathname) return false;

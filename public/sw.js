@@ -2,7 +2,7 @@
  * HuDa service worker: the site opens and reads offline.
  *
  * - Pages: network first; offline → the same page from cache, else the
- *   cached app ("/app"), else a small "You're offline" page.
+ *   cached app ("/web-quran"), else a small "You're offline" page.
  * - /_next/static (hashed) and the Mushaf page fonts (versioned): cache first.
  * - /data (verses, translations, timings, glyphs; same origin in dev, R2
  *   media.hudaguidance.com/data on the live site): network first, so a fix
@@ -12,7 +12,7 @@
  *
  * Bump VERSION to drop every cache except the clips cache on the next visit.
  */
-const VERSION = "v9"; // v9: new app video on /mobile-app (v8: lock screen state stays right during meanings (v7: debounced SW trim + fetch timeouts for /data and pages, Dec 25 fixes, Arabic and English word timings, 480p phone clips kept across versions (v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app)))))
+const VERSION = "v10"; // v10: new app video on /mobile-app (v9: player moved from /app to /web-quran (v8: lock screen state stays right during meanings (v7: debounced SW trim + fetch timeouts for /data and pages, Dec 25 fixes, Arabic and English word timings, 480p phone clips kept across versions (v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app))))))
 const PAGES = `huda-pages-${VERSION}`;
 const STATIC = `huda-static-${VERSION}`;
 const DATA = `huda-data-${VERSION}`;
@@ -28,7 +28,7 @@ const NAV_TIMEOUT_MS = 8000;
 const DATA_TIMEOUT_MS = 6000;
 
 // The home page (it can open any Surah) and what its first paint needs.
-const PRECACHE_PAGES = ["/app", "/manifest.webmanifest"];
+const PRECACHE_PAGES = ["/web-quran", "/manifest.webmanifest"];
 const PRECACHE_STATIC = ["/fonts/UthmanicHafs1Ver18.woff2"];
 const PRECACHE_IMAGES = ["/huda-logo.webp?v=3", "/icon-192.png", "/notification-badge.png"];
 
@@ -209,7 +209,7 @@ async function offlinePage(request) {
   const url = new URL(request.url);
   const cache = await caches.open(PAGES);
   // The page itself, ignoring ?query; then the home, which can open any Surah.
-  const page = (await cache.match(url.pathname, { ignoreSearch: true })) || (await cache.match("/app"));
+  const page = (await cache.match(url.pathname, { ignoreSearch: true })) || (await cache.match("/web-quran"));
   if (page) return page;
   return new Response(OFFLINE_HTML, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
@@ -265,7 +265,7 @@ self.addEventListener("fetch", (event) => {
         shouldCache: (response) => response.ok && response.type === "basic",
         store: (copy) => put(PAGES, PAGE_MAX, key, copy),
         // On a slow response (not offline), serve only this exact page if cached;
-        // never swap a different page for /app while the real request is still running.
+        // never swap a different page for /web-quran while the real request is still running.
         lookupCache: async () => (await caches.open(PAGES)).match(url.pathname, { ignoreSearch: true }),
         fallback: () => offlinePage(request),
       }),
@@ -324,7 +324,7 @@ self.addEventListener("push", (event) => {
       vibrate: [200, 100, 200],
       lang: data.lang || "en",
       dir: data.lang === "ur" ? "rtl" : "auto",
-      data: { url: data.url || "/app" },
+      data: { url: data.url || "/web-quran" },
     }),
   );
 });
@@ -332,7 +332,7 @@ self.addEventListener("push", (event) => {
 // Tap: focus an open HuDa window, else open one.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL((event.notification.data && event.notification.data.url) || "/app", self.location.origin).href;
+  const url = new URL((event.notification.data && event.notification.data.url) || "/web-quran", self.location.origin).href;
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
