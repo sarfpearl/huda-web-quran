@@ -146,7 +146,7 @@ function usePolling(fn: () => void, ms: number, options: PollingOptions = {}) {
 // ── Shared state ────────────────────────────────────────────────────────────
 
 // Module-level cache for the single general comments stream so navigating
-// (e.g. /app → /surah/1 on Play) keeps the last good badge/list without flashing 0.
+// (e.g. /web-quran → /surah/1 on Play) keeps the last good badge/list without flashing 0.
 let cachedComments: { comments: QuranComment[]; total: number } | null = null;
 
 export function useQuranEngagement(content: QuranContent | null) {
