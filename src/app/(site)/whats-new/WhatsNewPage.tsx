@@ -12,6 +12,9 @@ type Item = [Tag, string, string, string, string]; // tag, en title, en body, ta
 
 /** Built from the real merged pull requests (sarfpearl/huda-web-quran), newest first. */
 const DAYS: { date: string; items: Item[] }[] = [
+  { date: "1 Jan", items: [
+    ["Fixed", "No more green strips on iPhone and iPad", "In Safari the scene now reaches behind the browser's bars instead of leaving flat green strips. On Android the top bar is now black.", "iPhone, iPad-இல் green பட்டைகள் இல்லை", "Safari-யில் green பட்டைகளுக்குப் பதில் உலாவியின் பட்டைகளுக்குப் பின்னாலும் காட்சி தெரிகிறது. Android-இல் மேல் பட்டை இப்போது கருப்பு."],
+  ] },
   { date: "31 Dec", items: [
     ["Fixed", "A fuller screen on iPhone Duo", "In Safari the scene now fills the screen behind the browser's buttons, sheets reach the bottom, and the text sits in the middle. Verses no longer overlap on a phone held sideways.", "iPhone Duo-வில் முழுத் திரை", "Safari-யில் உலாவியின் பொத்தான்களுக்குப் பின்னாலும் காட்சி நிறைகிறது; sheet-கள் கீழ் ஓரம் வரை வருகின்றன; உரை நடுவில் இருக்கிறது. போனைப் பக்கவாட்டில் பிடிக்கும்போது வசன வரிகள் இனி ஒன்றன்மேல் ஒன்று ஏறாது."],
     ["Improved", "Highlight in step with the voice", "The gold word highlight in the Arabic was measured again for every word-by-word reciter, so it no longer runs ahead of the voice. The spoken English meaning has new word times too, for every ayah.", "குரலோடு சேர்ந்து ஒளிரும் சொல்", "சொல்லுக்குச் சொல் பின்தொடரும் எல்லா காரிகளுக்கும் அரபிச் சொல்லின் நேரம் மீண்டும் அளக்கப்பட்டது; ஒளி இனி குரலை முந்தாது. ஆங்கிலப் பொருள் ஒலிக்கும் எல்லா வசனங்களுக்கும் புதிய சொல் நேரங்கள் உள்ளன."],
