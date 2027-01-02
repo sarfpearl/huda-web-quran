@@ -196,8 +196,9 @@ const WORD_TONE: Record<WordState, string> = {
   active: "text-amber-300 quran-word-glow",
   past: "text-white/95",
   future: "text-white/60",
-  // No word timing: the whole ayah glows (verse-level fallback).
-  ayah: "text-amber-300 [text-shadow:0_0_18px_rgba(251,191,36,0.75),0_1px_3px_rgba(0,0,0,0.9)]",
+  // No word timing: plain text, no highlight. A whole-ayah gold glow looked
+  // broken (owner, 2027-01-02).
+  ayah: "text-white/95",
 };
 
 /**
@@ -1258,7 +1259,7 @@ export function CenterVerseDisplay({
 
   // Audio Only reciters show the verse too (owner, 2026-11-06): the ayah is
   // estimated (proportional timeline; exact per-ayah clips in Juz mode), so no
-  // word is singled out — hasWordTiming=false lets the whole ayah glow instead.
+  // word is singled out — hasWordTiming=false draws it plain.
   const ayahNum =
     "ayahNumber" in activeItem && typeof activeItem.ayahNumber === "number" && activeItem.ayahNumber > 0
       ? activeItem.ayahNumber

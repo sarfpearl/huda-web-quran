@@ -853,7 +853,8 @@ async function applyReciterTimings(
   if (typeof fetch === "undefined") return null;
   try {
     const res = await fetch(dataUrl(`/data/quran-timings/${reciterId}/${surahNumber}.json`));
-    if (!res.ok) return null;
+    // A busy or failing server is worth another try; a 404 is not.
+    if (!res.ok) return res.status === 429 || res.status >= 500 ? undefined : null;
     const data = await res.json();
     const timings = data?.verseTimings;
     if (!Array.isArray(timings) || timings.length === 0) return null;
@@ -2131,6 +2132,7 @@ export function useQuranVerseSync({
   // Fetch full verses when surahNumber changes
   useEffect(() => {
     let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     setManualIndex(null);
 
     if (surahNumber) {
@@ -2143,17 +2145,24 @@ export function useQuranVerseSync({
         }
         return getFallbackVerses(surahNumber);
       });
-      fetchSurahVerses(surahNumber, reciter?.id).then((data) => {
-        if (!cancelled && data.length > 0) {
-          setVerses(data);
-        }
-      });
+      // Word timings that didn't load (network blip) are tried again: else the
+      // whole Surah played with no word highlight.
+      const load = (attempt: number) =>
+        fetchSurahVerses(surahNumber, reciter?.id).then((data) => {
+          if (cancelled) return;
+          if (data.length > 0) setVerses(data);
+          const missed =
+            reciterHasWordTimingFor(reciter, surahNumber) && !data.some((v) => v.wordSegments || v.noWordTiming);
+          if (missed && attempt < 3) retryTimer = setTimeout(() => load(attempt + 1), 1500 * (attempt + 1));
+        });
+      load(0);
     } else {
       setVerses([getCategoryVerse(categorySlug)]);
     }
 
     return () => {
       cancelled = true;
+      clearTimeout(retryTimer);
     };
   }, [surahNumber, categorySlug, reciter?.id]);
 
