@@ -48,7 +48,11 @@ import { createHoldPauseWatch, type HoldPauseWatch } from "@/lib/player/hold-pau
 import { createLeaveToIosController, type LeaveToIosController } from "@/lib/player/leave-to-ios";
 import { writeResumePlace, wasLiveAtClose, writeResumeClose, type ResumePlace } from "@/lib/player/resume-place";
 import { createSystemPauseController, type SystemPauseController } from "@/lib/player/system-pause";
-import { isSystemBounce } from "@/lib/player/system-bounce";
+import {
+  formatLockScreenBlock,
+  lockScreenBlockReason,
+  type GuardedMediaAction,
+} from "@/lib/player/lock-screen-guard";
 import { judgeSurahEnd } from "@/lib/player/end-guard";
 import { keepPlaybackState } from "@/lib/player/playback-state";
 
@@ -542,6 +546,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const callEndedAtRef = useRef(0);
   // Last call stop timestamp (set in silenceForCall and onOver) to ignore rapid media play bounce.
   const callStopAtRef = useRef(0);
+  // Set when a phone call interrupts playback; stays true until the user opens
+  // the app and presses Play (or starts a track in the app). Blocks lock-screen
+  // play/seek/skip actions so hang-up signals cannot restart recitation.
+  const callLockedRef = useRef(false);
   const callSensorRef = useRef<CallSensor | null>(null);
   const callCallbacksRef = useRef<{ onInterrupted: () => void; onOver: (mayResume: boolean) => void }>({
     onInterrupted: () => {},
@@ -1669,6 +1677,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }
       userPausedRef.current = false;
       haltRef.current = false;
+      callLockedRef.current = false;
       pendingEndRef.current = null;
       autoStopAtRef.current = 0;
       systemPauseRef.current?.cancel("new track");
@@ -1760,6 +1769,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       standbyUrlRef.current = null;
       userPausedRef.current = false;
       haltRef.current = false;
+      callLockedRef.current = false;
       pendingEndRef.current = null;
       autoStopAtRef.current = 0;
       systemPauseRef.current?.cancel("new juz");
@@ -2043,7 +2053,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (!currentRef.current || pageClosedRef.current) return;
     callAtRef.current = Date.now();
     autoStopAtRef.current = Date.now();
-    if (!keepUserPaused) userPausedRef.current = false;
+    if (!keepUserPaused) {
+      userPausedRef.current = false;
+      callLockedRef.current = true;
+    }
     haltRef.current = true;
     alog(`call detected (${why}) → ${keepUserPaused ? "waits for sensor interruption" : "resumes after the call"}`);
   }, []);
@@ -2151,6 +2164,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // Automatic post-call retries keep the call markers until `playing`
     // actually arrives; a listener tap on Play clears them immediately.
     if (!opts?.auto) {
+      callLockedRef.current = false;
       autoStopAtRef.current = 0;
       systemPauseRef.current?.cancel("manual resume");
       callAtRef.current = 0;
@@ -2344,7 +2358,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       pendingSeekRef.current = target;
     }
     setCurrentTime(Math.max(0, seconds));
-    if (wasInPrelude || wasInMeaning || isPlaying || !userPausedRef.current) {
+    if (!soundHalted()) {
       userPausedRef.current = false;
       haltRef.current = false;
       autoStopAtRef.current = 0;
@@ -2366,7 +2380,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         noteRefusal(e);
       });
     }
-  }, [isPlaying, cancelMeaning, startHold]);
+  }, [cancelMeaning, startHold]);
 
   const playFromQueue = useCallback(
     (index: number) => {
@@ -2375,6 +2389,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (index < 0 || index >= queue.length) return;
       userPausedRef.current = false;
       haltRef.current = false;
+      callLockedRef.current = false;
       autoStopAtRef.current = 0;
       systemPauseRef.current?.cancel("from queue");
       leaveToIosRef.current?.forget();
@@ -2508,28 +2523,65 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
     const ms = navigator.mediaSession;
     const act = () => mediaActionsRef.current;
+    const blockMediaAction = (action: GuardedMediaAction) => {
+      const now = Date.now();
+      const sysSince = sysPauseAtRef.current;
+      const callSince = callStopAtRef.current;
+      const reason = lockScreenBlockReason({
+        action,
+        now,
+        callLocked: callLockedRef.current,
+        inCall: callSeenRef.current || (hasAudioSessionState() && callAtRef.current > 0),
+        interrupted: isAudioInterrupted(),
+        sysPauseAt: sysSince,
+        callStopAt: callSince,
+      });
+      if (!reason) return false;
+      alog(`media ${action} ignored (${formatLockScreenBlock(reason, now, sysSince, callSince)})`);
+      return true;
+    };
     const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
       ["play", () => {
-        const now = Date.now();
-        const sysSince = sysPauseAtRef.current;
-        const callSince = callStopAtRef.current;
-        if (isSystemBounce(sysSince, now)) {
-          alog(`media play ignored (${now - sysSince}ms after system pause)`);
-          return;
-        }
-        if (isSystemBounce(callSince, now)) {
-          alog(`media play ignored (${now - callSince}ms after call stop)`);
-          return;
-        }
+        alog("media action: play");
+        if (blockMediaAction("play")) return;
         act().resume();
       }],
-      ["pause", () => act().pause("system")],
-      ["stop", () => act().pause()],
-      ["previoustrack", () => act().previous()],
-      ["nexttrack", () => act().next()],
-      ["seekbackward", (d) => act().seek(Math.max(0, act().time - (d.seekOffset ?? 10)))],
-      ["seekforward", (d) => act().seek(act().time + (d.seekOffset ?? 10))],
-      ["seekto", (d) => typeof d.seekTime === "number" && act().seek(d.seekTime)],
+      ["pause", () => {
+        alog("media action: pause");
+        act().pause("system");
+      }],
+      ["stop", () => {
+        alog("media action: stop");
+        act().pause();
+      }],
+      ["previoustrack", () => {
+        alog("media action: previoustrack");
+        if (blockMediaAction("previoustrack")) return;
+        act().previous();
+      }],
+      ["nexttrack", () => {
+        alog("media action: nexttrack");
+        if (blockMediaAction("nexttrack")) return;
+        act().next();
+      }],
+      ["seekbackward", (d) => {
+        const offset = d.seekOffset ?? 10;
+        alog(`media action: seekbackward offset=${offset}`);
+        if (blockMediaAction("seekbackward")) return;
+        act().seek(Math.max(0, act().time - offset));
+      }],
+      ["seekforward", (d) => {
+        const offset = d.seekOffset ?? 10;
+        alog(`media action: seekforward offset=${offset}`);
+        if (blockMediaAction("seekforward")) return;
+        act().seek(act().time + offset);
+      }],
+      ["seekto", (d) => {
+        alog(`media action: seekto time=${typeof d.seekTime === "number" ? d.seekTime.toFixed(1) : "-"}`);
+        if (typeof d.seekTime !== "number") return;
+        if (blockMediaAction("seekto")) return;
+        act().seek(d.seekTime);
+      }],
     ];
     for (const [action, handler] of handlers) {
       try {
@@ -2606,6 +2658,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             } else {
               // Real playback resumed: clear any pending post-call resume markers
               // and any saved initial load start that has now started playing.
+              if (soundHalted() && !el.paused && callLockedRef.current) {
+                alog(`playing while call-locked → pause again ${elInfo("active", el)}`);
+                el.pause();
+                setIsPlaying(false);
+                return;
+              }
               leaveToIosRef.current?.forget();
               callAtRef.current = 0;
               callSeenRef.current = false;
@@ -3002,6 +3060,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // AudioContext call sensor reports it may resume).
     const silenceForCall = (why: string) => {
       haltRef.current = true;
+      callLockedRef.current = true;
       callStopAtRef.current = Date.now();
       stopHold(`call (${why})`);
       for (const x of [meaningARef.current, meaningBRef.current, preludeAudioRef.current, audioARef.current, audioBRef.current]) {
@@ -3123,6 +3182,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         if (mayResume) {
           if (callSeenRef.current) {
             alog("call over → pause and stay stopped until Play");
+            callLockedRef.current = true;
             mediaActionsRef.current.pause();
             return;
           }
