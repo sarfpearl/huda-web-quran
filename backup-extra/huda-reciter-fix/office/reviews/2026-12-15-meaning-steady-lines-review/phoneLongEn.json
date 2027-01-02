@@ -1,0 +1,592 @@
+{
+ "log": [
+  {
+   "t": 1369,
+   "key": "/surah/3|Alif, Lam, Meem.|false|30px|scale(0.8)||281",
+   "sig": "0/3",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -8.8,
+    "mnIntoStageFade": -147.9,
+    "arOverPaneBottom": 6.4,
+    "arAbovePaneTop": -13,
+    "arIntoStageFadeTop": -136.1,
+    "overlap": -9.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 6
+   },
+   "paneW": 351,
+   "pW": 225,
+   "contentW": 367,
+   "arGap": 9.6,
+   "mL": 63,
+   "mR": 63,
+   "dur": 1211,
+   "mLast": {
+    "mnOverPaneBottom": -8.8,
+    "mnIntoStageFade": -191.4,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -28,
+    "arIntoStageFadeTop": -576,
+    "overlap": 597.5,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -8.8,
+    "mnIntoStageFade": -159.7,
+    "arOverPaneBottom": 6.4,
+    "arAbovePaneTop": -13,
+    "arIntoStageFadeTop": -147.9,
+    "overlap": 597.5,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 6
+   },
+   "gapLast": -597.5,
+   "mBotVsContent": 211.4
+  },
+  {
+   "t": 2637,
+   "key": "/surah/3/183|Alif, Lam, Meem.|false|30px|scale(0.8)||281",
+   "sig": "0/3",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -8.8,
+    "mnIntoStageFade": -191.4,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -28,
+    "arIntoStageFadeTop": -576,
+    "overlap": 659.8,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 351,
+   "pW": 225,
+   "contentW": 367,
+   "arGap": -659.8,
+   "mL": 63,
+   "mR": 63,
+   "dur": 278,
+   "mLast": {
+    "mnOverPaneBottom": -8.8,
+    "mnIntoStageFade": -191.4,
+    "arOverPaneBottom": 2.8,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -1020,
+    "overlap": 1176.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 3
+   },
+   "mMax": {
+    "mnOverPaneBottom": -8.8,
+    "mnIntoStageFade": -191.4,
+    "arOverPaneBottom": 2.8,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -575.1,
+    "overlap": 1176.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 3
+   },
+   "gapLast": -1176.3,
+   "mBotVsContent": 211.4
+  },
+  {
+   "t": 2931,
+   "key": "/surah/3/183|[They are] those who said, \"Indeed, Alla|false|16.25px|scale(0.8)||351",
+   "sig": "0,6,13,18,25,30,35,40,47,56/59",
+   "lines": 10,
+   "m": {
+    "mnOverPaneBottom": 163.2,
+    "mnIntoStageFade": 167.2,
+    "arOverPaneBottom": 2.8,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": 4,
+    "overlap": -11.7,
+    "mnScrollOverflow": 170,
+    "arScrollOverflow": 3
+   },
+   "paneW": 351,
+   "pW": 281,
+   "contentW": 367,
+   "arGap": 11.7,
+   "mL": 35.1,
+   "mR": 35.1,
+   "dur": 38882,
+   "mLast": {
+    "mnOverPaneBottom": 34.6,
+    "mnIntoStageFade": 38.6,
+    "arOverPaneBottom": 0.8,
+    "arAbovePaneTop": -19,
+    "arIntoStageFadeTop": 1,
+    "overlap": -13.6,
+    "mnScrollOverflow": 41,
+    "arScrollOverflow": 1
+   },
+   "mMax": {
+    "mnOverPaneBottom": 167.4,
+    "mnIntoStageFade": 171.4,
+    "arOverPaneBottom": 3,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": 4,
+    "overlap": 17.4,
+    "mnScrollOverflow": 174,
+    "arScrollOverflow": 3
+   },
+   "gapLast": 13.6,
+   "mBotVsContent": -18.6
+  },
+  {
+   "t": 41831,
+   "key": "/surah/3/183|[They are] those who said, \"Indeed, Alla|true|16.25px||scale(0.78)|351",
+   "sig": "0,6,13,18,25,30,35,40,47,56/59",
+   "lines": 10,
+   "m": {
+    "mnOverPaneBottom": -36.4,
+    "mnIntoStageFade": -32.4,
+    "arOverPaneBottom": 87.8,
+    "arAbovePaneTop": -3,
+    "arIntoStageFadeTop": 1,
+    "overlap": 57.4,
+    "mnScrollOverflow": 29,
+    "arScrollOverflow": 72
+   },
+   "paneW": 351,
+   "pW": 281,
+   "contentW": 367,
+   "arGap": -57.4,
+   "mL": 35.1,
+   "mR": 35.1,
+   "dur": 18598,
+   "mLast": {
+    "mnOverPaneBottom": 13.4,
+    "mnIntoStageFade": 17.4,
+    "arOverPaneBottom": 16.6,
+    "arAbovePaneTop": -3.2,
+    "arIntoStageFadeTop": 0.8,
+    "overlap": -6.4,
+    "mnScrollOverflow": 29,
+    "arScrollOverflow": 1
+   },
+   "mMax": {
+    "mnOverPaneBottom": 21.4,
+    "mnIntoStageFade": 25.4,
+    "arOverPaneBottom": 87.6,
+    "arAbovePaneTop": -3,
+    "arIntoStageFadeTop": 1,
+    "overlap": 57.2,
+    "mnScrollOverflow": 29,
+    "arScrollOverflow": 72
+   },
+   "gapLast": 6.4,
+   "mBotVsContent": 2.6
+  },
+  {
+   "t": 60460,
+   "key": "/surah/3/183|[They are] those who said, \"Indeed, Alla|false|16.25px|scale(0.8)||351",
+   "sig": "0,6,13,18,25,30,35,40,47,56/59",
+   "lines": 10,
+   "m": {
+    "mnOverPaneBottom": 92.5,
+    "mnIntoStageFade": 96.5,
+    "arOverPaneBottom": -70.5,
+    "arAbovePaneTop": -19.2,
+    "arIntoStageFadeTop": 0.8,
+    "overlap": -85.5,
+    "mnScrollOverflow": 80,
+    "arScrollOverflow": 0
+   },
+   "paneW": 351,
+   "pW": 351,
+   "contentW": 367,
+   "arGap": 85.5,
+   "mL": 0,
+   "mR": 0,
+   "dur": 23,
+   "mLast": {
+    "mnOverPaneBottom": 25.6,
+    "mnIntoStageFade": 29.6,
+    "arOverPaneBottom": 3.5,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -564.4,
+    "overlap": 601.8,
+    "mnScrollOverflow": 41,
+    "arScrollOverflow": 3
+   },
+   "mMax": {
+    "mnOverPaneBottom": 25.6,
+    "mnIntoStageFade": 29.6,
+    "arOverPaneBottom": 3.5,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -564.4,
+    "overlap": 601.8,
+    "mnScrollOverflow": 41,
+    "arScrollOverflow": 3
+   },
+   "gapLast": -601.8,
+   "mBotVsContent": -9.6
+  },
+  {
+   "t": 60488,
+   "key": "/surah/3/184|[They are] those who said, \"Indeed, Alla|false|16.25px|scale(0.8)||351",
+   "sig": "0,6,13,18,25,30,35,40,47,56/59",
+   "lines": 10,
+   "m": {
+    "mnOverPaneBottom": 25.6,
+    "mnIntoStageFade": 29.6,
+    "arOverPaneBottom": 3.5,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -564.4,
+    "overlap": 601.8,
+    "mnScrollOverflow": 41,
+    "arScrollOverflow": 3
+   },
+   "paneW": 351,
+   "pW": 281,
+   "contentW": 367,
+   "arGap": -601.8,
+   "mL": 35.1,
+   "mR": 35.1,
+   "dur": 324,
+   "mLast": {
+    "mnOverPaneBottom": 25.6,
+    "mnIntoStageFade": 29.6,
+    "arOverPaneBottom": 3.5,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -1020.6,
+    "overlap": 1058,
+    "mnScrollOverflow": 41,
+    "arScrollOverflow": 3
+   },
+   "mMax": {
+    "mnOverPaneBottom": 25.6,
+    "mnIntoStageFade": 29.6,
+    "arOverPaneBottom": 3.5,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -565.1,
+    "overlap": 1058,
+    "mnScrollOverflow": 41,
+    "arScrollOverflow": 3
+   },
+   "gapLast": -1058,
+   "mBotVsContent": -9.6
+  },
+  {
+   "t": 60830,
+   "key": "/surah/3/184|Then if they deny you, [O Muhammad] - so|false|18.1344px|scale(0.8)||351",
+   "sig": "0,6,10,14,19,23/25",
+   "lines": 6,
+   "m": {
+    "mnOverPaneBottom": -7.7,
+    "mnIntoStageFade": -4.1,
+    "arOverPaneBottom": 3.5,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": 3.6,
+    "overlap": -10.9,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 3
+   },
+   "paneW": 351,
+   "pW": 281,
+   "contentW": 367,
+   "arGap": 10.9,
+   "mL": 35.1,
+   "mR": 35.1,
+   "dur": 16332,
+   "mLast": {
+    "mnOverPaneBottom": -7.7,
+    "mnIntoStageFade": -4.1,
+    "arOverPaneBottom": 3.5,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": 3.6,
+    "overlap": -10.9,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 3
+   },
+   "mMax": {
+    "mnOverPaneBottom": -7.7,
+    "mnIntoStageFade": -4.1,
+    "arOverPaneBottom": 3.5,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": 3.6,
+    "overlap": -10.9,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 3
+   },
+   "gapLast": 10.9,
+   "mBotVsContent": 24.1
+  },
+  {
+   "t": 77212,
+   "key": "/surah/3/184|Then if they deny you, [O Muhammad] - so|true|18.1344px||scale(0.78)|351",
+   "sig": "0,6,10,14,19,23/25",
+   "lines": 6,
+   "m": {
+    "mnOverPaneBottom": -62.9,
+    "mnIntoStageFade": -63.2,
+    "arOverPaneBottom": 98.5,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -16.3,
+    "overlap": 68.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 82
+   },
+   "paneW": 351,
+   "pW": 281,
+   "contentW": 367,
+   "arGap": -68.1,
+   "mL": 35.1,
+   "mR": 35.1,
+   "dur": 10334,
+   "mLast": {
+    "mnOverPaneBottom": -24.6,
+    "mnIntoStageFade": -25,
+    "arOverPaneBottom": 18.8,
+    "arAbovePaneTop": -0.9,
+    "arIntoStageFadeTop": -17.2,
+    "overlap": -12.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 2
+   },
+   "mMax": {
+    "mnOverPaneBottom": -24.6,
+    "mnIntoStageFade": -25,
+    "arOverPaneBottom": 98.5,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -16.3,
+    "overlap": 68.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 82
+   },
+   "gapLast": 12.2,
+   "mBotVsContent": 45
+  },
+  {
+   "t": 87572,
+   "key": "/surah/3/184|Then if they deny you, [O Muhammad] - so|false|18.1344px|scale(0.8)||351",
+   "sig": "0,6,10,14,19,23/25",
+   "lines": 6,
+   "m": {
+    "mnOverPaneBottom": 30.5,
+    "mnIntoStageFade": 34.1,
+    "arOverPaneBottom": -76.1,
+    "arAbovePaneTop": -16.9,
+    "arIntoStageFadeTop": 2.7,
+    "overlap": -91.1,
+    "mnScrollOverflow": 19,
+    "arScrollOverflow": 0
+   },
+   "paneW": 351,
+   "pW": 351,
+   "contentW": 367,
+   "arGap": 91.1,
+   "mL": 0,
+   "mR": 0,
+   "dur": 31,
+   "mLast": {
+    "mnOverPaneBottom": -7.7,
+    "mnIntoStageFade": -4.1,
+    "arOverPaneBottom": 1.9,
+    "arAbovePaneTop": -18,
+    "arIntoStageFadeTop": -566,
+    "overlap": 555.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 2
+   },
+   "mMax": {
+    "mnOverPaneBottom": 30.5,
+    "mnIntoStageFade": 34.1,
+    "arOverPaneBottom": 1.9,
+    "arAbovePaneTop": -16.9,
+    "arIntoStageFadeTop": 2.7,
+    "overlap": 555.1,
+    "mnScrollOverflow": 19,
+    "arScrollOverflow": 2
+   },
+   "gapLast": -555.1,
+   "mBotVsContent": 24.1
+  },
+  {
+   "t": 87612,
+   "key": "/surah/3/185|Then if they deny you, [O Muhammad] - so|false|18.1344px|scale(0.8)||351",
+   "sig": "0,6,10,14,19,23/25",
+   "lines": 6,
+   "m": {
+    "mnOverPaneBottom": -7.7,
+    "mnIntoStageFade": -4.1,
+    "arOverPaneBottom": 1.9,
+    "arAbovePaneTop": -18,
+    "arIntoStageFadeTop": -566,
+    "overlap": 555.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 2
+   },
+   "paneW": 351,
+   "pW": 281,
+   "contentW": 367,
+   "arGap": -555.1,
+   "mL": 35.1,
+   "mR": 35.1,
+   "dur": 334,
+   "mLast": {
+    "mnOverPaneBottom": -7.7,
+    "mnIntoStageFade": -4.1,
+    "arOverPaneBottom": 1.9,
+    "arAbovePaneTop": -18,
+    "arIntoStageFadeTop": -1021.8,
+    "overlap": 1010.8,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 2
+   },
+   "mMax": {
+    "mnOverPaneBottom": -7.7,
+    "mnIntoStageFade": -4.1,
+    "arOverPaneBottom": 1.9,
+    "arAbovePaneTop": -18,
+    "arIntoStageFadeTop": -566.7,
+    "overlap": 1010.8,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 2
+   },
+   "gapLast": -1010.8,
+   "mBotVsContent": 24.1
+  },
+  {
+   "t": 87962,
+   "key": "/surah/3/185|Every soul will taste death, and you wil|false|16.25px|scale(0.8)||351",
+   "sig": "0,7,13,18,24,31,36,44/49",
+   "lines": 8,
+   "m": {
+    "mnOverPaneBottom": 23.1,
+    "mnIntoStageFade": 27.1,
+    "arOverPaneBottom": 1.9,
+    "arAbovePaneTop": -18,
+    "arIntoStageFadeTop": 2,
+    "overlap": -12.5,
+    "mnScrollOverflow": 29,
+    "arScrollOverflow": 2
+   },
+   "paneW": 351,
+   "pW": 281,
+   "contentW": 367,
+   "arGap": 12.5,
+   "mL": 35.1,
+   "mR": 35.1,
+   "dur": 12849,
+   "mLast": {
+    "mnOverPaneBottom": 20.1,
+    "mnIntoStageFade": 24.1,
+    "arOverPaneBottom": 1.9,
+    "arAbovePaneTop": -18,
+    "arIntoStageFadeTop": 2,
+    "overlap": -9.5,
+    "mnScrollOverflow": 29,
+    "arScrollOverflow": 2
+   },
+   "mMax": {
+    "mnOverPaneBottom": 23.1,
+    "mnIntoStageFade": 27.1,
+    "arOverPaneBottom": 1.9,
+    "arAbovePaneTop": -18,
+    "arIntoStageFadeTop": 2,
+    "overlap": -9.5,
+    "mnScrollOverflow": 29,
+    "arScrollOverflow": 2
+   },
+   "gapLast": 9.5,
+   "mBotVsContent": -4.1
+  }
+ ],
+ "worst": {
+  "mnOverPaneBottom": {
+   "v": 167.4,
+   "at": "/surah/3/183|[They are] those who said, \"Indeed, Alla|rest",
+   "t": 3248,
+   "tr": "scale(0.8) / ar "
+  },
+  "mnIntoStageFade": {
+   "v": 171.4,
+   "at": "/surah/3/183|[They are] those who said, \"Indeed, Alla|rest",
+   "t": 3248,
+   "tr": "scale(0.8) / ar "
+  },
+  "arOverPaneBottom": {
+   "v": 98.5,
+   "at": "/surah/3/184|Then if they deny you, [O Muhammad] - so|READ",
+   "t": 77212,
+   "tr": " / ar scale(0.78)"
+  },
+  "arAbovePaneTop": {
+   "v": 0,
+   "at": "/surah/3/184|Then if they deny you, [O Muhammad] - so|READ",
+   "t": 77212,
+   "tr": " / ar scale(0.78)"
+  },
+  "arIntoStageFadeTop": {
+   "v": 4,
+   "at": "/surah/3/183|[They are] those who said, \"Indeed, Alla|rest",
+   "t": 2931,
+   "tr": "scale(0.8) / ar "
+  },
+  "overlap": {
+   "v": 1176.3,
+   "at": "/surah/3/183|Alif, Lam, Meem.|rest",
+   "t": 2915,
+   "tr": "scale(0.8) / ar "
+  },
+  "mnScrollOverflow": {
+   "v": 174,
+   "at": "/surah/3/183|[They are] those who said, \"Indeed, Alla|rest",
+   "t": 3248,
+   "tr": "scale(0.8) / ar "
+  },
+  "arScrollOverflow": {
+   "v": 82,
+   "at": "/surah/3/184|Then if they deny you, [O Muhammad] - so|READ",
+   "t": 77212,
+   "tr": " / ar scale(0.78)"
+  }
+ },
+ "sig": {
+  "/surah/3|Alif, Lam, Meem.": {
+   "rest": [
+    "0/3 fs30px w281"
+   ]
+  },
+  "/surah/3/183|Alif, Lam, Meem.": {
+   "rest": [
+    "0/3 fs30px w281"
+   ]
+  },
+  "/surah/3/183|[They are] those who said, \"Indeed, Alla": {
+   "rest": [
+    "0,6,13,18,25,30,35,40,47,56/59 fs16.25px w351"
+   ],
+   "READ": [
+    "0,6,13,18,25,30,35,40,47,56/59 fs16.25px w351"
+   ]
+  },
+  "/surah/3/184|[They are] those who said, \"Indeed, Alla": {
+   "rest": [
+    "0,6,13,18,25,30,35,40,47,56/59 fs16.25px w351"
+   ]
+  },
+  "/surah/3/184|Then if they deny you, [O Muhammad] - so": {
+   "rest": [
+    "0,6,10,14,19,23/25 fs18.1344px w351"
+   ],
+   "READ": [
+    "0,6,10,14,19,23/25 fs18.1344px w351"
+   ]
+  },
+  "/surah/3/185|Then if they deny you, [O Muhammad] - so": {
+   "rest": [
+    "0,6,10,14,19,23/25 fs18.1344px w351"
+   ]
+  },
+  "/surah/3/185|Every soul will taste death, and you wil": {
+   "rest": [
+    "0,7,13,18,24,31,36,44/49 fs16.25px w351"
+   ]
+  }
+ }
+}

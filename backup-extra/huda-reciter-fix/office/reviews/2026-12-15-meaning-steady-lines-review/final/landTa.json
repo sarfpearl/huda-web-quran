@@ -1,0 +1,1422 @@
+{
+ "log": [
+  {
+   "t": 1363,
+   "key": "/surah/112|அல்-இக்லாஸ்|false|22px|||44",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": 91.9,
+    "mnIntoStageFade": 95.9,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 231,
+    "mnScrollOverflow": 102,
+    "arScrollOverflow": 73
+   },
+   "paneW": 25,
+   "pW": 44,
+   "contentW": 16,
+   "arGap": -231,
+   "mL": 0,
+   "mR": -19.1
+  },
+  {
+   "t": 1373,
+   "key": "/surah/112|அல்-இக்லாஸ்|false|22px|||50",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": 91.9,
+    "mnIntoStageFade": 95.9,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 231,
+    "mnScrollOverflow": 102,
+    "arScrollOverflow": 73
+   },
+   "paneW": 25,
+   "pW": 50,
+   "contentW": 16,
+   "arGap": -231,
+   "mL": 0,
+   "mR": -24.7,
+   "dur": 90,
+   "mLast": {
+    "mnOverPaneBottom": 91.9,
+    "mnIntoStageFade": 95.9,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 231,
+    "mnScrollOverflow": 102,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": 91.9,
+    "mnIntoStageFade": 95.9,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 231,
+    "mnScrollOverflow": 102,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -231,
+   "mBotVsContent": -75.9
+  },
+  {
+   "t": 1479,
+   "key": "/surah/112|அல்-இக்லாஸ்|false|22px|||59",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": 45.8,
+    "mnIntoStageFade": 49.8,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 231,
+    "mnScrollOverflow": 56,
+    "arScrollOverflow": 73
+   },
+   "paneW": 84,
+   "pW": 59,
+   "contentW": 211,
+   "arGap": -231,
+   "mL": 0,
+   "mR": 25
+  },
+  {
+   "t": 1496,
+   "key": "/surah/112|அல்-இக்லாஸ்|false|22px|||97",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -10.2,
+    "mnIntoStageFade": -24.4,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 212.8,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 122,
+   "pW": 97,
+   "contentW": 301,
+   "arGap": -212.8,
+   "mL": 0,
+   "mR": 25
+  },
+  {
+   "t": 1514,
+   "key": "/surah/112|அல்-இக்லாஸ்|false|22px|||122",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -26.2,
+    "mnIntoStageFade": -47.5,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 189.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 147,
+   "pW": 122,
+   "contentW": 359,
+   "arGap": -189.7,
+   "mL": 0,
+   "mR": 25
+  },
+  {
+   "t": 1529,
+   "key": "/surah/112|அல்-இக்லாஸ்|false|22px|||139",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -26.2,
+    "mnIntoStageFade": -47.5,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 189.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 164,
+   "pW": 139,
+   "contentW": 399,
+   "arGap": -189.7,
+   "mL": 0,
+   "mR": 25
+  },
+  {
+   "t": 1546,
+   "key": "/surah/112|அல்-இக்லாஸ்|false|22px|||151",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -26.2,
+    "mnIntoStageFade": -47.5,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 189.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 176,
+   "pW": 151,
+   "contentW": 428,
+   "arGap": -189.7,
+   "mL": 0,
+   "mR": 25
+  },
+  {
+   "t": 1563,
+   "key": "/surah/112|அல்-இக்லாஸ்|false|22px|||161",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -26.2,
+    "mnIntoStageFade": -47.5,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 189.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 186,
+   "pW": 161,
+   "contentW": 451,
+   "arGap": -189.7,
+   "mL": 0,
+   "mR": 25
+  },
+  {
+   "t": 1580,
+   "key": "/surah/112|அல்-இக்லாஸ்|false|22px|||168",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -26.2,
+    "mnIntoStageFade": -47.5,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 189.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 193,
+   "pW": 168,
+   "contentW": 468,
+   "arGap": -189.7,
+   "mL": 0,
+   "mR": 25
+  },
+  {
+   "t": 1597,
+   "key": "/surah/112|அல்-இக்லாஸ்|false|22px|||169",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -26.2,
+    "mnIntoStageFade": -70.6,
+    "arOverPaneBottom": 57,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -12,
+    "overlap": 166.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 199,
+   "pW": 169,
+   "contentW": 483,
+   "arGap": -166.6,
+   "mL": 2.5,
+   "mR": 27.5,
+   "dur": 4365,
+   "mLast": {
+    "mnOverPaneBottom": -26.2,
+    "mnIntoStageFade": -70.6,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -383.6,
+    "overlap": 570.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -26.2,
+    "mnIntoStageFade": -70.6,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -12,
+    "overlap": 570.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -570.2,
+   "mBotVsContent": 90.6
+  },
+  {
+   "t": 5979,
+   "key": "/surah/112|அளவற்ற அருளாளன், நிகரற்ற அன்பாளன், அல்லா|false|22px|||294",
+   "sig": "0,2,4,6/7",
+   "lines": 4,
+   "m": {
+    "mnOverPaneBottom": 0.6,
+    "mnIntoStageFade": 4.6,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": 4,
+    "overlap": 245,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -245,
+   "mL": 0,
+   "mR": 25,
+   "dur": 5784,
+   "mLast": {
+    "mnOverPaneBottom": -13.4,
+    "mnIntoStageFade": -9.4,
+    "arOverPaneBottom": 49,
+    "arAbovePaneTop": 73,
+    "arIntoStageFadeTop": 77,
+    "overlap": 235,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": 0.6,
+    "mnIntoStageFade": 4.6,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 73,
+    "arIntoStageFadeTop": 77,
+    "overlap": 245,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -235,
+   "mBotVsContent": 29.4
+  },
+  {
+   "t": 11784,
+   "key": "/surah/112|அளவற்ற அருளாளன், நிகரற்ற அன்பாளன், அல்லா|true|22px||scale(0.78)|294",
+   "sig": "0,2,4,6/7",
+   "lines": 4,
+   "m": {
+    "mnOverPaneBottom": 0.6,
+    "mnIntoStageFade": 4.6,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": 4,
+    "overlap": 245,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -245,
+   "mL": 0,
+   "mR": 25,
+   "dur": 5729,
+   "mLast": {
+    "mnOverPaneBottom": -13.4,
+    "mnIntoStageFade": -9.4,
+    "arOverPaneBottom": 44.8,
+    "arAbovePaneTop": -28.2,
+    "arIntoStageFadeTop": -24.2,
+    "overlap": 230.8,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": 0.6,
+    "mnIntoStageFade": 4.6,
+    "arOverPaneBottom": 72.9,
+    "arAbovePaneTop": -0.1,
+    "arIntoStageFadeTop": 3.9,
+    "overlap": 244.9,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -230.8,
+   "mBotVsContent": 29.4
+  },
+  {
+   "t": 17537,
+   "key": "/surah/112|அளவற்ற அருளாளன், நிகரற்ற அன்பாளன், அல்லா|true|22px|||294",
+   "sig": "0,2,4,6/7",
+   "lines": 4,
+   "m": {
+    "mnOverPaneBottom": -13.4,
+    "mnIntoStageFade": -9.4,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -235.3,
+    "overlap": 376.7,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 0
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -376.7,
+   "mL": 0,
+   "mR": 25,
+   "dur": 326,
+   "mLast": {
+    "mnOverPaneBottom": -13.4,
+    "mnIntoStageFade": -9.4,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -383.5,
+    "overlap": 646.5,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -13.4,
+    "mnIntoStageFade": -9.4,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -211.3,
+    "overlap": 646.5,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -646.5,
+   "mBotVsContent": 29.4
+  },
+  {
+   "t": 17879,
+   "key": "/surah/112|(நபியே!) நீர் கூறுவீராக: அல்லாஹ் அவன் ஒர|false|22px|||294",
+   "sig": "0,3/6",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": 4,
+    "overlap": 204.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -204.7,
+   "mL": 0,
+   "mR": 25,
+   "dur": 2500,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 49,
+    "arAbovePaneTop": 73,
+    "arIntoStageFadeTop": 77,
+    "overlap": 180.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 73,
+    "arIntoStageFadeTop": 77,
+    "overlap": 204.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -180.7,
+   "mBotVsContent": 69.5
+  },
+  {
+   "t": 20396,
+   "key": "/surah/112|(நபியே!) நீர் கூறுவீராக: அல்லாஹ் அவன் ஒர|true|22px||scale(0.78)|294",
+   "sig": "0,3/6",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": 4,
+    "overlap": 204.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -204.7,
+   "mL": 0,
+   "mR": 25,
+   "dur": 5648,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 44.8,
+    "arAbovePaneTop": -28.2,
+    "arIntoStageFadeTop": -24.2,
+    "overlap": 176.5,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 72.9,
+    "arAbovePaneTop": -0.1,
+    "arIntoStageFadeTop": 3.9,
+    "overlap": 204.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -176.5,
+   "mBotVsContent": 69.5
+  },
+  {
+   "t": 26053,
+   "key": "/surah/112|(நபியே!) நீர் கூறுவீராக: அல்லாஹ் அவன் ஒர|false|22px|||294",
+   "sig": "0,3/6",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 44.8,
+    "arAbovePaneTop": -28.2,
+    "arIntoStageFadeTop": -24.2,
+    "overlap": 176.5,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -176.5,
+   "mL": 0,
+   "mR": 25,
+   "dur": 13,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -16,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -230.5,
+    "overlap": 327.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -16,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -230.5,
+    "overlap": 327.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -327.2,
+   "mBotVsContent": 69.5
+  },
+  {
+   "t": 26079,
+   "key": "/surah/112/2|(நபியே!) நீர் கூறுவீராக: அல்லாஹ் அவன் ஒர|false|22px|||294",
+   "sig": "0,3/6",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -16,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -230.8,
+    "overlap": 327.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -327.4,
+   "mL": 0,
+   "mR": 25,
+   "dur": 317,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -16,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -403.1,
+    "overlap": 499.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -16,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -231.5,
+    "overlap": 499.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -499.7,
+   "mBotVsContent": 69.5
+  },
+  {
+   "t": 26413,
+   "key": "/surah/112/2|அல்லாஹ் (எவரிடத்தும்) தேவையற்றவன்.|false|22px|||294",
+   "sig": "0,2/3",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -16,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -15.5,
+    "overlap": 112.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -112.2,
+   "mL": 0,
+   "mR": 25,
+   "dur": 2059,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -16,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -15.5,
+    "overlap": 112.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -16,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -15.5,
+    "overlap": 112.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -112.2,
+   "mBotVsContent": 69.5
+  },
+  {
+   "t": 28483,
+   "key": "/surah/112/2|அல்லாஹ் (எவரிடத்தும்) தேவையற்றவன்.|true|22px||scale(0.78)|294",
+   "sig": "0,2/3",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -16,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -15.5,
+    "overlap": 112.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -112.2,
+   "mL": 0,
+   "mR": 25,
+   "dur": 2979,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -31.8,
+    "arAbovePaneTop": -31.8,
+    "arIntoStageFadeTop": -31.3,
+    "overlap": 96.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -16,
+    "arAbovePaneTop": -16,
+    "arIntoStageFadeTop": -15.5,
+    "overlap": 112.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -96.3,
+   "mBotVsContent": 69.5
+  },
+  {
+   "t": 31519,
+   "key": "/surah/112/2|அல்லாஹ் (எவரிடத்தும்) தேவையற்றவன்.|false|22px|||294",
+   "sig": "0,2/3",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -31.8,
+    "arAbovePaneTop": -31.8,
+    "arIntoStageFadeTop": -31.3,
+    "overlap": 96.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -96.3,
+   "mL": 0,
+   "mR": 25,
+   "dur": 59,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -30.8,
+    "arAbovePaneTop": -30.8,
+    "arIntoStageFadeTop": -30.3,
+    "overlap": 97.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -30.8,
+    "arAbovePaneTop": -30.8,
+    "arIntoStageFadeTop": -30.3,
+    "overlap": 97.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -97.4,
+   "mBotVsContent": 69.5
+  },
+  {
+   "t": 31595,
+   "key": "/surah/112/3|அல்லாஹ் (எவரிடத்தும்) தேவையற்றவன்.|false|22px|||294",
+   "sig": "0,2/3",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -211,
+    "overlap": 419.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -419.7,
+   "mL": 0,
+   "mR": 25,
+   "dur": 350,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -383.6,
+    "overlap": 592.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -211,
+    "overlap": 592.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -592.3,
+   "mBotVsContent": 69.5
+  },
+  {
+   "t": 31962,
+   "key": "/surah/112/3|அவன் (எவரையும்) பெறவுமில்லை (எவராலும்) ப|false|22px|||294",
+   "sig": "0,2,4/5",
+   "lines": 3,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": 4,
+    "overlap": 228.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -228.3,
+   "mL": 0,
+   "mR": 25,
+   "dur": 2417,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 49,
+    "arAbovePaneTop": 73,
+    "arIntoStageFadeTop": 77,
+    "overlap": 204.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 73,
+    "arIntoStageFadeTop": 77,
+    "overlap": 228.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -204.3,
+   "mBotVsContent": 45.9
+  },
+  {
+   "t": 34398,
+   "key": "/surah/112/3|அவன் (எவரையும்) பெறவுமில்லை (எவராலும்) ப|true|22px||scale(0.78)|294",
+   "sig": "0,2,4/5",
+   "lines": 3,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": 4,
+    "overlap": 228.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -228.3,
+   "mL": 0,
+   "mR": 25,
+   "dur": 5064,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 44.8,
+    "arAbovePaneTop": -28.2,
+    "arIntoStageFadeTop": -24.2,
+    "overlap": 200.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 72.9,
+    "arAbovePaneTop": -0.1,
+    "arIntoStageFadeTop": 3.9,
+    "overlap": 228.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -200.1,
+   "mBotVsContent": 45.9
+  },
+  {
+   "t": 39485,
+   "key": "/surah/112/3|அவன் (எவரையும்) பெறவுமில்லை (எவராலும்) ப|false|22px|||294",
+   "sig": "0,2,4/5",
+   "lines": 3,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 44.8,
+    "arAbovePaneTop": -28.2,
+    "arIntoStageFadeTop": -24.2,
+    "overlap": 200.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -200.1,
+   "mL": 0,
+   "mR": 25,
+   "dur": 12,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -211,
+    "overlap": 443.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -211,
+    "overlap": 443.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -443.3,
+   "mBotVsContent": 45.9
+  },
+  {
+   "t": 39512,
+   "key": "/surah/112/4|அவன் (எவரையும்) பெறவுமில்லை (எவராலும்) ப|false|22px|||294",
+   "sig": "0,2,4/5",
+   "lines": 3,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -211.3,
+    "overlap": 443.5,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -443.5,
+   "mL": 0,
+   "mR": 25,
+   "dur": 316,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -383.6,
+    "overlap": 615.8,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -212,
+    "overlap": 615.8,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -615.8,
+   "mBotVsContent": 45.9
+  },
+  {
+   "t": 39845,
+   "key": "/surah/112/4|அன்றியும், அவனுக்கு நிகராக எவரும் இல்லை.|false|22px|||294",
+   "sig": "0,3/5",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": 4,
+    "overlap": 204.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -204.7,
+   "mL": 0,
+   "mR": 25,
+   "dur": 4599,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 49,
+    "arAbovePaneTop": 73,
+    "arIntoStageFadeTop": 77,
+    "overlap": 180.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 73,
+    "arIntoStageFadeTop": 77,
+    "overlap": 204.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -180.7,
+   "mBotVsContent": 69.5
+  },
+  {
+   "t": 44467,
+   "key": "/surah/112/4|அன்றியும், அவனுக்கு நிகராக எவரும் இல்லை.|true|22px||scale(0.78)|294",
+   "sig": "0,3/5",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": 4,
+    "overlap": 204.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -204.7,
+   "mL": 0,
+   "mR": 25
+  },
+  {
+   "t": 44478,
+   "key": "/surah/112/4|அன்றியும், அவனுக்கு நிகராக எவரும் இல்லை.|true|22px||scale(0.78)|202",
+   "sig": "0,1,3/5",
+   "lines": 3,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 184.9,
+    "arAbovePaneTop": -0.1,
+    "arIntoStageFadeTop": 3.9,
+    "overlap": 340.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 185
+   },
+   "paneW": 227,
+   "pW": 202,
+   "contentW": 548,
+   "arGap": -340.1,
+   "mL": 0,
+   "mR": 25,
+   "dur": 101,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 174.9,
+    "arAbovePaneTop": -10.1,
+    "arIntoStageFadeTop": -6.1,
+    "overlap": 330.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 185
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -25.9,
+    "arOverPaneBottom": 184.4,
+    "arAbovePaneTop": -0.6,
+    "arIntoStageFadeTop": 3.4,
+    "overlap": 339.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 185
+   },
+   "gapLast": -330.2,
+   "mBotVsContent": 45.9
+  },
+  {
+   "t": 44595,
+   "key": "/surah/112/4|அன்றியும், அவனுக்கு நிகராக எவரும் இல்லை.|true|22px||scale(0.78)|294",
+   "sig": "0,3/5",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 63.7,
+    "arAbovePaneTop": -9.3,
+    "arIntoStageFadeTop": -5.3,
+    "overlap": 195.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -195.3,
+   "mL": 0,
+   "mR": 25,
+   "dur": 3516,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 44.8,
+    "arAbovePaneTop": -28.2,
+    "arIntoStageFadeTop": -24.2,
+    "overlap": 176.5,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": 61.3,
+    "arAbovePaneTop": -11.7,
+    "arIntoStageFadeTop": -7.7,
+    "overlap": 193,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -176.5,
+   "mBotVsContent": 69.5
+  },
+  {
+   "t": 48135,
+   "key": "/surah/113|அன்றியும், அவனுக்கு நிகராக எவரும் இல்லை.|true|22px|||294",
+   "sig": "0,3/5",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -246.5,
+    "overlap": 311.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -311.2,
+   "mL": 0,
+   "mR": 25,
+   "dur": 359,
+   "mLast": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -419,
+    "overlap": 483.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -29.2,
+    "mnIntoStageFade": -49.5,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -246.5,
+    "overlap": 483.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -483.7,
+   "mBotVsContent": 69.5
+  },
+  {
+   "t": 48536,
+   "key": "/surah/113|அல்-ஃபலக்|false|22px|||144",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -26.2,
+    "mnIntoStageFade": -70.6,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -31.5,
+    "overlap": 74.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 319,
+   "pW": 144,
+   "contentW": 763,
+   "arGap": -74.1,
+   "mL": 74.8,
+   "mR": 99.8,
+   "dur": 3008,
+   "mLast": {
+    "mnOverPaneBottom": -26.2,
+    "mnIntoStageFade": -70.6,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -383.6,
+    "overlap": 570.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": -26.2,
+    "mnIntoStageFade": -70.6,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": -31.5,
+    "overlap": 570.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -570.2,
+   "mBotVsContent": 90.6
+  },
+  {
+   "t": 51578,
+   "key": "/surah/113|அளவற்ற அருளாளன், நிகரற்ற அன்பாளன், அல்லா|false|22px|||294",
+   "sig": "0,2,4,6/7",
+   "lines": 4,
+   "m": {
+    "mnOverPaneBottom": 0.6,
+    "mnIntoStageFade": 4.6,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": 4,
+    "overlap": 245,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -245,
+   "mL": 0,
+   "mR": 25,
+   "dur": 5666,
+   "mLast": {
+    "mnOverPaneBottom": -13.4,
+    "mnIntoStageFade": -9.4,
+    "arOverPaneBottom": 49,
+    "arAbovePaneTop": 73,
+    "arIntoStageFadeTop": 77,
+    "overlap": 235,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": 0.6,
+    "mnIntoStageFade": 4.6,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 73,
+    "arIntoStageFadeTop": 77,
+    "overlap": 245,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -235,
+   "mBotVsContent": 29.4
+  },
+  {
+   "t": 57283,
+   "key": "/surah/113|அளவற்ற அருளாளன், நிகரற்ற அன்பாளன், அல்லா|true|22px||scale(0.78)|294",
+   "sig": "0,2,4,6/7",
+   "lines": 4,
+   "m": {
+    "mnOverPaneBottom": 0.6,
+    "mnIntoStageFade": 4.6,
+    "arOverPaneBottom": 73,
+    "arAbovePaneTop": 0,
+    "arIntoStageFadeTop": 4,
+    "overlap": 245,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "paneW": 319,
+   "pW": 294,
+   "contentW": 763,
+   "arGap": -245,
+   "mL": 0,
+   "mR": 25,
+   "dur": 3461,
+   "mLast": {
+    "mnOverPaneBottom": -12.4,
+    "mnIntoStageFade": -8.4,
+    "arOverPaneBottom": 44.8,
+    "arAbovePaneTop": -28.2,
+    "arIntoStageFadeTop": -24.2,
+    "overlap": 229.8,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "mMax": {
+    "mnOverPaneBottom": 0.6,
+    "mnIntoStageFade": 4.6,
+    "arOverPaneBottom": 72.6,
+    "arAbovePaneTop": -0.4,
+    "arIntoStageFadeTop": 3.6,
+    "overlap": 244.6,
+    "mnScrollOverflow": 14,
+    "arScrollOverflow": 73
+   },
+   "gapLast": -229.8,
+   "mBotVsContent": 28.4
+  }
+ ],
+ "worst": {
+  "mnOverPaneBottom": {
+   "v": 91.9,
+   "at": "/surah/112|அல்-இக்லாஸ்|rest",
+   "t": 1463,
+   "tr": " / ar "
+  },
+  "mnIntoStageFade": {
+   "v": 95.9,
+   "at": "/surah/112|அல்-இக்லாஸ்|rest",
+   "t": 1463,
+   "tr": " / ar "
+  },
+  "arOverPaneBottom": {
+   "v": 184.9,
+   "at": "/surah/112/4|அன்றியும், அவனுக்கு நிகராக எவரும் இல்லை.|READ",
+   "t": 44478,
+   "tr": " / ar scale(0.78)"
+  },
+  "arAbovePaneTop": {
+   "v": 73,
+   "at": "/surah/112|அளவற்ற அருளாளன், நிகரற்ற அன்பாளன், அல்லா|rest",
+   "t": 8546,
+   "tr": " / ar "
+  },
+  "arIntoStageFadeTop": {
+   "v": 77,
+   "at": "/surah/112|அளவற்ற அருளாளன், நிகரற்ற அன்பாளன், அல்லா|rest",
+   "t": 8546,
+   "tr": " / ar "
+  },
+  "overlap": {
+   "v": 646.5,
+   "at": "/surah/112|அளவற்ற அருளாளன், நிகரற்ற அன்பாளன், அல்லா|READ",
+   "t": 17863,
+   "tr": " / ar "
+  },
+  "mnScrollOverflow": {
+   "v": 102,
+   "at": "/surah/112|அல்-இக்லாஸ்|rest",
+   "t": 1363,
+   "tr": " / ar "
+  },
+  "arScrollOverflow": {
+   "v": 185,
+   "at": "/surah/112/4|அன்றியும், அவனுக்கு நிகராக எவரும் இல்லை.|READ",
+   "t": 44478,
+   "tr": " / ar scale(0.78)"
+  }
+ },
+ "sig": {
+  "/surah/112|அல்-இக்லாஸ்": {
+   "rest": [
+    "0/1 fs22px w44",
+    "0/1 fs22px w50",
+    "0/1 fs22px w59",
+    "0/1 fs22px w97",
+    "0/1 fs22px w122",
+    "0/1 fs22px w139",
+    "0/1 fs22px w151",
+    "0/1 fs22px w161",
+    "0/1 fs22px w168",
+    "0/1 fs22px w169"
+   ]
+  },
+  "/surah/112|அளவற்ற அருளாளன், நிகரற்ற அன்பாளன், அல்லா": {
+   "rest": [
+    "0,2,4,6/7 fs22px w294"
+   ],
+   "READ": [
+    "0,2,4,6/7 fs22px w294"
+   ]
+  },
+  "/surah/112|(நபியே!) நீர் கூறுவீராக: அல்லாஹ் அவன் ஒர": {
+   "rest": [
+    "0,3/6 fs22px w294"
+   ],
+   "READ": [
+    "0,3/6 fs22px w294"
+   ]
+  },
+  "/surah/112/2|(நபியே!) நீர் கூறுவீராக: அல்லாஹ் அவன் ஒர": {
+   "rest": [
+    "0,3/6 fs22px w294"
+   ]
+  },
+  "/surah/112/2|அல்லாஹ் (எவரிடத்தும்) தேவையற்றவன்.": {
+   "rest": [
+    "0,2/3 fs22px w294"
+   ],
+   "READ": [
+    "0,2/3 fs22px w294"
+   ]
+  },
+  "/surah/112/3|அல்லாஹ் (எவரிடத்தும்) தேவையற்றவன்.": {
+   "rest": [
+    "0,2/3 fs22px w294"
+   ]
+  },
+  "/surah/112/3|அவன் (எவரையும்) பெறவுமில்லை (எவராலும்) ப": {
+   "rest": [
+    "0,2,4/5 fs22px w294"
+   ],
+   "READ": [
+    "0,2,4/5 fs22px w294"
+   ]
+  },
+  "/surah/112/4|அவன் (எவரையும்) பெறவுமில்லை (எவராலும்) ப": {
+   "rest": [
+    "0,2,4/5 fs22px w294"
+   ]
+  },
+  "/surah/112/4|அன்றியும், அவனுக்கு நிகராக எவரும் இல்லை.": {
+   "rest": [
+    "0,3/5 fs22px w294"
+   ],
+   "READ": [
+    "0,3/5 fs22px w294",
+    "0,1,3/5 fs22px w202"
+   ]
+  },
+  "/surah/113|அன்றியும், அவனுக்கு நிகராக எவரும் இல்லை.": {
+   "READ": [
+    "0,3/5 fs22px w294"
+   ]
+  },
+  "/surah/113|அல்-ஃபலக்": {
+   "rest": [
+    "0/1 fs22px w144"
+   ]
+  },
+  "/surah/113|அளவற்ற அருளாளன், நிகரற்ற அன்பாளன், அல்லா": {
+   "rest": [
+    "0,2,4,6/7 fs22px w294"
+   ],
+   "READ": [
+    "0,2,4,6/7 fs22px w294"
+   ]
+  }
+ }
+}

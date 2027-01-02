@@ -1,0 +1,206 @@
+{
+ "log": [
+  {
+   "t": 1525,
+   "key": "/surah/2|Alif, Lam, Meem.|false|37.5px|scale(0.8)||327",
+   "sig": "0/3",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -180,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -91.5,
+    "overlap": 129.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 262,
+   "contentW": 1354,
+   "arGap": -129.6,
+   "mL": 101.9,
+   "mR": 208.4,
+   "dur": 1972,
+   "mLast": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -648.1,
+    "overlap": 943,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -179.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -91,
+    "overlap": 943,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -943,
+   "mBotVsContent": 297.5
+  },
+  {
+   "t": 3578,
+   "key": "/surah/2/282|Alif, Lam, Meem.|false|37.5px|scale(0.8)||327",
+   "sig": "0/3",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": 23.9,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -648,
+    "overlap": 999,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 56
+   },
+   "paneW": 572,
+   "pW": 262,
+   "contentW": 1354,
+   "arGap": -999,
+   "mL": 101.9,
+   "mR": 208.4,
+   "dur": 259,
+   "mLast": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": 122.8,
+    "arAbovePaneTop": -23,
+    "arIntoStageFadeTop": -1149.5,
+    "overlap": 1608.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 147
+   },
+   "mMax": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": 141.4,
+    "arAbovePaneTop": -23,
+    "arIntoStageFadeTop": -667.4,
+    "overlap": 1608.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 166
+   },
+   "gapLast": -1608.4,
+   "mBotVsContent": 297.5
+  },
+  {
+   "t": 3853,
+   "key": "/surah/2/282|O you who have believed, when you contra|false|16.25px|scale(0.8)||531",
+   "sig": "0,12,23,35,49,60,72,82,92,103,114,125,138,149,163,176,186,195,205,217,228,239,249/256",
+   "lines": 23,
+   "m": {
+    "mnOverPaneBottom": 101.5,
+    "mnIntoStageFade": 105.5,
+    "arOverPaneBottom": 122.8,
+    "arAbovePaneTop": -23,
+    "arIntoStageFadeTop": -3,
+    "overlap": 656.3,
+    "mnScrollOverflow": 189,
+    "arScrollOverflow": 147
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -656.3,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 116813,
+   "mLast": {
+    "mnOverPaneBottom": -71.5,
+    "mnIntoStageFade": -67.5,
+    "arOverPaneBottom": -24.7,
+    "arAbovePaneTop": -24,
+    "arIntoStageFadeTop": -11.4,
+    "overlap": 674.5,
+    "mnScrollOverflow": 189,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": 101.5,
+    "mnIntoStageFade": 105.5,
+    "arOverPaneBottom": 122.4,
+    "arAbovePaneTop": -23,
+    "arIntoStageFadeTop": -3,
+    "overlap": 674.5,
+    "mnScrollOverflow": 189,
+    "arScrollOverflow": 147
+   },
+   "gapLast": -674.5,
+   "mBotVsContent": 87.5
+  }
+ ],
+ "worst": {
+  "mnOverPaneBottom": {
+   "v": 101.5,
+   "at": "/surah/2/282|O you who have believed, when you contra|rest",
+   "t": 3853,
+   "tr": "scale(0.8) / ar "
+  },
+  "mnIntoStageFade": {
+   "v": 105.5,
+   "at": "/surah/2/282|O you who have believed, when you contra|rest",
+   "t": 3853,
+   "tr": "scale(0.8) / ar "
+  },
+  "arOverPaneBottom": {
+   "v": 141.4,
+   "at": "/surah/2/282|Alif, Lam, Meem.|rest",
+   "t": 3652,
+   "tr": "scale(0.8) / ar "
+  },
+  "arAbovePaneTop": {
+   "v": -7.5,
+   "at": "/surah/2|Alif, Lam, Meem.|rest",
+   "t": 1525,
+   "tr": "scale(0.8) / ar "
+  },
+  "arIntoStageFadeTop": {
+   "v": -3,
+   "at": "/surah/2/282|O you who have believed, when you contra|rest",
+   "t": 3986,
+   "tr": "scale(0.8) / ar "
+  },
+  "overlap": {
+   "v": 1608.4,
+   "at": "/surah/2/282|Alif, Lam, Meem.|rest",
+   "t": 3837,
+   "tr": "scale(0.8) / ar "
+  },
+  "mnScrollOverflow": {
+   "v": 189,
+   "at": "/surah/2/282|O you who have believed, when you contra|rest",
+   "t": 3853,
+   "tr": "scale(0.8) / ar "
+  },
+  "arScrollOverflow": {
+   "v": 166,
+   "at": "/surah/2/282|Alif, Lam, Meem.|rest",
+   "t": 3652,
+   "tr": "scale(0.8) / ar "
+  }
+ },
+ "sig": {
+  "/surah/2|Alif, Lam, Meem.": {
+   "rest": [
+    "0/3 fs37.5px w327"
+   ]
+  },
+  "/surah/2/282|Alif, Lam, Meem.": {
+   "rest": [
+    "0/3 fs37.5px w327"
+   ]
+  },
+  "/surah/2/282|O you who have believed, when you contra": {
+   "rest": [
+    "0,12,23,35,49,60,72,82,92,103,114,125,138,149,163,176,186,195,205,217,228,239,249/256 fs16.25px w531"
+   ]
+  }
+ }
+}

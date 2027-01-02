@@ -1,31 +1,45 @@
-# தெரிந்த bugs சரிசெய்தல் - 2026-12-31 (branch fix/known-bugs-dec31)
+## REQ-010 — Live (2027-01-01)
+Web Quran இப்போது hudaguidance.com/web-quran-ல் இருக்கிறது; பழைய /app அங்கே போகிறது (PR 361).
+Test செய்யாதவை: உண்மையான phone install, offline, notification tap, Google login.
+
+# HuDa அறிமுக வீடியோ சரிபார்ப்பு (Grow, REQ இல்லை) - 2026-12-19
 
 ## Key points
-- தயார்: Hindi, Urdu, Indonesian, Bengali meaning-ல் word highlight நேரங்கள் சரிசெய்யப்பட்டன; iPhone வேக tap zoom, Hindi meaning text ஆட்டம் சரி. உங்கள் 5 checks-உம் சரி.
-- Tamil word நேரங்கள் (2027-01-01): 114 சூராவும் புதிதாக எடுத்து, சரி செய்து, local commit 104dee6b. File check 0 failing; குரல் நிறுத்தத்தோடு 96% சரி (பழையது 12%); 40 இடங்களைக் கேட்டதில் 37 சரி (பழையது 23). 26:1, 28:1 பழைய நேரமே. Owner இன்னும் பார்க்கவில்லை. 27 "பெரும்பாலேர்" ஆயத்துகள் வேறு session-ல் புது audio ஆகின்றன; அவற்றின் நேரம் அங்கே.
-- Risk: site freeze-ஐ மீண்டும் உருவாக்க முடியவில்லை; காரணம் நிரூபிக்கப்படவில்லை. Firefox, Edge test செய்யவில்லை.
-- கடைசி scroll மாற்றத்துக்கு design-reviewer, qa-engineer ஓடவில்லை.
-- முடிவு தேவை: push, merge, live செய்யலாமா? இதுவரை எதுவும் push ஆகவில்லை.
+- Video பெரும்பாலும் சரி: இரு mp4-உம் 1080x1920, audio உண்டு, -14.4 / -14.3 LUFS. Tamil 59.7 s, English 55.3 s.
+- Storyboard-இலிருந்து காட்சி 5, 6, 7, 8, 9, 11 வேறுபடுகின்றன (producer 5, 6, 8, 11 மட்டும் சொன்னார்; 7, 9 கூடுதல்).
+- Reciter list (காட்சி 5) frame-ல் முதல் வரி மேலே மறைந்து search பெட்டியுடன் மேலெழுகிறது: சிறு visual குறை.
+- 8 பொருள் clip-க்கு சிரிப்பு/பெருமூச்சு சோதனை முழுமையாக இல்லை: 2026-12-14 sweep-ல் இவை இருந்தனவா என்று உறுதிப்படுத்த முடியவில்லை.
+- Publish/upload நடந்ததற்கு அடையாளம் இல்லை; dev server, Chrome, worktree எதுவும் மீதம் இல்லை.
 
-## Health: at risk
-நான்கு மொழி வேலை தயார்; ஆனால் freeze காரணம் தெரியாது, கடைசி மாற்றத்துக்கு design / QA check இல்லை. Step: 7 (Testing), Go Live உங்கள் OK-க்காகக் காத்திருக்கிறது.
+## Health: on track (owner பார்வைக்கு முன் இரு முடிவுகள் வேண்டும்)
 
 ## சரிபார்த்தவை
-- 6 commits, எல்லாம் local மட்டும் (எந்த remote branch-லும் இல்லை).
-- Hindi, Urdu, Indonesian, Bengali: ஒவ்வொன்றிலும் 6236 ayah; base-உடன் ஒப்பிட்டதில் வார்த்தைகள் மாறவில்லை, நேர வரிசை பிழை இல்லை.
-- Structure check: Indonesian, Urdu, Bengali - 114 files, 0 failing (log உள்ளது).
-- Tests: player 58/58, repair script 26/26. கடைசி scroll மாற்றத்துக்குப் பிறகு build ஒன்று உள்ளது.
-- Code review: zoom guard APPROVED; repair script APPROVED; meaning ஆட்டம் APPROVED (code படித்து மட்டும்). [review](../fixes-dec31/review.md), [review-shake](../fixes-dec31/review-shake.md)
+- ffprobe: h264 + aac, 30 fps, 1080x1920. ebur128: TA -14.4 LUFS, EN -14.3 LUFS.
+- Audio: src/audio-ல் Shuraim + cruz clips மட்டும்; narration, இசை, புதிய குரல் இல்லை. Fonts: ATM 032 Bold, Poppins; logo = logo-480.png (master resize).
+- Captions: இரண்டிலும் ATM 032 credit உண்டு. "in shā’ Allāh / இன் ஷா அல்லாஹ்" உண்டு (காட்சி 12 + caption).
+- தொலைபேசி எண், போட்டியாளர் பெயர், personal data: frames-ல் இல்லை. Master logo-வில் crescent உண்டு (master என்பதால் சரி); தனி நட்சத்திர அலங்காரம் இல்லை.
+- Frames (5/20/40/55 s, இரு மொழி): text மேலெழுதல் இல்லை, caption safe area-க்குள். குறை: EN 20 s reciter list மேல் வரி search பெட்டிக்குப் பின் மறைகிறது.
+- ps: dev.pid 39078 ஓடவில்லை, port 3111 கேட்கவில்லை, Chrome/Playwright இல்லை. 4173-ல் ஓடும் server வேறு project (ZMX Kit Studio), நம்முடையது அல்ல. `huda-rec` worktree இல்லை.
+- Upload: எந்த upload command-உம் பதிவில் இல்லை; ஆனால் இது "இல்லை என்பதற்கான அடையாளம்" மட்டுமே, முழு நிரூபணம் அல்ல.
+
+## Storyboard vs final
+- 5: ஓதுபவர் மாற்றம் இல்லை; list மட்டும் காட்டப்படுகிறது (storyboard-ல் தொட்டு ஓதல் தொடர்தல்).
+- 6: Uthmani→IndoPak / Tajweed / Text size / Mushaf காட்டப்படவில்லை; Ayat 4 வாசிப்புத் திரை மட்டும்.
+- 7: இயற்கை வீடியோ + play button அல்ல; app-ன் "Show the controls" குறிப்பு.
+- 8: "Bookmark added" toast மட்டும்; Continue reading இல்லை.
+- 9: "Use your location" கேள்வி dialog (நகரப் பெயர் இல்லை, இடம் தரவில்லை).
+- 11: Android Chrome "Add to Home Screen" dialog; phone-ல் HuDa icon இல்லை.
+- Tamil 59.7 s vs English 55.3 s (storyboard 55-59 அனுமதித்தது). 16:9 பதிப்பு செய்யப்படவில்லை.
 
 ## சரிபார்க்கப்படாதவை
-- Hindi structure check: log கிடைக்கவில்லை. "18:19 மட்டும், காரணம் Mac-ல் உள்ள clip site-ஐ விடப் பழையது" என்பது team சொன்னது.
-- Repair review கேட்ட "1 விநாடிக்கு மேல் நகர்ந்த வார்த்தைகளைப் பார்க்க": commit-ல் "மீண்டும் கேட்கப்பட்டது" என்று உள்ளது; தனி ஆதாரம் பார்க்கவில்லை.
-- உங்கள் 5 checks (iPhone 3:152 Hindi, iPad 60:10 Hindi, வேக Next Ayah, வேக Play/Pause, Urdu/Indonesian/Bengali ஒவ்வொரு ayah) பதில் நீங்கள் சொன்னது; files-ல் பதிவு இல்லை.
+- 8 meaning clips (ta/en 1:2, 1:3, 1:4, 1:6): repo-வில் 2026-12-14 sweep detector script கிடைக்கவில்லை (decisions.md: ta 23, en 26 clips மீண்டும் உருவாக்கப்பட்டு சோதிக்கப்பட்டன; இந்த 8 அவற்றில் உள்ளனவா என்று பதிவில் இல்லை). Producer-ன் check_audio.py (இலவச, timing-gap energy சோதனை) நான் ஓட்டினேன்: 8-ம் PASS, Shuraim 4 cut-ம் PASS. இது சிரிப்பு/பெருமூச்சு detector அல்ல; Whisper சோதனை இல்லை. எனவே: unchecked.
+- ta 1:2, 1:4, en 1:2, 1:4, 1:6: கடைசி வார்த்தை timing file நீளத்தை 0.15 s தாண்டுகிறது; clip முடிவு -70 dB என்பதால் வெட்டப்படவில்லை போலும், ஆனால் காதால் உறுதி இல்லை.
+- Shuraim ஓதலை Instagram/YouTube-ல் பயன்படுத்த owner உறுதி இன்னும் பெறப்படவில்லை (storyboard OK #1).
+- Video-வை நான் கேட்கவில்லை; audio அளவுகள் மட்டும்.
 
-## உங்களிடம் கேள்வி
-தயாரான வேலையை Tamil-க்குக் காத்திருக்காமல் push, merge, live செய்யலாமா?
-- (அ) ஆம், இப்போது live; Tamil பிறகு. **என் பரிந்துரை**, ஆனால் live-க்கு முன் scroll மாற்றத்துக்கு design / QA check.
-- (ஆ) Tamil முடியும் வரை காத்திருக்க.
+## owner முடிவு வேண்டியவை
+1. காட்சி 5-11 வேறுபாடுகளுடன் ஏற்கலாமா, அல்லது producer மீண்டும் record செய்யவா? பரிந்துரை: caption-கள் திரையுடன் பொருந்துவதால் ஏற்கலாம்; ஆனால் காட்சி 6 caption ("உங்களுக்குப் பழகிய முறையில் வாசியுங்கள்") திரையில் காட்டப்படாத வசதியைச் சொல்கிறது: caption மாற்றவும் அல்லது re-record.
+2. Meaning clips-ஐ நீங்கள் காதால் கேட்கிறீர்களா, அல்லது sweep பதிவை உறுதி செய்யவா?
+3. Shuraim ஓதல் social-ல் பயன்படுத்த உறுதியா?
 
-## அடுத்தது
-design-reviewer + qa-engineer (scroll மாற்றம்), பிறகு உங்கள் OK வந்தால் release-engineer. Tamil: owner link-ல் பார்த்த பிறகு.
+அடுத்த படி: producer திருத்தம் (owner முடிவுப்படி) -> மீண்டும் சரிபார்ப்பு. Publish owner மட்டும்.

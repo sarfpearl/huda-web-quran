@@ -1,0 +1,1629 @@
+{
+ "log": [
+  {
+   "t": 760,
+   "key": "/surah/112|Sincerity|false|37.5px|scale(0.8)||184",
+   "sig": "0/1",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -180,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -116.5,
+    "overlap": 105.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 147,
+   "contentW": 1354,
+   "arGap": -105.1,
+   "mL": 173.8,
+   "mR": 251.6,
+   "dur": 6501,
+   "mLast": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -1251.1,
+    "overlap": 1360.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -179.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -116,
+    "overlap": 1360.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -1360.2,
+   "mBotVsContent": 297.5
+  },
+  {
+   "t": 7279,
+   "key": "/surah/112|In the name of Allah, the Entirely Merci|false|37.5px|scale(0.8)||531",
+   "sig": "0,6,9/11",
+   "lines": 3,
+   "m": {
+    "mnOverPaneBottom": -54.6,
+    "mnIntoStageFade": -214.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 277.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -277.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 5800,
+   "mLast": {
+    "mnOverPaneBottom": -54.6,
+    "mnIntoStageFade": -214.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 277.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -54.6,
+    "mnIntoStageFade": -214.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 277.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -277.1,
+   "mBotVsContent": 234.5
+  },
+  {
+   "t": 13099,
+   "key": "/surah/112|In the name of Allah, the Entirely Merci|true|37.5px||scale(0.78)|531",
+   "sig": "0,6,9/11",
+   "lines": 3,
+   "m": {
+    "mnOverPaneBottom": -54.6,
+    "mnIntoStageFade": -214.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 277.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -277.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 4762,
+   "mLast": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -193.6,
+    "arOverPaneBottom": -50.5,
+    "arAbovePaneTop": -50.5,
+    "arIntoStageFadeTop": -147.5,
+    "overlap": 255.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -193.6,
+    "arOverPaneBottom": -8.1,
+    "arAbovePaneTop": -8.1,
+    "arIntoStageFadeTop": -105.1,
+    "overlap": 277,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -255.7,
+   "mBotVsContent": 213.6
+  },
+  {
+   "t": 17882,
+   "key": "/surah/112|In the name of Allah, the Entirely Merci|true|37.5px|||531",
+   "sig": "0,6,9/11",
+   "lines": 3,
+   "m": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -193.6,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -833.2,
+    "overlap": 841.9,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 531,
+   "contentW": 1354,
+   "arGap": -841.9,
+   "mL": 0,
+   "mR": 41,
+   "dur": 329,
+   "mLast": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -193.6,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -1335.5,
+    "overlap": 1360.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.7,
+    "mnIntoStageFade": -193.6,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -825.8,
+    "overlap": 1360.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -1360.1,
+   "mBotVsContent": 213.6
+  },
+  {
+   "t": 18229,
+   "key": "/surah/112|Say, \"He is Allah, [who is] One,|false|37.5px|scale(0.8)||531",
+   "sig": "0,6/7",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -161.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 2482,
+   "mLast": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -46.7,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -161.1,
+   "mBotVsContent": 266
+  },
+  {
+   "t": 20731,
+   "key": "/surah/112|Say, \"He is Allah, [who is] One,|true|37.5px||scale(0.78)|531",
+   "sig": "0,6/7",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -161.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 3147,
+   "mLast": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -31.9,
+    "arAbovePaneTop": -31.5,
+    "arIntoStageFadeTop": -213,
+    "overlap": 150.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -8.1,
+    "arAbovePaneTop": -7.6,
+    "arIntoStageFadeTop": -189.1,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -150.4,
+   "mBotVsContent": 253
+  },
+  {
+   "t": 23895,
+   "key": "/surah/112|Say, \"He is Allah, [who is] One,|false|37.5px|scale(0.8)||531",
+   "sig": "0,6/7",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -31.9,
+    "arAbovePaneTop": -31.5,
+    "arIntoStageFadeTop": -213,
+    "overlap": 150.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 531,
+   "contentW": 1354,
+   "arGap": -150.4,
+   "mL": 0,
+   "mR": 41
+  },
+  {
+   "t": 23913,
+   "key": "/surah/112/2|Say, \"He is Allah, [who is] One,|false|37.5px|scale(0.8)||531",
+   "sig": "0,6/7",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -825,
+    "overlap": 797.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -797.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 332,
+   "mLast": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -1335.5,
+    "overlap": 1307.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -825.8,
+    "overlap": 1307.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -1307.6,
+   "mBotVsContent": 266
+  },
+  {
+   "t": 24262,
+   "key": "/surah/112/2|Allah, the Eternal Refuge.|false|37.5px|scale(0.8)||499",
+   "sig": "0/4",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 129.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 400,
+   "contentW": 1354,
+   "arGap": -129.6,
+   "mL": 16,
+   "mR": 156.8,
+   "dur": 2045,
+   "mLast": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 129.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 129.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -129.6,
+   "mBotVsContent": 297.5
+  },
+  {
+   "t": 26347,
+   "key": "/surah/112/2|Allah, the Eternal Refuge.|true|37.5px||scale(0.78)|499",
+   "sig": "0/4",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 129.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 400,
+   "contentW": 1354,
+   "arGap": -129.6,
+   "mL": 16,
+   "mR": 156.8,
+   "dur": 2831,
+   "mLast": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -272.4,
+    "arOverPaneBottom": -31.9,
+    "arAbovePaneTop": -31.5,
+    "arIntoStageFadeTop": -213,
+    "overlap": 111,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -272.4,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 129.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -111,
+   "mBotVsContent": 292.4
+  },
+  {
+   "t": 29198,
+   "key": "/surah/112/2|Allah, the Eternal Refuge.|false|37.5px|scale(0.8)||499",
+   "sig": "0/4",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -272.4,
+    "arOverPaneBottom": -31.9,
+    "arAbovePaneTop": -31.5,
+    "arIntoStageFadeTop": -213,
+    "overlap": 111,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 499,
+   "contentW": 1354,
+   "arGap": -111,
+   "mL": 16,
+   "mR": 57,
+   "dur": 97,
+   "mLast": {
+    "mnOverPaneBottom": -34.7,
+    "mnIntoStageFade": -273.3,
+    "arOverPaneBottom": -27.7,
+    "arAbovePaneTop": -27.3,
+    "arIntoStageFadeTop": -208.8,
+    "overlap": 114.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -272.4,
+    "arOverPaneBottom": -27.7,
+    "arAbovePaneTop": -27.3,
+    "arIntoStageFadeTop": -208.8,
+    "overlap": 114.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -114.3,
+   "mBotVsContent": 293.3
+  },
+  {
+   "t": 29311,
+   "key": "/surah/112/3|Allah, the Eternal Refuge.|false|37.5px|scale(0.8)||499",
+   "sig": "0/4",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -825,
+    "overlap": 765.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 400,
+   "contentW": 1354,
+   "arGap": -765.6,
+   "mL": 16,
+   "mR": 156.8,
+   "dur": 333,
+   "mLast": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -1334.8,
+    "overlap": 1275.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -825.8,
+    "overlap": 1275.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -1275.4,
+   "mBotVsContent": 297.5
+  },
+  {
+   "t": 29661,
+   "key": "/surah/112/3|He neither begets nor is born,|false|37.5px|scale(0.8)||531",
+   "sig": "0,5/6",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -161.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 2433,
+   "mLast": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -46.7,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -161.1,
+   "mBotVsContent": 266
+  },
+  {
+   "t": 32115,
+   "key": "/surah/112/3|He neither begets nor is born,|true|37.5px||scale(0.78)|531",
+   "sig": "0,5/6",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -161.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 2785,
+   "mLast": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -31.9,
+    "arAbovePaneTop": -31.5,
+    "arIntoStageFadeTop": -213,
+    "overlap": 150.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -8.1,
+    "arAbovePaneTop": -7.6,
+    "arIntoStageFadeTop": -189.1,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -150.4,
+   "mBotVsContent": 253
+  },
+  {
+   "t": 34916,
+   "key": "/surah/112/3|He neither begets nor is born,|false|37.5px|scale(0.8)||531",
+   "sig": "0,5/6",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -31.9,
+    "arAbovePaneTop": -31.5,
+    "arIntoStageFadeTop": -213,
+    "overlap": 150.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 531,
+   "contentW": 1354,
+   "arGap": -150.4,
+   "mL": 0,
+   "mR": 41
+  },
+  {
+   "t": 34929,
+   "key": "/surah/112/4|He neither begets nor is born,|false|37.5px|scale(0.8)||531",
+   "sig": "0,5/6",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -741,
+    "overlap": 881.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -881.6,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 349,
+   "mLast": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -1251.6,
+    "overlap": 1392.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -46.7,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -741,
+    "overlap": 1392.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -1392.2,
+   "mBotVsContent": 266
+  },
+  {
+   "t": 35294,
+   "key": "/surah/112/4|Nor is there to Him any equivalent.\"|false|37.5px|scale(0.8)||531",
+   "sig": "0,6/7",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -245.6,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 4583,
+   "mLast": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -46.7,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -245.6,
+   "mBotVsContent": 266
+  },
+  {
+   "t": 39901,
+   "key": "/surah/112/4|Nor is there to Him any equivalent.\"|true|37.5px||scale(0.78)|531",
+   "sig": "0,6/7",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -245.6,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 3077,
+   "mLast": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -50.5,
+    "arAbovePaneTop": -50.5,
+    "arIntoStageFadeTop": -147.5,
+    "overlap": 216.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -8.1,
+    "arAbovePaneTop": -8.1,
+    "arIntoStageFadeTop": -105.1,
+    "overlap": 245.5,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -216.3,
+   "mBotVsContent": 253
+  },
+  {
+   "t": 43005,
+   "key": "/surah/112/4|Nor is there to Him any equivalent.\"|true|37.5px|||531",
+   "sig": "0,6/7",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -850,
+    "overlap": 785.8,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 531,
+   "contentW": 1354,
+   "arGap": -785.8,
+   "mL": 0,
+   "mR": 41
+  },
+  {
+   "t": 43016,
+   "key": "/surah/113|Nor is there to Him any equivalent.\"|true|37.5px|||531",
+   "sig": "0,6/7",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -850,
+    "overlap": 785.8,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 531,
+   "contentW": 1354,
+   "arGap": -785.8,
+   "mL": 0,
+   "mR": 41,
+   "dur": 328,
+   "mLast": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -1360.2,
+    "overlap": 1295.9,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.7,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -850.8,
+    "overlap": 1295.9,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -1295.9,
+   "mBotVsContent": 253
+  },
+  {
+   "t": 43401,
+   "key": "/surah/113|The Dawn|false|37.5px|scale(0.8)||208",
+   "sig": "0/2",
+   "lines": 1,
+   "m": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -32,
+    "arAbovePaneTop": -32,
+    "arIntoStageFadeTop": -214,
+    "overlap": 105.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 166,
+   "contentW": 1354,
+   "arGap": -105.1,
+   "mL": 161.8,
+   "mR": 244.4,
+   "dur": 3227,
+   "mLast": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -1251.2,
+    "overlap": 1360.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -38.9,
+    "mnIntoStageFade": -277.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -214,
+    "overlap": 1360.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -1360.3,
+   "mBotVsContent": 297.5
+  },
+  {
+   "t": 46660,
+   "key": "/surah/113|In the name of Allah, the Entirely Merci|false|37.5px|scale(0.8)||531",
+   "sig": "0,6,9/11",
+   "lines": 3,
+   "m": {
+    "mnOverPaneBottom": -54.6,
+    "mnIntoStageFade": -214.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 277.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -277.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 5667,
+   "mLast": {
+    "mnOverPaneBottom": -54.6,
+    "mnIntoStageFade": -214.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 277.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -54.6,
+    "mnIntoStageFade": -214.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 277.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -277.1,
+   "mBotVsContent": 234.5
+  },
+  {
+   "t": 52363,
+   "key": "/surah/113|In the name of Allah, the Entirely Merci|true|37.5px||scale(0.78)|531",
+   "sig": "0,6,9/11",
+   "lines": 3,
+   "m": {
+    "mnOverPaneBottom": -54.6,
+    "mnIntoStageFade": -214.5,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 277.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -277.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 4664,
+   "mLast": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -193.6,
+    "arOverPaneBottom": -50.5,
+    "arAbovePaneTop": -50.5,
+    "arIntoStageFadeTop": -147.5,
+    "overlap": 255.7,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -193.6,
+    "arOverPaneBottom": -8.6,
+    "arAbovePaneTop": -8.6,
+    "arIntoStageFadeTop": -105.6,
+    "overlap": 276.8,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -255.7,
+   "mBotVsContent": 213.6
+  },
+  {
+   "t": 57087,
+   "key": "/surah/113|In the name of Allah, the Entirely Merci|true|37.5px|||531",
+   "sig": "0,6,9/11",
+   "lines": 3,
+   "m": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -193.6,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -741,
+    "overlap": 934.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 531,
+   "contentW": 1354,
+   "arGap": -934.1,
+   "mL": 0,
+   "mR": 41,
+   "dur": 340,
+   "mLast": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -193.6,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -1251.5,
+    "overlap": 1444.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.7,
+    "mnIntoStageFade": -193.6,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -741,
+    "overlap": 1444.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -1444.6,
+   "mBotVsContent": 213.6
+  },
+  {
+   "t": 57460,
+   "key": "/surah/113|Say, \"I seek refuge in the Lord of daybr|false|37.5px|scale(0.8)||531",
+   "sig": "0,6/9",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -245.6,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 2899,
+   "mLast": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -46.7,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -245.6,
+   "mBotVsContent": 266
+  },
+  {
+   "t": 60396,
+   "key": "/surah/113|Say, \"I seek refuge in the Lord of daybr|true|37.5px||scale(0.78)|531",
+   "sig": "0,6/9",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -245.6,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 3445,
+   "mLast": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -50.5,
+    "arAbovePaneTop": -50.5,
+    "arIntoStageFadeTop": -147.5,
+    "overlap": 216.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -8.6,
+    "arAbovePaneTop": -8.6,
+    "arIntoStageFadeTop": -105.6,
+    "overlap": 245.2,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -216.3,
+   "mBotVsContent": 253
+  },
+  {
+   "t": 63863,
+   "key": "/surah/113|Say, \"I seek refuge in the Lord of daybr|false|37.5px|scale(0.8)||531",
+   "sig": "0,6/9",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -50.5,
+    "arAbovePaneTop": -50.5,
+    "arIntoStageFadeTop": -147.5,
+    "overlap": 216.3,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 531,
+   "contentW": 1354,
+   "arGap": -216.3,
+   "mL": 0,
+   "mR": 41,
+   "dur": 130,
+   "mLast": {
+    "mnOverPaneBottom": -38.1,
+    "mnIntoStageFade": -237.3,
+    "arOverPaneBottom": -36.4,
+    "arAbovePaneTop": -36.4,
+    "arIntoStageFadeTop": -133.4,
+    "overlap": 226,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.9,
+    "mnIntoStageFade": -233.2,
+    "arOverPaneBottom": -36.4,
+    "arAbovePaneTop": -36.4,
+    "arIntoStageFadeTop": -133.4,
+    "overlap": 226,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -226,
+   "mBotVsContent": 257.3
+  },
+  {
+   "t": 64027,
+   "key": "/surah/113/2|Say, \"I seek refuge in the Lord of daybr|false|37.5px|scale(0.8)||531",
+   "sig": "0,6/9",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -825,
+    "overlap": 797.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -797.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 333,
+   "mLast": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -1335,
+    "overlap": 1307.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -46.7,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -828.1,
+    "overlap": 1307.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -1307.1,
+   "mBotVsContent": 266
+  },
+  {
+   "t": 64393,
+   "key": "/surah/113/2|From the evil of that which He created|false|37.5px|scale(0.8)||531",
+   "sig": "0,5/8",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -161.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 3000,
+   "mLast": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -46.7,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -161.1,
+   "mBotVsContent": 266
+  },
+  {
+   "t": 67427,
+   "key": "/surah/113/2|From the evil of that which He created|true|37.5px||scale(0.78)|531",
+   "sig": "0,5/8",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -7.5,
+    "arIntoStageFadeTop": -189,
+    "overlap": 161.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -161.1,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 2935,
+   "mLast": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -31.9,
+    "arAbovePaneTop": -31.5,
+    "arIntoStageFadeTop": -213,
+    "overlap": 150.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -8.3,
+    "arAbovePaneTop": -7.8,
+    "arIntoStageFadeTop": -189.3,
+    "overlap": 160.9,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -150.4,
+   "mBotVsContent": 253
+  },
+  {
+   "t": 70393,
+   "key": "/surah/113/2|From the evil of that which He created|false|37.5px|scale(0.8)||531",
+   "sig": "0,5/8",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -33.8,
+    "mnIntoStageFade": -233,
+    "arOverPaneBottom": -31.9,
+    "arAbovePaneTop": -31.5,
+    "arIntoStageFadeTop": -213,
+    "overlap": 150.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 531,
+   "contentW": 1354,
+   "arGap": -150.4,
+   "mL": 0,
+   "mR": 41,
+   "dur": 66,
+   "mLast": {
+    "mnOverPaneBottom": -34.6,
+    "mnIntoStageFade": -233.9,
+    "arOverPaneBottom": -30.3,
+    "arAbovePaneTop": -29.9,
+    "arIntoStageFadeTop": -211.4,
+    "overlap": 151.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -33.9,
+    "mnIntoStageFade": -233.2,
+    "arOverPaneBottom": -30.3,
+    "arAbovePaneTop": -29.9,
+    "arIntoStageFadeTop": -211.4,
+    "overlap": 151.1,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -151.1,
+   "mBotVsContent": 253.9
+  },
+  {
+   "t": 70493,
+   "key": "/surah/113/3|From the evil of that which He created|false|37.5px|scale(0.8)||531",
+   "sig": "0,5/8",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -741,
+    "overlap": 881.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -881.6,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 334,
+   "mLast": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -1251.8,
+    "overlap": 1392.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -46.7,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -744.1,
+    "overlap": 1392.4,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -1392.4,
+   "mBotVsContent": 266
+  },
+  {
+   "t": 70859,
+   "key": "/surah/113/3|And from the evil of darkness when it se|false|37.5px|scale(0.8)||531",
+   "sig": "0,5/9",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -245.6,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 4467,
+   "mLast": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -46.7,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -245.6,
+   "mBotVsContent": 266
+  },
+  {
+   "t": 75368,
+   "key": "/surah/113/3|And from the evil of darkness when it se|true|37.5px||scale(0.78)|531",
+   "sig": "0,5/9",
+   "lines": 2,
+   "m": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "paneW": 572,
+   "pW": 425,
+   "contentW": 1354,
+   "arGap": -245.6,
+   "mL": 0,
+   "mR": 147.3,
+   "dur": 32,
+   "mLast": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "mMax": {
+    "mnOverPaneBottom": -46.8,
+    "mnIntoStageFade": -246,
+    "arOverPaneBottom": -8,
+    "arAbovePaneTop": -8,
+    "arIntoStageFadeTop": -105,
+    "overlap": 245.6,
+    "mnScrollOverflow": 0,
+    "arScrollOverflow": 0
+   },
+   "gapLast": -245.6,
+   "mBotVsContent": 266
+  }
+ ],
+ "worst": {
+  "mnOverPaneBottom": {
+   "v": -33.7,
+   "at": "/surah/112|In the name of Allah, the Entirely Merci|READ",
+   "t": 17911,
+   "tr": " / ar "
+  },
+  "mnIntoStageFade": {
+   "v": -179.5,
+   "at": "/surah/112|Sincerity|rest",
+   "t": 3502,
+   "tr": "scale(0.8) / ar "
+  },
+  "arOverPaneBottom": {
+   "v": -8,
+   "at": "/surah/113/3|And from the evil of darkness when it se|rest",
+   "t": 71223,
+   "tr": "scale(0.8) / ar "
+  },
+  "arAbovePaneTop": {
+   "v": -7.5,
+   "at": "/surah/112|In the name of Allah, the Entirely Merci|READ",
+   "t": 17895,
+   "tr": " / ar "
+  },
+  "arIntoStageFadeTop": {
+   "v": -105,
+   "at": "/surah/113/3|And from the evil of darkness when it se|rest",
+   "t": 71230,
+   "tr": "scale(0.8) / ar "
+  },
+  "overlap": {
+   "v": 1444.6,
+   "at": "/surah/113|In the name of Allah, the Entirely Merci|READ",
+   "t": 57427,
+   "tr": " / ar "
+  },
+  "mnScrollOverflow": {
+   "v": 0,
+   "at": "/surah/112|Sincerity|rest",
+   "t": 760,
+   "tr": "scale(0.8) / ar "
+  },
+  "arScrollOverflow": {
+   "v": 0,
+   "at": "/surah/112|Sincerity|rest",
+   "t": 760,
+   "tr": "scale(0.8) / ar "
+  }
+ },
+ "sig": {
+  "/surah/112|Sincerity": {
+   "rest": [
+    "0/1 fs37.5px w184"
+   ]
+  },
+  "/surah/112|In the name of Allah, the Entirely Merci": {
+   "rest": [
+    "0,6,9/11 fs37.5px w531"
+   ],
+   "READ": [
+    "0,6,9/11 fs37.5px w531"
+   ]
+  },
+  "/surah/112|Say, \"He is Allah, [who is] One,": {
+   "rest": [
+    "0,6/7 fs37.5px w531"
+   ],
+   "READ": [
+    "0,6/7 fs37.5px w531"
+   ]
+  },
+  "/surah/112/2|Say, \"He is Allah, [who is] One,": {
+   "rest": [
+    "0,6/7 fs37.5px w531"
+   ]
+  },
+  "/surah/112/2|Allah, the Eternal Refuge.": {
+   "rest": [
+    "0/4 fs37.5px w499"
+   ],
+   "READ": [
+    "0/4 fs37.5px w499"
+   ]
+  },
+  "/surah/112/3|Allah, the Eternal Refuge.": {
+   "rest": [
+    "0/4 fs37.5px w499"
+   ]
+  },
+  "/surah/112/3|He neither begets nor is born,": {
+   "rest": [
+    "0,5/6 fs37.5px w531"
+   ],
+   "READ": [
+    "0,5/6 fs37.5px w531"
+   ]
+  },
+  "/surah/112/4|He neither begets nor is born,": {
+   "rest": [
+    "0,5/6 fs37.5px w531"
+   ]
+  },
+  "/surah/112/4|Nor is there to Him any equivalent.\"": {
+   "rest": [
+    "0,6/7 fs37.5px w531"
+   ],
+   "READ": [
+    "0,6/7 fs37.5px w531"
+   ]
+  },
+  "/surah/113|Nor is there to Him any equivalent.\"": {
+   "READ": [
+    "0,6/7 fs37.5px w531"
+   ]
+  },
+  "/surah/113|The Dawn": {
+   "rest": [
+    "0/2 fs37.5px w208"
+   ]
+  },
+  "/surah/113|In the name of Allah, the Entirely Merci": {
+   "rest": [
+    "0,6,9/11 fs37.5px w531"
+   ],
+   "READ": [
+    "0,6,9/11 fs37.5px w531"
+   ]
+  },
+  "/surah/113|Say, \"I seek refuge in the Lord of daybr": {
+   "rest": [
+    "0,6/9 fs37.5px w531"
+   ],
+   "READ": [
+    "0,6/9 fs37.5px w531"
+   ]
+  },
+  "/surah/113/2|Say, \"I seek refuge in the Lord of daybr": {
+   "rest": [
+    "0,6/9 fs37.5px w531"
+   ]
+  },
+  "/surah/113/2|From the evil of that which He created": {
+   "rest": [
+    "0,5/8 fs37.5px w531"
+   ],
+   "READ": [
+    "0,5/8 fs37.5px w531"
+   ]
+  },
+  "/surah/113/3|From the evil of that which He created": {
+   "rest": [
+    "0,5/8 fs37.5px w531"
+   ]
+  },
+  "/surah/113/3|And from the evil of darkness when it se": {
+   "rest": [
+    "0,5/9 fs37.5px w531"
+   ],
+   "READ": [
+    "0,5/9 fs37.5px w531"
+   ]
+  }
+ }
+}
