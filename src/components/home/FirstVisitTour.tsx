@@ -164,7 +164,8 @@ type Hole = { x: number; y: number; w: number; h: number; rad: [number, number, 
 /** The veil with rounded holes over the open panel and the ayah (evenodd:
  *  they are left out of it, with the panel's own round corners). */
 function veilHole(holes: Hole[], vw: number, vh: number): string {
-  let d = `M0 0H${vw}V${vh}H0Z`;
+  // Past the right and bottom: the veil reaches under Safari's bars (globals.css).
+  let d = `M0 0H${vw + 300}V${vh + 300}H0Z`;
   for (const b of holes) {
     const x1 = Math.max(0, b.x);
     const y1 = Math.max(0, b.y);
@@ -1552,7 +1553,7 @@ export function FirstVisitTour({
       </>
     );
     return createPortal(
-      <div className="pointer-events-none fixed inset-0 z-[260] overflow-hidden">
+      <div data-safari-overlay="" className="pointer-events-none fixed inset-0 z-[260] overflow-hidden">
         {showMini && (
           <button
             type="button"
@@ -1848,6 +1849,7 @@ export function FirstVisitTour({
       aria-describedby={textId}
       dir={isRtl(lang) ? "rtl" : "ltr"}
       onKeyDown={onKeyDown}
+      data-safari-overlay=""
       className={`huda-tour${quiet ? " huda-tour-quiet" : ""}${closing ? " huda-tour-closing" : ""} fixed inset-0 z-[300] select-none outline-none`}
       // The light (--tx, --ty, --rx, --ry) is set by the lantern's frame loop.
     >

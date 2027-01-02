@@ -1490,7 +1490,7 @@ export function CenterVerseDisplay({
                   // wraps onto a line of its own.
                   if (idx === displayWords.length - 1 && showOrnament) {
                     return (
-                      <span key={`${idx}-${w.word}-end`} className="inline-flex items-center whitespace-nowrap">
+                      <span key={`${idx}-${w.word}-end`} className="quran-word-end inline-flex items-center whitespace-nowrap">
                         {wordEl}
                         {/* Ayah of prostration: the Sajdah icon, in place of the font's ۩. */}
                         {!isPrelude && isSajdah(surahNum, ayahNum) && (
