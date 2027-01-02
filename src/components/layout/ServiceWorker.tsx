@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { resyncReminders } from "@/lib/reminders/push";
+import { swUrl } from "@/lib/audioSave";
 
 /**
  * Registers /sw.js (public/sw.js) so the site opens and reads offline.
@@ -12,7 +13,7 @@ export function ServiceWorker() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
     const register = () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker.register(swUrl()).catch(() => {});
       // Hand the worker what this page already loaded (it wasn't controlling
       // the page yet on a first visit), so the next open works offline.
       navigator.serviceWorker.ready

@@ -7,6 +7,7 @@
 import { getSupabaseRpcClient } from "@/lib/supabase/rpc";
 import { UI_LANG_KEY, isUiLang } from "@/lib/uiLang";
 import { REMINDERS_KEY, parseReminders, serverTimes, syncKey, type ReminderState } from "./store";
+import { swUrl } from "@/lib/audioSave";
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 
@@ -75,7 +76,7 @@ async function registration(): Promise<ServiceWorkerRegistration | null> {
   const existing = await navigator.serviceWorker.getRegistration();
   // ServiceWorker.tsx registers /sw.js in production only (stale chunks in dev).
   if (!existing && process.env.NODE_ENV !== "production") return null;
-  if (!existing) await navigator.serviceWorker.register("/sw.js");
+  if (!existing) await navigator.serviceWorker.register(swUrl());
   return navigator.serviceWorker.ready;
 }
 
