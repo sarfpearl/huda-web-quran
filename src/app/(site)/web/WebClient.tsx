@@ -8,6 +8,7 @@ import { MuteIcon, VolumeIcon } from "@/components/ui/Icon";
 import { Fragment, useMemo, useState } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { useSiteLang } from "@/lib/site/lang";
+import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import { css, M, usePageFonts } from "@/lib/site/dcRuntime";
 
 const PAGE_CSS = "@layer base {\n.web-acc{font-family:var(--font-site-accent),serif!important;font-style:italic!important}\n[lang=\"ta\"] [style*=\"--font-site-accent\"]{font-family:var(--font-site-tamil-accent),var(--font-site-tamil),sans-serif!important;font-style:normal!important}\n.gl{display:inline-block;margin-inline-end:.3em;white-space:nowrap;font-feature-settings:normal;line-height:1.9}\n.gl-dark{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.gl-on{text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.gl-next{opacity:.6}\na{color:#1a5140}a:hover{color:#0f2e25}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.ar{font-family:'Uthmanic Hafs',serif!important;font-feature-settings:normal;font-weight:400}\n[data-script=\"indopak\"] .ar{font-family:'IndoPak','Uthmanic Hafs',serif!important}\n.ar-shadow{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.w-on{color:#fcd34d;text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.w-past{color:rgba(255,255,255,.95)}\n.w-next{color:rgba(255,255,255,.6)}\n.eyebrow{margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}\n.h2{margin:10px 0 0;font-size:clamp(28px,4.2vw,44px);line-height:1.15;font-weight:600;color:#0f2e25}\n.two-col{display:flex;gap:24px}\n.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}\n.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}\n.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}\n.tour img{transition:transform .5s ease}\n.tour:hover img{transform:scale(1.04)}\n@media (max-width:1024px){\n .wrap{padding:0 24px}\n .g4{grid-template-columns:repeat(2,minmax(0,1fr))}\n}\n@media (max-width:900px){\n .two-col{flex-direction:column}\n .two-col > *{flex:none!important;width:100%;box-sizing:border-box}\n .g3{grid-template-columns:minmax(0,1fr)}\n}\n@media (max-width:640px){\n .wrap{padding:0 16px}\n .g2{grid-template-columns:minmax(0,1fr)}\n .frame-stage{height:352px!important}\n .frame-ar{font-size:30px!important}\n .card-pad{padding:26px 22px!important}\n}\n}";
@@ -39,7 +40,7 @@ export default function WebClient() {
     var T = {
       en: {
         badge: '● Available now · free',
-        heroBody: 'Open hudaguidance.com/app in any browser and the Quran plays full screen: each word lights up as it is recited, the meaning sits beside the Arabic, and calm scenes move behind it. Nothing to install.',
+        heroBody: `Open hudaguidance.com/app in any browser and the Quran plays full screen: with ${WORD_SYNC_RECITER_COUNT} of the reciters each word lights up as it is recited, the meaning sits beside the Arabic, and calm scenes move behind it. Nothing to install.`,
         ctaOpen: 'Open hudaguidance.com/app', ctaHome: 'Add it to your home screen',
         meaning: 'Say, "He is Allah, [who is] One,',
         tourEyebrow: 'A quick tour', tourTitle: 'Four screens you’ll use', tourAccent: 'every day',
@@ -51,7 +52,7 @@ export default function WebClient() {
       },
       ta: {
         badge: '● இப்போது கிடைக்கிறது · இலவசம்',
-        heroBody: 'எந்த உலாவியிலும் hudaguidance.com/app-ஐத் திறந்தால் குர்ஆன் முழுத் திரையில் ஒலிக்கும்: ஓதப்படும் ஒவ்வொரு வார்த்தையும் ஒளிரும், அரபியின் அருகிலேயே பொருள் இருக்கும், பின்னணியில் அமைதியான காட்சிகள் நகரும். எதையும் நிறுவ வேண்டாம்.',
+        heroBody: `எந்த உலாவியிலும் hudaguidance.com/app-ஐத் திறந்தால் குர்ஆன் முழுத் திரையில் ஒலிக்கும்: ${WORD_SYNC_RECITER_COUNT} காரிகளுடன் ஓதப்படும் ஒவ்வொரு வார்த்தையும் ஒளிரும், அரபியின் அருகிலேயே பொருள் இருக்கும், பின்னணியில் அமைதியான காட்சிகள் நகரும். எதையும் நிறுவ வேண்டாம்.`,
         ctaOpen: 'hudaguidance.com/app-ஐத் திறக்க', ctaHome: 'முகப்புத் திரையில் சேர்க்க',
         meaning: '(நபியே!) நீர் கூறுவீராக: அல்லாஹ் அவன் ஒருவனே.',
         tourEyebrow: 'ஒரு சிறு அறிமுகம்', tourTitle: 'தினமும் பயன்படுத்தும்', tourAccent: 'நான்கு திரைகள்',
@@ -69,14 +70,14 @@ export default function WebClient() {
       setLang: function (v) { self.setState({ lang: v === 'ta' ? 'ta' : 'en' }); },
       tour: ta ? [
         { tag: 'வாசிப்பு முறை', title: 'முழு சூராவும் ஒரே பக்கமாக', body: 'முஸ்ஹஃப் பக்கம் போன்ற காட்சிக்கு மாறிப் பின்தொடருங்கள்; ஓதப்படும் ஆயத் ஒளிர்ந்தபடி இருக்கும்.', img: "/web/tour-reading.webp" },
-        { tag: 'Player', title: 'வார்த்தை வார்த்தையாகக் கேளுங்கள்', body: 'நடுவில் அரபி; ஓதப்படும் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்; கீழே அதன் பொருள்.', img: "/web/tour-player.webp?v=2" },
-        { tag: 'மொழிபெயர்ப்பு', title: 'உங்கள் மொழியில் பொருள்', body: '47 மொழிகளில் ஒன்றைத் தேர்ந்தெடுங்கள்; தமிழ் அல்லது English-ல் பொருளை வாசித்துக் காட்டும் வசதியை on செய்யுங்கள்.', img: "/web/tour-translation.webp?v=2" },
-        { tag: 'காரிகள்', title: 'தேர்ந்தெடுக்க 51 காரிகள்', body: 'காரியின் படத்தைத் தொட்டு குரலை மாற்றுங்கள்; உங்கள் தேர்வை HuDa நினைவில் வைக்கும்.', img: "/web/tour-reciters.webp?v=2" }
+        { tag: 'Player', title: 'வார்த்தை வார்த்தையாகக் கேளுங்கள்', body: `நடுவில் அரபி, கீழே அதன் பொருள்; ${WORD_SYNC_RECITER_COUNT} காரிகளுடன், ஓதப்படும் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்.`, img: "/web/tour-player.webp?v=2" },
+        { tag: 'மொழிபெயர்ப்பு', title: 'உங்கள் மொழியில் பொருள்', body: '47 மொழிகளில் ஒன்றைத் தேர்ந்தெடுங்கள்; ஆறு மொழிகளில் பொருளை வாசித்துக் காட்டும் வசதியை on செய்யுங்கள்.', img: "/web/tour-translation.webp?v=2" },
+        { tag: 'காரிகள்', title: `தேர்ந்தெடுக்க ${RECITER_COUNT} காரிகள்`, body: 'காரியின் படத்தைத் தொட்டு குரலை மாற்றுங்கள்; உங்கள் தேர்வை HuDa நினைவில் வைக்கும்.', img: "/web/tour-reciters.webp?v=2" }
       ] : [
         { tag: 'Reading mode', title: 'The whole Surah as a page', body: 'Switch to a Mushaf-style page and follow along; the recited ayah stays lit.', img: "/web/tour-reading.webp" },
-        { tag: 'Player', title: 'Listen, word by word', body: 'The Arabic in the centre, each word glowing gold as it is recited, the meaning just below.', img: "/web/tour-player.webp?v=2" },
-        { tag: 'Translation', title: 'The meaning in your language', body: 'Pick one of 47 meaning languages and turn on the spoken meaning in Tamil or English.', img: "/web/tour-translation.webp?v=2" },
-        { tag: 'Reciters', title: '51 reciters to choose from', body: 'Tap the reciter photo to switch voice; HuDa remembers your choice.', img: "/web/tour-reciters.webp?v=2" }
+        { tag: 'Player', title: 'Listen, word by word', body: `The Arabic in the centre, the meaning just below; with ${WORD_SYNC_RECITER_COUNT} of the reciters, each word glows gold as it is recited.`, img: "/web/tour-player.webp?v=2" },
+        { tag: 'Translation', title: 'The meaning in your language', body: 'Pick one of 47 meaning languages and turn on the spoken meaning in one of six.', img: "/web/tour-translation.webp?v=2" },
+        { tag: 'Reciters', title: `${RECITER_COUNT} reciters to choose from`, body: 'Tap the reciter photo to switch voice; HuDa remembers your choice.', img: "/web/tour-reciters.webp?v=2" }
       ],
       install: ta ? [
         { device: 'iPhone & iPad', browser: 'Safari', icon: phone, steps: S(['Safari-ல் hudaguidance.com/app-ஐத் திறக்கவும்.', 'Share பொத்தானைத் தொடவும்.', '“Add to Home Screen” தேர்ந்தெடுத்து, Add அழுத்தவும்.']) },
@@ -113,7 +114,7 @@ export default function WebClient() {
         <h1 style={css("margin:18px 0 0;font-size:clamp(36px,5.6vw,60px);line-height:1.08;font-weight:600;letter-spacing:-1px")}>HuDa <span lang="en" className="web-acc" style={css("color:#e8d19a")}>Web Quran</span></h1>
         <p className="hero-lead" style={css("margin:18px 0 0;font-size:clamp(15px,1.6vw,18px);line-height:1.65;color:#e9e2d3;max-width:520px")}>{v.t.heroBody}</p>
         <div style={css("display:flex;gap:12px;flex-wrap:wrap;margin-top:28px")}>
-          <a href="/app" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#d9b871;color:#0f2e25;text-decoration:none;font-weight:600;padding:15px 26px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>
+          <a href="/web-quran" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#d9b871;color:#0f2e25;text-decoration:none;font-weight:600;padding:15px 26px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z" /></svg>{v.t.ctaOpen}</a>
           <a href="#install" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#fbf9f4;text-decoration:none;font-weight:500;padding:15px 24px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>{v.t.ctaHome}</a>
         </div>

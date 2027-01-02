@@ -25,7 +25,7 @@ const COPY = {
     prayer: "Prayer times", prayerP: "worked out on your device · Batoul Apps · MIT License",
     fraunces: "Undercase Type · SIL Open Font License — the italic accent words in English headings",
     tagNote: "The tag on each card names where that translation's text comes from.", srcTip: "Text source: ",
-    voice: "Meaning audio voices", voiceP: "The voices that read each ayah's meaning in English and Tamil are generated with Google Gemini text-to-speech.",
+    voice: "Meaning audio voices", voiceP: "The voices that read each ayah's meaning in Tamil, English, Hindi, Urdu, Bengali and Indonesian are generated with Google Gemini text-to-speech.",
     eDesign: "Design", hIcons: "Icons, images and tools", scenes: "Background scenes and artwork",
     scenesP: "The background scenes and Surah artwork were made for HuDa.",
     fixH: "Missing someone, or a credit is wrong?", fixP1: "Write to ", fixP2: " and we will correct it.",
@@ -46,7 +46,7 @@ const COPY = {
     prayer: "தொழுகை நேரங்கள்", prayerP: "உங்கள் சாதனத்திலேயே கணக்கிடப்படுகின்றன · Batoul Apps · MIT License",
     fraunces: "Undercase Type · SIL Open Font License — ஆங்கிலத் தலைப்புகளில் சாய்வான சிறப்புச் சொற்களுக்கு",
     tagNote: "ஒவ்வொரு அட்டையிலும் உள்ள சிறு குறி, அந்த மொழிபெயர்ப்பு உரை எங்கிருந்து பெறப்பட்டது என்பதைக் காட்டுகிறது.", srcTip: "உரை மூலம்: ",
-    voice: "பொருள் ஒலிக் குரல்கள்", voiceP: "ஒவ்வொரு ஆயத்தின் பொருளையும் ஆங்கிலம், தமிழில் வாசிக்கும் குரல்கள் Google Gemini text-to-speech மூலம் உருவாக்கப்பட்டவை.",
+    voice: "பொருள் ஒலிக் குரல்கள்", voiceP: "ஒவ்வொரு ஆயத்தின் பொருளையும் தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் ஆகிய மொழிகளில் வாசிக்கும் குரல்கள் Google Gemini text-to-speech மூலம் உருவாக்கப்பட்டவை.",
     eDesign: "வடிவமைப்பு", hIcons: "Icons, படங்கள் & கருவிகள்", scenes: "பின்னணிக் காட்சிகள் & ஓவியங்கள்",
     scenesP: "பின்னணிக் காட்சிகளும் சூரா ஓவியங்களும் HuDa-வுக்காக உருவாக்கப்பட்டவை.",
     fixH: "யாரையாவது விட்டுவிட்டோமா, அல்லது நன்றிக் குறிப்பு தவறா?", fixP1: "எழுதுங்கள்: ", fixP2: " — சரிசெய்வோம்.",
@@ -172,14 +172,14 @@ export function CreditsPage() {
                 {TR.map((r) => (
                   <div key={r.id} className="flex min-w-0 flex-col gap-0.5 rounded-[14px] border border-sand-200 bg-white px-3 py-2.5 sm:px-3.5 sm:py-3">
                     <span className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                      <span lang={r.id} dir="auto" className="min-w-0 truncate text-[15px] font-semibold text-primary-900" style={r.font ? { fontFamily: r.font } : undefined}>
+                      <span lang={r.id} dir="auto" className="min-w-0 break-words text-[15px] font-semibold text-primary-900" style={r.font ? { fontFamily: r.font } : undefined}>
                         {r.label}
                       </span>
                       <a
                         href={SRC_URL[r.src]}
                         data-tip={t.srcTip + r.src}
                         aria-label={t.srcTip + r.src}
-                        className={`flex-none rounded-full px-2 py-[3px] text-[10px] font-semibold no-underline hover:opacity-80 ${SRC_STYLE[r.src]}`}
+                        className={`relative before:absolute before:left-1/2 before:top-1/2 before:h-11 before:w-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] flex-none rounded-full px-2 py-[3px] text-[11px] font-semibold no-underline hover:opacity-80 ${SRC_STYLE[r.src]}`}
                       >
                         {r.src}
                       </a>

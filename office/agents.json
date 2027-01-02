@@ -1,0 +1,17 @@
+[
+  {"id": "delivery-manager", "name": "Delivery Manager", "tamil": "டெலிவரி மேனேஜர்", "emoji": "🧑‍💼", "team": "Management", "step": 0},
+  {"id": "business-analyst", "name": "Business Analyst", "tamil": "பிசினஸ் அனலிஸ்ட்", "emoji": "📋", "team": "Requirements", "step": 1},
+  {"id": "ux-designer", "name": "UX / UI Designer", "tamil": "டிசைனர்", "emoji": "🎨", "team": "UX/UI", "step": 2},
+  {"id": "visual-designer", "name": "Visual Designer", "tamil": "விஷுவல் டிசைனர்", "emoji": "🖌️", "team": "UX/UI", "step": 2},
+  {"id": "solution-architect", "name": "Solution Architect", "tamil": "ஆர்கிடெக்ட்", "emoji": "🏛️", "team": "Architecture", "step": 3},
+  {"id": "frontend-developer", "name": "Frontend Developer", "tamil": "ஃப்ரண்ட்எண்ட் டெவலப்பர்", "emoji": "🖥️", "team": "Frontend", "step": 4},
+  {"id": "backend-developer", "name": "Backend Developer", "tamil": "பேக்எண்ட் டெவலப்பர்", "emoji": "🗄️", "team": "Backend", "step": 5},
+  {"id": "code-reviewer", "name": "Code Reviewer", "tamil": "கோட் ரிவியூவர்", "emoji": "🔍", "team": "Review", "step": 6},
+  {"id": "design-reviewer", "name": "Design Reviewer", "tamil": "டிசைன் ரிவியூவர்", "emoji": "🎯", "team": "Review", "step": 6},
+  {"id": "qa-engineer", "name": "QA Engineer", "tamil": "QA டெஸ்டர்", "emoji": "🧪", "team": "Testing", "step": 7},
+  {"id": "automation-tester", "name": "Automation Tester", "tamil": "ஆட்டோமேஷன் டெஸ்டர்", "emoji": "🤖", "team": "Testing", "step": 7},
+  {"id": "release-engineer", "name": "Release Engineer", "tamil": "ரிலீஸ் இன்ஜினியர்", "emoji": "🚀", "team": "Go Live", "step": 8},
+  {"id": "marketing-specialist", "name": "Marketing Specialist", "tamil": "மார்க்கெட்டிங்", "emoji": "📣", "team": "Grow", "step": 9},
+  {"id": "video-producer", "name": "Video Producer", "tamil": "வீடியோ தயாரிப்பாளர்", "emoji": "🎬", "team": "Grow", "step": 9},
+  {"id": "growth-analyst", "name": "Growth Analyst", "tamil": "வளர்ச்சி ஆய்வாளர்", "emoji": "📈", "team": "Grow", "step": 9}
+]

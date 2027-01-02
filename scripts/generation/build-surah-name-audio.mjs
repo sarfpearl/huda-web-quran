@@ -11,7 +11,7 @@
 //
 //  With --lang, the announcement in a listener's language: that Arabic clip,
 //  a short pause (~0.7 s with the voice's own silences), then the name's
-//  meaning read in the language ("… — The Opening"). Meanings: scripts/generation/fixtures/surah-name-meanings.json
+//  meaning read in the language ("… — The Opening"). Meanings: src/lib/data/surahNameMeanings.json
 //  (null = a letter or a person's name, nothing to add: the clip is the Arabic
 //  one as it is). Needs the Arabic clips on disk first.
 //
@@ -73,7 +73,7 @@ const NAMES = loadArabicNames();
 const arabicText = (n) => `سُورَةُ ${NAMES[n]}`;
 
 const MEANINGS = JSON.parse(
-  readFileSync(path.join(ROOT, "scripts/generation/fixtures/surah-name-meanings.json"), "utf8")
+  readFileSync(path.join(ROOT, "src/lib/data/surahNameMeanings.json"), "utf8")
 ).meanings;
 const langs = !args.lang ? [] : args.lang === "all" || args.lang === true ? Object.keys(MEANINGS) : String(args.lang).split(",");
 for (const l of langs) if (!MEANINGS[l]) fail(`unknown language "${l}" (${Object.keys(MEANINGS).join(", ")}, all)`);

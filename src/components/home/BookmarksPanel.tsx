@@ -108,7 +108,7 @@ export function BookmarksPanel({
           {/* Ayah number on a ribbon */}
           <span className="relative grid h-11 w-9 shrink-0 place-items-start justify-center pt-1.5 text-amber-300">
             <BookmarkIcon filled className="absolute inset-0 h-full w-full" />
-            <span className="relative text-[10px] font-bold tabular-nums text-black/80">{b.ayah}</span>
+            <span className="relative text-[11px] font-bold tabular-nums text-black/80">{b.ayah}</span>
           </span>
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline gap-2">
@@ -167,6 +167,7 @@ export function BookmarksPanel({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onClick={() => setIsOpen(false)}
+                  data-scrim=""
                   className="pointer-events-auto fixed inset-0 z-50 bg-black/40 cursor-pointer"
                 />
                 <motion.div
@@ -180,7 +181,7 @@ export function BookmarksPanel({
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-white/10">
                     <div>
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">Your Library</span>
+                      <span className="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Your Library</span>
                       <h3 className="text-xl font-black text-white tracking-tight">Bookmarks</h3>
                     </div>
                     <button

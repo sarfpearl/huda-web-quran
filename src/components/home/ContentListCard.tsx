@@ -103,7 +103,7 @@ export function ContentListCard({
       </span>
 
       {/* 2. Rounded Landscape Thumbnail */}
-      <div className="relative h-12 w-16 md:h-14 md:w-20 shrink-0 overflow-hidden rounded-xl bg-slate-900 border border-white/10 shadow-sm">
+      <div className="relative h-14 w-16 min-[360px]:w-[72px] md:w-20 shrink-0 overflow-hidden rounded-xl bg-slate-900 border border-white/10 shadow-sm">
         <Image
           src={imgSrc}
           alt={title}
@@ -130,7 +130,7 @@ export function ContentListCard({
                   "shrink-0 font-semibold text-emerald-300/90",
                   isArabicLabel
                     ? "font-arabic text-xs md:text-sm"
-                    : "text-[10px] md:text-[11px]"
+                    : "text-[11px] md:text-[11px]"
                 )}
               >
                 {secondaryLabel}
@@ -138,7 +138,7 @@ export function ContentListCard({
             </>
           )}
         </div>
-        <p className="line-clamp-1 mt-0.5 text-[11px] text-sand-200/60 font-normal">
+        <p className="line-clamp-1 mt-1 text-[11px] text-sand-200/60 font-normal">
           {subtitle}
         </p>
       </div>

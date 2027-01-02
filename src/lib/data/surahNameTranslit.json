@@ -1,0 +1,6 @@
+{
+  "_note": "How a Surah's name is spelled in each language's letters, only for names with no meaning to read aloud (letters and prophets; null in surahNameMeanings.json). Latin covers en and id; ta comes from surahNames.ts; ur and any other language show the Arabic name.",
+  "latin": { "10": "Yunus", "11": "Hud", "12": "Yusuf", "14": "Ibrahim", "19": "Maryam", "20": "Ta-Ha", "22": "Al-Hajj", "31": "Luqman", "34": "Saba", "36": "Ya-Sin", "38": "Sad", "47": "Muhammad", "50": "Qaf", "71": "Nuh", "106": "Quraysh" },
+  "hi": { "10": "यूनुस", "11": "हूद", "12": "यूसुफ़", "14": "इब्राहीम", "19": "मरयम", "20": "ता-हा", "31": "लुक़मान", "34": "सबा", "36": "या-सीन", "38": "साद", "47": "मुहम्मद", "50": "क़ाफ़", "71": "नूह", "106": "क़ुरैश" },
+  "bn": { "10": "ইউনুস", "11": "হুদ", "12": "ইউসুফ", "14": "ইবরাহীম", "19": "মারইয়াম", "20": "ত্বা-হা", "22": "আল-হজ্জ", "31": "লুকমান", "32": "আস-সাজদাহ", "34": "সাবা", "36": "ইয়া-সীন", "38": "সোয়াদ", "47": "মুহাম্মাদ", "50": "ক্বাফ", "65": "আত-ত্বালাক", "71": "নূহ", "106": "কুরাইশ" }
+}

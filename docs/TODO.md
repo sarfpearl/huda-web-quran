@@ -12,13 +12,24 @@ each ayah's few seconds, not the Juz. (1) and (3) fixed in PR #138 —
 owner checked calls on the phone, merged and live 2026-10-31. iOS 18.7
 reports a call as the lock-screen "pause" action plus a statechange a few ms
 later; that pair marks a call and the player retries every 2 s until the
-recitation moves again. (`?debug=audio` shows the on-phone log.)
+recitation moves again. (The on-phone `?debug=audio` log was removed on
+2027-01-01.)
 **Still open: (2)** unmuting an Instagram feed video doesn't pause the Surah.
 
 - [x] **Phase 8B — private R2 archive upload: dropped (owner, 2026-11-06).**
       R2 stays inside the 10 GB free tier, so the 2,364 duplicate videos
       (~50 GB) stay only on the Mac in `../huda-media/4-unused/unused-items/`.
       Don't upload them to R2; don't delete them without the owner's OK.
+
+### Added 2026-12-16 (Vercel paused until 2027-01-15 — check after it resumes)
+Vercel paused team hu-da-right-guidance (Hobby) on 2026-12-16 over free limits. PRs #340–#344 fix it. Once the site is back:
+- [ ] Open a language reading page (e.g. /surah/36/read/ml): first visit builds it (~2 s), next visit is instant (#343).
+- [ ] Record a short video on the live site: scene, audio and meaning audio come through (R2 direct, #344).
+- [ ] App on the live site: meaning timings, word highlight and translation switching work (data from R2, #342).
+- [ ] Vercel Usage after a few days: Fast Origin Transfer, ISR Reads and Deployment Storage well under the limits.
+- [ ] A docs-only push builds nothing (#340).
+- [ ] Before previews are used again: add their origin in Cloudflare → R2 → CORS (owner's dashboard; the R2 token can't).
+- Rule: a PR that changes public/data runs `node scripts/tools/upload-to-r2.mjs --category=data --execute` before merge.
 
 ### Added 2026-11-20 (Support HuDa — after Ko-fi verification)
 - [ ] Ko-fi live: once the PayPal behind ko-fi.com/sarfpearl is verified and the page shows a Donate box, set `NEXT_PUBLIC_SUPPORT_KOFI_URL=https://ko-fi.com/sarfpearl` in Vercel (Production + Preview) and redeploy — the India / Other countries switch then appears with no code change.
@@ -112,7 +123,7 @@ recitation moves again. (`?debug=audio` shows the on-phone log.)
       something sometimes keeps playing in the background, and there is no
       way to tell which Surah / ayah / audio it is. Reproduce it (rapid
       Surah / ayah / reciter / Juz switches, meaning audio on, prelude), find
-      which audio element or source is playing (`?debug=audio` log), and fix
+      which audio element or source is playing, and fix
       it so only one audio plays and the screen always shows what is playing.
 
 ### Added 2026-11-11 (playback QA — `docs/PLAYBACK_QA_REPORT_2026_11_11.md`)

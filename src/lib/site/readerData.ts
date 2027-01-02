@@ -1,10 +1,9 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import type { MeaningLang, MeaningMap } from "@/components/site/quran/reading";
 import type { SurahNeighbour } from "@/components/site/quran/SurahReader";
 import { famousAyatStartingAt } from "@/lib/data/famousAyat";
 import { QURAN_SURAHS, quranImageUrl } from "@/lib/data/quran";
 import { SURAH_NAMES } from "@/lib/data/surahNames";
+import { readDataJson } from "@/lib/dataFile";
 import { mediaUrl } from "@/lib/media";
 import { READ_LANGUAGES, translatorOf } from "@/lib/readLanguages";
 import { juzSpan } from "@/lib/site/quranIndex";
@@ -57,9 +56,7 @@ async function meaningsOf(surah: number, lang: string): Promise<Record<number, s
     const rows = await readSurahText(surah);
     return Object.fromEntries(rows.map((r) => [r.ayah, lang === "ta" ? r.tamil : r.english]));
   }
-  const list = JSON.parse(
-    await readFile(path.join(process.cwd(), "public", "data", "quran-translations", lang, `${surah}.json`), "utf8"),
-  ) as string[];
+  const list = await readDataJson<string[]>(`quran-translations/${lang}/${surah}.json`);
   return Object.fromEntries(list.map((t, i) => [i + 1, t]));
 }
 
@@ -90,9 +87,7 @@ export function famousBySurah(n: number, verses: number) {
  */
 export async function qpcArabic(surah: number): Promise<Record<number, string>> {
   try {
-    const verses = JSON.parse(
-      await readFile(path.join(process.cwd(), "public", "data", "quran-glyphs", `${surah}.json`), "utf8"),
-    ) as { a: number; w: [string, number, string][] }[];
+    const verses = await readDataJson<{ a: number; w: [string, number, string][] }[]>(`quran-glyphs/${surah}.json`);
     return Object.fromEntries(verses.map((v) => [v.a, v.w.map((w) => w[2]).join(" ")]));
   } catch {
     return {};

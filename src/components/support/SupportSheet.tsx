@@ -178,7 +178,7 @@ export function SupportSheet() {
                     />
 
                     <span className="text-[13px] font-semibold">{t(lang, w === "upi" ? "India" : "Other countries")}</span>
-                    <span className="text-[10.5px] opacity-75">{w === "upi" ? "UPI" : "Ko-fi"}</span>
+                    <span className="text-[11px] opacity-75">{w === "upi" ? "UPI" : "Ko-fi"}</span>
                   </button>
                 ))}
               </div>
@@ -256,7 +256,7 @@ export function SupportSheet() {
 
                     <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-black/25 py-2 ps-3.5 pe-1.5">
                       <div className="min-w-0">
-                        <p className="text-[10.5px] uppercase tracking-[0.12em] text-sand-200/55">{t(lang, "UPI ID")}</p>
+                        <p className="text-[11px] uppercase tracking-[0.12em] text-sand-200/55">{t(lang, "UPI ID")}</p>
                         <p dir="ltr" className="truncate font-mono text-[13.5px] text-sand-50">
                           {upiReady ? SUPPORT_UPI_ID : t(lang, "Not set up yet")}
                         </p>

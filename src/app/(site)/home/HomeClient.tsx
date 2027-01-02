@@ -23,7 +23,9 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { CANONICAL_ISTIADHAH } from "@/lib/data/quranVerses";
 import { SiteNav } from "@/components/site/SiteNav";
 import { useSiteLang } from "@/lib/site/lang";
+import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import { css, M, usePageFonts } from "@/lib/site/dcRuntime";
+import { dataUrl } from "@/lib/media";
 
 const PAGE_CSS = "@layer base {\n[lang=\"ta\"] [style*=\"--font-site-accent\"]{font-family:var(--font-site-tamil-accent),var(--font-site-tamil),sans-serif!important;font-style:normal!important}\n.gl{display:inline-block;margin-inline-end:.3em;white-space:nowrap;font-feature-settings:normal;line-height:1.9}\n.gl-dark{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.gl-on{text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.gl-next{opacity:.6}\na{color:#1a5140}a:hover{color:#0f2e25}\n.wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}\n.ar{font-family:'Uthmanic Hafs',serif!important;font-feature-settings:normal;font-weight:400}\n[data-script=\"indopak\"] .ar{font-family:'IndoPak','Uthmanic Hafs',serif!important}\n.ar-shadow{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55)}\n.w-on{color:#fcd34d;text-shadow:0 0 18px rgba(251,191,36,.6),0 1px 3px rgba(0,0,0,.9)}\n.w-past{color:rgba(255,255,255,.95)}\n.w-next{color:rgba(255,255,255,.6)}\n.eyebrow{margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}\n[lang=\"ta\"] .eyebrow{letter-spacing:.4px;font-size:13px}\n.h2{margin:10px 0 0;font-size:clamp(28px,4.2vw,44px);line-height:1.15;font-weight:600;color:#0f2e25}\n.fan{position:relative;transition:transform .3s ease,box-shadow .3s ease}\n.fan:nth-child(1){z-index:1}.fan:nth-child(2){z-index:2}.fan:nth-child(3){z-index:3}.fan:nth-child(4){z-index:2}.fan:nth-child(5){z-index:1}\n.fan:hover,.fan:focus-visible{z-index:10!important;transform:translateY(-22px) rotate(0deg) scale(1.05)!important;box-shadow:0 30px 60px rgba(15,46,37,.25)!important}\n.slidecard img{transition:transform .5s ease}\n.slidecard:hover img{transform:scale(1.04)}\n.slidecard.is-on{outline:2px solid #d9b871;outline-offset:-2px}\n.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}\n.preview-row{display:flex;align-items:center;justify-content:center;gap:28px}\n.chipcol{list-style:none;margin:0;padding:0;flex:none;display:flex;flex-direction:column;gap:16px}\n.two-col{display:flex;gap:24px}\n.webcard{container-type:inline-size}\n.appcard{container-type:inline-size}\n@container (min-width:440px) and (max-width:679.98px){.webprev{aspect-ratio:16/10!important}}\n@media (max-width:900px){.webprev{max-height:72vh}}\n@media (min-width:901px){.apps-row > .webcard{display:flex;flex-direction:column}.apps-row .webcard-in{flex:1 1 auto}.apps-row .webprev{flex:1 1 auto;aspect-ratio:auto!important;min-height:280px}}\n@container (min-width:640px){.app-body{max-width:none!important}.app-points{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}\n@container (min-width:420px){.app-form button{flex:0 0 auto!important;min-width:200px;max-width:240px}}\n.webcard-in{display:flex;flex-direction:column}\n.webprev{margin-top:28px}\n@container (min-width:680px){.webcard-in{flex-direction:row;align-items:center;gap:36px}.webcard-in > .webtext{flex:1 1 0;min-width:0}.webprev{flex:0 0 min(46%,360px);margin-top:0}}\n.wp-eq i{display:inline-block;width:3px;border-radius:2px;background:#d9b871;margin-inline-end:2px;animation:wpeq 1s ease-in-out infinite alternate}\n.wp-eq i:nth-child(2){animation-delay:-.3s}.wp-eq i:nth-child(3){animation-delay:-.6s}.wp-eq i:nth-child(4){animation-delay:-.15s}\n.wp-eq.off i{animation-play-state:paused;height:6px}\n@keyframes wpeq{from{height:4px}to{height:14px}}\n.webprev:hover .wp-img{transform:scale(1.04)}\n.wp-img{transition:transform .6s ease}\n@media (prefers-reduced-motion:reduce){.wp-eq i{animation:none;height:9px}}\n.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}\n.fanrow{display:flex;justify-content:center;align-items:center;gap:0}\n.swipe-hint{display:none}\n.ftile{transition:border-color .2s,transform .2s}\n.factcell{transition:background .2s}\n.factcell:hover{background:#f5f1e8!important}\n.factcell:active{background:#eef6f1!important}\n.factcell .factchev{opacity:.55;transition:transform .2s,opacity .2s}\n.factcell:hover .factchev{opacity:1;transform:translateX(2px)}\n.factcell:focus-visible{outline:2px solid #1a5140;outline-offset:-2px}\n.ftile:hover{border-color:#aed7c1;transform:translateY(-3px)}\n.slider{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}\n.slider > *{scroll-snap-align:start}\n@media (max-width:1180px){\n .preview-row{flex-wrap:wrap}\n .preview-row .frame{order:1;flex-basis:100%!important}\n .preview-row .chipcol{order:2;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:14px}\n .preview-row .chipcol li{margin:0!important}\n .facts{grid-template-columns:repeat(6,minmax(0,1fr))}\n .facts > *{grid-column:span 2}\n .facts > :nth-child(4),.facts > :nth-child(5){grid-column:span 3}\n}\n@media (max-width:1024px){\n .wrap{padding:0 24px}\n .fanrow{margin-top:0!important}\n .fanwrap{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 -24px;padding:40px 40px 72px;scroll-padding-inline:40px;scrollbar-width:none}\n .fanwrap::-webkit-scrollbar{display:none}\n .fanrow{flex-wrap:nowrap;justify-content:flex-start;width:max-content;padding-right:24px}\n .fan{flex:none;scroll-snap-align:center}\n .swipe-hint{display:flex!important;margin-top:-40px!important}\n .fan h3{font-size:17px!important}\n}\n@media (max-width:640px){\n .fanwrap{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 -24px;padding:48px 40px 72px;scroll-padding-inline:40px;scrollbar-width:none;-webkit-overflow-scrolling:touch}\n .fanwrap::-webkit-scrollbar{display:none}\n .fanrow{flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:0;width:max-content;margin-top:0!important}\n .fan{flex:none;width:min(62vw,250px)!important;height:280px!important;margin:0 -8px!important;scroll-snap-align:center;box-shadow:0 14px 28px rgba(15,46,37,.14)!important}\n .fanrow{padding-right:24px}\n .swipe-hint{margin-top:-40px!important}\n .fan:nth-child(5n+1){transform:rotate(-4deg) translateY(8px)!important}\n .fan:nth-child(5n+2){transform:rotate(3deg) translateY(-6px)!important}\n .fan:nth-child(5n+3){transform:rotate(-2deg) translateY(10px)!important}\n .fan:nth-child(5n+4){transform:rotate(4deg) translateY(-4px)!important}\n .fan:nth-child(5n+5){transform:rotate(-3deg) translateY(6px)!important}\n .fan:hover{transform:none!important}\n .swipe-hint{display:flex!important}\n}\n@media (max-width:900px){\n .faq-left{flex:none!important}\n .faq-art{flex:none!important;min-height:clamp(240px,46vw,340px)}\n .two-col{flex-direction:column}\n .g3{grid-template-columns:minmax(0,1fr)}\n}\n@media (max-width:640px){\n .wrap{padding:0 16px}\n .facts{grid-template-columns:repeat(2,minmax(0,1fr))}\n .facts > *{grid-column:span 1!important}\n .facts > :nth-child(5){grid-column:span 2!important}\n .fanwrap{margin:0 -16px;padding:44px 32px 64px;scroll-padding-inline:32px}\n .fan{height:240px!important}\n .preview-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}\n .preview-row .frame{grid-column:1/-1;margin-bottom:10px}\n .preview-row .chipcol{display:contents}\n .preview-row .chipcol li{width:auto!important;order:2}\n .preview-row .chipcol li:nth-child(n){transform:rotate(-2deg)!important}\n .preview-row .chipcol li:nth-child(2n){transform:rotate(2deg)!important}\n .deck-back{display:none!important}\n .frame-stage{height:352px!important}\n .frame-ar{font-size:34px!important}\n .card-pad{padding:26px 22px!important}\n .roadmap{padding:30px 22px!important}\n}\n/* Hero language cards fan out from behind the player on load, then drift apart as the hero scrolls away (--sp 0..1). */\n.chip-par{display:block;position:relative;height:100%;transform:translate3d(calc(var(--sp,0) * var(--px,0px)),calc(var(--sp,0) * var(--py,0px)),0) rotate(calc(var(--sp,0) * var(--pr,0deg)));will-change:transform}\n.chip-in{display:block;position:relative;height:100%;animation:chipIn 1s cubic-bezier(.2,.9,.25,1.12) both;animation-delay:var(--d,0s)}\n@keyframes chipIn{from{opacity:0;transform:translate(var(--fx,0px),var(--fy,0px)) rotate(var(--fr,0deg)) scale(.8)}}\n.chip-in .deck-back{animation:deckFan .8s cubic-bezier(.2,.9,.25,1.25) both;animation-delay:calc(var(--d,0s) + .55s)}\n@keyframes deckFan{from{transform:none}}\n.preview-row > .frame{z-index:3}.preview-row > .chipcol{position:relative;z-index:1}\n.preview-row.fan-wait .chip-in,.preview-row.fan-wait .chip-in .deck-back{animation-play-state:paused}\n.chip-face{transition:transform .3s ease,box-shadow .3s ease}\n.chipcol li:hover .chip-face{transform:translateY(-5px) scale(1.04);box-shadow:0 22px 44px rgba(0,0,0,.34)!important}\n@media (max-width:1180px){.chip-in{--fx:0px!important;--fy:-60px!important;--fr:0deg!important}.chip-par{transform:none}}\n@media (prefers-reduced-motion:reduce){.chip-in,.chip-in .deck-back{animation:none}.chip-par{transform:none}.chip-face{transition:none}}\n/* Features: the five cards are dealt out from a stack in the middle, the tiles under them rise in turn, once scrolled into view (data-deal; .deal-wait holds them until then). */\n[data-deal] > *{animation:deal .9s cubic-bezier(.2,.9,.25,1.1) both}\n[data-deal] > :nth-child(2){animation-delay:.08s}[data-deal] > :nth-child(3){animation-delay:.16s}[data-deal] > :nth-child(4){animation-delay:.24s}[data-deal] > :nth-child(5){animation-delay:.32s}[data-deal] > :nth-child(6){animation-delay:.4s}\n@keyframes deal{from{opacity:0;translate:var(--dx,0px) 40px;rotate:calc(-1 * var(--r,0deg))}}\n[data-deal=\"rise\"] > *{animation-name:rise;animation-duration:.7s}\n@keyframes rise{from{opacity:0;translate:0 28px}}\n.deal-wait > *{animation-play-state:paused!important}\n@media (max-width:1024px){[data-deal] > *{animation-name:rise}}\n@media (prefers-reduced-motion:reduce){[data-deal] > *{animation:none}}\n}";
 
@@ -278,7 +280,7 @@ function SurahSlider({ reads, t, lang }: { reads: any[]; t: { soundOn: string; s
     let live = true;
     Promise.all(reads.map(async (r: any, i: number) => {
       if (!spoken) {
-        const list = await fetch(`/data/quran-translations/${mlang}/${r.s}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+        const list = await fetch(dataUrl(`/data/quran-translations/${mlang}/${r.s}.json`)).then((x) => (x.ok ? x.json() : null)).catch(() => null);
         let text: string | undefined = list?.[r.a - 1];
         if (!text) return null;
         // A card showing part of an ayah (Ayat al-Kursi's opening, Al-Kahf's du'a):
@@ -689,7 +691,7 @@ export default function HomeClient() {
       en: {
         eyebrow: 'Free Quran app · Web today · Android & iOS soon',
         h1a: 'Hear every word of the Quran', h1b: 'and its meaning', h1c: 'in your language',
-        heroLead: 'Word-by-word recitation by 51 reciters, the meaning in 47 languages, and the meaning spoken aloud in Tamil and English.',
+        heroLead: `Listen to ${RECITER_COUNT} reciters, follow word by word with ${WORD_SYNC_RECITER_COUNT} of them, read the meaning in 47 languages and hear it spoken in six.`,
         tagline: 'Guidance for every moment',
         ctaListen: 'Start listening — it’s free', ctaApp: 'Mobile app · coming soon',
         langsAria: 'Meaning languages', moreLangsAria: 'More meaning languages',
@@ -704,12 +706,12 @@ export default function HomeClient() {
         featEyebrow: 'What’s inside', featH2a: 'Built for listening', featH2b: 'and understanding',
         swipe: 'Swipe to see all five', seeFeatures: 'See every feature →',
         quranEyebrow: 'Read the Quran', quranH2a: 'Read here.', quranH2b: 'Listen in HuDa.',
-        quranLead: 'Arabic with its meaning, ayah by ayah.\nRead aloud in Tamil and English, and as text in 45 more languages.', quranListen: 'Tap “Listen” on any ayah to hear it recited in the app.',
+        quranLead: 'Arabic with its meaning, ayah by ayah.\nRead aloud in six languages, and as text in all 47.', quranListen: 'Tap “Listen” on any ayah to hear it recited in the app.',
         prev: 'Previous', next: 'Next', allSurahs: 'All 114 Surahs →',
         audioEyebrow: 'Meaning audio', audioH2a: 'The meaning,', audioH2b: 'spoken after every ayah',
         audioLead: 'After the reciter finishes an ayah, a calm voice reads its meaning in your language. One language at a time, starting with the most spoken.',
         seeLangs: 'See all languages →',
-        recEyebrow: 'Reciters', recH2: '51 voices to choose from',
+        recEyebrow: 'Reciters', recH2: `${RECITER_COUNT} voices to choose from`,
         recLead: 'Mishary Alafasy, Abdur-Rahman As-Sudais, Saad Al-Ghamdi, Abdul Basit and more.', recLink: 'Meet the reciters →',
         learnEyebrow: 'Learn HuDa', learnH2: 'Up and listening in three steps', learnLink: 'Full guide with screenshots →',
         blogEyebrow: 'Blog', blogH2: 'Notes and news', allPosts: 'All posts →', draft: '21 Nov 2026',
@@ -717,13 +719,13 @@ export default function HomeClient() {
         aboutEyebrow: 'About HuDa',
         aboutBody: 'HuDa brings reading, listening and understanding the Quran together — recitation, word-by-word highlighting and the meaning in your language, one verse at a time. Made by Sarfras (Sarf Pearl) & Afreen Parveen.',
         ourStory: 'Our story', keepFree: 'Help keep HuDa free',
-        aboutWhy: [{ icon: 'book', h: 'Read', p: 'The Uthmani or IndoPak script, with Tajweed colours.' }, { icon: 'headphones', h: 'Listen', p: '51 reciters, every word lit up as it is recited.' }, { icon: 'translate', h: 'Understand', p: 'The meaning in 47 languages, read aloud after each ayah.' }], contactH2: 'Contact us', contactBody: 'Feedback, a mistake in a translation, or an idea — we read every message.', writeUs: 'Write to us →', contactWhy: [{ icon: 'translate', h: 'A mistake in a meaning', p: 'Tell us the Surah, ayah and language — we check it against the source.' }, { icon: 'globe', h: 'Your language', p: 'Ask for a meaning language, or a spoken meaning, you would like next.' }, { icon: 'bulb', h: 'An idea for HuDa', p: 'A feature, a reciter, or something that would help you read every day.' }],
+        aboutWhy: [{ icon: 'book', h: 'Read', p: 'The Uthmani or IndoPak script, with Tajweed colours.' }, { icon: 'headphones', h: 'Listen', p: `${RECITER_COUNT} reciters; with ${WORD_SYNC_RECITER_COUNT} of them, every word lights up as it is recited.` }, { icon: 'translate', h: 'Understand', p: 'The meaning in 47 languages, read aloud after each ayah.' }], contactH2: 'Contact us', contactBody: 'Feedback, a mistake in a translation, or an idea — we read every message.', writeUs: 'Write to us →', contactWhy: [{ icon: 'translate', h: 'A mistake in a meaning', p: 'Tell us the Surah, ayah and language — we check it against the source.' }, { icon: 'globe', h: 'Your language', p: 'Ask for a meaning language, or a spoken meaning, you would like next.' }, { icon: 'bulb', h: 'An idea for HuDa', p: 'A feature, a reciter, or something that would help you read every day.' }],
         live: 'Live', wip: 'In progress', nextUp: 'Next', planned: 'Planned', audioOk: 'Audio ✓', soon: 'Soon'
       },
       ta: {
         eyebrow: 'இலவச குர்ஆன் ஆப் · இன்று இணையத்தில் · Android, iOS விரைவில்',
         h1a: 'குர்ஆனின் ஒவ்வொரு வார்த்தையையும் கேளுங்கள்', h1b: 'அதன் பொருளையும்', h1c: 'உங்கள் மொழியில்',
-        heroLead: '51 காரிகளின் வார்த்தைக்கு வார்த்தை ஓதுதல், 47 மொழிகளில் பொருள், தமிழிலும் ஆங்கிலத்திலும் பொருள் ஒலி.',
+        heroLead: `${RECITER_COUNT} காரிகளின் ஓதுதலைக் கேளுங்கள்; அவர்களில் ${WORD_SYNC_RECITER_COUNT} பேருடன் வார்த்தைக்கு வார்த்தை பின்தொடருங்கள். 47 மொழிகளில் பொருளைப் படியுங்கள்; ஆறு மொழிகளில் அதைக் கேளுங்கள்.`,
         tagline: 'ஒவ்வொரு தருணத்திற்கும் வழிகாட்டுதல்',
         ctaListen: 'கேட்கத் தொடங்குங்கள் — இலவசம்', ctaApp: 'மொபைல் ஆப் · விரைவில்',
         langsAria: 'பொருள் மொழிகள்', moreLangsAria: 'மேலும் பொருள் மொழிகள்',
@@ -743,7 +745,7 @@ export default function HomeClient() {
         audioEyebrow: 'பொருள் ஒலி', audioH2a: 'ஒவ்வொரு ஆயத்துக்குப் பிறகும்,', audioH2b: 'அதன் பொருள் ஒலியாக',
         audioLead: 'காரி ஒரு ஆயத்தை ஓதி முடித்ததும், அமைதியான குரல் அதன் பொருளை உங்கள் மொழியில் வாசிக்கும். ஒரு நேரத்தில் ஒரு மொழி — அதிகம் பேசப்படும் மொழிகளில் தொடங்கி.',
         seeLangs: 'அனைத்து மொழிகளும் →',
-        recEyebrow: 'காரிகள்', recH2: 'தேர்ந்தெடுக்க 51 குரல்கள்',
+        recEyebrow: 'காரிகள்', recH2: `தேர்ந்தெடுக்க ${RECITER_COUNT} குரல்கள்`,
         recLead: 'மிஷாரி அல்-அஃபாஸி, அப்துர்-ரஹ்மான் அஸ்-ஸுதைஸ், ஸஅத் அல்-ஃகாமிதி, அப்துல் பாஸித் மற்றும் பலர்.', recLink: 'காரிகளைப் பாருங்கள் →',
         learnEyebrow: 'HuDa கற்க', learnH2: 'மூன்று படிகளில் கேட்கத் தொடங்குங்கள்', learnLink: 'படங்களுடன் முழு வழிகாட்டி →',
         blogEyebrow: 'வலைப்பதிவு', blogH2: 'குறிப்புகளும் செய்திகளும்', allPosts: 'அனைத்து பதிவுகளும் →', draft: '21 நவம்பர் 2026',
@@ -751,7 +753,7 @@ export default function HomeClient() {
         aboutEyebrow: 'HuDa பற்றி',
         aboutBody: 'குர்ஆனைப் படிப்பது, கேட்பது, புரிந்துகொள்வது — மூன்றையும் HuDa ஒன்றாகக் கொண்டுவருகிறது: ஓதுதல், வார்த்தைக்கு வார்த்தை ஒளிர்வு, உங்கள் மொழியில் பொருள் — ஒவ்வொரு ஆயத்தாக. உருவாக்கியவர்கள்: Sarfras (Sarf Pearl) & Afreen Parveen.',
         ourStory: 'எங்கள் கதை', keepFree: 'HuDa இலவசமாகத் தொடர உதவுங்கள்',
-        aboutWhy: [{ icon: 'book', h: 'படியுங்கள்', p: 'Uthmani அல்லது IndoPak எழுத்தில், தஜ்வீத் நிறங்களுடன்.' }, { icon: 'headphones', h: 'கேளுங்கள்', p: '51 காரிகள்; ஓதப்படும் ஒவ்வொரு வார்த்தையும் ஒளிரும்.' }, { icon: 'translate', h: 'புரிந்துகொள்ளுங்கள்', p: '47 மொழிகளில் பொருள்; ஒவ்வொரு ஆயத்துக்குப் பின் அது வாசிக்கப்படும்.' }], contactH2: 'தொடர்பு கொள்ள', contactBody: 'கருத்து, மொழிபெயர்ப்பில் பிழை, அல்லது ஒரு யோசனை — ஒவ்வொரு செய்தியையும் படிக்கிறோம்.', writeUs: 'எங்களுக்கு எழுதுங்கள் →', contactWhy: [{ icon: 'translate', h: 'பொருளில் ஒரு பிழை', p: 'சூரா, ஆயத், மொழி மூன்றையும் சொல்லுங்கள் — மூலத்தோடு ஒப்பிட்டுப் பார்க்கிறோம்.' }, { icon: 'globe', h: 'உங்கள் மொழி', p: 'அடுத்து எந்த மொழியில் பொருள் அல்லது ஒலிப் பொருள் வேண்டும் என்று கேளுங்கள்.' }, { icon: 'bulb', h: 'HuDa-வுக்கு ஒரு யோசனை', p: 'ஒரு வசதி, ஒரு காரி, அல்லது தினமும் ஓத உதவும் ஏதாவது ஒன்று.' }],
+        aboutWhy: [{ icon: 'book', h: 'படியுங்கள்', p: 'Uthmani அல்லது IndoPak எழுத்தில், தஜ்வீத் நிறங்களுடன்.' }, { icon: 'headphones', h: 'கேளுங்கள்', p: `${RECITER_COUNT} காரிகள்; அவர்களில் ${WORD_SYNC_RECITER_COUNT} பேர் ஓதும்போது ஒவ்வொரு வார்த்தையும் ஒளிரும்.` }, { icon: 'translate', h: 'புரிந்துகொள்ளுங்கள்', p: '47 மொழிகளில் பொருள்; ஒவ்வொரு ஆயத்துக்குப் பின் அது வாசிக்கப்படும்.' }], contactH2: 'தொடர்பு கொள்ள', contactBody: 'கருத்து, மொழிபெயர்ப்பில் பிழை, அல்லது ஒரு யோசனை — ஒவ்வொரு செய்தியையும் படிக்கிறோம்.', writeUs: 'எங்களுக்கு எழுதுங்கள் →', contactWhy: [{ icon: 'translate', h: 'பொருளில் ஒரு பிழை', p: 'சூரா, ஆயத், மொழி மூன்றையும் சொல்லுங்கள் — மூலத்தோடு ஒப்பிட்டுப் பார்க்கிறோம்.' }, { icon: 'globe', h: 'உங்கள் மொழி', p: 'அடுத்து எந்த மொழியில் பொருள் அல்லது ஒலிப் பொருள் வேண்டும் என்று கேளுங்கள்.' }, { icon: 'bulb', h: 'HuDa-வுக்கு ஒரு யோசனை', p: 'ஒரு வசதி, ஒரு காரி, அல்லது தினமும் ஓத உதவும் ஏதாவது ஒன்று.' }],
         live: 'கிடைக்கிறது', wip: 'நடைபெறுகிறது', nextUp: 'அடுத்து', planned: 'திட்டத்தில்', audioOk: 'ஒலி ✓', soon: 'விரைவில்'
       }
     }[lang];
@@ -759,7 +761,7 @@ export default function HomeClient() {
     var fan = [
       { href: '/features/word-by-word', en: ['Word by word', 'Each word lights up gold as it is recited.'], ta: ['வார்த்தைக்கு வார்த்தை', 'ஓதப்படும் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்.'], icon: I.word, tint: '#d6ebe0', rot: -4, dy: 8 },
       { href: '/features/meaning-audio', en: ['Meaning, spoken', 'Hear the meaning after every ayah — ' + spokenLangsLine('en')], ta: ['பொருள் ஒலி', 'ஒவ்வொரு ஆயத்துக்குப் பிறகும் பொருளைக் கேளுங்கள் — ' + spokenLangsLine('ta')], icon: I.voice, tint: '#e8d19a', rot: 3, dy: -6 },
-      { href: '/reciters', en: ['51 reciters', 'Switch voice any time; your choice is remembered.'], ta: ['51 காரிகள்', 'எப்போது வேண்டுமானாலும் குரலை மாற்றலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.'], icon: I.people, tint: '#f5f1e8', rot: -2, dy: 10 },
+      { href: '/reciters', en: [`${RECITER_COUNT} reciters`, 'Switch voice any time; your choice is remembered.'], ta: [`${RECITER_COUNT} காரிகள்`, 'எப்போது வேண்டுமானாலும் குரலை மாற்றலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.'], icon: I.people, tint: '#f5f1e8', rot: -2, dy: 10 },
       { href: '/languages', en: ['47 languages', 'Read the meaning beside the Arabic in your language.'], ta: ['47 மொழிகள்', 'அரபிக்கு அருகில் உங்கள் மொழியில் பொருளைப் படியுங்கள்.'], icon: I.globe, tint: '#aed7c1', rot: 4, dy: -4 },
       { href: '/features/reading-mode', en: ['Reading mode', 'The whole Surah as a Mushaf page, the recited ayah lit.'], ta: ['வாசிப்பு முறை', 'முழு சூராவும் முஸ்ஹஃப் பக்கமாக, ஓதப்படும் ஆயத் ஒளிரும்.'], icon: I.book, tint: '#e9e2d3', rot: 3, dy: 6 }
     ].map(function (c) {
@@ -789,10 +791,10 @@ export default function HomeClient() {
     var audio = [
       { en: 'Tamil', ta: 'தமிழ்', lang: 'ta', on: 'live' },
       { en: 'English', ta: 'ஆங்கிலம்', lang: 'en', on: 'live' },
-      { en: 'Hindi · हिन्दी', ta: 'ஹிந்தி · हिन्दी', lang: 'hi', on: 'wip' },
-      { en: 'Urdu · اردو', ta: 'உருது · اردو', lang: 'ur', on: 'next' },
-      { en: 'Bengali · বাংলা', ta: 'வங்காளம் · বাংলা', lang: 'bn', on: 'planned' },
-      { en: 'Bahasa Indonesia', ta: 'இந்தோனேசியம்', lang: 'id', on: 'planned' }
+      { en: 'Hindi · हिन्दी', ta: 'ஹிந்தி · हिन्दी', lang: 'hi', on: 'live' },
+      { en: 'Urdu · اردو', ta: 'உருது · اردو', lang: 'ur', on: 'live' },
+      { en: 'Bengali · বাংলা', ta: 'வங்காளம் · বাংলা', lang: 'bn', on: 'live' },
+      { en: 'Bahasa Indonesia', ta: 'இந்தோனேசியம்', lang: 'id', on: 'live' }
     ].map(function (a) {
       var live = a.on === 'live', wip = a.on === 'wip';
       return {
@@ -827,8 +829,8 @@ export default function HomeClient() {
       c.badge = c.kind === 'live' ? T.audioOk : c.kind === 'soon' ? T.soon : '';
       c.badgeStyle = c.badge
         ? (c.kind === 'live'
-          ? 'flex:none;font-size:10px;font-weight:600;letter-spacing:.3px;padding:3px 8px;border-radius:999px;background:#1a5140;color:#fff'
-          : 'flex:none;font-size:10px;font-weight:600;letter-spacing:.3px;padding:2px 7px;border-radius:999px;border:1px solid #c69749;color:#a97c33')
+          ? 'flex:none;font-size:11px;font-weight:600;letter-spacing:.3px;padding:3px 8px;border-radius:999px;background:#1a5140;color:#fff'
+          : 'flex:none;font-size:11px;font-weight:600;letter-spacing:.3px;padding:2px 7px;border-radius:999px;border:1px solid #c69749;color:#a97c33')
         : 'display:none';
       c.en = ta ? c.subTa : c.subEn;
       var dir = side === 'left' ? 1 : -1;
@@ -840,8 +842,8 @@ export default function HomeClient() {
     };
     var chipsLeft = [
       { native: 'தமிழ்', subEn: 'Tamil · meaning audio', subTa: 'தமிழ் · பொருள் ஒலி', lang: 'ta', font: "var(--font-site-tamil),sans-serif", kind: 'live' },
-      { native: 'हिन्दी', subEn: 'Hindi · audio coming', subTa: 'ஹிந்தி · ஒலி வருகிறது', lang: 'hi', font: "var(--font-devanagari),sans-serif", kind: 'soon' },
-      { native: 'اردو', subEn: 'Urdu · text', subTa: 'உருது · உரை', lang: 'ur', font: "var(--font-urdu),serif", kind: 'text' }
+      { native: 'हिन्दी', subEn: 'Hindi · meaning audio', subTa: 'ஹிந்தி · பொருள் ஒலி', lang: 'hi', font: "var(--font-devanagari),sans-serif", kind: 'live' },
+      { native: 'اردو', subEn: 'Urdu · meaning audio', subTa: 'உருது · பொருள் ஒலி', lang: 'ur', font: "var(--font-urdu),serif", kind: 'live' }
     ].map(function (c, i) { return chip(c, 'left', i); });
     var chipsRight = [
       { native: 'English', subEn: 'English · meaning audio', subTa: 'ஆங்கிலம் · பொருள் ஒலி', lang: 'en', font: "var(--font-poppins),sans-serif", kind: 'live' },
@@ -865,9 +867,9 @@ export default function HomeClient() {
       facts: [
         { n: '114', label: ta ? 'சூராக்கள்' : 'Surahs', href: '/quran' },
         { n: '30', label: ta ? 'ஜுஸ்உ' : 'Juz', href: '/quran?tab=juz' },
-        { n: '51', label: ta ? 'காரிகள்' : 'Reciters', href: '/reciters' },
+        { n: `${RECITER_COUNT}`, label: ta ? 'காரிகள்' : 'Reciters', href: '/reciters' },
         { n: '47', label: ta ? 'பொருள் மொழிகள்' : 'Meaning languages', href: '/languages' },
-        { n: '2', label: ta ? 'பொருள் ஒலி மொழிகள், மேலும் வரும்' : 'Spoken meanings, more coming', href: '/features/meaning-audio' }
+        { n: '6', label: ta ? 'பொருள் ஒலி மொழிகள், மேலும் வரும்' : 'Spoken meanings, more coming', href: '/features/meaning-audio' }
       ],
       appPoints: ta ? ['தொழுகை நேரங்கள், அதான் நினைவூட்டல்', 'கிப்லா திசை, தொழுகைப் பதிவு', 'அதே குர்ஆன் — ஓதுதல், பொருள், காட்சிகள்', 'விடுபட்ட தொழுகைகளுக்கு களா கணக்கு', 'தஸ்பீஹ் எண்ணி', 'குர்ஆன் மனனப் பயிற்சி (ஹிஃப்ழ்)', 'நூரானி காயிதா பாடநெறி', 'இகாமத் நினைவூட்டல், தொழுகை நாட்காட்டி', 'அடுத்த தொழுகைக்கு நேரடி countdown (தஹஜ்ஜுத் உட்பட)', 'ஹிஜ்ரி தேதி, நோன்பு நாட்கள், ஸஹர் countdown', 'ஹஜ், உம்ரா பதிவு', 'இணையம் இல்லாமலும் வேலை செய்யும்'] : ['Prayer times with Adhan reminders', 'Qibla direction and a prayer tracker', 'The same Quran — recitation, meaning, scenes', 'Qada count for missed prayers', 'Tasbih counter', 'Quran memorisation (Hifz) practice', 'Noorani Qaida course', 'Iqamah reminders and a prayer calendar', 'Live countdown to the next prayer, Tahajjud too', 'Hijri date, fasting days and a Sahar countdown', 'Hajj and Umrah tracking', 'Works offline too'],
       webPoints: ta ? ['கைபேசி, டேப்லெட், கணினி — எல்லாவற்றிலும் வேலை செய்யும்', 'browser-இலிருந்தே ஆப்பாக நிறுவலாம்', 'புத்தகக்குறிகள், நினைவூட்டல்கள், தொழுகை நேரங்கள்'] : ['Works on phone, tablet and computer', 'Install as an app from the browser', 'Bookmarks, reminders and prayer times'],
@@ -908,19 +910,19 @@ export default function HomeClient() {
       ],
       faq: ta ? [
         { q: 'HuDa இலவசமா?', a: 'ஆம். பணம் செலுத்தாமலே படிக்கலாம், கேட்கலாம். உதவ விரும்பினால், HuDa-வை ஆதரிக்க ஒரு விருப்ப வழி உண்டு.' },
-        { q: 'எந்த மொழிகளில் பொருளைப் படிக்கலாம்?', a: 'தமிழ், ஆங்கிலம், ஹிந்தி, உருது, மலையாளம், வங்காளம், இந்தோனேசியம், சீனம் உட்பட 47 மொழிகள். பொருள் ஒலி இப்போது தமிழிலும் ஆங்கிலத்திலும்; அடுத்து ஹிந்தி.' },
+        { q: 'எந்த மொழிகளில் பொருளைப் படிக்கலாம்?', a: 'தமிழ், ஆங்கிலம், ஹிந்தி, உருது, மலையாளம், வங்காளம், இந்தோனேசியம், சீனம் உட்பட 47 மொழிகள். பொருள் ஒலி இப்போது தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் ஆகிய ஆறு மொழிகளில்.' },
         { q: 'Android, iOS ஆப் எப்போது வரும்?', a: 'விரைவில், இன் ஷா அல்லாஹ். மொபைல் ஆப் பகுதியில் உங்கள் மின்னஞ்சலைத் தந்தால், வெளிவரும் நாளில் தெரிவிப்போம்.' },
         { q: 'இன்றே என் போனில் HuDa-வை வைக்க முடியுமா?', a: 'ஆம். உலாவியில் HuDa Web-ஐத் திறந்து “Add to Home Screen” (iPhone) அல்லது “Install app” (Android, Chrome) என்பதைத் தேர்ந்தெடுங்கள். ஒரு ஆப் போலவே முழுத் திரையில் திறக்கும்.' },
         { q: 'ஒலி இல்லாமல் படிக்க மட்டும் முடியுமா?', a: 'ஆம். ஒவ்வொரு சூராவுக்கும் அரபியும் பொருளும் உள்ள வாசிப்புப் பக்கம் உண்டு. கேட்க விரும்பும்போது எந்த ஆயத்திலும் "கேள்" அழுத்துங்கள்.' },
-        { q: 'ஓதுபவரை நானே தேர்ந்தெடுக்கலாமா?', a: 'ஆம். 51 காரிகளில் யாருடைய குரலை வேண்டுமானாலும் எப்போது வேண்டுமானாலும் தேர்ந்தெடுக்கலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.' },
+        { q: 'ஓதுபவரை நானே தேர்ந்தெடுக்கலாமா?', a: `ஆம். ${RECITER_COUNT} காரிகளில் யாருடைய குரலை வேண்டுமானாலும் எப்போது வேண்டுமானாலும் தேர்ந்தெடுக்கலாம்; உங்கள் தேர்வு நினைவில் இருக்கும்.` },
         { q: 'IndoPak எழுத்தில் படிக்க முடியுமா?', a: 'ஆம். வாசிப்புப் பக்கத்தில் Uthmani (தஜ்வீத் நிறங்களுடன்) அல்லது IndoPak எழுத்தைத் தேர்ந்தெடுக்கலாம்; தேர்வு எல்லா இடத்திலும் பொருந்தும்.' }
       ] : [
         { q: 'Is HuDa free?', a: 'Yes. You can read and listen without paying. If you want to help, there is an optional way to support HuDa.' },
-        { q: 'Which languages can I read the meaning in?', a: '47 languages, including Tamil, English, Hindi, Urdu, Malayalam, Bengali, Indonesian and Chinese. The spoken meaning is in Tamil and English now, with Hindi next.' },
+        { q: 'Which languages can I read the meaning in?', a: '47 languages, including Tamil, English, Hindi, Urdu, Malayalam, Bengali, Indonesian and Chinese. The spoken meaning is in Tamil, English, Hindi, Urdu, Bengali and Indonesian now.' },
         { q: 'When are the Android and iOS apps coming?', a: 'Soon, in shā’ Allāh. Leave your email in the Mobile app section and we will write to you on launch day.' },
         { q: 'Can I put HuDa on my phone today?', a: 'Yes. Open HuDa Web in your browser and choose “Add to Home Screen” (iPhone) or “Install app” (Android, Chrome). It opens full screen, like an app.' },
         { q: 'Can I just read, without audio?', a: 'Yes. Every Surah has a reading page with the Arabic and its meaning. Tap “Listen” on any ayah when you want to hear it.' },
-        { q: 'Can I choose the reciter?', a: 'Yes. Pick any of 51 reciters at any time; HuDa remembers your choice.' },
+        { q: 'Can I choose the reciter?', a: `Yes. Pick any of ${RECITER_COUNT} reciters at any time; HuDa remembers your choice.` },
         { q: 'Can I read in the IndoPak script?', a: 'Yes. Switch between Uthmani (with Tajweed colours) and IndoPak on the reading page; the choice applies everywhere.' }
       ]
     };
@@ -941,7 +943,7 @@ export default function HomeClient() {
   </div>
 
   <div className="wrap" style={css("position:relative;padding-top:clamp(36px,7vw,70px);padding-bottom:40px;text-align:center")}>
-    <p className="eyebrow" style={css("color:#e8d19a;font-weight:500;letter-spacing:clamp(1.5px,.4vw,3px);font-size:clamp(10px,1.2vw,12px)")}>{v.t.eyebrow}</p>
+    <p className="eyebrow" style={css("color:#e8d19a;font-weight:500;letter-spacing:clamp(1px,calc(1.2vw - 4px),3px);font-size:clamp(11px,1.2vw,12px)")}>{v.t.eyebrow}</p>
     <h1 style={css(v.heroH1)}>
       {v.t.h1a}
       <span style={css(v.heroAccent)}>{v.t.h1b}</span>
@@ -950,7 +952,7 @@ export default function HomeClient() {
     <p style={css("margin:24px auto 0;max-width:640px;font-size:clamp(15px,1.6vw,18px);line-height:1.6;color:#e9e2d3")}>{v.t.heroLead}</p>
     <p style={css("margin:12px auto 0;font-size:clamp(17px,1.9vw,21px);color:#e8d19a;" + v.taglineFont)}>{v.t.tagline}</p>
     <div style={css("display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px")}>
-      <a href="/app" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#d9b871;color:#0f2e25;text-decoration:none;font-weight:600;padding:15px 26px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>
+      <a href="/web-quran" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#d9b871;color:#0f2e25;text-decoration:none;font-weight:600;padding:15px 26px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z"></path></svg>
         {v.t.ctaListen}</a>
       <a href="/mobile-app" style={css("display:inline-flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#fbf9f4;text-decoration:none;font-weight:500;padding:15px 24px;border-radius:999px;font-size:16px;min-height:52px;box-sizing:border-box")}>

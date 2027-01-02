@@ -39,7 +39,7 @@ export default function BlogClient() {
 
       {/* Featured */}
       <Wrap className="pt-7">
-        <Link href={`/blog/${FEATURED_SLUG}`} className="group flex flex-col overflow-hidden rounded-[28px] bg-primary-900 no-underline min-[901px]:min-h-[420px] min-[901px]:flex-row">
+        <Link prefetch={false} href={`/blog/${FEATURED_SLUG}`} className="group flex flex-col overflow-hidden rounded-[28px] bg-primary-900 no-underline min-[901px]:min-h-[420px] min-[901px]:flex-row">
           <span className="relative block aspect-[16/10] flex-none overflow-hidden min-[901px]:aspect-auto min-[901px]:h-auto min-[901px]:flex-[1_1_55%]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={mediaUrl(FEATURED_IMGS[lang])} alt="" width={660} height={420} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
@@ -80,7 +80,7 @@ export default function BlogClient() {
         </div>
         <div className="mt-6 grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((b) => (
-            <Link key={b.slug} href={`/blog/${b.slug}`} className="group flex flex-col overflow-hidden rounded-[22px] border border-sand-200 bg-white text-inherit no-underline">
+            <Link prefetch={false} key={b.slug} href={`/blog/${b.slug}`} className="group flex flex-col overflow-hidden rounded-[22px] border border-sand-200 bg-white text-inherit no-underline">
               <span className="block h-[190px] overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={mediaUrl(b.img)} alt="" loading="lazy" width={400} height={190} className="block h-[190px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />

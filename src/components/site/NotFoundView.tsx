@@ -100,7 +100,7 @@ function Links({ t }: { t: Copy }) {
     <Wrap className="pb-[clamp(56px,8vw,90px)] pt-[clamp(40px,6vw,64px)]">
       <div className="grid grid-cols-1 gap-3.5 min-[901px]:grid-cols-3">
         {links.map(([title, body, href, icon]) => (
-          <Link
+          <Link prefetch={false}
             key={href}
             href={href}
             className="flex min-h-11 items-center gap-4 rounded-[22px] border border-sand-200 bg-white p-6 text-inherit no-underline hover:border-sand-300 hover:shadow-sm"
@@ -173,7 +173,7 @@ function ErrorBody({ reset }: { reset: () => void }) {
             <SiteIcon name="refresh" className="h-[18px] w-[18px]" />
             {t.retry}
           </button>
-          <Link href="/contact" className="inline-flex min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-6 text-[15px] font-semibold text-sand-50 no-underline hover:bg-white/20">
+          <Link prefetch={false} href="/contact" className="inline-flex min-h-12 items-center rounded-full border border-white/30 bg-white/10 px-6 text-[15px] font-semibold text-sand-50 no-underline hover:bg-white/20">
             {t.report}
           </Link>
         </div>

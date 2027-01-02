@@ -8,6 +8,7 @@
  */
 import { QURAN_SURAHS } from "@/lib/data/service";
 import { normLatin, normArabic, normIndic } from "./searchNormalize.mjs";
+import { dataUrl } from "@/lib/media";
 
 /** [key "2:255", display Arabic, normalized search blob]. */
 type IndexEntry = [string, string, string];
@@ -42,7 +43,7 @@ function fetchJson<T>(url: string): Promise<T> {
 
 function loadCore(): Promise<IndexEntry[]> {
   if (!corePromise) {
-    corePromise = fetchJson<IndexEntry[]>("/data/search-index.json").catch((e) => {
+    corePromise = fetchJson<IndexEntry[]>(dataUrl("/data/search-index.json")).catch((e) => {
       corePromise = null; // let a later search retry
       throw e;
     });
@@ -53,7 +54,7 @@ function loadCore(): Promise<IndexEntry[]> {
 function loadLangBlobs(lang: string): Promise<string[]> {
   let p = langBlobs.get(lang);
   if (!p) {
-    p = fetchJson<string[]>(`/data/search-index-${lang}.json`).catch((e) => {
+    p = fetchJson<string[]>(dataUrl(`/data/search-index-${lang}.json`)).catch((e) => {
       langBlobs.delete(lang); // let a later search retry
       throw e;
     });

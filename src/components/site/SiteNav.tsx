@@ -464,7 +464,7 @@ export function SiteNav({ active = "none", tone = "light", tool }: { active?: Si
                               className={`flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-left text-[15px] ${on ? "bg-primary-50 text-primary-700" : ready ? "hover:bg-sand-100" : "cursor-not-allowed text-[#8a918d]"}`}
                             >
                               <span className={l.id === "ta" ? "font-site-tamil" : ""}>{l.label}</span>
-                              {on ? <SiteIcon name="check" size={18} /> : !ready && <span className="rounded-full bg-sand-100 px-2 py-0.5 text-[10px] font-semibold text-[#a97c33]">{t.soon}</span>}
+                              {on ? <SiteIcon name="check" size={18} /> : !ready && <span className="rounded-full bg-sand-100 px-2 py-0.5 text-[11px] font-semibold text-[#a97c33]">{t.soon}</span>}
                             </button>
                           );
                         })
@@ -486,7 +486,7 @@ export function SiteNav({ active = "none", tone = "light", tool }: { active?: Si
                                 <span dir={l.dir} className="text-[15px]" style={l.font ? { fontFamily: l.font } : undefined}>{l.label}</span>
                                 <span className="truncate text-[11px] font-normal text-[#8a918d]">{l.hint}</span>
                               </span>
-                              {on ? <SiteIcon name="check" size={18} /> : isSpokenMeaning(l.id) && <span className="flex-none rounded-full bg-sand-100 px-2 py-0.5 text-[10px] font-semibold text-[#a97c33]">{t.spoken}</span>}
+                              {on ? <SiteIcon name="check" size={18} /> : isSpokenMeaning(l.id) && <span className="flex-none rounded-full bg-sand-100 px-2 py-0.5 text-[11px] font-semibold text-[#a97c33]">{t.spoken}</span>}
                             </button>
                           );
                         })}
@@ -501,13 +501,13 @@ export function SiteNav({ active = "none", tone = "light", tool }: { active?: Si
 
       {/* Main nav */}
       <header className={`mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 ${stuck ? "py-2.5" : "py-4"}`}>
-        <Link href="/" className={`flex min-h-11 items-center gap-2.5 no-underline ${strong}`}>
+        <Link prefetch={false} href="/" className={`flex min-h-11 items-center gap-2.5 no-underline ${strong}`}>
           <Image src="/brand-logo-96.png" alt="" width={38} height={38} priority />
           <span className="text-[19px] font-semibold tracking-[.2px]">HuDa</span>
         </Link>
         <nav aria-label="Main" className={`hidden items-center ${lang === "ta" ? "gap-[18px] text-[13px] min-[1260px]:flex" : "gap-[26px] text-sm min-[1060px]:flex"} font-medium`}>
           {LINKS.map(([k, href]) => (
-            <Link
+            <Link prefetch={false}
               key={k}
               href={href}
               aria-current={active === k ? "page" : undefined}
@@ -518,8 +518,8 @@ export function SiteNav({ active = "none", tone = "light", tool }: { active?: Si
           ))}
         </nav>
         <div className="flex items-center gap-2.5">
-          <Link
-            href="/app"
+          <Link prefetch={false}
+            href="/web-quran"
             className={`hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-[18px] text-sm font-semibold no-underline ${lang === "ta" ? "min-[1260px]:inline-flex" : "min-[1060px]:inline-flex"} ${dark ? "bg-gold-400 text-primary-900" : "bg-primary-700 text-white"}`}
           >
             <SiteIcon name="play" size={16} />
@@ -543,7 +543,7 @@ export function SiteNav({ active = "none", tone = "light", tool }: { active?: Si
         <div className="mx-auto max-w-[1200px] px-4 pb-4 sm:px-6">
           <nav aria-label="Main menu" className={`flex flex-col rounded-[20px] px-4 pb-4 pt-2 ${dark ? "border border-white/10 bg-[rgba(8,27,22,.96)]" : "border border-sand-200 bg-white shadow-[0_18px_40px_rgba(15,46,37,.12)]"}`}>
             {LINKS.map(([k, href]) => (
-              <Link
+              <Link prefetch={false}
                 key={k}
                 href={href}
                 className={`flex min-h-12 items-center justify-between border-b px-1.5 text-base no-underline ${dark ? "border-white/10" : "border-sand-100"} ${active === k ? `font-semibold ${dark ? "text-gold-300" : "text-primary-700"}` : `font-medium ${strong}`}`}
@@ -552,7 +552,7 @@ export function SiteNav({ active = "none", tone = "light", tool }: { active?: Si
                 <SiteIcon name="chevronRight" size={16} className="opacity-50" />
               </Link>
             ))}
-            <Link href="/app" className="mt-2 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[14px] bg-gold-400 font-semibold text-primary-900 no-underline">
+            <Link prefetch={false} href="/web-quran" className="mt-2 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[14px] bg-gold-400 font-semibold text-primary-900 no-underline">
               <SiteIcon name="play" size={18} />
               {t.cta}
             </Link>

@@ -85,7 +85,7 @@ export function MeaningLangPill({ lang }: { lang: "en" | "ta" }) {
                 {on ? (
                   <SiteIcon name="check" size={18} />
                 ) : (
-                  isSpokenMeaning(l.id) && <span className={`flex-none rounded-full bg-sand-100 px-2 py-0.5 text-[10px] font-semibold text-[#a97c33] ${lang === "ta" ? "font-site-tamil" : ""}`}>{t.spoken}</span>
+                  isSpokenMeaning(l.id) && <span className={`flex-none rounded-full bg-sand-100 px-2 py-0.5 text-[11px] font-semibold text-[#a97c33] ${lang === "ta" ? "font-site-tamil" : ""}`}>{t.spoken}</span>
                 )}
               </button>
             );

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { readDataJson } from "@/lib/dataFile";
 import localNames from "@/lib/data/surahNamesLocal.json";
 import meaningManifest from "@/lib/data/meaningAudioManifest.json";
 import { QURAN_SURAHS } from "@/lib/data/quran";
@@ -51,9 +51,13 @@ function parseTranslations(): ReadLanguage[] {
 const BUILT_IN = new Set(["en", "ta"]);
 const extraDir = (lang: string) => path.join(ROOT, "public", "data", "quran-translations", lang);
 
+// Deployments carry no public/data (it is on R2): pages built on first visit
+// trust translations.ts; the build, which has the files, still checks them.
+const LOCAL_DATA = existsSync(path.join(ROOT, "public", "data", "quran-translations"));
+
 /** Languages with a reading page: in translations.ts and with their text in the repo. */
 export const READ_LANGUAGES: ReadLanguage[] = parseTranslations().filter(
-  (l) => BUILT_IN.has(l.id) || existsSync(path.join(extraDir(l.id), "1.json")),
+  (l) => BUILT_IN.has(l.id) || !LOCAL_DATA || existsSync(path.join(extraDir(l.id), "1.json")),
 );
 
 export const readLanguage = (id: string) => READ_LANGUAGES.find((l) => l.id === id);
@@ -82,13 +86,13 @@ export interface ReadAyah {
 
 /** A Surah's Arabic text with one language's meaning. */
 export async function readSurahInLanguage(surah: number, lang: string): Promise<ReadAyah[]> {
-  const rows = JSON.parse(
-    await readFile(path.join(ROOT, "public", "data", "quran-verses", `${surah}.json`), "utf8"),
-  ) as { ayahNumber: number; textArabic: string; textEnglish: string; textTamil: string }[];
+  const rows = await readDataJson<{ ayahNumber: number; textArabic: string; textEnglish: string; textTamil: string }[]>(
+    `quran-verses/${surah}.json`,
+  );
   if (BUILT_IN.has(lang)) {
     return rows.map((r) => ({ ayah: r.ayahNumber, arabic: r.textArabic, meaning: lang === "ta" ? r.textTamil : r.textEnglish }));
   }
-  const meanings = JSON.parse(await readFile(path.join(extraDir(lang), `${surah}.json`), "utf8")) as string[];
+  const meanings = await readDataJson<string[]>(`quran-translations/${lang}/${surah}.json`);
   if (meanings.length !== rows.length) throw new Error(`${lang}/${surah}.json: ${meanings.length} of ${rows.length} ayahs`);
   return rows.map((r, i) => ({ ayah: r.ayahNumber, arabic: r.textArabic, meaning: meanings[i] }));
 }

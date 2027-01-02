@@ -109,7 +109,7 @@ export default function GuideClient({ slug }: { slug: string }) {
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,46,37,.35),rgba(15,46,37,.95))]" />
         <Wrap className="relative pb-[clamp(32px,5vw,48px)] pt-[clamp(28px,4vw,40px)]">
           <nav aria-label="Breadcrumb" className="text-[13px] text-sand-300">
-            <Link href="/learn" className="inline-flex min-h-11 items-center text-sand-100 hover:text-white">
+            <Link prefetch={false} href="/learn" className="inline-flex min-h-11 items-center text-sand-100 hover:text-white">
               {t.crumbLearn}
             </Link>{" "}
             › <span>{guide.n}</span>
@@ -136,7 +136,7 @@ export default function GuideClient({ slug }: { slug: string }) {
               {learn.guides.map((g, i) => {
                 const cur = g.slug === slug;
                 return (
-                  <Link
+                  <Link prefetch={false}
                     key={g.slug}
                     href={`/learn/${g.slug}`}
                     aria-current={cur ? "page" : undefined}
@@ -209,14 +209,14 @@ export default function GuideClient({ slug }: { slug: string }) {
             {/* Prev / next */}
             <div className="mt-8 flex flex-wrap justify-between gap-3">
               {prev ? (
-                <Link href={`/learn/${prev.slug}`} className="box-border inline-flex min-h-[46px] items-center rounded-full border border-sand-300 bg-white px-[18px] py-3 text-[14px] text-primary-900 no-underline hover:border-primary-700">
+                <Link prefetch={false} href={`/learn/${prev.slug}`} className="box-border inline-flex min-h-[46px] items-center rounded-full border border-sand-300 bg-white px-[18px] py-3 text-[14px] text-primary-900 no-underline hover:border-primary-700">
                   ‹ {prev.title}
                 </Link>
               ) : (
                 <span />
               )}
               {next && (
-                <Link href={`/learn/${next.slug}`} className="box-border inline-flex min-h-[46px] items-center rounded-full bg-primary-700 px-[18px] py-3 text-[14px] font-semibold text-white no-underline hover:bg-primary-900">
+                <Link prefetch={false} href={`/learn/${next.slug}`} className="box-border inline-flex min-h-[46px] items-center rounded-full bg-primary-700 px-[18px] py-3 text-[14px] font-semibold text-white no-underline hover:bg-primary-900">
                   {next.title} ›
                 </Link>
               )}
@@ -239,7 +239,7 @@ export default function GuideClient({ slug }: { slug: string }) {
                   ))}
                 </>
               )}
-              <Link href="/contact" className="inline-flex min-h-11 items-center text-[14px] font-semibold text-primary-700 hover:text-primary-900">
+              <Link prefetch={false} href="/contact" className="inline-flex min-h-11 items-center text-[14px] font-semibold text-primary-700 hover:text-primary-900">
                 {t.ask}
               </Link>
             </div>

@@ -64,10 +64,10 @@ type State = "live" | "wip" | "next" | "plan";
 const ROADMAP: [string, State][] = [
   ["ta", "live"],
   ["en", "live"],
-  ["hi", "wip"],
-  ["ur", "next"],
-  ["bn", "plan"],
-  ["id", "plan"],
+  ["hi", "live"],
+  ["ur", "live"],
+  ["bn", "live"],
+  ["id", "live"],
 ];
 const REGIONS: string[][] = [
   ["ta", "hi", "ur", "ml", "bn", "kn", "te", "gu", "mr", "as", "ne", "sd", "si", "dv"],
@@ -172,10 +172,10 @@ export function LanguagesView({ langs, withPages, heroImage }: { langs: MeaningL
                   {nameOf(l) && <span className={`text-xs text-[#5a625e] ${ta ? "font-site-tamil" : ""}`}>{nameOf(l)}</span>}
                   {/* Status at the foot of every card, in one line (owner 2026-11-23): the text is
                       always there; only the voice is on its way. */}
-                  <span className={`mt-auto flex flex-wrap items-center gap-1.5 pt-3 ${ta ? "font-site-tamil" : ""}`}>
-                    <span className="rounded-full bg-[#eef6f1] px-[9px] py-[3px] text-[11px] font-semibold text-primary-700">{t.textReady}</span>
+                  <span className={`mt-auto flex flex-wrap items-center gap-1.5 pt-3 ${ta ? "font-site-tamil -mx-2.5" : ""}`}>
+                    <span className={`rounded-full bg-[#eef6f1] ${ta ? "px-1.5" : "px-[9px]"} py-[3px] text-[11px] font-semibold text-primary-700`}>{t.textReady}</span>
                     <span
-                      className={`rounded-full px-[9px] py-[3px] text-[11px] font-semibold ${live ? "bg-primary-700 text-white" : wip ? "bg-gold-400 text-primary-900" : "bg-sand-100 text-gold-600"}`}
+                      className={`rounded-full ${ta ? "px-1.5" : "px-[9px]"} py-[3px] text-[11px] font-semibold ${live ? "bg-primary-700 text-white" : wip ? "bg-gold-400 text-primary-900" : "bg-sand-100 text-gold-600"}`}
                     >
                       {t.voice}: {t.states[st]}
                     </span>
@@ -207,7 +207,7 @@ export function LanguagesView({ langs, withPages, heroImage }: { langs: MeaningL
                 {list.map((l) => {
                   const a = audio[l.id];
                   return (
-                    <Link
+                    <Link prefetch={false}
                       key={l.id}
                       href={href(l.id)}
                       className="flex min-h-11 min-w-0 flex-col gap-1 rounded-[18px] border border-sand-200 bg-white p-3 text-inherit no-underline transition hover:-translate-y-0.5 hover:border-[#aed7c1] hover:shadow-[0_12px_28px_rgba(15,46,37,.10)] active:scale-[.98] sm:p-4"
@@ -219,11 +219,11 @@ export function LanguagesView({ langs, withPages, heroImage }: { langs: MeaningL
                       <span className="text-xs leading-[1.45] text-[#5a625e]">{l.id === "ta" ? "Jan Trust Foundation" : l.translator}</span>
                       {/* Every language: the meaning text is here now; the spoken meaning (voice) only in some (owner 2026-11-23). */}
                       <span className={`mt-auto flex flex-wrap items-center gap-1.5 pt-2.5 ${ta ? "font-site-tamil" : ""}`}>
-                        <span className="rounded-full bg-[#eef6f1] px-2 py-[3px] text-[10.5px] font-semibold text-primary-700">{t.textReady}</span>
+                        <span className="rounded-full bg-[#eef6f1] px-2 py-[3px] text-[11px] font-semibold text-primary-700">{t.textReady}</span>
                         {a === "live" ? (
-                          <span className="rounded-full bg-primary-700 px-2 py-[3px] text-[10.5px] font-semibold text-white">{t.live}</span>
+                          <span className="rounded-full bg-primary-700 px-2 py-[3px] text-[11px] font-semibold text-white">{t.live}</span>
                         ) : (
-                          <span className="rounded-full border border-gold-500/70 px-[7px] py-0.5 text-[10.5px] font-semibold text-gold-600">{t.wip}</span>
+                          <span className="rounded-full border border-gold-500/70 px-[7px] py-0.5 text-[11px] font-semibold text-gold-600">{t.wip}</span>
                         )}
                       </span>
                     </Link>
@@ -235,11 +235,11 @@ export function LanguagesView({ langs, withPages, heroImage }: { langs: MeaningL
         )}
         <p className={`m-0 mt-1.5 text-[13px] text-[#5a625e] ${ta ? "font-site-tamil" : ""}`}>
           {t.foot1}{" "}
-          <Link href="/credits" className="text-primary-700">
+          <Link prefetch={false} href="/credits" className="text-primary-700">
             {t.credits}
           </Link>
           {t.foot2}{" "}
-          <Link href="/contact" className="text-primary-700">
+          <Link prefetch={false} href="/contact" className="text-primary-700">
             {t.tellUs}
           </Link>
           .

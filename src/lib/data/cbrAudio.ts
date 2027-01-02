@@ -5,7 +5,7 @@
  * seeks VBR MP3s only approximately). Listed only once uploaded and verified.
  */
 export const CBR_AUDIO: Record<string, number[]> = {
-  "abdulbaset": [2],
+  "abdulbaset": [2, 4, 5, 6, 9, 16, 17, 21, 23, 24, 25, 27, 30, 40, 44],
   "alafasy": [1, 37, 59, 78, 82],
   "hussary": [6, 26],
   "minshawi": [13],
@@ -15,4 +15,19 @@ export const CBR_AUDIO: Record<string, number[]> = {
 };
 
 /** "<reciter>/<surah>" → version of a re-uploaded copy (the URL gets ?v=N). */
-export const CBR_AUDIO_VERSION: Record<string, number> = {};
+export const CBR_AUDIO_VERSION: Record<string, number> = {
+  "abdulbaset/16": 2,
+  "abdulbaset/17": 2,
+  "abdulbaset/21": 2,
+  "abdulbaset/23": 2,
+  "abdulbaset/24": 2,
+  "abdulbaset/25": 2,
+  "abdulbaset/27": 2,
+  "abdulbaset/30": 2,
+  "abdulbaset/4": 2,
+  "abdulbaset/40": 2,
+  "abdulbaset/44": 2,
+  "abdulbaset/5": 2,
+  "abdulbaset/6": 2,
+  "abdulbaset/9": 2
+};

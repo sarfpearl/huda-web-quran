@@ -14,6 +14,7 @@
 
 /** [glyph code, Mushaf page, Uthmani text] */
 export type GlyphWord = [code: string, page: number, text: string];
+import { dataUrl } from "@/lib/media";
 
 export interface GlyphVerse {
   a: number;
@@ -26,10 +27,12 @@ export interface GlyphVerse {
  * WebKit: Safari, and every iOS / iPadOS browser (CriOS / FxiOS / EdgiOS are
  * WebKit too). A real iPhone crashed its web content process ("A problem
  * repeatedly occurred") with the page fonts loaded on every visit; the iOS
- * Simulator renders them fine, so the cause is device-side. On WebKit the page
- * fonts therefore load only while Tajweed is switched on (Tajweed off keeps
- * the Uthmani text font), and Tajweed isn't remembered between visits, so a
- * crash reloads into the safe text view instead of looping.
+ * Simulator renders them fine, so the cause is device-side. On iPhone, iPad,
+ * and other non-Mac WebKit the page fonts therefore load only while Tajweed is
+ * switched on (Tajweed off keeps the Uthmani text font), and Tajweed isn't
+ * remembered between visits, so a crash reloads into the safe text view
+ * instead of looping. Mac Safari draws them with Tajweed off too (see
+ * isMacSafari).
  * Client-only: false during server rendering.
  */
 export function isWebKit(): boolean {
@@ -41,9 +44,25 @@ export function isWebKit(): boolean {
   return ios || webkit;
 }
 
-/** Whether to draw the ayah with the page fonts (see isWebKit). */
+/**
+ * Mac Safari (desktop WebKit without touch points). Strict === 0 ensures
+ * iPadOS (Macintosh UA with touch points) and an unknown (undefined)
+ * maxTouchPoints fall back to the safe text view.
+ * Client-only: false during server rendering.
+ */
+export function isMacSafari(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  return isWebKit() && /Macintosh/.test(ua) && !/iPhone|iPad|iPod/.test(ua) && navigator.maxTouchPoints === 0;
+}
+
+/**
+ * Whether to draw the ayah with the page fonts. On non-Mac WebKit (iPhone /
+ * iPad) they load only while Tajweed is on; Mac Safari draws them with Tajweed
+ * off too (see isWebKit, isMacSafari).
+ */
 export function glyphFontsFor(tajweed: boolean): boolean {
-  return typeof FontFace !== "undefined" && (tajweed || !isWebKit());
+  return typeof FontFace !== "undefined" && (tajweed || !isWebKit() || isMacSafari());
 }
 
 const fontFamily = (page: number) => `qpc-v4-p${page}`;
@@ -133,7 +152,7 @@ const surahCache = new Map<number, Promise<GlyphVerse[] | null>>();
 export function fetchSurahGlyphs(surahNumber: number): Promise<GlyphVerse[] | null> {
   let p = surahCache.get(surahNumber);
   if (!p) {
-    p = fetch(`/data/quran-glyphs/${surahNumber}.json`)
+    p = fetch(dataUrl(`/data/quran-glyphs/${surahNumber}.json`))
       .then((r) => (r.ok ? (r.json() as Promise<GlyphVerse[]>) : null))
       .then((v) => v && v.map((x) => withoutSajdahMark(withoutHizbMark(x))))
       .catch(() => null);
@@ -157,7 +176,7 @@ const plainIndoPak = (t: string) => t.replace(/^\u06DE\s*/, "").replace(/\s*\u06
 export function fetchSurahIndoPak(surahNumber: number): Promise<GlyphVerse[] | null> {
   let p = indoPakCache.get(surahNumber);
   if (!p) {
-    const words = fetch(`/data/quran-indopak/${surahNumber}.json`)
+    const words = fetch(dataUrl(`/data/quran-indopak/${surahNumber}.json`))
       .then((r) => (r.ok ? (r.json() as Promise<{ a: number; w: string[] }[]>) : null))
       .catch(() => null);
     p = Promise.all([fetchSurahGlyphs(surahNumber), words]).then(([glyphs, ip]) => {

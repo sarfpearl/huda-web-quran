@@ -2,9 +2,10 @@
  * HuDa service worker: the site opens and reads offline.
  *
  * - Pages: network first; offline → the same page from cache, else the
- *   cached app ("/app"), else a small "You're offline" page.
+ *   cached app ("/web-quran"), else a small "You're offline" page.
  * - /_next/static (hashed) and the Mushaf page fonts (versioned): cache first.
- * - /data (verses, translations, timings, glyphs): network first, so a fix
+ * - /data (verses, translations, timings, glyphs; same origin in dev, R2
+ *   media.hudaguidance.com/data on the live site): network first, so a fix
  *   reaches everyone at once; offline → the cached copy.
  * - Images (scenes, thumbnails, icons): cache first, the newest IMAGE_MAX kept.
  * - Audio (recitation and meaning clips on the AUDIO_HOSTS below): kept on the
@@ -13,9 +14,9 @@
  *   then costs no mobile data. AUDIO_CACHE = false turns this off.
  * - Video, Supabase, location: not touched (video streams, live data).
  *
- * Bump VERSION to drop every cache on the next visit.
+ * Bump VERSION to drop every cache except the clips cache on the next visit.
  */
-const VERSION = "v4"; // v4: the app moved from / to /app (the website is at /)
+const VERSION = "v12"; // v12: remove on-phone audio debug card and log (v11: app screens on /mobile-app come from R2 (v10: new app video on /mobile-app (v9: player moved from /app to /web-quran (v8: lock screen state stays right during meanings (v7: debounced SW trim + fetch timeouts for /data and pages, Dec 25 fixes, Arabic and English word timings, 480p phone clips kept across versions (v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app))))))))
 const PAGES = `huda-pages-${VERSION}`;
 const STATIC = `huda-static-${VERSION}`;
 const DATA = `huda-data-${VERSION}`;
@@ -26,11 +27,19 @@ const STATIC_MAX = 400;
 const DATA_MAX = 600;
 const IMAGE_MAX = 80;
 const PAGE_MAX = 40;
+const TRIM_EVERY = 20;
+const TRIM_DELAY_MS = 3000;
+const NAV_TIMEOUT_MS = 8000;
+const DATA_TIMEOUT_MS = 6000;
 
 // The home page (it can open any Surah) and what its first paint needs.
-const PRECACHE_PAGES = ["/app", "/manifest.webmanifest"];
+const PRECACHE_PAGES = ["/web-quran", "/manifest.webmanifest"];
 const PRECACHE_STATIC = ["/fonts/UthmanicHafs1Ver18.woff2"];
 const PRECACHE_IMAGES = ["/huda-logo.webp?v=3", "/icon-192.png", "/notification-badge.png"];
+
+// App JSON data: /data/… here (dev) or on R2 (live site, src/lib/media.ts dataUrl).
+const isData = (url) =>
+  url.pathname.startsWith("/data/") && (url.origin === self.location.origin || url.hostname === "media.hudaguidance.com");
 
 const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · HuDa</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e100f;color:#f3eee4;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}button{margin-top:16px;height:44px;padding:0 24px;border-radius:999px;border:0;background:#1a5140;color:#fff;font:inherit;font-weight:600}</style></head><body><div><h1 style="font-size:20px;margin:0 0 8px">You're offline</h1><p style="margin:0;opacity:.8">Connect to the internet to open HuDa.<br>இணையத்துடன் இணைந்து HuDa-வைத் திறக்கவும்.</p><button onclick="location.reload()">Try again</button></div></body></html>`;
 
@@ -45,16 +54,128 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("huda-") && !CACHES.includes(k)).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          // The clips cache belongs to src/lib/clipCache.ts and has its own version and size limit.
+          keys.filter((k) => k.startsWith("huda-") && !k.startsWith("huda-clips-") && !CACHES.includes(k)).map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
 
 // Keep a cache to its newest `max` entries (keys come back oldest first).
+const trimPending = new Map();
+const trimTimers = new Map();
+const trimRunning = new Set();
+
 async function trim(name, max) {
-  const cache = await caches.open(name);
-  const keys = await cache.keys();
-  for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
+  if (trimRunning.has(name)) return;
+  trimRunning.add(name);
+  trimPending.set(name, 0);
+  try {
+    const cache = await caches.open(name);
+    const keys = await cache.keys();
+    for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
+  } finally {
+    trimRunning.delete(name);
+  }
+}
+
+// Batch cache trims so concurrent tabs fetching assets don't scan cache.keys()
+// and delete entries on every single put.
+function scheduleTrim(name, max) {
+  const count = (trimPending.get(name) || 0) + 1;
+  trimPending.set(name, count);
+  if (count >= TRIM_EVERY) {
+    const old = trimTimers.get(name);
+    if (old) {
+      clearTimeout(old);
+      trimTimers.delete(name);
+    }
+    return trim(name, max);
+  }
+  if (!trimTimers.has(name)) {
+    trimTimers.set(
+      name,
+      setTimeout(() => {
+        trimTimers.delete(name);
+        void trim(name, max);
+      }, TRIM_DELAY_MS),
+    );
+  }
+  return Promise.resolve();
+}
+
+// Race a live network fetch against a timer WITHOUT aborting the request.
+// On a slow but working connection: if the timer fires first and a cached
+// copy exists, serve the cache while letting the network response refresh
+// the cache in the background; if no cached copy exists, keep waiting on
+// the network instead of showing an offline page or failing the load.
+function startNetworkFetch(event, shouldCache, store) {
+  let done = false;
+  let resolveSave;
+  const saveDone = new Promise((r) => {
+    resolveSave = r;
+  });
+  const net = fetch(event.request).then(
+    (response) => {
+      done = true;
+      if (shouldCache(response)) {
+        store(response.clone()).finally(resolveSave);
+      } else {
+        resolveSave();
+      }
+      return { kind: "response", response };
+    },
+    (error) => {
+      done = true;
+      resolveSave();
+      return { kind: "error", error };
+    },
+  );
+  // Keep the service worker alive until the background fetch & cache write settle.
+  event.waitUntil(saveDone);
+  return { net, isDone: () => done };
+}
+
+async function networkWithCacheRace(event, ms, { shouldCache, store, lookupCache, fallback }) {
+  const { net, isDone } = startNetworkFetch(event, shouldCache, store);
+  // A rejected cache lookup (e.g. storage blocked) must not fail a request
+  // the live network can still answer.
+  const safeLookupCache = async () => {
+    try {
+      return await lookupCache();
+    } catch {
+      return undefined;
+    }
+  };
+  let timer;
+  const timerPromise = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      if (!isDone()) resolve({ kind: "timeout" });
+    }, ms);
+  });
+  const winner = await Promise.race([net, timerPromise]);
+  clearTimeout(timer);
+
+  if (winner.kind === "response") return winner.response;
+
+  if (winner.kind === "timeout") {
+    const cached = await safeLookupCache();
+    if (cached) return cached;
+    // No cached copy: keep waiting for the live request (never abort).
+    const late = await net;
+    if (late.kind === "response") return late.response;
+    if (fallback) return fallback();
+    throw late.error;
+  }
+
+  // Real network failure: fall back to cache / offline page.
+  const cached = await safeLookupCache();
+  if (cached) return cached;
+  if (fallback) return fallback();
+  throw winner.error;
 }
 
 async function put(name, max, request, response) {
@@ -63,24 +184,20 @@ async function put(name, max, request, response) {
     // Re-adding moves it to the end (newest).
     await cache.delete(request);
     await cache.put(request, response);
-    await trim(name, max);
+    await scheduleTrim(name, max);
   } catch {
     /* quota or storage blocked */
   }
 }
 
-async function networkFirst(event, name, max, fallback) {
+function networkFirst(event, name, max, fallback) {
   const { request } = event;
-  try {
-    const response = await fetch(request);
-    if (response.ok) event.waitUntil(put(name, max, request, response.clone()));
-    return response;
-  } catch (err) {
-    const cached = await (await caches.open(name)).match(request, { ignoreVary: true });
-    if (cached) return cached;
-    if (fallback) return fallback();
-    throw err;
-  }
+  return networkWithCacheRace(event, DATA_TIMEOUT_MS, {
+    shouldCache: (response) => response.ok,
+    store: (copy) => put(name, max, request, copy),
+    lookupCache: async () => (await caches.open(name)).match(request, { ignoreVary: true }),
+    fallback,
+  });
 }
 
 async function cacheFirst(event, name, max) {
@@ -97,7 +214,7 @@ async function offlinePage(request) {
   const url = new URL(request.url);
   const cache = await caches.open(PAGES);
   // The page itself, ignoring ?query; then the home, which can open any Surah.
-  const page = (await cache.match(url.pathname, { ignoreSearch: true })) || (await cache.match("/app"));
+  const page = (await cache.match(url.pathname, { ignoreSearch: true })) || (await cache.match("/web-quran"));
   if (page) return page;
   return new Response(OFFLINE_HTML, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
@@ -648,8 +765,8 @@ self.addEventListener("message", (event) => {
       for (const href of data.urls.slice(0, 300)) {
         try {
           const url = new URL(href, self.location.origin);
-          if (url.origin !== self.location.origin) continue;
-          const name = url.pathname.startsWith("/data/")
+          if (url.origin !== self.location.origin && !isData(url)) continue;
+          const name = isData(url)
             ? DATA
             : url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/fonts/")
               ? STATIC
@@ -660,7 +777,7 @@ self.addEventListener("message", (event) => {
           const key = page ? url.origin + url.pathname : url.href;
           const cache = await caches.open(cacheName);
           if (await cache.match(key)) continue;
-          const response = await fetch(key, page ? undefined : { credentials: "same-origin" });
+          const response = await fetch(key, page ? undefined : isData(url) && url.origin !== self.location.origin ? { mode: "cors", credentials: "omit" } : { credentials: "same-origin" });
           if (response.ok) await cache.put(key, response);
         } catch {
           /* offline or blocked: skip */
@@ -688,20 +805,17 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     if (!sameOrigin || url.pathname.startsWith("/admin")) return;
+    const key = new Request(url.origin + url.pathname);
     event.respondWith(
-      (async () => {
-        try {
-          const response = await fetch(request);
-          // Cache by path: /surah/36/3 and /surah/36/4 are different pages.
-          if (response.ok && response.type === "basic") {
-            const key = new Request(url.origin + url.pathname);
-            event.waitUntil(put(PAGES, PAGE_MAX, key, response.clone()));
-          }
-          return response;
-        } catch {
-          return offlinePage(request);
-        }
-      })(),
+      networkWithCacheRace(event, NAV_TIMEOUT_MS, {
+        // Cache by path: /surah/36/3 and /surah/36/4 are different pages.
+        shouldCache: (response) => response.ok && response.type === "basic",
+        store: (copy) => put(PAGES, PAGE_MAX, key, copy),
+        // On a slow response (not offline), serve only this exact page if cached;
+        // never swap a different page for /web-quran while the real request is still running.
+        lookupCache: async () => (await caches.open(PAGES)).match(url.pathname, { ignoreSearch: true }),
+        fallback: () => offlinePage(request),
+      }),
     );
     return;
   }
@@ -713,14 +827,15 @@ self.addEventListener("fetch", (event) => {
       event.respondWith(cacheFirst(event, STATIC, STATIC_MAX));
       return;
     }
-    if (url.pathname.startsWith("/data/")) {
-      event.respondWith(networkFirst(event, DATA, DATA_MAX));
-      return;
-    }
     if (url.pathname === "/manifest.webmanifest") {
       event.respondWith(networkFirst(event, PAGES, PAGE_MAX));
       return;
     }
+  }
+
+  if (isData(url)) {
+    event.respondWith(networkFirst(event, DATA, DATA_MAX));
+    return;
   }
 
   if (request.destination === "image" && (sameOrigin || url.hostname === "media.hudaguidance.com")) {
@@ -756,7 +871,7 @@ self.addEventListener("push", (event) => {
       vibrate: [200, 100, 200],
       lang: data.lang || "en",
       dir: data.lang === "ur" ? "rtl" : "auto",
-      data: { url: data.url || "/app" },
+      data: { url: data.url || "/web-quran" },
     }),
   );
 });
@@ -764,7 +879,7 @@ self.addEventListener("push", (event) => {
 // Tap: focus an open HuDa window, else open one.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL((event.notification.data && event.notification.data.url) || "/app", self.location.origin).href;
+  const url = new URL((event.notification.data && event.notification.data.url) || "/web-quran", self.location.origin).href;
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

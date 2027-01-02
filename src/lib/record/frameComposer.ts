@@ -221,7 +221,8 @@ class BackgroundMirror {
     if (this.loading && now - this.loading.at > 12000) this.fail(this.loading.src, this.loading.el);
     if (src && src.currentSrc !== this.cur?.src && src.currentSrc !== this.loading?.src && this.canTry(src.currentSrc)) this.load(src);
     // Drift: the page's clip is the clock (it loops and follows the scene).
-    if (src instanceof HTMLVideoElement && this.cur?.el instanceof HTMLVideoElement && this.cur.src === src.currentSrc && now - this.lastSync > 1000) {
+    // Skip while paused (e.g. hidden tab) so the recording doesn't repeat one second.
+    if (src instanceof HTMLVideoElement && !src.paused && this.cur?.el instanceof HTMLVideoElement && this.cur.src === src.currentSrc && now - this.lastSync > 1000) {
       this.lastSync = now;
       const m = this.cur.el;
       if (Math.abs(m.currentTime - src.currentTime) > 0.6 && !m.seeking) {
@@ -576,11 +577,14 @@ export class FrameComposer {
     ctx.shadowBlur = 0;
     // Frosted glass: a pale body, a soft shade below-right and a thin light
     // edge above-left, so it reads as raised glass rather than a print.
-    ctx.globalAlpha = 0.08;
+    // Fainter than the first version (0.08 / 0.045 / 0.035): the big logo sat
+    // right behind the ayah and blended with its letters (owner, 2026-12-22).
+    // One canvas draws both the preview and the recorded video, so both match.
+    ctx.globalAlpha = 0.03;
     ctx.drawImage(this.glass.dark, x + 3 * u, y + 3 * u);
-    ctx.globalAlpha = 0.045;
+    ctx.globalAlpha = 0.018;
     ctx.drawImage(this.glass.light, x, y);
-    ctx.globalAlpha = 0.035;
+    ctx.globalAlpha = 0.012;
     ctx.drawImage(this.glass.light, x - 1.5 * u, y - 1.5 * u);
     ctx.restore();
   }

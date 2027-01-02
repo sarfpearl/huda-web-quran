@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { landscapeQuery } from "@/lib/landscape";
 import Image from "next/image";
 import type { BayanWithRelations } from "@/types/bayan";
@@ -33,11 +34,12 @@ import {
 import type { QuranSurah } from "@/lib/data/quran";
 import { haptic } from "@/lib/haptics";
 import { SURAH_DURATIONS } from "@/lib/data/surahDurations";
-import { surahNameIn, t, useUiLang, word, type UiLang } from "@/lib/uiLang";
+import { isRtl, surahNameIn, t, useUiLang, word, type UiLang } from "@/lib/uiLang";
 import { HoverTooltips } from "@/components/player/HoverTooltips";
 import { VoiceBars } from "@/components/player/VoiceBars";
 import { useOnline } from "@/lib/useOnline";
-import { TOUR_STATE_EVENT } from "@/lib/tour/steps";
+import { TOUR_EXPAND_PLAYER_EVENT, TOUR_STATE_EVENT } from "@/lib/tour/steps";
+import { onTourClip } from "@/lib/tour/clip";
 
 interface CompactBayanPlayerProps {
   bayan: BayanWithRelations;
@@ -168,6 +170,9 @@ export function CompactBayanPlayer({
   const player = useAudioPlayer();
   const isCurrentTrack = player.current?.id === bayan.id;
   const isPlaying = isCurrentTrack && player.isPlaying;
+  /** The tour's Play step clip is playing: the button shows ⏸ meanwhile. */
+  const [tourClipOn, setTourClipOn] = useState(false);
+  useEffect(() => onTourClip(setTourClipOn), []);
   const isLoading = isCurrentTrack && player.isLoading;
   // Offline, a new Surah just spins (iOS doesn't even report an error): say why.
   const online = useOnline();
@@ -243,7 +248,10 @@ export function CompactBayanPlayer({
     const dst = next ? compactCoverRef.current : fullCoverRef.current;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // A hidden end (no cover on very narrow screens) has nothing to fly to.
-    const shown = (el: Element | null): el is Element => Boolean(el && el.getBoundingClientRect().width > 0);
+    // Nor has a player that is hidden (⤢ text only): the cover flew alone
+    // over the scene (owner, 2026-12-31).
+    const shown = (el: Element | null): el is Element =>
+      Boolean(el && el.getBoundingClientRect().width > 0 && !el.closest(HIDDEN_DOCK));
     if (shown(src) && shown(dst) && !reduceMotion) {
       // Both views stay mounted (untransformed), but the frame around the card
       // still moves (its bottom strip opens / folds), so the flight follows the
@@ -317,10 +325,18 @@ export function CompactBayanPlayer({
         }, 1000);
       }
     };
+    // OK on the tour's last card: open into the full player, as a tap would.
+    const onExpand = () => {
+      window.clearTimeout(reopen);
+      tourCollapsedRef.current = false;
+      if (collapsedRef.current) toggleRef.current(false);
+    };
     window.addEventListener(TOUR_STATE_EVENT, onTour);
+    window.addEventListener(TOUR_EXPAND_PLAYER_EVENT, onExpand);
     return () => {
       window.clearTimeout(reopen);
       window.removeEventListener(TOUR_STATE_EVENT, onTour);
+      window.removeEventListener(TOUR_EXPAND_PLAYER_EVENT, onExpand);
     };
   }, []);
 
@@ -358,7 +374,11 @@ export function CompactBayanPlayer({
   useEffect(() => {
     const was = wasPlayingRef.current;
     wasPlayingRef.current = isPlaying;
-    if (!isPlaying || was || collapsed || userExpandedRef.current) return;
+    if (!isPlaying || was || collapsed) return;
+    // A fresh start of playback shrinks the card even if the listener had
+    // opened it earlier (owner, 2026-12-22: once it plays it must go small).
+    // Opening it while it plays still keeps it open: no start, no shrink.
+    userExpandedRef.current = false;
     toggleCollapsed(true, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPlaying]);
@@ -368,7 +388,10 @@ export function CompactBayanPlayer({
     if (prevBayanIdRef.current !== bayan.id) {
       prevBayanIdRef.current = bayan.id;
       // On mobile screens (< 768px), auto-collapse when changing tracks so the Quran text has full room
-      if (typeof window !== "undefined" && window.innerWidth < 768 && !collapsed && !userExpandedRef.current) {
+      // A new track is a new start: an earlier manual opening no longer holds
+      // it open (it stayed big after picking a Surah from the search panel).
+      if (typeof window !== "undefined" && window.innerWidth < 768 && !collapsed) {
+        userExpandedRef.current = false;
         toggleCollapsed(true, false);
       }
     }
@@ -451,7 +474,7 @@ export function CompactBayanPlayer({
       : ((ayahSeq.index + ayahFraction) / ayahSeq.total) * 100
     : (totalDuration > 0 ? (currentTime / totalDuration) * 100 : 0);
 
-  const barPct = Math.min(Math.max(juzProgressPct, 0), 100);
+  const barPct = Number.isFinite(juzProgressPct) ? Math.min(Math.max(juzProgressPct, 0), 100) : 0;
 
   // « Ayat x/y » — in the full card's pill and in the compact footer strip.
   const hasAyahPill = Boolean(
@@ -610,15 +633,47 @@ export function CompactBayanPlayer({
   };
 
   // Repeat / next / shuffle: what plays when the Surah / Juz ends. Each tap
-  // steps to the following mode.
+  // steps to the following mode and shows a short toast explaining it.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduceMotion = useReducedMotion();
+  const [endModeToast, setEndModeToast] = useState<{ mode: (typeof END_MODES)[number]; isJuz: boolean; seq: number } | null>(null);
+  const endModeToastTimerRef = useRef<number | null>(null);
+  const endModeToastSeqRef = useRef(0);
+  useEffect(() => {
+    return () => {
+      if (endModeToastTimerRef.current != null) window.clearTimeout(endModeToastTimerRef.current);
+    };
+  }, []);
+  const isJuz = trackKind === "Juz" || Boolean(juzOfTrack);
   const endModeLabel = {
     next: t(language, "Then: next"),
     repeat: t(language, "Then: repeat"),
     shuffle: t(language, "Then: shuffle"),
   }[player.endMode];
+  const endModeToastText = (mode: (typeof END_MODES)[number], juz: boolean) =>
+    juz
+      ? {
+          next: t(language, "In order: Juz play 1, 2, 3 and so on"),
+          repeat: t(language, "Repeat: this Juz plays again and again"),
+          shuffle: t(language, "Shuffle: Juz play at random, like 1, 8, 7"),
+        }[mode]
+      : {
+          next: t(language, "In order: Surahs play 1, 2, 3 and so on"),
+          repeat: t(language, "Repeat: this Surah plays again and again"),
+          shuffle: t(language, "Shuffle: Surahs play at random, like 1, 8, 7"),
+        }[mode];
   const cycleEndMode = () => {
     haptic();
-    player.setEndMode(END_MODES[(END_MODES.indexOf(player.endMode) + 1) % END_MODES.length]);
+    const nextMode = END_MODES[(END_MODES.indexOf(player.endMode) + 1) % END_MODES.length];
+    player.setEndMode(nextMode);
+    if (endModeToastTimerRef.current != null) window.clearTimeout(endModeToastTimerRef.current);
+    endModeToastSeqRef.current += 1;
+    setEndModeToast({ mode: nextMode, isJuz, seq: endModeToastSeqRef.current });
+    endModeToastTimerRef.current = window.setTimeout(() => {
+      endModeToastTimerRef.current = null;
+      setEndModeToast(null);
+    }, 3500);
   };
 
   // Ring scrubber: drag around the cover's ring to seek (tap the cover to play / pause).
@@ -707,7 +762,12 @@ export function CompactBayanPlayer({
     else seekToTime(Math.min(Math.max(currentTime + dir * 5, 0), totalDuration || 0));
   };
 
-  const ringPct = dragPct ?? Math.min(Math.max(juzProgressPct, 0), 100);
+  const ringPct =
+    dragPct !== null && Number.isFinite(dragPct)
+      ? dragPct
+      : Number.isFinite(juzProgressPct)
+        ? Math.min(Math.max(juzProgressPct, 0), 100)
+        : 0;
   const thumbAngle = (ringPct / 100) * 2 * Math.PI;
   // Compact pill hugs its controls, spaced exactly like the full card's
   // transport row — except on a phone held upright, where it takes the
@@ -764,6 +824,7 @@ export function CompactBayanPlayer({
           onPointerMove={onRingPointerMove}
           onPointerUp={endScrub}
           onPointerCancel={endScrub}
+          onLostPointerCapture={endScrub}
           className="group relative h-16 w-16 max-[369px]:h-14 max-[369px]:w-14 phoneland:h-14 phoneland:w-14 shrink-0 rounded-full touch-none cursor-grab active:cursor-grabbing shadow-[0_0_24px_rgba(16,185,129,0.35)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
         >
           <div
@@ -799,7 +860,7 @@ export function CompactBayanPlayer({
             <span className="absolute inset-0 grid place-items-center rounded-full bg-black/20 text-emerald-400 [&>*]:[filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.9))]">
               {isLoading ? (
                 <HudaLoader bold className="text-[30px]" />
-              ) : isPlaying ? (
+              ) : isPlaying || tourClipOn ? (
                 <PauseIcon className="text-2xl" fill="currentColor" />
               ) : (
                 <PlayIcon className="text-2xl ml-0.5" fill="currentColor" />
@@ -900,7 +961,7 @@ export function CompactBayanPlayer({
 
           {/* Voice bars while playing: rise with each recited word, dots in the pauses */}
           {isPlaying && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/45 backdrop-blur-[1px]">
+            <div className="absolute inset-0 flex items-center justify-center bg-black/45">
               <VoiceBars
                 playing={isPlaying}
                 time={recitationTime}
@@ -914,7 +975,7 @@ export function CompactBayanPlayer({
 
         {/* Track Info — NOW PLAYING · Title · Arabic Name · Reciter/Speaker · Category */}
         <div className={`min-w-0 flex-1 flex flex-col ${hasAyahPill ? "justify-between" : "justify-center"}`}>
-          <span className={`text-[10px] sm:text-xs font-semibold text-sand-300/70 uppercase ${latin ? "tracking-widest" : "tracking-normal"}`}>
+          <span className={`text-[11px] sm:text-xs font-semibold text-sand-300/70 uppercase ${latin ? "tracking-widest" : "tracking-normal"}`}>
             {t(language, "Now Playing")}
           </span>
           <div
@@ -1053,7 +1114,7 @@ export function CompactBayanPlayer({
                 ? `Ayah ${ayahSeq.index + 1} of ${ayahSeq.total}`
                 : `${formatClock(currentTime)} of ${formatClock(totalDuration)}`
             }
-            className="quran-range relative z-20 h-5 w-full cursor-pointer appearance-none bg-transparent"
+            className="quran-range relative z-20 -my-3 h-11 w-full cursor-pointer appearance-none bg-transparent"
           />
         </div>
 
@@ -1126,7 +1187,7 @@ export function CompactBayanPlayer({
             <span className="absolute inset-0 grid place-items-center rounded-full bg-black/20 text-emerald-400 [&>*]:[filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.9))]">
               {isLoading ? (
                 <HudaLoader bold className="text-[30px]" />
-              ) : isPlaying ? (
+              ) : isPlaying || tourClipOn ? (
                 <PauseIcon className="text-2xl" fill="currentColor" />
               ) : (
                 <PlayIcon className="text-2xl ml-0.5" fill="currentColor" />
@@ -1241,6 +1302,37 @@ export function CompactBayanPlayer({
       {flight &&
         createPortal(
           <CoverFlight key={flight.id} {...flight} src={coverSrc} onDone={() => setFlight(null)} />,
+          document.body,
+        )}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {endModeToast && (
+              <motion.div
+                key="end-mode-toast"
+                role="status"
+                dir={isRtl(language) ? "rtl" : undefined}
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+                className="pointer-events-none fixed inset-x-0 top-[calc(max(env(safe-area-inset-top),var(--vv-top,0px))+5rem)] z-[80] flex justify-center px-4"
+              >
+                <p className="flex max-w-sm items-center gap-2.5 rounded-2xl border border-emerald-300/30 bg-black/75 px-4 py-2.5 text-sm font-medium text-sand-50 shadow-[0_10px_30px_rgba(0,0,0,0.55)] backdrop-blur-md">
+                  <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-500/25 text-emerald-300">
+                    {endModeToast.mode === "repeat" ? (
+                      <RepeatOneIcon className="h-4 w-4" />
+                    ) : endModeToast.mode === "shuffle" ? (
+                      <ShuffleIcon className="h-4 w-4" />
+                    ) : (
+                      <PlayNextIcon className="h-4 w-4" />
+                    )}
+                  </span>
+                  {endModeToastText(endModeToast.mode, endModeToast.isJuz)}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body,
         )}
     </div>
@@ -1443,6 +1535,11 @@ function CoverFlight({
     // animations are offsets from this anchor, so the landing stays exact.
     let raf = 0;
     const follow = () => {
+      // ⤢ pressed while it was still flying: gone with the player.
+      if (target.closest(HIDDEN_DOCK)) {
+        onDone();
+        return;
+      }
       const r = target.getBoundingClientRect();
       const el = xRef.current;
       if (el && r.width > 0) {
@@ -1487,6 +1584,9 @@ function CoverFlight({
   );
 }
 
+/** The player while ⤢ text only hides it (ImmersiveHomeClient). */
+const HIDDEN_DOCK = '[data-player-dock][aria-hidden="true"]';
+
 /** UI languages written in Latin script. */
 const LATIN_UI = new Set<UiLang>(["en", "id", "tr", "fr", "ms"]);
 
@@ -1528,7 +1628,7 @@ function RailTitle({ title }: { title: string }) {
   return (
     <span
       ref={boxRef}
-      className={`hidden w-[4.75rem] overflow-hidden whitespace-nowrap text-[10px] font-semibold leading-tight text-sand-100 phoneland:block ${shift ? "text-left [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]" : "text-center"}`}
+      className={`hidden w-[4.75rem] overflow-hidden whitespace-nowrap text-[11px] font-semibold leading-tight text-sand-100 phoneland:block ${shift ? "text-left [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]" : "text-center"}`}
       title={title}
     >
       <span
@@ -1551,4 +1651,4 @@ const pillStepBtn =
 
 /** « » ayah steps in the compact footer strip — strip height, tighter. */
 const footerStepBtn =
-  "relative grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand-100 hover:text-white active:scale-90 transition-all cursor-pointer disabled:opacity-30 disabled:pointer-events-none before:absolute before:-inset-1 before:content-['']";
+  "relative grid h-7 w-7 shrink-0 place-items-center rounded-full text-sand-100 hover:text-white active:scale-90 transition-all cursor-pointer disabled:opacity-30 disabled:pointer-events-none before:absolute before:-inset-2 before:content-[''] tap-44";

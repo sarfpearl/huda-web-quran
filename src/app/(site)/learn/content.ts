@@ -1,4 +1,5 @@
 /* Copy from the approved design (en/ta dictionaries, verbatim). */
+import { RECITER_COUNT } from "@/lib/data/reciterCounts";
 export const GUIDE_SLUGS = [
   "getting-started",
   "find-a-surah",
@@ -52,7 +53,7 @@ export const LEARN = {
       {
         "n": "3",
         "title": "Press play",
-        "body": "Each word lights up gold as it is recited."
+        "body": "With a Word Sync reciter, each word lights up gold as it is recited."
       }
     ],
     "appGettingStarted": "Install HuDa and open it for the first time.",
@@ -96,7 +97,7 @@ export const LEARN = {
         "slug": "change-reciter",
         "n": "Guide 3",
         "title": "Change the reciter",
-        "body": "Pick one of 51 reciters; HuDa remembers your choice.",
+        "body": `Pick one of ${RECITER_COUNT} reciters; HuDa remembers your choice.`,
         "time": "1 min",
         "tag": "Read the guide →",
         "icon": "people"
@@ -114,7 +115,7 @@ export const LEARN = {
         "slug": "meaning-audio",
         "n": "Guide 5",
         "title": "Hear the meaning after each ayah",
-        "body": "Turn on \"Read the meaning aloud\" — Tamil and English today.",
+        "body": "Turn on \"Read the meaning aloud\" — in six languages today.",
         "time": "1 min",
         "tag": "Read the guide →",
         "icon": "wave"
@@ -205,7 +206,7 @@ export const LEARN = {
       {
         "n": "3",
         "title": "இயக்குங்கள்",
-        "body": "ஓதப்படும் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்."
+        "body": "சொல் ஒத்திசைவு உள்ள காரியுடன், ஓதப்படும் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்."
       }
     ],
     "appGettingStarted": "HuDa-வை நிறுவி முதல் முறையாகத் திறங்கள்.",
@@ -249,7 +250,7 @@ export const LEARN = {
         "slug": "change-reciter",
         "n": "வழிகாட்டி 3",
         "title": "காரியை மாற்ற",
-        "body": "51 காரிகளில் ஒருவரைத் தேர்ந்தெடுங்கள்; உங்கள் தேர்வை HuDa நினைவில் வைக்கும்.",
+        "body": `${RECITER_COUNT} காரிகளில் ஒருவரைத் தேர்ந்தெடுங்கள்; உங்கள் தேர்வை HuDa நினைவில் வைக்கும்.`,
         "time": "1 நிமிடம்",
         "tag": "வழிகாட்டியைப் படியுங்கள் →",
         "icon": "people"

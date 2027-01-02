@@ -26,21 +26,24 @@ export function SiteLangProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<SiteLang>("en");
 
   useEffect(() => {
+    // Keep <html lang> following the user's chosen UI language (even ones
+    // without website copy yet, such as Urdu); SiteShell's own lang attribute
+    // reflects the rendered website copy language (en / ta).
+    let docLang: UiLang = "en";
     try {
       const saved = localStorage.getItem(UI_LANG_KEY);
+      if (saved && isUiLang(saved)) docLang = saved;
       if (saved && isSiteReady(saved)) setLangState(saved);
     } catch {
       /* storage unavailable: English */
     }
+    document.documentElement.lang = docLang;
   }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
 
   const setLang = useCallback((l: UiLang) => {
     if (!isUiLang(l) || !isSiteReady(l)) return;
     setLangState(l);
+    document.documentElement.lang = l;
     try {
       localStorage.setItem(UI_LANG_KEY, l);
     } catch {

@@ -120,7 +120,7 @@ export function ReaderAside({ items, top, title }: { items: AsideItem[]; top: nu
         <ul className="m-0 flex list-none flex-col p-0">
           {items.map((f) => (
             <li key={f.slug} className="border-t border-sand-100">
-              <Link href={`/ayah/${f.slug}`} className="flex min-h-11 items-center justify-between gap-2.5 rounded-[10px] px-1.5 py-3 text-sm text-[#2c322f] no-underline hover:bg-sand-50">
+              <Link prefetch={false} href={`/ayah/${f.slug}`} className="flex min-h-11 items-center justify-between gap-2.5 rounded-[10px] px-1.5 py-3 text-sm text-[#2c322f] no-underline hover:bg-sand-50">
                 <span className={ta ? "font-site-tamil" : ""}>{ta ? f.tamil : f.name}</span>
                 <span className="whitespace-nowrap text-xs text-gold-600">{ta ? f.refTa : f.ref}</span>
               </Link>
@@ -131,7 +131,7 @@ export function ReaderAside({ items, top, title }: { items: AsideItem[]; top: nu
       <div className="rounded-[22px] bg-sand-100 p-[22px]">
         <h2 className={`m-0 text-base font-semibold text-primary-900 ${ta ? "font-site-tamil" : ""}`}>{t.phoneTitle}</h2>
         <p className={`m-0 mb-3 mt-1.5 text-[13px] leading-[1.6] text-[#5a625e] ${ta ? "font-site-tamil" : ""}`}>{t.phoneBody}</p>
-        <Link href="/mobile-app" className={`inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 ${ta ? "font-site-tamil" : ""}`}>
+        <Link prefetch={false} href="/mobile-app" className={`inline-flex min-h-11 items-center text-sm font-semibold text-primary-700 ${ta ? "font-site-tamil" : ""}`}>
           {t.notify}
         </Link>
       </div>

@@ -1,0 +1,183 @@
+#!/bin/bash
+# Pearl Tower kit v2 — hand off confirmed split tasks into this office's Pearl Tower queue.
+# Usage: office/bin/office-split [--runner claude|antigravity] [--no-start] [--ask-each] [--file path] < items.json
+# Stdin/file JSON: {"items":[{"title":"...","scope":"...","runner":"claude|antigravity"}]} or [...]
+set -euo pipefail
+OFF_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+PROJ_ROOT="$(cd "$OFF_DIR/.." && pwd)"
+
+exec /usr/bin/python3 -c '
+import json, os, sys, urllib.error, urllib.request
+
+root_arg = sys.argv[1]
+args = sys.argv[2:]
+
+if "-h" in args or "--help" in args:
+    print(
+        "usage: office/bin/office-split [--runner claude|antigravity] [--no-start] [--ask-each] [--file path]\n"
+        "Reads JSON on stdin or --file: {\"items\":[{\"title\":\"...\",\"scope\":\"...\",\"runner\":\"claude|antigravity\"}]}"
+    )
+    sys.exit(0)
+
+runner_flag = ""
+no_start = False
+ask_each = False
+file_path = ""
+i = 0
+while i < len(args):
+    a = args[i]
+    if a == "--runner":
+        if i + 1 >= len(args):
+            sys.exit("--runner requires claude or antigravity")
+        runner_flag = args[i + 1].strip().lower()
+        i += 2
+    elif a.startswith("--runner="):
+        runner_flag = a.split("=", 1)[1].strip().lower()
+        i += 1
+    elif a == "--no-start":
+        no_start = True
+        i += 1
+    elif a == "--ask-each":
+        ask_each = True
+        i += 1
+    elif a == "--file":
+        if i + 1 >= len(args):
+            sys.exit("--file requires a path")
+        file_path = args[i + 1]
+        i += 2
+    elif a.startswith("--file="):
+        file_path = a.split("=", 1)[1]
+        i += 1
+    else:
+        sys.stderr.write(f"தெரியாத விருப்பம்: {a}\n")
+        sys.exit(1)
+
+if runner_flag and runner_flag not in ("claude", "antigravity"):
+    sys.stderr.write("தவறான --runner: claude அல்லது antigravity மட்டும்.\n")
+    sys.exit(1)
+
+try:
+    raw_txt = open(file_path, encoding="utf-8").read() if file_path else sys.stdin.read()
+except OSError as e:
+    sys.stderr.write(f"கோப்பைப் படிக்க முடியவில்லை: {e}\n")
+    sys.exit(1)
+
+if not raw_txt.strip():
+    sys.stderr.write("வரிசையில் சேர்க்க JSON உள்ளீடு எதுவும் இல்லை.\n")
+    sys.exit(1)
+
+try:
+    data = json.loads(raw_txt)
+except ValueError as e:
+    sys.stderr.write(f"தவறான JSON உள்ளீடு: {e}\n")
+    sys.exit(1)
+
+if isinstance(data, list):
+    items = data
+    payload = {}
+elif isinstance(data, dict) and isinstance(data.get("items"), list):
+    items = data["items"]
+    payload = dict(data)
+else:
+    sys.stderr.write("JSON-இல் '\''items'\'' பட்டியல் இருக்க வேண்டும்.\n")
+    sys.exit(1)
+
+if not items:
+    sys.stderr.write("குறைந்தது 1 பணி தேவை.\n")
+    sys.exit(1)
+
+is_claude = any(os.environ.get(k) for k in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_PROJECT_DIR"))
+is_agy = any(os.environ.get(k) for k in (
+    "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID", "ANTIGRAVITY_ROOT_CONVERSATION_ID",
+    "ANTIGRAVITY_TRAJECTORY_ID", "ANTIGRAVITY_APP_DATA_DIR"
+))
+env_runner = "claude" if is_claude else ("antigravity" if is_agy else "claude")
+default_runner = runner_flag or str(payload.get("defaultRunner") or env_runner).strip().lower()
+if default_runner not in ("claude", "antigravity"):
+    default_runner = "claude"
+
+norm_items = []
+for it in items:
+    if not isinstance(it, dict):
+        sys.stderr.write("ஒவ்வொரு பணியும் JSON object-ஆக இருக்க வேண்டும்.\n")
+        sys.exit(1)
+    title = str(it.get("title") or "").strip()
+    if not title:
+        sys.stderr.write("ஒவ்வொரு பணிக்கும் title தேவை.\n")
+        sys.exit(1)
+    scope = str(it.get("scope") or title).strip()
+    rn = str(it.get("runner") or default_runner).strip().lower()
+    if rn not in ("claude", "antigravity"):
+        sys.stderr.write(f"தவறான கருவி ({rn}): claude அல்லது antigravity மட்டும்.\n")
+        sys.exit(1)
+    norm_items.append({"title": title, "scope": scope, "runner": rn})
+
+hq = os.path.join(os.path.expanduser("~"), ".pearl-tower")
+reg_path = os.path.join(hq, "offices.json")
+hub_path = os.path.join(hq, "hub.json")
+
+port = 8787
+try:
+    hub_cfg = json.load(open(hub_path, encoding="utf-8"))
+    if isinstance(hub_cfg, dict) and hub_cfg.get("port"):
+        port = int(hub_cfg["port"])
+except (OSError, ValueError, TypeError):
+    pass
+
+def norm_p(p):
+    return os.path.realpath(os.path.abspath(os.path.expanduser(p)))
+
+def inside(p, r):
+    return p == r or p.startswith(r.rstrip("/") + "/")
+
+proj_real = norm_p(root_arg)
+office_id = ""
+try:
+    reg = json.load(open(reg_path, encoding="utf-8"))
+    best_len = -1
+    for o in reg.get("offices", []):
+        for p in [o.get("root", "")] + list(o.get("paths", []) or []):
+            if not p:
+                continue
+            rp = norm_p(p)
+            if inside(proj_real, rp) and len(rp) > best_len:
+                office_id = o.get("id", "")
+                best_len = len(rp)
+except (OSError, ValueError):
+    pass
+
+body = {
+    "office": office_id,
+    "root": proj_real,
+    "items": norm_items,
+    "defaultRunner": default_runner,
+    "startFirst": (False if no_start else payload.get("startFirst", True)),
+    "askEach": (True if ask_each else bool(payload.get("askEach", False))),
+}
+
+url = f"http://127.0.0.1:{port}/api/task/queue"
+req = urllib.request.Request(
+    url,
+    data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+    method="POST",
+)
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+try:
+    with opener.open(req, timeout=20) as resp:
+        out = resp.read().decode("utf-8", "replace")
+        print(out)
+except urllib.error.HTTPError as e:
+    err_body = e.read().decode("utf-8", "replace")
+    msg = err_body
+    try:
+        j = json.loads(err_body)
+        msg = j.get("message") or j.get("error") or err_body
+    except ValueError:
+        pass
+    sys.stderr.write(f"Pearl Tower வரிசையில் சேர்க்க முடியவில்லை (HTTP {e.code}): {msg}\n")
+    sys.exit(1)
+except (urllib.error.URLError, OSError) as e:
+    sys.stderr.write(f"Pearl Tower hub-ஐ அடைய முடியவில்லை (127.0.0.1:{port}): {e}. Hub ஓடுகிறதா என்று பாருங்கள்.\n")
+    sys.exit(1)
+' "$PROJ_ROOT" "$@"

@@ -36,7 +36,7 @@ export default function PrivacyPage() {
       className="min-h-[100dvh] bg-[rgb(var(--background))] px-4 py-12 text-[rgb(var(--foreground))] select-text"
     >
       <article className="mx-auto max-w-2xl">
-        <Link href="/" className="inline-flex items-center gap-3">
+        <Link prefetch={false} href="/" className="inline-flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/huda-logo.webp?v=3" alt="" width={48} height={48} className="h-12 w-12" />
           <span className="text-lg font-bold">{siteConfig.fullName}</span>
@@ -138,7 +138,7 @@ export default function PrivacyPage() {
         </div>
 
         <p className="mt-12">
-          <Link href="/" className="font-semibold underline underline-offset-2">
+          <Link prefetch={false} href="/" className="font-semibold underline underline-offset-2">
             Back to HuDa · <span className="font-tamil">முகப்பு</span>
           </Link>
         </p>

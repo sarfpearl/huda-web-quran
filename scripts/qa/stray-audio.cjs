@@ -72,7 +72,7 @@ async function scenario(browser, name, { start, failSurah, prepare, act, expect,
   if (process.env.VERBOSE) page.on("console", (m) => console.log("   console:", m.text().slice(0, 160)));
   if (process.env.VERBOSE) page.on("request", (r) => /\.mp3/.test(r.url()) && console.log("   req:", r.url().slice(-70)));
   // (The held stream keeps "load" from firing: wait for the player instead.)
-  await page.goto(`${BASE}${start}?debug=audio`, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.goto(`${BASE}${start}`, { waitUntil: "domcontentloaded", timeout: 120000 });
   await page.waitForSelector('button[aria-label="Play"]', { state: "attached", timeout: 120000 });
   await page.waitForTimeout(3000);
   const click = (re) =>

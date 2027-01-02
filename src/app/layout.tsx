@@ -3,6 +3,7 @@ import "./globals.css";
 import { fontVariables } from "./fonts";
 import { shareMetadata, siteConfig } from "@/lib/site";
 import { ThemeProvider, themeInitScript } from "@/components/theme/ThemeProvider";
+import { uiLangInitScript } from "@/lib/uiLangInit";
 import { AudioPlayerProvider } from "@/contexts/AudioPlayerContext";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { SurahListenCounter } from "@/components/player/SurahListenCounter";
@@ -45,9 +46,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // The app is always dark: the browser bar too, in light mode as well
+  // The app is always dark: the browser bar too (black, as the scene), in light mode as well
   // (Safari, Android Chrome; Chrome on iOS/iPadOS ignores theme-color).
-  themeColor: "#0f2e25",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
   // App-like: no pinch / double-tap zoom, and no auto-zoom when an input focuses.
@@ -79,6 +80,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: uiLangInitScript }} />
       </head>
       {/* Extensions (Grammarly: data-gr-ext-installed …) add attributes to
           <body> before React hydrates; ignore that attribute-only mismatch. */}

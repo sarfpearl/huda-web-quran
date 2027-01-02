@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face {
+  font-family: 'Poppins';
+  font-weight: 500;
+  font-style: normal;
+  src: url('file:///Users/pearl-9744/Claude/Projects/HuDa-Web/huda-web-quran/src/app/fonts/poppins-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-weight: 600;
+  font-style: normal;
+  src: url('file:///Users/pearl-9744/Claude/Projects/HuDa-Web/huda-web-quran/src/app/fonts/poppins-600.woff2') format('woff2');
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 1080px;
+  height: 1350px;
+  overflow: hidden;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(160deg, #0F5A52 0%, #0A403A 100%);
+  position: relative;
+}
+.headline {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 76px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 78px;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: #F8F3EC;
+}
+.phone {
+  position: absolute;
+  left: 78px;
+  top: 278px;
+  width: 500px;
+  padding: 10px;
+  border-radius: 46px;
+  background: #06211E;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42), inset 0 0 0 1.5px rgba(212, 175, 55, 0.35);
+}
+.screen {
+  width: 100%;
+  border-radius: 36px;
+  overflow: hidden;
+  background: #06211E;
+}
+.screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.side {
+  position: absolute;
+  left: 630px;
+  width: 370px;
+  top: 326px;
+  bottom: 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.logo-tile {
+  background: #F8F3EC;
+  border-radius: 16px;
+  padding: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.logo-tile img {
+  display: block;
+  width: 112px;
+  height: 113px;
+}
+.rule {
+  width: 72px;
+  height: 2px;
+  background: #D4AF37;
+  margin: 42px 0;
+}
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  width: 100%;
+}
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.num {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #E9C46B;
+  color: #E9C46B;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.feature-text {
+  font-weight: 500;
+  font-size: 31px;
+  line-height: 1.24;
+  color: #F8F3EC;
+}
+.url {
+  font-weight: 500;
+  font-size: 25px;
+  letter-spacing: 0.02em;
+  color: #E9C46B;
+}
+</style>
+</head>
+<body>
+  <div class="headline">Huda Web Quran<br>is now live</div>
+
+  <div class="phone">
+    <div class="screen">
+      <img src="file:///Users/pearl-9744/Claude/Projects/HuDa-Web/huda-web-quran/office/grow/2026-12-14-launch/posts/work/app-screen.jpg" alt="Huda Web Quran app screen">
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="logo-tile">
+      <img src="file:///Users/pearl-9744/Claude/Projects/HuDa-Web/huda-web-quran/office/grow/2026-12-14-launch/posts/work/logo_crop.png" alt="HuDa logo">
+    </div>
+    <div class="rule"></div>
+    <div class="features">
+      <div class="feature">
+        <div class="num">1</div>
+        <div class="feature-text">Free reciters<br>with word sync</div>
+      </div>
+      <div class="feature">
+        <div class="num">2</div>
+        <div class="feature-text">Meaning in your<br>own language</div>
+      </div>
+      <div class="feature">
+        <div class="num">3</div>
+        <div class="feature-text">Word-by-word<br>highlight</div>
+      </div>
+    </div>
+    <div class="rule"></div>
+    <div class="url">hudaguidance.com</div>
+  </div>
+</body>
+</html>

@@ -5,6 +5,7 @@
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 15;
 
 export async function GET(req: Request) {
   // Vercel sends `Authorization: Bearer $CRON_SECRET` when CRON_SECRET is set.
@@ -21,6 +22,7 @@ export async function GET(req: Request) {
     headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ p_kind: "surah" }),
     cache: "no-store",
+    signal: AbortSignal.timeout(10000),
   }).catch(() => null);
   if (!res?.ok) return new Response(`Supabase ${res?.status ?? "unreachable"}`, { status: 502 });
   return Response.json({ ok: true, at: new Date().toISOString() });

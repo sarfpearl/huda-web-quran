@@ -18,7 +18,7 @@ export const ABOUT = {
   /** Paragraphs under the maker's logo; **text** is highlighted in gold. */
   makerNote: [
     "I’m **Sarfras (Sarf Pearl)**, a Product Designer who loves turning thoughtful ideas into simple, meaningful experiences.",
-    "Behind this journey are my wife **Afreen Parveen** and my daughter **Huda**, whose love, support, and inspiration keep me moving forward.",
+    "Behind this journey are my wife **Afreen Parveen** and my daughter **Huda**, whose love, support, and inspiration keep me moving forward. Afreen and her younger sister **Juwairiya** also test HuDa and help shape it with their feedback and feature ideas.",
     "After years of designing digital products, I’m now bringing that experience into **HuDa Web Quran** — a personal labour of love that brings design, technology, and the Quran together in one meaningful place.",
   ],
   /** The AI tools HuDa was built with, shown at the foot of the maker card. Empty → hidden. */

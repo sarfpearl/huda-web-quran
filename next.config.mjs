@@ -1,3 +1,5 @@
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -6,6 +8,16 @@ const nextConfig = {
   // A local production build for QA (NEXT_DIST_DIR=.next-prod) must not
   // overwrite the running dev server's .next ("Cannot find module './161.js'").
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Vercel builds fetch /data/… JSON from R2 (src/lib/media.ts dataUrl), so a
+  // deployment needn't carry public/data (177 MB); local dev keeps public/data.
+  // Set NEXT_PUBLIC_DATA_BASE_URL to override (empty string = local /data).
+  // Pages read public/data at build time only (every such route is fully
+  // prerendered, dynamicParams = false), so server bundles needn't carry it.
+  outputFileTracingExcludes: { "*": ["public/data/**"] },
+  env: {
+    NEXT_PUBLIC_DATA_BASE_URL:
+      process.env.NEXT_PUBLIC_DATA_BASE_URL ?? (process.env.VERCEL ? "https://media.hudaguidance.com" : ""),
+  },
   images: {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 512],
@@ -41,10 +53,25 @@ const nextConfig = {
         destination: "https://www.hudaguidance.com/:path",
         permanent: true,
       },
-      // The website moved from /home to / (2026-11-30); the app is at /app.
+      // The website moved from /home to / (2026-11-30); the app moved from /app to /web-quran.
       { source: "/home", destination: "/", permanent: true },
+      { source: "/app", destination: "/web-quran", permanent: false },
     ];
   },
 };
 
-export default nextConfig;
+// Production builds fetch /data/… JSON from R2 (src/lib/media.ts dataUrl), so
+// a deployment needn't carry public/data (~170 MB); `next dev` keeps serving
+// public/data (R2's CORS allows only the live site's origins, not localhost).
+// NEXT_PUBLIC_DATA_BASE_URL overrides either way ("" = local /data).
+export default function config(phase) {
+  const dev = phase === PHASE_DEVELOPMENT_SERVER;
+  return {
+    ...nextConfig,
+    env: {
+      NEXT_PUBLIC_DATA_BASE_URL: process.env.NEXT_PUBLIC_DATA_BASE_URL ?? (dev ? "" : "https://media.hudaguidance.com"),
+      // Server reads of R2 data carry this (src/lib/dataFile.ts): new per deployment.
+      DATA_VERSION: process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || "",
+    },
+  };
+}

@@ -2,15 +2,25 @@
 Returns per-word [begin,end] for a meaning clip given its exact text.
 Guarantees strictly monotonic timings, eliminates multi-pause tail-collapse and 2-sentence drift.
 """
-import os, json, tempfile, subprocess, re, shutil
+import os, sys, json, tempfile, subprocess, re, shutil
 os.environ.setdefault("PYTHONIOENCODING","UTF-8")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts", "lib"))
+import word_map
 from aeneas.executetask import ExecuteTask
 from aeneas.task import Task
 from aeneas.runtimeconfiguration import RuntimeConfiguration
 
 _ESPEAK_BIN = shutil.which("espeak-ng") or shutil.which("espeak") or "/usr/bin/espeak-ng"
 RCONF = RuntimeConfiguration(f"cew=False|tts=espeak|tts_path={_ESPEAK_BIN}")
-LANG = {"en":"eng","ta":"tam"}
+# hi/id/ur/bn: aeneas' classic espeak wrapper has no Urdu or Bengali; its
+# espeak-ng wrapper has all four. en/ta stay on the classic one (their
+# timings must not change).
+_ESPEAK_NG_BIN = shutil.which("espeak-ng") or "/opt/homebrew/bin/espeak-ng"
+RCONF_NG = RuntimeConfiguration(f"cew=False|tts=espeak-ng|tts_path={_ESPEAK_NG_BIN}")
+LANG = {"en":"eng","ta":"tam","hi":"hin","id":"ind","ur":"urd","bn":"ben"}
+NEW_LANGS = ("hi","id","ur","bn")
+def _rconf(lang):
+    return RCONF_NG if lang in NEW_LANGS else RCONF
 EPS = 0.06  # a word shorter than this is "collapsed"
 
 def _dur(mp3):
@@ -38,11 +48,13 @@ def _speech_end(mp3, dur):
         pass
     return dur
 
-def _wlen(w):
+def _wlen(w, lang=None):
+    if lang in NEW_LANGS:
+        return word_map.wlen(w, lang)  # letters + combining marks (vowel signs)
     core = re.sub(r"[^\w஀-௿]", "", w)  # strip punctuation/paren; keep Tamil block
     return max(1, len(core))
 
-def split_clauses(text):
+def split_clauses(text, lang=None):
     tokens = text.strip().split()
     if len(tokens) <= 4:
         return [text]
@@ -51,7 +63,10 @@ def split_clauses(text):
     for i, w in enumerate(tokens):
         curr.append(w)
         if len(curr) >= 2:
-            is_punc = bool(re.search(r'[,;!?:.—][\"\'\)\]}]*$', w))
+            if lang in NEW_LANGS:  # + danda । ॥, Urdu full stop ۔, comma ، ؛ and ؟
+                is_punc = bool(re.search(r'[,;!?:.—।॥۔،؛؟][\"\'\)\]}”’]*$', w))
+            else:
+                is_punc = bool(re.search(r'[,;!?:.—][\"\'\)\]}]*$', w))
             next_is_paren = (i + 1 < len(tokens) and tokens[i+1].startswith('(') and len(curr) >= 3)
             words_left = len(tokens) - (i + 1)
             if (is_punc or next_is_paren) and words_left >= 2:
@@ -154,7 +169,7 @@ def _align_single(mp3, lang, text, offset=0.0):
     task.audio_file_path_absolute = mp3
     task.text_file_path_absolute = tf.name
     task.sync_map_file_path_absolute = outf
-    ExecuteTask(task, rconf=RCONF).execute(); task.output_sync_map_file()
+    ExecuteTask(task, rconf=_rconf(lang)).execute(); task.output_sync_map_file()
     frags = json.load(open(outf))["fragments"]
     if os.path.exists(tf.name): os.unlink(tf.name)
     if os.path.exists(outf): os.unlink(outf)
@@ -170,7 +185,7 @@ def _align_single(mp3, lang, text, offset=0.0):
         anchor = ws[start-1][1] + max(EPS, (ws[start-1][2]-ws[start-1][1]))
         end = max(se, anchor + 0.2, ws[-1][2])
         run = ws[start:]
-        weights = [_wlen(w[0]) for w in run]
+        weights = [_wlen(w[0], lang) for w in run]
         tot = sum(weights) or len(run)
         t = ws[start-1][2]
         span = end - t
@@ -190,7 +205,7 @@ def align(mp3, lang, text):
     dur = _dur(mp3)
     if dur <= 0: return {"words": [], "dur": 0, "repaired": False}
 
-    raw_clauses = split_clauses(text)
+    raw_clauses = split_clauses(text, lang)
     if len(raw_clauses) <= 1 or dur < 3.0:
         ws = _align_single(mp3, lang, text)
         return {"words": ws, "dur": round(dur,3), "repaired": False}
@@ -223,7 +238,7 @@ def align(mp3, lang, text):
         # Enforce minimum positive word durations
         for i in range(len(all_words)):
             w, b, e = all_words[i]
-            min_d = max(0.12, min(0.35, 0.04 * _wlen(w)))
+            min_d = max(0.12, min(0.35, 0.04 * _wlen(w, lang)))
             if e - b < min_d:
                 all_words[i][2] = round(b + min_d, 3)
 

@@ -242,7 +242,7 @@ export default function ContactClient() {
               </button>
               <span className="flex-[1_1_220px] text-[12px] text-[#5a625e]">
                 {t.privacyNote}{" "}
-                <Link href="/legal" className="text-primary-700 hover:text-primary-900">
+                <Link prefetch={false} href="/legal" className="text-primary-700 hover:text-primary-900">
                   {t.privacy}
                 </Link>
               </span>
@@ -265,7 +265,7 @@ export default function ContactClient() {
             <div className="rounded-3xl border border-sand-200 bg-white px-5 py-6 sm:p-7">
               <h2 className="m-0 mb-1.5 text-[16px] font-semibold text-primary-900">{t.maybe}</h2>
               {c.help.map((h, i) => (
-                <Link key={h} href={HELP_HREF[i]} className="box-border flex min-h-11 items-center justify-between gap-2.5 border-t border-sand-100 py-3 text-[14px] text-[#2c322f] no-underline hover:text-primary-700">
+                <Link prefetch={false} key={h} href={HELP_HREF[i]} className="box-border flex min-h-11 items-center justify-between gap-2.5 border-t border-sand-100 py-3 text-[14px] text-[#2c322f] no-underline hover:text-primary-700">
                   {h}
                   <span aria-hidden="true" className="text-gold-600">
                     ›

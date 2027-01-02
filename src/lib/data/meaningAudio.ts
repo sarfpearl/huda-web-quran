@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { mediaUrl } from "@/lib/media";
 import type { TranslationLang } from "./translations";
 import manifest from "./meaningAudioManifest.json";
+import revisions from "./meaningAudioRevisions.json";
 
 /*
  * Meaning audio: after each ayah, a voice reads its meaning — the translation
@@ -17,9 +18,10 @@ import manifest from "./meaningAudioManifest.json";
 
 /** Voices the clips were made in. Lora's files stay on R2 but are no longer played (owner, 2026-12-11). */
 export type MeaningVoice = "cruz" | "lora";
-export type MeaningLang = Extract<TranslationLang, "en" | "ta">;
+export type MeaningLang = Extract<TranslationLang, "en" | "ta" | "hi" | "ur" | "id" | "bn">;
 
-export const isMeaningLang = (lang: TranslationLang): lang is MeaningLang => lang === "en" || lang === "ta";
+const MEANING_LANGS: readonly TranslationLang[] = ["en", "ta", "hi", "ur", "id", "bn"];
+export const isMeaningLang = (lang: TranslationLang): lang is MeaningLang => MEANING_LANGS.includes(lang);
 
 /**
  * The voices a listener can hear in a language. One male voice (Cruz) for
@@ -44,7 +46,7 @@ export function effectiveMeaningVoice(pref: unknown, lang?: TranslationLang): Me
 
 type Manifest = {
   version: number;
-  surahs: Record<MeaningVoice, Record<MeaningLang, number[]>>;
+  surahs: Record<MeaningVoice, Partial<Record<MeaningLang, number[]>>>;
   istiadhah?: Partial<Record<MeaningVoice, MeaningLang[]>>;
 };
 const MANIFEST = manifest as Manifest;
@@ -64,10 +66,27 @@ export function hasMeaningAudio(voice: MeaningVoice, lang: TranslationLang, sura
 
 const pad3 = (n: number) => String(n).padStart(3, "0");
 
+/**
+ * Clips replaced in place on the media server. Clips are cached as immutable
+ * for a year, so a replaced clip gets a query mark (?r=<n>) that browsers
+ * have not cached yet. Tamil 26:126–205 were one ayah ahead (source text
+ * skipped 26:126) and were re-cut on 2026-12-13; the clips listed in
+ * meaningAudioRevisions.json were made again (doubled or missing phrases on
+ * 2026-12-13; laughter, sighs and acted sounds on 2026-12-14; those clips
+ * re-cut at word boundaries and checked word by word on 2026-12-15).
+ */
+const REVISIONS: Record<string, number> = revisions;
+function replacedMark(lang: TranslationLang, surah: number, ayah: number): string {
+  const r = REVISIONS[`${lang}/${surah}:${ayah}`] ?? (lang === "ta" && surah === 26 && ayah >= 126 && ayah <= 205 ? 2 : 0);
+  return r > 1 ? `?r=${r}` : "";
+}
+
 /** The meaning clip of one ayah, or null when it isn't uploaded. */
 export function meaningAudioUrl(voice: MeaningVoice, lang: TranslationLang, surah: number, ayah: number): string | null {
   if (!hasMeaningAudio(voice, lang, surah)) return null;
-  return mediaUrl(`/audio/meaning/v${MANIFEST.version}/${effectiveMeaningVoice(voice, lang)}/${lang}/${pad3(surah)}${pad3(ayah)}.mp3`);
+  return mediaUrl(
+    `/audio/meaning/v${MANIFEST.version}/${effectiveMeaningVoice(voice, lang)}/${lang}/${pad3(surah)}${pad3(ayah)}.mp3${replacedMark(lang, surah, ayah)}`,
+  );
 }
 
 /**

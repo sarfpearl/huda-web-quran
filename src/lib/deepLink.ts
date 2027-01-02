@@ -1,9 +1,10 @@
 import { QURAN_JUZ, QURAN_SURAHS } from "@/lib/data/quran";
+import { RECITER_COUNT, WORD_SYNC_RECITER_COUNT } from "@/lib/data/reciterCounts";
 import { SURAH_NAMES } from "@/lib/data/surahNames";
 
 /**
  * Deep links: /surah/36, /surah/36/3 (an ayah), /juz/30. They open the app on
- * that Surah / Juz; "/app" still lands on Al-Fatihah. While something plays the
+ * that Surah / Juz; "/web-quran" still lands on Al-Fatihah. While something plays the
  * address follows it (DeepLinkSync in ImmersiveHomeClient), so a refresh or a
  * shared link comes back to the same place.
  */
@@ -65,7 +66,7 @@ export function deepLinkSearchMeta(link: DeepLink): { title: string; description
   const s = QURAN_SURAHS[link.surah - 1];
   const [, meaning, tamil] = SURAH_NAMES[link.surah - 1];
   const heading = `Surah ${s.name} (${s.arabicName}) · ${meaning}`;
-  const offer = "Arabic text with Tamil and English translation, 51 reciters, word-by-word sync and Tajweed colours, free on HuDa Guidance.";
+  const offer = `Arabic text with Tamil and English translation, ${RECITER_COUNT} reciters, ${WORD_SYNC_RECITER_COUNT} with word-by-word sync, and Tajweed colours, free on HuDa Guidance.`;
   if (link.ayah > 1) {
     return {
       title: `Surah ${s.name} ${link.surah}:${link.ayah} · Arabic, Tamil & English`,

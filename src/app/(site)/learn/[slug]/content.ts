@@ -1,4 +1,5 @@
 import type { GuideSlug } from "../content";
+import { RECITER_COUNT } from "@/lib/data/reciterCounts";
 
 /*
  * The ten Learn guides, en / ta. Guide 5 (meaning-audio) is the approved
@@ -105,14 +106,14 @@ const EN: ArticleCopy = {
         {
           n: "3",
           title: "Take the short tour",
-          body: "A little lantern then visits each button and says what it does — it takes about half a minute. Tap \"Begin\", or \"Skip\" if you would rather look around yourself.",
+          body: "A little lantern then visits each button and says what it does. On many steps you can tap the real button and try it: see today's prayer times, open the Tajweed colours, change the reciter, or tap Play and hear \"As-salamu alaykum\". Nothing you try is saved. Tap \"Begin\", or \"Skip\" if you would rather look around yourself.",
           shot: "app tour",
           ui: "Begin · Skip",
         },
         {
           n: "4",
           title: "Pick a Surah and listen",
-          body: "The Surah & Juz list opens next. Tap a Surah and the recitation starts. With a Word Sync reciter, each word lights up gold as it is recited.",
+          body: "When the tour ends, the big player opens. Tap the magnifier at the top right for the Surah & Juz list, then tap a Surah and the recitation starts. With a Word Sync reciter, each word lights up gold as it is recited.",
           shot: "Surah & Juz list",
           ui: "Surah · Juz",
         },
@@ -160,7 +161,7 @@ const EN: ArticleCopy = {
       h1: "Change",
       h1Accent: "the reciter",
       time: "1 minute",
-      intro: "HuDa has 51 reciters. Pick the voice you love — HuDa remembers it for next time.",
+      intro: `HuDa has ${RECITER_COUNT} reciters. Pick the voice you love — HuDa remembers it for next time.`,
       tip: "Settings › Reciter opens the same list. Not every reciter has every Juz recorded; HuDa tells you when one isn't available.",
       steps: [
         {
@@ -230,7 +231,7 @@ const EN: ArticleCopy = {
       h1Accent: "after each ayah",
       time: "1 minute",
       intro:
-        "HuDa can read the meaning of each ayah aloud right after it is recited. It works in Tamil and English today; Hindi is coming next, in shā’ Allāh.",
+        "HuDa can read the meaning of each ayah aloud right after it is recited. It works in Tamil, English, Hindi, Urdu, Bengali and Indonesian today.",
       tip: "choose \"Meaning only\" to listen to the meanings one after another, without the recitation — handy while driving.",
       steps: [
         {
@@ -244,7 +245,7 @@ const EN: ArticleCopy = {
         {
           n: "2",
           title: "Switch on \"Read the meaning aloud\"",
-          body: "Choose Tamil or English as the meaning language, then turn on \"Read the meaning aloud\".",
+          body: "Choose Tamil, English, Hindi, Urdu, Bengali or Indonesian as the meaning language, then turn on \"Read the meaning aloud\".",
           shot: "Translation sheet",
           ui: "Read the meaning aloud  ●",
         },
@@ -511,14 +512,14 @@ const TA: ArticleCopy = {
         {
           n: "3",
           title: "சிறு அறிமுகத்தைப் பாருங்கள்",
-          body: "பிறகு ஒரு சிறிய விளக்கு ஒவ்வொரு பொத்தானுக்கும் சென்று அது என்ன செய்கிறது என்று சொல்லும் — அரை நிமிடம் போதும். \"தொடங்கு\"-ஐத் தொடுங்கள்; நீங்களே சுற்றிப் பார்க்க விரும்பினால் \"தவிர்\".",
+          body: "பிறகு ஒரு சிறிய விளக்கு ஒவ்வொரு பொத்தானுக்கும் சென்று அது என்ன செய்கிறது என்று சொல்லும். பல படிகளில் உண்மையான பொத்தானைத் தொட்டே முயன்று பார்க்கலாம்: இன்றைய தொழுகை நேரங்கள், தஜ்வீத் வண்ணங்கள், காரியை மாற்றுதல், Play தொட்டால் \"அஸ்ஸலாமு அலைக்கும்\" என்ற வாழ்த்து. நீங்கள் முயன்றது எதுவும் சேமிக்கப்படாது. \"தொடங்கு\"-ஐத் தொடுங்கள்; நீங்களே சுற்றிப் பார்க்க விரும்பினால் \"தவிர்\".",
           shot: "செயலி அறிமுகம்",
           ui: "தொடங்கு · தவிர்",
         },
         {
           n: "4",
           title: "சூராவைத் தேர்ந்தெடுத்துக் கேளுங்கள்",
-          body: "அடுத்து சூரா & ஜுஸ்உ பட்டியல் திறக்கும். ஒரு சூராவைத் தொட்டதும் ஓதல் தொடங்கும். சொல் ஒத்திசைவு உள்ள காரியுடன், ஓதப்படும் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்.",
+          body: "அறிமுகம் முடிந்ததும் பெரிய player திறக்கும். மேலே வலதுபுறம் உள்ள பூதக்கண்ணாடியைத் தொட்டால் சூரா & ஜுஸ்உ பட்டியல் வரும்; ஒரு சூராவைத் தொட்டதும் ஓதல் தொடங்கும். சொல் ஒத்திசைவு உள்ள காரியுடன், ஓதப்படும் ஒவ்வொரு வார்த்தையும் தங்க நிறத்தில் ஒளிரும்.",
           shot: "சூரா & ஜுஸ்உ பட்டியல்",
           ui: "சூரா · ஜுஸ்உ",
         },
@@ -566,7 +567,7 @@ const TA: ArticleCopy = {
       h1: "காரியை",
       h1Accent: "மாற்ற",
       time: "1 நிமிடம்",
-      intro: "HuDa-வில் 51 காரிகள் உள்ளனர். உங்களுக்குப் பிடித்த குரலைத் தேர்ந்தெடுங்கள் — அடுத்த முறைக்கும் HuDa அதை நினைவில் வைத்திருக்கும்.",
+      intro: `HuDa-வில் ${RECITER_COUNT} காரிகள் உள்ளனர். உங்களுக்குப் பிடித்த குரலைத் தேர்ந்தெடுங்கள் — அடுத்த முறைக்கும் HuDa அதை நினைவில் வைத்திருக்கும்.`,
       tip: "அமைப்புகள் › காரி அதே பட்டியலைத் திறக்கும். எல்லாக் காரிகளிடமும் எல்லா ஜுஸ்உ ஓதல்களும் இல்லை; இல்லாதபோது HuDa அதைச் சொல்லும்.",
       steps: [
         {
@@ -636,7 +637,7 @@ const TA: ArticleCopy = {
       h1Accent: "பொருளைக் கேளுங்கள்",
       time: "1 நிமிடம்",
       intro:
-        "ஒவ்வொரு ஆயத்தும் ஓதப்பட்ட உடனே அதன் பொருளை HuDa வாசித்துக் காட்டும். இப்போது தமிழிலும் ஆங்கிலத்திலும் கிடைக்கிறது; அடுத்து இந்தி வருகிறது, இன் ஷா அல்லாஹ்.",
+        "ஒவ்வொரு ஆயத்தும் ஓதப்பட்ட உடனே அதன் பொருளை HuDa வாசித்துக் காட்டும். இப்போது தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம், இந்தோனேசியம் ஆகிய ஆறு மொழிகளில் கிடைக்கிறது.",
       tip: "ஓதல் இல்லாமல் பொருள்களை மட்டும் ஒன்றன் பின் ஒன்றாகக் கேட்க \"பொருள் மட்டும்\" என்பதைத் தேர்ந்தெடுங்கள் — பயணத்தின்போது வசதியானது.",
       steps: [
         {
@@ -650,7 +651,7 @@ const TA: ArticleCopy = {
         {
           n: "2",
           title: "\"பொருளை வாசித்துக் காட்டு\"-ஐ இயக்குங்கள்",
-          body: "பொருள் மொழியாகத் தமிழ் அல்லது ஆங்கிலத்தைத் தேர்ந்தெடுத்து, \"பொருளை வாசித்துக் காட்டு\"-ஐ இயக்குங்கள்.",
+          body: "பொருள் மொழியாகத் தமிழ், ஆங்கிலம், ஹிந்தி, உருது, வங்காளம் அல்லது இந்தோனேசியத்தைத் தேர்ந்தெடுத்து, \"பொருளை வாசித்துக் காட்டு\"-ஐ இயக்குங்கள்.",
           shot: "மொழிபெயர்ப்புத் தாள்",
           ui: "பொருளை வாசித்துக் காட்டு  ●",
         },

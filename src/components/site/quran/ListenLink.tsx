@@ -12,7 +12,7 @@ export function ListenLink({ onClick, ...p }: React.ComponentProps<typeof Link>)
   const plays = String(p.href).includes("play=1");
   const { primeFromTap } = useAudioPlayer();
   return (
-    <Link
+    <Link prefetch={false}
       {...p}
       onClick={(e) => {
         if (plays) primeFromTap();

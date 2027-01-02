@@ -5,9 +5,8 @@ import { landscapeQuery } from "@/lib/landscape";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import {
-  QURAN_RECITERS,
+  AVAILABLE_RECITERS,
   reciterHasWordTiming,
-  reciterIsUnavailable,
   type QuranReciter,
 } from "@/lib/data/quranReciters";
 import { ActionSheet, PLAYER_GLASS, StickySearch, useIsMobile } from "@/components/ui/ActionSheet";
@@ -114,7 +113,7 @@ export function ReciterPickerModal({
   }, [isOpen, isMobile, onClose, triggerRef]);
 
   const query = searchQuery.trim().toLowerCase();
-  const filteredReciters = QURAN_RECITERS.filter((r) => {
+  const filteredReciters = AVAILABLE_RECITERS.filter((r) => {
     // Segment filter: Word Sync vs Verse Sync (word-not-sync) reciters
     const wantWordSync = syncFilter === "word";
     if (reciterHasWordTiming(r) !== wantWordSync) return false;
@@ -241,7 +240,7 @@ export function ReciterPickerModal({
               ? t(lang, "Continues from the same word")
               : t(lang, "Starts again from Ayah 1")}
           </p>
-          <p className={`mt-0.5 text-[10px] leading-snug text-sand-50/90`}>
+          <p className={`mt-0.5 text-[11px] leading-snug text-sand-50/90`}>
             {syncFilter === "word"
               ? t(lang, "Change the reciter anytime — the recitation carries on from where you are.")
               : t(lang, "If you change to one of these reciters, the {unit} will play again from the beginning.", {
@@ -263,25 +262,18 @@ export function ReciterPickerModal({
           filteredReciters.map((reciter) => {
             const isSelected = selectedReciter.id === reciter.id;
             const hasError = imageErrors[reciter.id];
-            // Its server publishes none of the Surahs: listed, but not playable.
-            const unavailable = reciterIsUnavailable(reciter);
 
             return (
               <button
                 key={reciter.id}
                 ref={isSelected ? selectedItemRef : undefined}
                 type="button"
-                disabled={unavailable}
-                aria-disabled={unavailable || undefined}
                 onClick={() => {
-                  if (unavailable) return;
                   (document.activeElement as HTMLElement | null)?.blur();
                   onSelectReciter(reciter);
                   onClose();
                 }}
-                className={`w-full flex items-center gap-3 p-2 sm:p-2.5 rounded-2xl transition-all text-left border ${
-                  unavailable ? "cursor-not-allowed opacity-45 " : "cursor-pointer "
-                }${
+                className={`w-full flex items-center gap-3 p-2 sm:p-2.5 rounded-2xl transition-all text-left border cursor-pointer ${
                   isSelected
                     ? SELECTED
                     : "bg-white/[0.04] border-white/5 hover:bg-white/[0.08] hover:border-white/15"
@@ -328,7 +320,7 @@ export function ReciterPickerModal({
                     </h4>
                   </div>
                   <p className={`truncate text-[11px] text-sand-300/70 mt-0.5`}>
-                    {unavailable ? t(lang, "Recordings unavailable") : `${reciter.style} · ${reciter.country}`}
+                    {`${reciter.style} · ${reciter.country}`}
                   </p>
                 </div>
 
@@ -349,7 +341,7 @@ export function ReciterPickerModal({
 
   if (isMobile) {
     return (
-      <ActionSheet open={isOpen} onClose={onClose} label={t(lang, "Quran Reciter Selection")} scrollAll header={titleBar}>
+      <ActionSheet open={isOpen} onClose={onClose} label={t(lang, "Quran Reciter Selection")} tourSheet="reciter" scrollAll header={titleBar}>
         <div ref={panelRef} className="flex flex-col select-none">
           {body}
         </div>
@@ -367,6 +359,7 @@ export function ReciterPickerModal({
       }}
       role="dialog"
       aria-modal="true"
+      data-tour-sheet="reciter"
       aria-label={t(lang, "Quran Reciter Selection")}
       className={`absolute top-14 right-0 w-96 z-50 overflow-hidden rounded-3xl outline-none ${PLAYER_GLASS} p-5 pb-0 pointer-events-auto select-none ${pop.closing ? "huda-corner-out" : "huda-corner-in"}`}
     >

@@ -57,3 +57,12 @@ __pycache__/
 /.next-qa
 /.next-qa-prod
 .learn-media/
+
+# Local copies of the R2 CBR streams (hundreds of MB)
+/public/audio/quran-cbr/
+
+# REQ-009 video work files (the finished video is on R2)
+office/requirements/REQ-009/video/stills/
+office/requirements/REQ-009/video/out/
+office/requirements/REQ-009/design-review/
+office/requirements/REQ-009/qa/

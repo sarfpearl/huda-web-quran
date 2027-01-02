@@ -21,6 +21,7 @@ import { ReciterPickerModal } from "./ReciterPickerModal";
 import { MeaningAudioGroup, Switch, type MeaningAudioSettings } from "./MeaningAudioGroup";
 import { isMeaningLang } from "@/lib/data/meaningAudio";
 import { OPEN_RECITERS_EVENT } from "@/lib/settingsEvents";
+import { TOUR_SESSION_EVENT, type TourSessionDetail } from "@/lib/tour/session";
 import { TAJWEED_LEGEND } from "@/lib/data/quranGlyphs";
 import { WaqfLegend } from "./WaqfLegend";
 import { AccountAvatar } from "./AccountAvatar";
@@ -142,6 +143,17 @@ export function ImmersiveHeader({
   useEffect(() => {
     if (!translationSheetOpen) setLangQuery("");
   }, [translationSheetOpen]);
+  // The tap-to-try tour: whatever it opened here closes when its step ends
+  // (Next, Back, Skip, OK; a keyboard Next makes no outside press).
+  useEffect(() => {
+    const onTour = (e: Event) => {
+      if ((e as CustomEvent<TourSessionDetail>).detail?.phase === "begin") return;
+      setActivePopover(null);
+      setTranslationSheetOpen(false);
+    };
+    window.addEventListener(TOUR_SESSION_EVENT, onTour);
+    return () => window.removeEventListener(TOUR_SESSION_EVENT, onTour);
+  }, []);
   const q = langQuery.trim().toLowerCase();
   const langChoices = q ? TRANSLATIONS.filter((c) => matchesTranslation(c, q)) : TRANSLATIONS;
   // Picking a language shows the meaning in it (the title bar switch turns it off).
@@ -199,6 +211,7 @@ export function ImmersiveHeader({
             type="button"
             onClick={focus.onToggle}
             data-tour="show-controls"
+            data-focus-exit=""
             aria-label={t(language, "Show the controls")}
             data-tooltip={t(language, "Show the controls")}
             className={FOCUS_BTN}
@@ -266,6 +279,7 @@ export function ImmersiveHeader({
           open={translationSheetOpen}
           onClose={() => setTranslationSheetOpen(false)}
           label={t(language, "Choose the translation language")}
+          tourSheet="translation"
           scrollAll
           header={
             <>
@@ -403,6 +417,7 @@ export function ImmersiveHeader({
               <div
                 ref={(el) => setCornerOrigin(el, '[data-tour="tajweed"]')}
                 role="dialog"
+                data-tour-sheet="tajweed"
                 aria-label={t(language, "Tajweed colours")}
                 // Capped to the screen. IndoPak: the script tabs and the waqf
                 // chips stay put, only the signs scroll; otherwise all scrolls.
@@ -474,7 +489,7 @@ export function ImmersiveHeader({
             type="button"
             onClick={handleToggleReciterSelector}
             data-tour="reciter"
-            className="pointer-events-auto relative grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer overflow-hidden"
+            className="pointer-events-auto relative grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer tap-44"
             data-tooltip={t(language, "Reciter · {name}", { name: selectedReciter.displayName })}
             aria-label={t(language, "Choose Quran Reciter (Current: {name})", { name: selectedReciter.displayName })}
             aria-expanded={isReciterSelectorOpen}
@@ -499,15 +514,15 @@ export function ImmersiveHeader({
             </div>
           </button>
 
-          {/* Playing indicator — sibling of the button so the button's
-              overflow-hidden (which clips the round avatar) does not clip it. */}
+          {/* Playing indicator — kept outside the photo circle, whose
+              overflow-hidden would clip it. */}
           {isPlayingQuran && (
             <span className="absolute top-0.5 right-0.5 z-10 flex h-2 w-2 pointer-events-none">
               {/* Rippling double ping */}
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-60 [animation-delay:0.6s]" />
+              <span className="animate-ping [animation-iteration-count:3] absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="animate-ping [animation-iteration-count:3] absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-60 [animation-delay:0.6s]" />
               {/* Glowing pulsing core with crisp white edge */}
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500 ring-[1.5px] ring-slate-950/80 shadow-[0_0_8px_2px_rgba(16,185,129,0.95)] animate-pulse" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500 ring-[1.5px] ring-slate-950/80 shadow-[0_0_8px_2px_rgba(16,185,129,0.95)] animate-pulse [animation-iteration-count:3]" />
             </span>
           )}
 
@@ -565,7 +580,7 @@ export function ImmersiveHeader({
 }
 
 const FOCUS_BTN =
-  "pointer-events-auto grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer";
+  "tap-44 pointer-events-auto grid h-9 w-9 min-[360px]:h-10 min-[360px]:w-10 min-[400px]:h-11 min-[400px]:w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-full bg-black/[0.08] backdrop-blur-[6px] border border-white/15 shadow-lg text-white hover:bg-black/20 hover:border-white/30 active:scale-90 transition-all cursor-pointer";
 
 /** Three rule-coloured dots (Tajweed on) or muted outlines (off). */
 function TajweedIcon({ on, className }: { on: boolean; className?: string }) {
