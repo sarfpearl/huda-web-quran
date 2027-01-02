@@ -20,6 +20,7 @@ import { useReminderSummary } from "./RemindersPage";
 import { AccountPage } from "./AccountPage";
 import { loginEnabled } from "@/lib/auth/account";
 import { PAGES_NOTE } from "@/lib/data/quranScript";
+import { toggleAudioDebug } from "@/lib/audioDebug";
 import { isAudioSaveOn, setAudioSave } from "@/lib/audioSave";
 
 /*
@@ -137,7 +138,20 @@ export function SettingsList({ onOpen, onLeave }: { onOpen: (page: SettingsPage)
     setPlace(savedPlace());
     setAudioSaveState(isAudioSaveOn());
   }, []);
+  // Holding the footer 2 s turns the on-phone audio log on or off.
+  const holdRef = useRef<{ timer?: ReturnType<typeof setTimeout>; fired: boolean }>({ fired: false });
+  const startFooterHold = () => {
+    clearTimeout(holdRef.current.timer);
+    holdRef.current.fired = false;
+    holdRef.current.timer = setTimeout(() => {
+      holdRef.current.fired = true;
+      toggleAudioDebug();
+    }, 2000);
+  };
+  const endFooterHold = () => clearTimeout(holdRef.current.timer);
+  useEffect(() => endFooterHold, []);
   const onFooterTap = () => {
+    if (holdRef.current.fired) return;
     const now = Date.now();
     const prev = footerTapRef.current;
     const count = prev.at && now - prev.at <= 2000 ? prev.count + 1 : 1;
@@ -246,7 +260,16 @@ export function SettingsList({ onOpen, onLeave }: { onOpen: (page: SettingsPage)
       </button>
       <SupportSettingsRow onLeave={onLeave} />
       <div className="pt-2 text-center">
-        <button type="button" onClick={onFooterTap} className="cursor-pointer text-xs text-sand-200/60">
+        <button
+          type="button"
+          onClick={onFooterTap}
+          onPointerDown={startFooterHold}
+          onPointerUp={endFooterHold}
+          onPointerLeave={endFooterHold}
+          onPointerCancel={endFooterHold}
+          onContextMenu={(e) => e.preventDefault()}
+          className="cursor-pointer select-none px-6 py-2 text-xs text-sand-200/60 [-webkit-touch-callout:none]"
+        >
           {audioSave ? "HuDa · Audio saving (test): On" : "HuDa"}
         </button>
         {audioSaveToggled && <p className="mt-1 text-xs text-sand-200/60">Close and reopen the app.</p>}
