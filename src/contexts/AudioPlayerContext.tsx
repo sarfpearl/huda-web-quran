@@ -25,11 +25,13 @@ import {
 } from "@/lib/data/service";
 import { cbrMasterUrl, reciterHasSurah } from "@/lib/data/quranReciters";
 import { getSurahByTrackId } from "@/lib/data/quran";
+import { alog, audioDebugOn, elInfo } from "@/lib/audioDebug";
 import { loadMeaningTimings, type SurahMeaningTimings } from "@/lib/data/meaningTimings";
 import { fetchSurahVerses } from "@/lib/data/quranVerses";
 import { fetchSurahGlyphs } from "@/lib/data/quranGlyphs";
 import type { MeaningVoice } from "@/lib/data/meaningAudio";
 import type { TranslationLang } from "@/lib/data/translations";
+import AudioDebugPanel from "@/components/player/AudioDebugPanel";
 import { READING_SYNCED_EVENT } from "@/lib/lastRead";
 import { shouldPersistPlayback } from "@/lib/tour/session";
 import { nextMeaningUrl } from "@/lib/player/nextMeaning";
@@ -617,6 +619,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const onPreludeEndedRef = useRef<(why?: string) => void>(() => {});
   const finishMeaningRef = useRef<(why?: string) => void>(() => {});
   const startHoldRef = useRef<() => void>(() => {});
+  const mainClockLog = () => {
+    const m = audioRef.current;
+    return m
+      ? `main t=${m.currentTime.toFixed(1)} dur=${Number.isFinite(m.duration) ? m.duration.toFixed(1) : m.duration}`
+      : "main=none";
+  };
   const recordKnownDuration = (el: HTMLAudioElement) => {
     const src = el.getAttribute("src") ?? "";
     if (!src || !Number.isFinite(el.duration) || el.duration <= 0) return;
@@ -783,11 +791,14 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
               h.getAttribute("src") !== HOLD_SRC
             ) {
               holdBlobFallbackDoneRef.current = true;
+              alog("hold: blob refused → static file");
               holdOwnAtRef.current = Date.now();
               h.src = HOLD_SRC;
               h.load();
               return attempt(true);
             }
+            if (context === "start") alog(`hold: play() refused ${name}`);
+            else if (context === "restart") alog(`hold: restart refused ${name}`);
             return false;
           });
       };
@@ -822,6 +833,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (recent.length >= HOLD_MAX_RESTARTS) {
         // Keep waiting so `playing` or `visible` retries once the 60 s window has room.
         holdRestartWantedRef.current = true;
+        alog(`hold: restart cap reached (3/60s) (${why})`);
         return;
       }
       recent.push(now);
@@ -829,7 +841,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (!h.getAttribute("src")) h.src = getHoldSrc();
       playHoldWithFallback(h, "restart")
         .then((ok) => {
-          if (!ok) holdRestartWantedRef.current = true;
+          if (ok) alog(`hold: restarted (${why})`);
+          else holdRestartWantedRef.current = true;
         })
         .catch(() => {
           holdRestartWantedRef.current = true;
@@ -866,9 +879,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             now - mediaPauseAtRef.current < 1500 &&
             !systemPauseRef.current?.armed()
           ) {
+            alog(`system-pause: armed holdOnly from sensor lost (${now - mediaPauseAtRef.current}ms after media pause)`);
             systemPauseRef.current?.onSystemPause(mediaPauseAtRef.current, 0, { holdOnly: true });
           }
         },
+        log: (msg) => alog(msg),
       });
     }
     callSensorRef.current.start();
@@ -885,7 +900,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     holdHeardAtRef.current = Date.now();
     if (!h.paused) return;
     if (!h.getAttribute("src")) h.src = getHoldSrc();
-    playHoldWithFallback(h, "start");
+    playHoldWithFallback(h, "start").then((ok) => {
+      if (ok) alog("hold: on");
+    });
   }, [getHoldSrc, startCallSensor, playHoldWithFallback]);
   startHoldRef.current = startHold;
   const stopHold = useCallback((why: string) => {
@@ -901,6 +918,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (!h || h.paused) return;
     holdOwnAtRef.current = Date.now();
     h.pause();
+    alog(`hold: off (${why})`);
   }, []);
 
   const [queue, setQueue] = useState<BayanWithRelations[]>([]);
@@ -994,11 +1012,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
   const current = queue[currentIndex] ?? null;
 
-  // Restore saved preferences & purge legacy demo/debug references
+  // Restore saved preferences & purge legacy demo references
   useEffect(() => {
     try {
-      localStorage.removeItem("huda:debug-audio");
-      localStorage.removeItem("huda:debug-audio-log");
       const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
       if (typeof prefs.volume === "number") setVolumeState(prefs.volume);
       if (typeof prefs.playbackRate === "number")
@@ -2020,12 +2036,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // audio-session effect), not left paused as if the listener had stopped it.
   // An unconfirmed "after-pause" guess keeps userPaused as it was until the
   // call sensor confirms a real interruption.
-  const markCall = useCallback((_why: string, keepUserPaused = false) => {
+  const markCall = useCallback((why: string, keepUserPaused = false) => {
     if (!currentRef.current || pageClosedRef.current) return;
     callAtRef.current = Date.now();
     autoStopAtRef.current = Date.now();
     if (!keepUserPaused) userPausedRef.current = false;
     haltRef.current = true;
+    alog(`call detected (${why}) → ${keepUserPaused ? "waits for sensor interruption" : "resumes after the call"}`);
   }, []);
 
   // from "system": the lock screen's / the system's pause action, which is
@@ -2034,6 +2051,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const pause = useCallback((from?: "system", at?: number, opts?: { skipPauseEl?: HTMLAudioElement }) => {
     holdPauseWatchRef.current?.cancel();
     const when = at ?? Date.now();
+    const who = from === "system" ? (at !== undefined ? "hold watch" : "media action") : "button";
+    alog(`pause() ${who}`);
     const wasCall = callAtRef.current;
     const els = [meaningARef.current, meaningBRef.current, preludeAudioRef.current, audioARef.current, audioBRef.current];
     const wasSounding = els.some((el) => el && !el.paused);
@@ -2053,6 +2072,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           when - sensorLostAtRef.current < 1500 &&
           !systemPauseRef.current?.armed()
         ) {
+          alog(`system-pause: armed holdOnly from recent sensor loss (${when - sensorLostAtRef.current}ms before pause)`);
           systemPauseRef.current?.onSystemPause(when, 0, { holdOnly: true });
         }
       }
@@ -2067,9 +2087,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         callSeenRef.current = true;
       }
       // Played on by itself a moment ago: this pause is the listener's.
-      else if (when - autoResumeAtRef.current < 5 * 60_000) {
-        /* soon after an auto-resume → the listener's stop */
-      }
+      else if (when - autoResumeAtRef.current < 5 * 60_000) alog("pause() system: soon after an auto-resume → the listener's stop");
       // The pause + statechange guess is only for iOS 18, whose session has no
       // `state`; where it has one, a call shows as "interrupted" and a plain
       // lock-screen pause changes the state too (it was taken for a call).
@@ -2107,9 +2125,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // playing unseen would go on with the button on Play.
     for (const el of els) {
       if (el && !el.paused) {
+        const label = el === meaningAudioRef.current ? "meaning" : el === meaningARef.current || el === meaningBRef.current ? "meaning-standby" : el === preludeAudioRef.current ? "prelude" : el === audioRef.current ? "main" : "standby";
         if (from === "system" && (el === skipPauseEl || (at === undefined && leaveToIosRef.current?.isWaiting(el)))) {
+          alog(`pause() skip (left to iOS) ${elInfo(label, el)}`);
           continue;
         }
+        alog(`pause() ${elInfo(label, el)}`);
         el.pause();
       }
     }
@@ -2153,6 +2174,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             ? isPreludeRef.current
             : !meaningRef.current && !isPreludeRef.current);
       if (stillMatches) {
+        alog(`resume(): running held end (${pend.kind})`);
         setIsPlaying(true);
         pend.run();
         return;
@@ -2160,6 +2182,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }
     const mel = meaningAudioRef.current;
     if (meaningRef.current && mel) {
+      alog(`resume() ${elInfo("meaning", mel)}`);
       showLoadingIfStalled(() => meaningAudioRef.current);
       syncLockEligibleRef.current();
       markOwnPlay();
@@ -2170,12 +2193,14 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         }
         clearTimeout(waitingTimerRef.current);
         setIsLoading(false);
+        alog(`play() refused (meaning): ${e?.name} ${e?.message ?? ""}`);
         setIsPlaying(false);
       });
       return;
     }
     if (isPreludeRef.current && preludeAudioRef.current) {
       const pel = preludeAudioRef.current;
+      alog(`resume() ${elInfo("prelude", pel)}`);
       showLoadingIfStalled(() => preludeAudioRef.current);
       syncLockEligibleRef.current();
       markOwnPlay();
@@ -2188,13 +2213,15 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         .catch((e) => {
           if (playOvertaken(e)) return;
           clearTimeout(waitingTimerRef.current);
+          alog(`play() refused (prelude): ${e?.name} ${e?.message ?? ""}`);
           setIsLoading(false);
         });
       return;
     }
-    if (!current) return;
+    if (!current) return alog("resume(): nothing loaded");
     const el = audioRef.current;
-    if (!el) return;
+    if (!el) return alog("resume(): no audio element");
+    alog(`resume() ${elInfo("main", el)}${el.error ? ` error=${el.error.code}` : ""}`);
     // Preserve where to reload from: last played time, else a pending seek,
     // else the load's forced start (so a failed first load doesn't reset to 0:00).
     const preserveReloadStart = () => {
@@ -2234,6 +2261,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (meaningOnlyRef.current && !ayahSeqRef.current && !recitingRef.current) {
       if (meaningOnlyOverRef.current) {
         meaningOnlyOverRef.current = false;
+        alog("meaning only: over — the Surah again from its opening");
         playFromQueueRef.current(currentIndexRef.current);
         return;
       }
@@ -2241,6 +2269,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // placed yet: the clock still reads 0 and meaning only began at 2:1.
       // Wait for loadCurrent's onLoaded (registered first, so it runs first).
       if (forcedSeekPendingRef.current && el.readyState < 1) {
+        alog("meaning only: waits for the cued ayah's start");
         showLoadingIfStalled(() => audioRef.current, true);
         el.addEventListener(
           "loadedmetadata",
@@ -2261,6 +2290,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (playOvertaken(e)) return;
       clearTimeout(waitingTimerRef.current);
       setIsLoading(false);
+      alog(`play() refused (main): ${e?.name} ${e?.message ?? ""}`);
       setIsPlaying(false);
     });
     kickIfStuck(el);
@@ -2554,7 +2584,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
               ? preludeAudioRef.current
               : audioRef.current;
           if (el === activeEl) {
-            if (!leaveToIosRef.current?.isWaiting(el)) {
+            if (leaveToIosRef.current?.isWaiting(el)) {
+              alog("leave-to-ios: playing during the wait, ignored");
+            } else {
               // Real playback resumed: clear any pending post-call resume markers
               // and any saved initial load start that has now started playing.
               leaveToIosRef.current?.forget();
@@ -2564,6 +2596,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
               callEndedAtRef.current = 0;
               if (el === audioRef.current) initialLoadStartRef.current = null;
               if (soundHalted() && !el.paused) {
+                alog(`playing while halted → going on ${elInfo("active", el)}`);
                 haltRef.current = false;
                 userPausedRef.current = false;
                 startHoldRef.current();
@@ -2596,6 +2629,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
     if (h) {
       const onHoldPlay = () => {
+        alog("hold event: play");
         if (Date.now() - holdOwnPlayAtRef.current > 500 && !pageClosedRef.current) {
           systemPauseRef.current?.onHoldSelfPlay();
         }
@@ -2690,7 +2724,20 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       now: () => Date.now(),
       setTimer: (fn, ms) => setTimeout(fn, ms),
       clearTimer: (id) => clearTimeout(id),
-      log: () => {},
+      log: (msg) => alog(msg),
+      describe: (el) =>
+        elInfo(
+          el === meaningAudioRef.current
+            ? "meaning"
+            : el === meaningARef.current || el === meaningBRef.current
+              ? "meaning-standby"
+              : el === preludeAudioRef.current
+                ? "prelude"
+                : el === audioRef.current
+                  ? "main"
+                  : "standby",
+          el
+        ),
     });
     const watch = createHoldPauseWatch({
       now: () => Date.now(),
@@ -2727,6 +2774,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         };
       },
       stop: (pausedAt) => {
+        alog("hold: paused by the system (a call / another app's sound) → everything pauses");
         holdWantedRef.current = false;
         holdRestartWantedRef.current = false;
         autoStopAtRef.current = Date.now();
@@ -2742,9 +2790,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         }
       },
       keep: () => {
+        alog("hold: paused alone (lock) → recitation goes on");
         restartHoldRef.current("lock");
       },
-      log: () => {},
+      log: (msg) => alog(msg),
     });
     const sysPause = createSystemPauseController({
       now: () => Date.now(),
@@ -2759,12 +2808,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         const els = [meaningARef.current, meaningBRef.current, preludeAudioRef.current, audioARef.current, audioBRef.current];
         return els.some((el) => Boolean(el && !el.paused && !el.ended));
       },
-      resume: () => {
+      resume: (why) => {
         if (pageClosedRef.current) return;
+        alog(`system-pause: auto-resume (${why})`);
         autoResumeAtRef.current = Date.now();
         mediaActionsRef.current.resume({ auto: true });
       },
-      log: () => {},
+      log: (msg) => alog(msg),
     });
     holdPauseWatchRef.current = watch;
     leaveToIosRef.current = leaveToIos;
@@ -2786,7 +2836,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // pause did nothing (owner's iPhone, 2026-11-18). Hiding the app (home
   // screen, lock) is visibilitychange, not pagehide: playing on there stays.
   useEffect(() => {
-    const onPageHide = () => {
+    const onPageHide = (e: PageTransitionEvent) => {
+      alog(`pagehide persisted=${e.persisted} → stop all audio`);
       // Refresh before callAtRef is cleared and before pause: iOS can fire a
       // call-like state change right before reloading the page.
       const now = Date.now();
@@ -2797,11 +2848,17 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const activeOrCall = playing || callAtRef.current > 0 || live;
       if (shouldPersistPlayback()) {
         writeResumeClose({ at: now, live });
+        alog(`resume close: live=${live} playing=${playing} callAgo=${callAt > 0 ? now - callAt : "-"}ms`);
       }
       if (placeRef.current && shouldPersistPlayback() && activeOrCall) {
         const refreshed = { ...placeRef.current, at: now };
         placeRef.current = refreshed;
         writeResumePlace(refreshed);
+        alog(
+          refreshed.kind === "surah"
+            ? `resume place saved on pagehide: surah ${refreshed.surah} t=${Math.floor(refreshed.position)}s reciter=${refreshed.reciter}`
+            : `resume place saved on pagehide: juz ${refreshed.juz} idx=${refreshed.index} reciter=${refreshed.reciter}`
+        );
       }
       pageClosedRef.current = true;
       callAtRef.current = 0;
@@ -2918,8 +2975,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     const session = (navigator as Navigator & { audioSession?: EventTarget & { state?: string; type?: string } }).audioSession;
     if (!session || typeof session.addEventListener !== "function") {
+      alog("navigator.audioSession: not supported — no resume after a call");
       return;
     }
+    alog(`audioSession ready: state=${session.state} type=${session.type}`);
     const timers: ReturnType<typeof setTimeout>[] = [];
     // Owner, 2026-12-12: the recitation sounded on while the phone was still
     // ringing and stopped only once the call was answered — iOS no longer
@@ -2936,12 +2995,15 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }
       for (const x of [meaningARef.current, meaningBRef.current, preludeAudioRef.current, audioARef.current, audioBRef.current]) {
         if (x && !x.paused) {
+          const label = x === meaningAudioRef.current ? "meaning" : x === meaningARef.current || x === meaningBRef.current ? "meaning-standby" : x === preludeAudioRef.current ? "prelude" : "main";
           if (leaveToIosRef.current?.isWaiting(x)) {
+            alog(`call (${why}) → skip (left to iOS) ${elInfo(label, x)}`);
             continue;
           }
           if (leaveToIosRef.current?.isLeft(x)) {
             leaveToIosRef.current.forget();
           }
+          alog(`call (${why}) → pause ${elInfo(label, x)}`);
           x.pause();
         }
       }
@@ -2956,7 +3018,15 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     };
     document.addEventListener("play", onAnyPlay, true);
     document.addEventListener("playing", onAnyPlay, true);
-    const tryResume = () => {
+    let lastPollSkipKey = "";
+    const logSkip = (why: string, msg: string, key = msg) => {
+      if (why === "poll") {
+        if (key === lastPollSkipKey) return;
+        lastPollSkipKey = key;
+      }
+      alog(`tryResume(${why}) skip: ${msg}`);
+    };
+    const tryResume = (why: string) => {
       const at = callAtRef.current;
       if (pageClosedRef.current) {
         callAtRef.current = 0;
@@ -2964,6 +3034,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         return;
       }
       if (!at || session.state === "interrupted" || callSensorRef.current?.state() === "interrupted" || userPausedRef.current) {
+        logSkip(
+          why,
+          `callAt=${at ? `${Math.round((Date.now() - at) / 1000)}s ago` : 0} state=${session.state} sensor=${callSensorRef.current?.state()} userPaused=${userPausedRef.current}`,
+          `callAt=${at ? "set" : 0} state=${session.state} sensor=${callSensorRef.current?.state()} userPaused=${userPausedRef.current}`
+        );
         return;
       }
       // Without audioSession.state (iOS 18/27): only resume when the
@@ -2973,9 +3048,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (session.state === undefined) {
         if (callSeenRef.current) {
           if (callSensorRef.current?.state() === "interrupted") {
+            logSkip(why, "still interrupted");
             return;
           }
           if (callEndedAtRef.current > 0 && Date.now() - callEndedAtRef.current > 60_000) {
+            logSkip(why, "interruption ended > 60 s ago → clear markers");
             callAtRef.current = 0;
             callSeenRef.current = false;
             callGuessAtRef.current = 0;
@@ -2983,16 +3060,21 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             return;
           }
           if (callSensorRef.current?.state() !== "running") {
+            logSkip(why, `sensor=${callSensorRef.current?.state()}`);
             return;
           }
         } else {
+          logSkip(why, "no audio-session state and no confirmed interruption → stays paused");
           callAtRef.current = 0;
           return;
         }
       } else if (Date.now() - at > 10 * 60_000) {
+        logSkip(why, "call over 10 min ago");
         callAtRef.current = 0;
         return;
       }
+      lastPollSkipKey = "";
+      alog(`tryResume(${why}) → resume()`);
       autoResumeAtRef.current = Date.now();
       mediaActionsRef.current.resume({ auto: true });
     };
@@ -3007,6 +3089,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           now - mediaPauseAtRef.current < 1500 &&
           !systemPauseRef.current?.armed()
         ) {
+          alog(`system-pause: armed holdOnly from sensor interrupted (${now - mediaPauseAtRef.current}ms after media pause)`);
           systemPauseRef.current?.onSystemPause(mediaPauseAtRef.current, 0, { holdOnly: true });
         }
         const realEls = [
@@ -3033,9 +3116,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           callEndedAtRef.current = Date.now();
           if (callAtRef.current && callSeenRef.current && !userPausedRef.current) {
             timers.push(
-              setTimeout(() => tryResume(), 300),
-              setTimeout(() => tryResume(), 1300),
-              setTimeout(() => tryResume(), 3300),
+              setTimeout(() => tryResume("context +300ms"), 300),
+              setTimeout(() => tryResume("context +1.3s"), 1300),
+              setTimeout(() => tryResume("context +3.3s"), 3300),
             );
           }
         } else {
@@ -3046,6 +3129,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       },
     };
     const onState = (why = "statechange") => {
+      alog(`${why}: session=${session.state} visible=${document.visibilityState} ${elInfo("main", audioRef.current)} meaning=${!!meaningRef.current} prelude=${isPreludeRef.current} userPaused=${userPausedRef.current} sysPause=${interruptedRef.current ? `${Math.round((Date.now() - interruptedRef.current) / 1000)}s ago` : 0}`);
       if (why === "statechange") stateChangeAtRef.current = Date.now();
       if (session.state === "interrupted") {
         // Only if it was on: playing still, or just paused by the system.
@@ -3084,6 +3168,20 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         elementPlayingSince: activeEl ? (playingSinceRef.current.get(activeEl) ?? 0) : 0,
         elementCurrentTime: activeEl?.currentTime ?? 0,
       });
+      if (
+        why === "statechange" &&
+        guess === "none" &&
+        activeEl &&
+        !activeEl.paused &&
+        !activeEl.ended &&
+        audioDebugOn()
+      ) {
+        const ago = (ts: number) => (ts > 0 ? `${Math.round((now - ts) / 1000)}s` : "-");
+        const steadySince = playingSinceRef.current.get(activeEl) ?? 0;
+        alog(
+          `statechange ignored: play ${ago(lastPlayAtRef.current)} ago, own pause ${ago(lastOwnPauseAtRef.current)} ago, auto-resume ${ago(autoResumeAtRef.current)} ago, steady ${ago(steadySince)}`
+        );
+      }
       if (guess === "after-pause") {
         const guessedAt = now;
         callGuessAtRef.current = guessedAt;
@@ -3108,9 +3206,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         }, 90_000));
         return;
       }
-      tryResume();
+      tryResume("now");
       // iOS can refuse play() for a moment after the call hangs up.
-      timers.push(setTimeout(() => tryResume(), 1000), setTimeout(() => tryResume(), 3000));
+      timers.push(setTimeout(() => tryResume("+1s"), 1000), setTimeout(() => tryResume("+3s"), 3000));
     };
     // After a call iOS doesn't always say it's over (an answered call ended
     // with no event at all in the owner's log), and a resume can "play" with
@@ -3131,33 +3229,70 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (!el || el.paused) {
         lastT = -1;
         frozen = 0;
-        tryResume();
+        tryResume("poll");
         return;
       }
       if (lastT >= 0 && el.currentTime - lastT > 0.5) {
+        alog(`playing again after the call ${elInfo("now", el)}`);
         callAtRef.current = 0;
         lastT = -1;
         frozen = 0;
         return;
       }
       if (lastT >= 0 && ++frozen >= 2) {
+        alog(`stuck after the call ${elInfo("now", el)} → play again`);
         frozen = 0;
         el.pause();
         syncLockEligibleRef.current();
         markOwnPlay();
-        el.play().catch(() => {});
+        el.play().catch((e) => alog(`play() refused (kick): ${e?.name}`));
       }
       lastT = el.currentTime;
     }, 2000);
     const onStateChange = () => onState();
     const onShow = () => {
       if (document.visibilityState === "visible") onState("visible");
+      else alog(`hidden: session=${session.state} ${elInfo("main", audioRef.current)} meaning=${!!meaningRef.current} prelude=${isPreludeRef.current} hold=${holdAudioRef.current ? !holdAudioRef.current.paused : "none"}`);
     };
+    let lastBeatAt = Date.now();
+    let lastBeatLogAt = 0;
+    let lastBeatSummary = "";
+    let lastBeatEl: HTMLAudioElement | null = null;
+    let lastBeatT = 0;
+    const elState = (el: HTMLAudioElement | null | undefined) => (!el ? "none" : el.paused ? "paused" : "playing");
+    const beat = audioDebugOn()
+      ? setInterval(() => {
+          const beatNow = Date.now();
+          const gap = beatNow - lastBeatAt;
+          lastBeatAt = beatNow;
+          if (gap > 3000) alog(`asleep ${Math.round(gap / 1000)}s (timers stopped)`);
+          const activeEl = meaningRef.current
+            ? meaningAudioRef.current
+            : isPreludeRef.current ? preludeAudioRef.current : audioRef.current;
+          const t = activeEl?.currentTime ?? 0;
+          const moved = activeEl === lastBeatEl && t > lastBeatT + 0.01 ? "moving" : "still";
+          lastBeatEl = activeEl;
+          lastBeatT = t;
+          const summary = `vis=${document.visibilityState} main=${elState(audioRef.current)} meaning=${elState(meaningAudioRef.current)} prelude=${elState(preludeAudioRef.current)} ${moved} hold=${elState(holdAudioRef.current)} sensor=${callSensorRef.current?.state() ?? "-"} call=${callAtRef.current ? "yes" : "no"} callSeen=${callSeenRef.current} userPaused=${userPausedRef.current}`;
+          const anythingOn =
+            Boolean(audioRef.current && !audioRef.current.paused) ||
+            Boolean(meaningAudioRef.current && !meaningAudioRef.current.paused) ||
+            Boolean(preludeAudioRef.current && !preludeAudioRef.current.paused) ||
+            Boolean(holdAudioRef.current && !holdAudioRef.current.paused) ||
+            Boolean(callAtRef.current);
+          if (summary !== lastBeatSummary || (anythingOn && beatNow - lastBeatLogAt >= 15_000)) {
+            lastBeatSummary = summary;
+            lastBeatLogAt = beatNow;
+            alog(`beat: ${summary} t=${t.toFixed(1)}`);
+          }
+        }, 1000)
+      : null;
     session.addEventListener("statechange", onStateChange);
     document.addEventListener("visibilitychange", onShow);
     return () => {
       timers.forEach(clearTimeout);
       clearInterval(poll);
+      if (beat) clearInterval(beat);
       session.removeEventListener("statechange", onStateChange);
       document.removeEventListener("visibilitychange", onShow);
       document.removeEventListener("play", onAnyPlay, true);
@@ -3613,7 +3748,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }
   }, []);
 
-  const onPreludeEnded = useCallback(() => {
+  const onPreludeEnded = useCallback((why = "ended event") => {
+    alog(`onPreludeEnded (${why}) ${mainClockLog()}`);
     // A prelude's meaning is being read (the Isti'adhah's prelude, paused
     // just before its end, still fires `ended`): on only once it is over.
     if (meaningRef.current?.then === "prelude") return;
@@ -3710,7 +3846,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if ((src.includes("fatihah-prelude") || src.includes("istiadhah")) && pel.currentTime >= PRELUDE_AUDIO.fatihah.istiadhahEndTime) {
       if (soundHalted()) return;
       pel.pause();
-      onPreludeEnded();
+      onPreludeEnded("timeline");
       return;
     }
     setPreludeCurrentTime(pel.currentTime);
@@ -3723,7 +3859,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // otherwise this reset the new track to 0 (ayah 1 flashed on reciter change).
     if (!isPreludeRef.current) return;
     console.warn("[Huda Audio] Prelude playback failed, continuing to main reciter audio");
-    onPreludeEnded();
+    onPreludeEnded("prelude error");
   }, [onPreludeEnded]);
 
   // Word-accurate clock: see setTimeBoundary in AudioPlayerApi. Only the
@@ -3970,6 +4106,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     const surah = getSurahByTrackId(currentRef.current?.id ?? "");
     const lastKey = meaningCuesRef.current[meaningCuesRef.current.length - 1]?.key;
     if (surah && lastKey && lastKey !== `${surah.number}:${surah.verses - 1}` && tries < 16) {
+      alog(`meaning only: cues still loading (to ${lastKey}) — waits`);
       return false;
     }
     if (meaningCuesRef.current.length) {
@@ -4007,6 +4144,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       return;
     }
     if (tries >= 40) {
+      alog("meaning only: the Surah's meanings never came — stopped");
       setIsLoading(false);
       setIsPlaying(false);
       return;
@@ -4017,7 +4155,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }, 250);
   };
   meaningOnlyFromRef.current = meaningOnlyFrom;
-  const finishMeaning = useCallback(() => {
+  const finishMeaning = useCallback((why = "ended event") => {
+    alog(`finishMeaning (${why}) ${mainClockLog()}`);
     const m = meaningRef.current;
     if (!m) return;
     cancelMeaning();
@@ -4333,6 +4472,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const heard = mel.currentTime;
       const swap = (at: number) => {
         if (meaningRef.current !== m) return;
+        alog(`meaning: voice or language changed, ${key} again from ${at.toFixed(2)} s`);
         meaningRetryRef.current = 0;
         meaningStartAtRef.current = at > 0.1 ? { key, at } : null;
         mel.src = url;
@@ -4430,7 +4570,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     return true;
   };
 
-  const onEnded = useCallback(() => {
+  const onEnded = useCallback((why = "ended event") => {
+    alog(`onEnded (${why}) ${mainClockLog()}`);
     // Per-ayah Juz sequence: advance to the next ayah in the chosen voice.
     const seq = ayahSeqRef.current;
     if (seq) {
@@ -4828,6 +4969,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // An ayah clip reaching its end pauses too, right before the next one
       // starts: keep the pause icon instead of flashing play for a frame.
       if (ayahSeqRef.current && e.currentTarget.ended) return;
+      alog(`pause event ${elInfo("main", e.currentTarget)} userPaused=${userPausedRef.current} prelude=${isPreludeRef.current}`);
       // Not the listener: the system (a call) — see the audio-session effect.
       if (!userPausedRef.current && !e.currentTarget.ended && !isPreludeRef.current) interruptedRef.current = Date.now();
       if (!isPreludeRef.current) {
@@ -4838,6 +4980,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       pushLockPositionRef.current();
     }),
     onPlaying: fromActive((e) => {
+      alog(`playing ${elInfo("main", e.currentTarget)}`);
       // Release the hidden warmer once the real element plays this URL.
       const warmEl = warmAudioRef.current;
       if (warmEl && warmEl.getAttribute("src") && warmEl.getAttribute("src") === e.currentTarget.getAttribute("src")) {
@@ -4957,6 +5100,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (el.getAttribute("src") === SILENT_WAV) return;
       if (ayahSeqRef.current) {
         if (meaningRef.current) {
+          alog(`ended ignored (meaning up during Juz) ${elInfo("main", el)}`);
           return;
         }
         if (soundHalted()) {
@@ -4966,9 +5110,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             src: el.getAttribute("src"),
             run: () => onEndedRef.current("resume"),
           };
+          alog("end waits (main)");
           return;
         }
-        onEnded();
+        onEnded("ended event");
         return;
       }
       const src = el.getAttribute("src") ?? "";
@@ -4987,6 +5132,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           });
       if (verdict === "refuse") {
         endRefusalsRef.current = { src, at: el.currentTime, n: refusals + 1 };
+        alog(`ended ignored (not the end) ${elInfo("main", el)} dur=${el.duration} known=${knownDuration}`);
         if (!src) return;
         const at = isPreludeRef.current ? currentTrimOffsetRef.current : lastRawTimeRef.current || currentTrimOffsetRef.current;
         const playOn =
@@ -5017,6 +5163,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         return;
       }
       if (verdict === "stop") {
+        alog(`ended stopped (false end) ${elInfo("main", el)} dur=${el.duration} known=${knownDuration}`);
         const at = lastRawTimeRef.current || currentTrimOffsetRef.current;
         setIsLoading(false);
         setIsPlaying(false);
@@ -5050,9 +5197,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
           src: el.getAttribute("src"),
           run: () => onEndedRef.current("resume"),
         };
+        alog("end waits (main)");
         return;
       }
-      onEnded();
+      onEnded("ended event");
     }),
     onError: fromActive(onError),
   };
@@ -5097,6 +5245,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       pushLockPositionRef.current();
     }),
     onPlaying: fromActiveMeaning((e) => {
+      alog(`playing ${elInfo("meaning", e.currentTarget)}`);
       const m = meaningRef.current;
       if (!m) return;
       applyMediaMetadata();
@@ -5132,6 +5281,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // Paused from outside (a call, another app's sound): show play.
     onPause: fromActiveMeaning((e) => {
       const el = e.currentTarget;
+      alog(`pause event ${elInfo("meaning", el)} userPaused=${userPausedRef.current}`);
       if (meaningRef.current && !el.ended && el.getAttribute("src")) {
         if (!userPausedRef.current) interruptedRef.current = Date.now();
         clearTimeout(waitingTimerRef.current);
@@ -5153,6 +5303,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         el.currentTime < 0.3 ||
         (Number.isFinite(el.duration) && el.duration > 1.5 && el.currentTime < el.duration - 1)
       ) {
+        alog(`meaning ended ignored (false end) ${elInfo("meaning", el)} dur=${el.duration}`);
         if (retryMeaning()) return;
       }
       const m = meaningRef.current;
@@ -5160,13 +5311,14 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const held = { kind: "meaning" as const, el, src, run: () => finishMeaningRef.current("resume") };
       if (soundHalted()) {
         pendingEndRef.current = held;
+        alog("end waits (meaning)");
         return;
       }
       // Locked with nothing else sounding, iOS could end the audio session in
       // the gap: straight on then.
       const hold = holdAudioRef.current;
       if (document.hidden && isAppleTouch() && (!hold || hold.paused)) {
-        finishMeaning();
+        finishMeaning("ended event");
         return;
       }
       // A breath before the next ayah (AYAH_GAP_MS). The end is held meanwhile,
@@ -5191,12 +5343,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }),
     // A clip that fails to load is tried once more, then skipped.
     onError: fromActiveMeaning(() => {
-      if (meaningRef.current && !retryMeaning()) finishMeaning();
+      if (meaningRef.current && !retryMeaning()) finishMeaning("error");
     }),
   };
 
   return (
     <AudioPlayerContext.Provider value={value}>
+      <AudioDebugPanel />
       {/* The hold (see HOLD_SRC): keeps an iPhone's audio session up between
           clips. On lock iOS can pause only the hold while the real clip plays
           on, so hold-pause.ts checks the active clip before stopping. */}
@@ -5206,6 +5359,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         loop
         preload="none"
         onPause={() => {
+          alog("hold event: pause");
           const notOurs = Date.now() - holdOwnAtRef.current >= 500;
           if (notOurs) systemPauseRef.current?.onHoldPause();
           if (!holdWantedRef.current || !notOurs) return;
@@ -5240,7 +5394,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             pushLockPositionRef.current();
           }
         }}
-        onPlaying={() => {
+        onPlaying={(e) => {
+          alog(`playing ${elInfo("prelude", e.currentTarget)}`);
           applyMediaMetadata();
           if (isPreludeRef.current) {
             clearTimeout(waitingTimerRef.current);
@@ -5252,6 +5407,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         // when a switch already started it again, or it was emptied.
         onPause={(e) => {
           const el = e.currentTarget;
+          alog(`pause event ${elInfo("prelude", el)} userPaused=${userPausedRef.current}`);
           // (Paused for the Isti'adhah's meaning: not that.)
           if (isPreludeRef.current && !meaningRef.current && el.paused && !el.ended && el.getAttribute("src")) {
             if (!userPausedRef.current) interruptedRef.current = Date.now();
@@ -5283,9 +5439,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
               src: el.getAttribute("src"),
               run: () => onPreludeEndedRef.current("resume"),
             };
+            alog("end waits (prelude)");
             return;
           }
-          onPreludeEnded();
+          onPreludeEnded("ended event");
         }}
         onError={onPreludeError}
       />
