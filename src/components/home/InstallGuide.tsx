@@ -482,6 +482,7 @@ export function InstallGuide() {
         <>
           <motion.div
             key="install-scrim"
+            data-scrim=""
             className="absolute inset-0 z-[60] bg-black/55"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

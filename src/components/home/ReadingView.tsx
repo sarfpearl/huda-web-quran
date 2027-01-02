@@ -1004,7 +1004,7 @@ export function ReadingView({
           )}
           {words}
           {/* Icon, ayah number and « Sajdah » keep to one line. */}
-          <span className="whitespace-nowrap">
+          <span className={p.end ? "quran-word-tail whitespace-nowrap" : "whitespace-nowrap"}>
             {/* Ayah of prostration: the Sajdah icon, in place of the font's ۩. */}
             {p.end && isSajdah(ref.surah, ref.ayah) && (
               <PrayerRugIcon
