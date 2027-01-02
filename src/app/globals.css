@@ -189,8 +189,32 @@
      the scrim scrolls with the page and dims the picture out there too. */
   html.safari-flow [data-scrim] {
     position: absolute;
+    inset: 0 calc(-2 * var(--safari-side)) -260px calc(-1 * var(--safari-side));
+  }
+  /* The same for the tour and its invite chip: a fixed box over the whole
+     page turns Safari's side strip and bottom bar flat black. They move onto
+     the page, over the screen's own spot (runway: 64px down, the strip across). */
+  html.safari-flow [data-safari-overlay] {
+    position: absolute;
+    inset: 64px auto auto var(--safari-side);
+    width: 100%;
+    height: 100dvh;
+    overflow: visible;
+  }
+  /* The tour's night carries on right and below, its light staying put. */
+  html.safari-flow .huda-tour-veil {
     inset: 0 calc(-2 * var(--safari-side)) -260px 0;
   }
+  /* Buttons on the left (sideways): the night there too. */
+  html.safari-turned .huda-tour::before {
+    content: "";
+    position: absolute;
+    inset: 0 100% -260px auto;
+    width: var(--safari-side);
+    background: rgba(4, 3, 2, 0.72);
+    transition: opacity 0.4s ease;
+  }
+  html.safari-turned .huda-tour:has(.huda-tour-veil-clear)::before { opacity: 0.12; }
   /* Open sheets start at the very bottom of the screen: their list carries on
      behind the address bar. Fixed boxes can't, so they scroll with the page. */
   html.safari-flow [data-tail-sheet] {
@@ -241,17 +265,19 @@
     html.safari-turned [data-greeting] [data-tour-lit="tagline"] p { max-width: 13rem; text-align: center; }
     html.safari-turned [data-greeting] [data-tour-lit="tagline"] svg { flex: none; width: 0.75rem; }
   }
-  /* The ayah on its own centres on the whole screen too: room is taken from
-     the side away from the buttons, so the text never runs under them. With a
-     meaning beside it the two panes already share the width. */
-  html.safari-side [data-verse-stage]:not([data-greeting], :has([data-pane] ~ [data-pane])) {
-    margin-left: var(--safari-side);
-  }
-  html.safari-turned [data-verse-stage]:not([data-greeting], :has([data-pane] ~ [data-pane])) {
-    margin-left: 0;
-    margin-right: var(--safari-side);
-  }
+  /* Sideways, the ayah on its own centres on the whole screen too: room is
+     taken from the side away from the buttons, so the text never runs under
+     them. With a meaning beside it the two panes already share the width.
+     Upright the player card is below it, so it centres on the card (owner,
+     2027-01-02). */
   @media (orientation: landscape) and (max-height: 500px) {
+    html.safari-side [data-verse-stage]:not([data-greeting], :has([data-pane] ~ [data-pane])) {
+      margin-left: var(--safari-side);
+    }
+    html.safari-turned [data-verse-stage]:not([data-greeting], :has([data-pane] ~ [data-pane])) {
+      margin-left: 0;
+      margin-right: var(--safari-side);
+    }
     html.safari-side [data-verse-stage]:not([data-greeting]) { margin-top: var(--safari-tail); }
   }
   /* The way out of focus reading stood against the rounded corner. */
@@ -489,11 +515,31 @@
   .quran-word {
     transition: text-shadow 150ms ease-out;
   }
-  /* Word gap: the same margin after every word; the row sets --word-gap. */
+  /* Word gap, half on each side of every word; the row sets --word-gap. All
+     of it on one side would leave that much extra at the end of each line and
+     push a centred ayah off centre. */
   .quran-word-gap {
-    margin-inline-end: var(--word-gap, 0.35em);
+    margin-inline: calc(var(--word-gap, 0.35em) / 2);
     /* An IndoPak waqf sign follows its word over a space: never wrap there. */
     white-space: nowrap;
+  }
+  /* What follows the last word (Sajdah icon, ayah number) keeps the full gap
+     before it and the same half gap after it. */
+  .quran-word-end > .quran-word-gap + * {
+    margin-inline-start: calc(var(--word-gap, 0.35em) / 2);
+  }
+  .quran-word-end > :last-child:not(.quran-word-gap),
+  .quran-word-tail {
+    margin-inline-end: calc(var(--word-gap, 0.35em) / 2);
+  }
+  .quran-word-tail {
+    margin-inline-start: calc(var(--word-gap, 0.35em) / 2);
+  }
+  /* The page fonts' glyphs keep their blank on the left (about 0.12em, none on
+     the right), so a centred line looked pushed right: half of it back. */
+  [data-verse-stage] .quran-word--glyph > [aria-hidden] {
+    position: relative;
+    left: -0.06em;
   }
   /* The space between two .quran-word-gap words: a line-break opportunity
      (and copied text) with no width of its own — the gap is the margin. */
@@ -677,6 +723,30 @@
   color: #e9e2d3;
   transition: opacity 0.5s ease, visibility 0s linear 0.5s;
 }
+/* iOS 26+ Safari tab (bleedScript in SplashScreen): the splash is on the page,
+   as wide as the page plus the button column and on past the address bar, so
+   Safari paints it there too. Its content stays where it was. */
+html.safari-flow #huda-splash {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(100% + 2 * var(--safari-side));
+  box-sizing: border-box;
+  height: calc(100dvh + 324px);
+  min-height: 0;
+  padding-top: 64px;
+  padding-bottom: 260px;
+  --huda-splash-focus: 50% calc(64px + 40dvh);
+  background-image: radial-gradient(ellipse 85vw 75vh at var(--huda-splash-focus), #104536 0%, #0d3b2e 32%, #0a2c22 62%, #072119 100%);
+}
+/* Corner rosettes in the screen's corners, button column and bar included. */
+html.safari-flow .huda-splash-pattern {
+  inset: 64px 0 calc(260px - var(--safari-tail)) var(--safari-side);
+}
+html.safari-turned .huda-splash-pattern {
+  left: 0;
+  right: var(--safari-side);
+}
+
 /* Until the app locks the screen the body is sand in light mode, and the clear
    splash would let Safari tint its bars with that. */
 html:not(.huda-ready):has(main.bleed-clear) body {

@@ -1,4 +1,5 @@
 import { hudaLoaderEngine } from "@/lib/loaders/hudaLoaders";
+import { isSafari26Tab, safariBottomTail, safariSideStrip, safariToolbarTail } from "@/lib/safariBleed";
 
 /**
  * Opening splash: logo, name and a loading bar, in the server HTML so it
@@ -25,6 +26,23 @@ if(cv&&!d.classList.contains("huda-ready"))stop=H.mount(cv,{name:q&&q[1]});}catc
 if(document.readyState==="complete")hide();else window.addEventListener("load",hide);
 setTimeout(hide,${MAX_MS});
 })();`;
+
+/** iOS 26+ Safari paints its button column (iPhone Duo) and its bars with a
+ *  flat colour until the page itself reaches under them, which MainLayout
+ *  only arranges once React runs: do it now, so the splash covers them too.
+ *  App pages only (the same test as MainLayout's isHome). */
+const bleedScript = `(function(){try{
+var p=location.pathname;
+if(!(p==="/web-quran"||(/^\\/(surah|juz)\\//.test(p)&&!/\\/read(\\/[a-z]{2,3})?\\/?$/.test(p)))||!(${isSafari26Tab.toString()})())return;
+var d=document.documentElement,side=(${safariSideStrip.toString()})(),tail=side>0?(${safariBottomTail.toString()})():(${safariToolbarTail.toString()})(),turned=window.orientation===90;
+d.style.setProperty("--safari-side",side+"px");
+d.style.setProperty("--safari-tail",tail+"px");
+d.style.setProperty("--safari-shift",(turned?-side:side)/2+"px");
+d.classList.add("screen-locked","safari-bleed","safari-flow");
+if(side>0){d.classList.add("safari-side");if(turned)d.classList.add("safari-turned");}
+var go=function(){window.scrollTo(side,64)};
+go();document.addEventListener("DOMContentLoaded",go);
+}catch(e){}})();`;
 
 /** One gold geometric rosette (8-fold star, 16 petals, rings), stroke only, in a
  *  -100..100 box. Used softly in the corners and faintly behind the logo. */
@@ -84,6 +102,7 @@ export function SplashScreen() {
           </div>
         </div>
       </div>
+      <script dangerouslySetInnerHTML={{ __html: bleedScript }} />
       <script dangerouslySetInnerHTML={{ __html: hideScript }} />
     </>
   );

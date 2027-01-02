@@ -18,7 +18,7 @@
  * Bump VERSION to drop every cache except the clips cache and the audio cache
  * (huda-audio-1) on the next visit.
  */
-const VERSION = "v12"; // v12: remove on-phone audio debug card and log (v11: app screens on /mobile-app come from R2 (v10: new app video on /mobile-app (v9: player moved from /app to /web-quran (v8: lock screen state stays right during meanings (v7: debounced SW trim + fetch timeouts for /data and pages, Dec 25 fixes, Arabic and English word timings, 480p phone clips kept across versions (v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app))))))))
+const VERSION = "v13"; // v13: Duo Safari side strip covered, Arabic verse padding even (v12: remove on-phone audio debug card and log (v11: app screens on /mobile-app come from R2 (v10: new app video on /mobile-app (v9: player moved from /app to /web-quran (v8: lock screen state stays right during meanings (v7: debounced SW trim + fetch timeouts for /data and pages, Dec 25 fixes, Arabic and English word timings, 480p phone clips kept across versions (v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app)))))))))
 const PAGES = `huda-pages-${VERSION}`;
 const STATIC = `huda-static-${VERSION}`;
 const DATA = `huda-data-${VERSION}`;
