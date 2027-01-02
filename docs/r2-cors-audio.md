@@ -35,3 +35,6 @@ Cloudflare's edge may still hold an older copy without the header: purge one tes
 
 ## Done (2026-12-13)
 `R2_CORS = true` in `public/sw.js`; tests in `tests/sw/audio-cache.test.mjs` updated. QA still re-runs the iPhone lock-screen Juz check (Juz prelude clips now load as blobs, like everyayah).
+
+## Default state (opt-in per device)
+Audio saving is **off** for everyone unless switched on per device (tap the faint `HuDa` footer in Settings 7 times, which registers `/sw.js?audio=1`). To enable saving for all devices, set `AUDIO_FOR_ALL = true` in `public/sw.js` (with `AUDIO_CACHE = true`).

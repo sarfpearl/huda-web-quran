@@ -100,7 +100,8 @@ function makeHost(files, { cors = true, exposeRange = true, ignoreRange = false,
   return { fetch, calls, sent, gets: () => calls.filter((c) => c.method !== "HEAD") };
 }
 
-function loadSW(host) {
+function loadSW(host, opts = {}) {
+  const search = "search" in opts ? opts.search : "?audio=1";
   const listeners = {};
   const caches = makeCaches();
   const ctx = {
@@ -116,7 +117,7 @@ function loadSW(host) {
     clearTimeout,
     caches,
     fetch: (...a) => host.fetch(...a),
-    location: { origin: ORIGIN },
+    location: { origin: ORIGIN, search },
     registration: {},
     clients: {},
     addEventListener: (type, fn) => (listeners[type] = fn),
@@ -519,7 +520,7 @@ test("AUDIO_CACHE kill switch: false leaves every audio request to the browser",
   const src = SW.replace("const AUDIO_CACHE = true;", "const AUDIO_CACHE = false;");
   assert.notEqual(src, SW, "switch present");
   const listeners = {};
-  const ctx = { URL, Headers, Response, Request, Blob, location: { origin: ORIGIN }, caches: makeCaches(), addEventListener: (t, f) => (listeners[t] = f) };
+  const ctx = { URL, Headers, Response, Request, Blob, location: { origin: ORIGIN, search: "?audio=1" }, caches: makeCaches(), addEventListener: (t, f) => (listeners[t] = f) };
   ctx.self = ctx;
   vm.createContext(ctx);
   vm.runInContext(src, ctx);
@@ -532,7 +533,23 @@ test("AUDIO_CACHE kill switch: false leaves every audio request to the browser",
   assert.equal(responded, false);
 });
 
-test("the audio cache is in CACHES, so a VERSION bump drops it", () => {
+test("without ?audio=1, audio requests are not intercepted (AUDIO_FOR_ALL = false)", async () => {
+  for (const search of [undefined, "", "?audio=0", "?audio=10"]) {
+    const host = makeHost({ [EA]: 5000, [R2]: 9000 });
+    const sw = loadSW(host, { search });
+    assert.equal(sw.api.consts.AUDIO_FOR_ALL, false);
+    assert.equal(sw.api.consts.AUDIO_ON, false);
+    const r1 = await sw.request(EA, { range: "bytes=0-" });
+    const r2 = await sw.request(R2, { range: "bytes=0-" });
+    assert.equal(r1.handled, false, `EA not intercepted for search=${String(search)}`);
+    assert.equal(r2.handled, false, `R2 not intercepted for search=${String(search)}`);
+    assert.equal(host.calls.length, 0);
+    assert.equal(sw.audioStore().size, 0);
+  }
+});
+
+test("the audio cache is in CACHES and independent of VERSION", () => {
   assert.match(SW, /const CACHES = \[[^\]]*\bAUDIO\b[^\]]*\]/);
-  assert.match(SW, /const AUDIO = `huda-audio-\$\{VERSION\}`/);
+  assert.match(SW, /const AUDIO = "huda-audio-1"/);
+  assert.doesNotMatch(SW, /const AUDIO = `huda-audio-\$\{VERSION\}`/);
 });

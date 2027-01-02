@@ -11,17 +11,19 @@
  * - Audio (recitation and meaning clips on the AUDIO_HOSTS below): kept on the
  *   device up to 150 MB, least recently used out first; long Surah files in
  *   1 MiB pieces (the player asks for byte ranges), short clips whole. A replay
- *   then costs no mobile data. AUDIO_CACHE = false turns this off.
+ *   then costs no mobile data. Off by default unless the worker is registered
+ *   with ?audio=1 or AUDIO_FOR_ALL = true; AUDIO_CACHE = false turns this off.
  * - Video, Supabase, location: not touched (video streams, live data).
  *
- * Bump VERSION to drop every cache except the clips cache on the next visit.
+ * Bump VERSION to drop every cache except the clips cache and the audio cache
+ * (huda-audio-1) on the next visit.
  */
 const VERSION = "v12"; // v12: remove on-phone audio debug card and log (v11: app screens on /mobile-app come from R2 (v10: new app video on /mobile-app (v9: player moved from /app to /web-quran (v8: lock screen state stays right during meanings (v7: debounced SW trim + fetch timeouts for /data and pages, Dec 25 fixes, Arabic and English word timings, 480p phone clips kept across versions (v6: player loading icon fix (v5: phone search sheet, player auto-shrink, lighter recorder watermark (v4: the app moved from / to /app))))))))
 const PAGES = `huda-pages-${VERSION}`;
 const STATIC = `huda-static-${VERSION}`;
 const DATA = `huda-data-${VERSION}`;
 const IMAGES = `huda-images-${VERSION}`;
-const AUDIO = `huda-audio-${VERSION}`;
+const AUDIO = "huda-audio-1";
 const CACHES = [PAGES, STATIC, DATA, IMAGES, AUDIO];
 const STATIC_MAX = 400;
 const DATA_MAX = 600;
@@ -57,7 +59,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           // The clips cache belongs to src/lib/clipCache.ts and has its own version and size limit.
-          keys.filter((k) => k.startsWith("huda-") && !k.startsWith("huda-clips-") && !CACHES.includes(k)).map((k) => caches.delete(k)),
+          keys.filter((k) => k.startsWith("huda-") && !k.startsWith("huda-clips-") && (!CACHES.includes(k) || (k === AUDIO && !AUDIO_ON))).map((k) => caches.delete(k)),
         ),
       )
       .then(() => self.clients.claim()),
@@ -222,6 +224,13 @@ async function offlinePage(request) {
 // ── Audio kept on the device (REQ-006, docs/adr/0001) ───────────────────────
 // Kill switch: false = exactly the old behaviour (all audio left to the browser).
 const AUDIO_CACHE = true;
+// Opt-in switch: false = only devices registered with ?audio=1 save audio;
+// true = every device saves audio (unless AUDIO_CACHE is false).
+const AUDIO_FOR_ALL = false;
+// Synchronous per-worker decision; safe when self.location.search is undefined.
+const AUDIO_ON =
+  AUDIO_CACHE &&
+  (AUDIO_FOR_ALL || /(?:^|[?&])audio=1(?:&|$)/.test((self.location && self.location.search) || ""));
 // R2 (media.hudaguidance.com: meaning audio, preludes, CBR streams): its
 // read-only CORS rule (docs/r2-cors-audio.md) is live since 2026-12-13, so its
 // audio is saved too. false = R2 audio streams from the network, not saved
@@ -431,7 +440,7 @@ async function trimAudio(max = AUDIO_MAX_BYTES) {
 
 // Store bytes [start .. start+buf.byteLength-1] of `url` (a file of `total`).
 async function storeAudio(url, start, total, buf, type) {
-  if (audioStoreOff) return;
+  if (!AUDIO_ON || audioStoreOff) return;
   const bytes = buf.byteLength;
   if (!bytes || start + bytes > total) return;
   const whole = start === 0 && bytes === total;
@@ -740,7 +749,7 @@ self.__hudaAudio = {
   audioSegKey,
   noRangeHosts: audioNoRangeHosts,
   totals: audioTotals,
-  consts: { AUDIO, AUDIO_MAX_BYTES, WHOLE_MAX, SEG, AUDIO_KEEP_RECENT, AUDIO_CACHE, R2_CORS },
+  consts: { AUDIO, AUDIO_MAX_BYTES, WHOLE_MAX, SEG, AUDIO_KEEP_RECENT, AUDIO_CACHE, AUDIO_FOR_ALL, AUDIO_ON, R2_CORS },
   flush: () => saveAudioIndex(),
   reset: () => {
     audioIndex = null;
@@ -796,7 +805,7 @@ self.addEventListener("fetch", (event) => {
   // Video: never stored, never touched.
   if (request.destination === "video") return;
   // Audio on the allow-listed hosts: from the device when it has the bytes.
-  if (AUDIO_CACHE && isAudioUrl(url)) {
+  if (AUDIO_ON && isAudioUrl(url)) {
     event.respondWith(serveAudio(event));
     return;
   }

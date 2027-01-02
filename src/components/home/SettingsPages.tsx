@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { CheckIcon, ChevronRightIcon, MessageIcon } from "@/components/ui/Icon";
 import { SELECTED, SELECTED_BADGE, SELECTED_TAB, TAB, TAB_TRACK, UNSELECTED_TAB } from "@/components/ui/selection";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,7 @@ import { useReminderSummary } from "./RemindersPage";
 import { AccountPage } from "./AccountPage";
 import { loginEnabled } from "@/lib/auth/account";
 import { PAGES_NOTE } from "@/lib/data/quranScript";
+import { isAudioSaveOn, setAudioSave } from "@/lib/audioSave";
 
 /*
  * Settings (the header profile picture › Settings): every preference in one place. The
@@ -129,7 +130,27 @@ export function SettingsList({ onOpen, onLeave }: { onOpen: (page: SettingsPage)
   const s = useHomeSettings();
   const ui = UI_LANGS.find((l) => l.id === lang);
   const [place, setPlace] = useState("");
-  useEffect(() => setPlace(savedPlace()), []);
+  const [audioSave, setAudioSaveState] = useState(false);
+  const [audioSaveToggled, setAudioSaveToggled] = useState(false);
+  const footerTapRef = useRef({ count: 0, at: 0 });
+  useEffect(() => {
+    setPlace(savedPlace());
+    setAudioSaveState(isAudioSaveOn());
+  }, []);
+  const onFooterTap = () => {
+    const now = Date.now();
+    const prev = footerTapRef.current;
+    const count = prev.at && now - prev.at <= 2000 ? prev.count + 1 : 1;
+    if (count >= 7) {
+      footerTapRef.current = { count: 0, at: 0 };
+      const next = !audioSave;
+      setAudioSave(next);
+      setAudioSaveState(isAudioSaveOn());
+      setAudioSaveToggled(true);
+    } else {
+      footerTapRef.current = { count, at: now };
+    }
+  };
   const reminders = useReminderSummary(lang);
   const tajweedOn = Boolean(s?.showTajweed && s.script !== "indopak");
   const scriptLabel = s ? t(lang, SCRIPT_CHOICES.find((c) => c.id === s.script)?.label ?? "Uthmani") : "";
@@ -224,6 +245,12 @@ export function SettingsList({ onOpen, onLeave }: { onOpen: (page: SettingsPage)
         <ChevronRightIcon className="h-4 w-4 shrink-0 text-sand-200/80 rtl:-scale-x-100" />
       </button>
       <SupportSettingsRow onLeave={onLeave} />
+      <div className="pt-2 text-center">
+        <button type="button" onClick={onFooterTap} className="cursor-pointer text-xs text-sand-200/60">
+          {audioSave ? "HuDa · Audio saving (test): On" : "HuDa"}
+        </button>
+        {audioSaveToggled && <p className="mt-1 text-xs text-sand-200/60">Close and reopen the app.</p>}
+      </div>
     </div>
   );
 }
